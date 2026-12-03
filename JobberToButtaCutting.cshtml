@@ -1,6 +1,16 @@
 @{ Layout = "/_LayoutPage1.cshtml"; }
 
 <style>
+
+    #btnFilterReset.reset-icon-btn {
+        width: 34px !important;
+        min-width: 34px !important;
+        height: 30px !important;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
     /* =========================================================
        PAGE & HEADER STYLES
        ========================================================= */
@@ -22,7 +32,7 @@
     }
 
     .form-section-header-sub {
-        font-size: 12px !important;
+        font-size: 11px !important;
         font-weight: 700 !important;
         padding: 4px 8px !important;
         background: #f0f4f9 !important;
@@ -33,47 +43,33 @@
     }
 
     /* =========================================================
-       LEFT PANEL & CARDS
+       TOP BAR CARDS (ISSUE DETAILS & SEARCH FILTERS)
        ========================================================= */
-    .production-left-panel {
-        border-right: 1px solid #c9cfd6;
-        padding-right: 12px;
-        max-height: calc(100vh - 120px);
-        overflow-y: auto;
-        overflow-x: hidden;
-    }
-
-        .production-left-panel::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .production-left-panel::-webkit-scrollbar-thumb {
-            background: #bbb;
-            border-radius: 3px;
-        }
-
-        .production-left-panel .wl-input-sm,
-        .production-left-panel .form-control,
-        .production-left-panel .select-single {
-            width: 100% !important;
-        }
-
-    .field-wrapper {
-        margin-bottom: 1rem;
-        margin-top: 1.5rem;
+    .top-bar-card {
+        background: #fdfdfd;
+        border: 1px solid #dce3eb;
+        border-radius: 4px;
+        padding: 8px 10px;
+        height: 100%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
 
     .field-placeholder {
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         color: #164f87;
         margin-bottom: 2px;
         text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    .wl-input-sm, .select-single {
-        height: 31px !important;
-        min-height: 31px !important;
+    .wl-input-sm,
+    .select-single {
+        width: 100% !important;
+        height: 30px !important;
+        min-height: 30px !important;
         padding: 3px 6px !important;
         font-size: 12px !important;
         border: 1px solid #c7cdd4 !important;
@@ -82,30 +78,22 @@
         background: #ffffff;
     }
 
-    .filter-section-card {
-        background: #fdfdfd;
-        border: 1px solid #dce3eb;
-        border-radius: 4px;
-        padding: 10px;
-        margin-bottom: 12px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    }
-
     /* =========================================================
-       TABLE STYLING
+       LEFT PANEL (ORDER LIST) & RIGHT PANEL (CHALLAN LIST)
        ========================================================= */
     .order-table-scroll {
         width: 100%;
-        max-height: 320px;
-        overflow-x: auto;
-        overflow-y: auto;
+        height: calc(100vh - 305px);
+        min-height: 340px;
+        max-height: 460px;
+        overflow: auto;
         border: 1px solid #bfc7d1;
         background: #fff;
     }
 
     #tblOrderListTable {
         width: 100% !important;
-        min-width: 960px;
+        min-width: 1040px;
         table-layout: fixed !important;
         border-collapse: collapse !important;
         margin: 0 !important;
@@ -115,9 +103,9 @@
         #tblOrderListTable th,
         #tblOrderListTable td {
             border: 1px solid #c9cfd6 !important;
-            padding: 3px 6px !important;
-            height: 36px !important;
-            line-height: 20px !important;
+            padding: 3px 5px !important;
+            height: 34px !important;
+            line-height: 18px !important;
             vertical-align: middle !important;
             white-space: nowrap;
             overflow: hidden;
@@ -130,61 +118,61 @@
             z-index: 30;
             background: #e4eef9 !important;
             color: #202020 !important;
-            font-size: 11px !important;
+            font-size: 10.5px !important;
             font-weight: 700 !important;
             text-align: center !important;
-            height: 34px !important;
+            height: 32px !important;
             border: 1px solid #aeb9c6 !important;
         }
 
-        /* COLUMN WIDTHS FOR ENTRY TOP TABLE */
+        /* COLUMN WIDTHS FOR ORDER LIST TABLE */
         #tblOrderListTable th:nth-child(1), #tblOrderListTable td:nth-child(1) {
-            width: 38px !important;
+            width: 34px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(2), #tblOrderListTable td:nth-child(2) {
-            width: 110px !important;
+            width: 102px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(3), #tblOrderListTable td:nth-child(3) {
-            width: 75px !important;
+            width: 72px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(4), #tblOrderListTable td:nth-child(4) {
-            width: 95px !important;
+            width: 96px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(5), #tblOrderListTable td:nth-child(5) {
-            width: 200px !important;
+            width: 215px !important;
             text-align: left !important;
         }
 
         #tblOrderListTable th:nth-child(6), #tblOrderListTable td:nth-child(6) {
-            width: 80px !important;
+            width: 74px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(7), #tblOrderListTable td:nth-child(7) {
-            width: 85px !important;
+            width: 82px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(8), #tblOrderListTable td:nth-child(8) {
-            width: 80px !important;
+            width: 78px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(9), #tblOrderListTable td:nth-child(9) {
-            width: 85px !important;
+            width: 78px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(10), #tblOrderListTable td:nth-child(10) {
-            width: 95px !important;
+            width: 84px !important;
             text-align: center !important;
         }
 
@@ -196,9 +184,9 @@
         }
 
         #tblOrderListTable .txt-production {
-            width: 75px !important;
-            height: 26px !important;
-            padding: 2px 4px !important;
+            width: 64px !important;
+            height: 24px !important;
+            padding: 1px 4px !important;
             margin: 0 auto !important;
             display: block !important;
             text-align: center !important;
@@ -216,23 +204,33 @@
             background: #f7f9fb !important;
         }
 
-    /* PRODUCTION REPORT SUMMARY TABLE */
-    .production-report-scroll {
+    /* RIGHT PANEL CHALLAN LIST TABLE */
+    .production-report-wrap {
         width: 100%;
-        overflow-x: auto;
-        overflow-y: hidden;
+        height: calc(100vh - 305px);
+        min-height: 340px;
+        max-height: 460px;
+        display: flex;
+        flex-direction: column;
         border: 1px solid #000;
         background: #fff;
     }
 
+    .production-report-scroll {
+        flex: 1 1 auto;
+        overflow: auto;
+    }
+
     #tblProductionReportTable {
         width: 100% !important;
+        min-width: 520px;
         border-collapse: collapse !important;
         margin: 0 !important;
         font-size: 12px !important;
     }
 
-        #tblProductionReportTable th, #tblProductionReportTable td {
+        #tblProductionReportTable th,
+        #tblProductionReportTable td {
             border: 1px solid #000 !important;
             padding: 3px 6px !important;
             height: 30px !important;
@@ -242,6 +240,9 @@
         }
 
         #tblProductionReportTable thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
             background: #fde6d2 !important;
             color: #111 !important;
             font-size: 11px !important;
@@ -249,11 +250,18 @@
             text-align: center !important;
         }
 
-        #tblProductionReportTable tfoot td {
-            background: #fde6d2 !important;
-            color: #111 !important;
-            font-weight: 700 !important;
-        }
+    .challan-total-bar {
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fde6d2;
+        border-top: 1px solid #000;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #111;
+    }
 
     /* BADGES & THUMBNAILS */
     .slip-code-badge {
@@ -261,27 +269,28 @@
         font-weight: 700;
         color: #0d6efd;
         background: #e7f1ff;
-        padding: 2px 7px;
+        padding: 2px 6px;
         border-radius: 4px;
         border: 1px solid #b6d4fe;
         display: inline-block;
-        font-size: 0.75rem;
+        font-size: 0.73rem;
     }
 
     .cm-thumb-img {
-        width: 30px;
-        height: 30px;
+        width: 28px;
+        height: 28px;
         object-fit: cover;
         border-radius: 4px;
         border: 1px solid #0d6efd;
         cursor: pointer;
         display: inline-block;
         vertical-align: middle;
+        flex-shrink: 0;
     }
 
         .cm-thumb-img:hover {
             transform: scale(1.15);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
         }
 
     /* ORDER GROUP ROW */
@@ -313,140 +322,146 @@
                             </a>
                         </div>
                     </div>
+                    <!-- TOP ROW: ISSUE DETAILS (LEFT) & SEARCH FILTERS (RIGHT) -->
+                    <div class="row gutters mt-2 g-2">
 
-                    <div class="row gutters mt-2">
-                        <!-- LEFT PANEL: FILTERS -->
-                        <div class="col-xl-2 col-lg-2 col-md-12 col-sm-12 col-12 production-left-panel">
-                            <!-- SECTION 1: ISSUE DETAILS -->
-                            <div class="filter-section-card">
-                                <div class="form-section-header-sub mb-2">
-                                    <i class="fa fa-user-circle me-1"></i> Issue Details
-                                </div>
-                                <div class="field-wrapper">
-                                    <div class="field-placeholder">Job Worker</div>
-                                    <select id="txtJobWorker" class="select-single detail w-100" data-live-search="true">
-                                        <option value="">-- Select Job Worker --</option>
-                                    </select>
-                                </div>
-                                <div class="field-wrapper">
-                                    <div class="field-placeholder">Job Type</div>
-                                    <select id="ddlJobType" class="select-single detail w-100">
-                                        <option value="BORDER AND BUTTA CUTTING BOTH">BORDER AND BUTTA CUTTING BOTH</option>
-                                        <option value="ONLY BORDER">ONLY BORDER</option>
-                                        <option value="ONLY BUTTA">ONLY BUTTA</option>
-                                    </select>
-                                </div>
-                                <div class="field-wrapper mb-0">
-                                    <div class="field-placeholder">Challan Date</div>
-                                    <input type="date" id="txtChallanDate" class="wl-input-sm w-100" />
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">                     
+                                <div class="top-bar-card">
+                                    <div class="form-section-header-sub text-secondary mb-2">
+                                        <i class="fa fa-filter me-1"></i> Search Filters
+                                    </div>
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-4 col-sm-4">
+                                            <div class="field-placeholder">Design No</div>
+                                            <select id="filterDesignNo" class="select-single detail w-100" data-live-search="true">
+                                                <option value="">-- ALL --</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4">
+                                            <div class="field-placeholder">Machine No</div>
+                                            <select id="filterMachineNo" class="select-single detail w-100" data-live-search="true">
+                                                <option value="">-- ALL --</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 col-sm-3">
+                                            <div class="field-placeholder">Slip No</div>
+                                            <input type="text" id="filterSlipNo" class="wl-input-sm w-100" placeholder="Search Slip No..." />
+                                        </div>
+                                        <div class="col-md-1 col-sm-1 text-end">
+                                            <button type="button" id="btnFilterReset" class="btn btn-secondary btn-sm reset-icon-btn" title="Reset Filters" aria-label="Reset Filters" data-bs-toggle="tooltip" data-bs-placement="top">
+                                                <i class="fa fa-refresh"></i>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 
-                            <!-- SECTION 2: SEARCH FILTERS -->
-                            <div class="filter-section-card">
-                                <div class="form-section-header-sub text-secondary mb-2">
-                                    <i class="fa fa-filter me-1"></i> Search Filters
-                                </div>
-                                <div class="field-wrapper">
-                                    <div class="field-placeholder">Design No</div>
-                                    <select id="filterDesignNo" class="select-single detail w-100" data-live-search="true">
-                                        <option value="">-- ALL --</option>
-                                    </select>
-                                </div>
-                                <div class="field-wrapper">
-                                    <div class="field-placeholder">Slip No</div>
-                                    <input type="text" id="filterSlipNo" class="wl-input-sm w-100" placeholder="Search Slip No..." />
-                                </div>
-                                <div class="field-wrapper mb-2">
-                                    <div class="field-placeholder">Machine No</div>
-                                    <select id="filterMachineNo" class="select-single detail w-100">
-                                        <option value="">-- ALL --</option>
-                                    </select>
-                                </div>
-                                <div class="d-grid gap-2 mt-2">
-                                    <button type="button" id="btnFilterReset" class="btn btn-secondary btn-sm w-100">
-                                        <i class="fa fa-refresh me-1"></i> Reset Filters
-                                    </button>
+                                <div class="top-bar-card">
+                                    <div class="form-section-header-sub mb-2">
+                                        <i class="fa fa-user-circle me-1"></i> Issue Details
+                                    </div>
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="field-placeholder">Job Worker</div>
+                                            <select id="txtJobWorker" class="select-single detail w-100" data-live-search="true">
+                                                <option value="">-- Select Job Worker --</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-5 col-sm-6">
+                                            <div class="field-placeholder">Job Type</div>
+                                            <select id="ddlJobType" class="select-single detail w-100">
+                                                <option value="BORDER AND BUTTA CUTTING BOTH">BORDER AND BUTTA CUTTING BOTH</option>
+                                                <option value="ONLY BORDER">ONLY BORDER</option>
+                                                <option value="ONLY BUTTA">ONLY BUTTA</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2 col-sm-6">
+                                            <div class="field-placeholder">Challan Date</div>
+                                            <input type="date" id="txtChallanDate" class="wl-input-sm w-100" />
+                                        </div>
+                                        <div class="col-md-2 col-sm-6">
+                                            <div class="field-placeholder">Challan Number</div>
+                                            <input type="text" id="txtChallanNumber" class="wl-input-sm w-100 fw-bold text-primary" readonly />
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- RIGHT PANEL: MAIN TABLES -->
-                        <div class="col-xl-10 col-lg-10 col-md-12 col-sm-12 col-12 ps-lg-2">
-                            <div class="form-section-header">
-                                <span>ProductionSlip Details</span>
-                                <span class="badge bg-primary font-weight-normal text-white" style="font-size:11px;" id="lblPendingCount">0 Slips Available</span>
-                            </div>
-                            <div class="order-table-scroll">
-                                <table id="tblOrderListTable" class="table table-bordered table-sm">
-                                    <thead>
-                                        <tr>
-                                            <th><input type="checkbox" id="chkSelectAll" /></th>
-                                            <th>SLIP NO</th>
-                                            <th>MACHINE NO</th>
-                                            <th>DESIGN NO</th>
-                                            <th>COLOUR MATCHING ID</th>
-                                            <th>ORDER PCS</th>
-                                            <th>PREV ISSUE PCS</th>
-                                            <th>PENDING PCS</th>
-                                            <th>ISSUE PCS</th>
-                                            <th>FULL CLOSE</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tblOrderListBody">
-                                        <tr><td colspan="10" class="text-center text-muted py-3">Loading production slip data...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <div class="form-section-header mt-3">
-                                <span>Assing JOBBER TO BUTTA CUTTING</span>
-                            </div>
-                            <div class="production-report-scroll">
-                                <table id="tblProductionReportTable" class="table table-bordered table-sm">
-                                    <thead>
-                                        <tr>
-                                            <th>SLIP NO</th>
-                                            <th>MACHINE NO</th>
-                                            <th>DESIGN NO</th>
-                                            <th>COLOUR MATCHING ID</th>
-                                            <th>ORDER PCS</th>
-                                            <th>PREV ISSUE PCS</th>
-                                            <th>PENDING PCS</th>
-                                            <th>ISSUE PCS</th>
-                                            <th>STATUS</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tblProductionReportBody">
-                                        <tr><td colspan="9" class="text-center text-muted py-3">No items added for production yet.</td></tr>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <td colspan="4" class="text-end font-weight-bold">TOTAL</td>
-                                            <td id="lblTotalOrderPcs" class="text-center font-weight-bold">0</td>
-                                            <td id="lblTotalIssuedPcs" class="text-center font-weight-bold text-secondary">0</td>
-                                            <td id="lblTotalPendingPcs" class="text-center font-weight-bold text-danger">0</td>
-                                            <td id="lblTotalPcs" class="text-center font-weight-bold text-primary">0</td>
-                                            <td id="lblTotalStatusShort" class="text-center font-weight-bold text-danger">0</td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                        <!-- BOTTOM SPLIT ROW: ORDER LIST (LEFT) & CHALLAN LIST (RIGHT) -->
+                        <div class="row gutters mt-2 g-2">
+                            <!-- LEFT: ORDER LIST -->
+                            <div class="col-xl-7 col-lg-7 col-md-12 col-sm-12 col-12">
+                                <div class="form-section-header">
+                                    <span>Order List</span>
+                                    <span class="badge bg-primary font-weight-normal text-white" style="font-size:11px;" id="lblPendingCount">Loading...</span>
+                                </div>
+                                <div class="order-table-scroll">
+                                    <table id="tblOrderListTable" class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th><input type="checkbox" id="chkSelectAll" /></th>
+                                                <th>SLIP NO</th>
+                                                <th>MACHINE NO</th>
+                                                <th>DESIGN NO</th>
+                                                <th>COLOUR MATCHING ID</th>
+                                                <th>ORDER PCS</th>
+                                                <th>PREV ISSUE PCS</th>
+                                                <th>PENDING PCS</th>
+                                                <th>ISSUE PCS</th>
+                                                <th>FULL CLOSE</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tblOrderListBody">
+                                            <tr><td colspan="10" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading production slip data...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
 
-                            <div class="row mt-3">
-                                <div class="col-12 text-end">
-                                    <a href="~/JobberToButtaCuttingList.cshtml" class="btn btn-secondary btn-sm me-2" id="btnBack">
-                                        Back
-                                    </a>
-                                    <button type="button" class="btn btn-primary btn-sm px-4" id="btnAddForProduction">
-                                        <i class="fa fa-save me-1"></i> <span id="lblSubmitBtnText">Save Allotment</span>
-                                    </button>
+                            <!-- RIGHT: CHALLAN LIST -->
+                            <div class="col-xl-5 col-lg-5 col-md-12 col-sm-12 col-12">
+                                <div class="form-section-header">
+                                    <span>Challan List</span>
+                                </div>
+                                <div class="production-report-wrap">
+                                    <div class="production-report-scroll">
+                                        <table id="tblProductionReportTable" class="table table-bordered table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>SLIP NO</th>
+                                                    <th>MACHINE NO</th>
+                                                    <th>DESIGN NO</th>
+                                                    <th>COLOUR MATCHING ID</th>
+                                                    <th>ISSUE PCS</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tblProductionReportBody">
+                                                <tr><td colspan="5" class="text-center text-muted py-4">No items added for production yet.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="challan-total-bar">
+                                        <span>TOTAL ISSUE PCS</span>
+                                        <span id="lblTotalPcs" class="text-primary" style="font-size:13px;">0</span>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-2">
+                                    <div class="col-12 text-end">
+                                        <a href="~/JobberToButtaCuttingList.cshtml" class="btn btn-secondary btn-sm me-2" id="btnBack">
+                                            Back
+                                        </a>
+                                        <button type="button" class="btn btn-primary btn-sm px-4" id="btnAddForProduction">
+                                            <i class="fa fa-save me-1"></i> <span id="lblSubmitBtnText">Save</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
                     </div>
-
-                </div>
             </div>
         </div>
     </div>
@@ -483,22 +498,52 @@
             $('#txtChallanDate').val(todayStr);
 
             var allSlipsList = [];
+            var filterTimer = null;
 
             if (editId && parseInt(editId) > 0) {
                 $('#lblPageHeader').text('EDIT JOBBER TO BUTTA CUTTING');
                 $('#lblSubmitBtnText').text('Update Allotment');
             }
 
-            loadDropdowns(function () {
+            loadDropdowns(function() {
                 initDataLoad();
+                loadNextChallanNumber();
             });
+            if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                var resetEl = document.getElementById('btnFilterReset');
+                if (resetEl && !bootstrap.Tooltip.getInstance(resetEl)) {
+                    new bootstrap.Tooltip(resetEl);
+                }
+            }
+            function loadNextChallanNumber() {
+                if (editId && parseInt(editId) > 0) return;
 
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/GetNextButtaCuttingChallanNo",
+                    data: '{}',
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        var r = res.d || res;
+                        if (r && r.Status && r.ChallanNo) {
+                            $('#txtChallanNumber').val(r.ChallanNo);
+                        }
+                    }
+                });
+            }
             function showNotification(msg, isError) {
                 if (typeof toastr !== 'undefined') {
                     if (isError) toastr.error(msg);
                     else toastr.success(msg);
                 } else {
                     alert(msg);
+                }
+            }
+
+            function refreshSelect2($el) {
+                if ($el && $el.length && $el.data('select2')) {
+                    $el.trigger('change.select2');
                 }
             }
 
@@ -518,23 +563,26 @@
                                     $jobber.append('<option value="">-- Select Job Worker --</option>');
                                 }
                                 $.each(data.Jobbers, function (i, j) {
-                                    $jobber.append('<option value="' + j.JobberID + '">' + j.JobberName + '</option>');
+                                    $jobber.append($('<option>', { value: j.JobberID, text: j.JobberName }));
                                 });
-                                if (data.Jobbers.length === 1) {
-                                    $jobber.val(data.Jobbers[0].JobberID).prop('disabled', true);
-                                }
+                                // if (data.Jobbers.length === 1) {
+                                //     $jobber.val(data.Jobbers[0].JobberID).prop('disabled', true);
+                                // }
+                                refreshSelect2($jobber);
                             }
                             if (data.Designs && data.Designs.length > 0) {
                                 var $des = $('#filterDesignNo').empty().append('<option value="">-- ALL --</option>');
                                 $.each(data.Designs, function (i, d) {
-                                    $des.append('<option value="' + d.DesignNo + '">' + d.DesignNo + '</option>');
+                                    $des.append($('<option>', { value: d.DesignNo, text: d.DesignNo }));
                                 });
+                                refreshSelect2($des);
                             }
                             if (data.Machines && data.Machines.length > 0) {
                                 var $mch = $('#filterMachineNo').empty().append('<option value="">-- ALL --</option>');
                                 $.each(data.Machines, function (i, m) {
-                                    $mch.append('<option value="' + m.MachineNumber + '">Machine #' + m.MachineNumber + '</option>');
+                                    $mch.append($('<option>', { value: m.MachineNumber, text: 'Machine #' + m.MachineNumber }));
                                 });
+                                refreshSelect2($mch);
                             }
                         }
                         if (callback) callback();
@@ -565,7 +613,9 @@
                                         return $(this).text().trim().toLowerCase() === r.Master.JobberName.trim().toLowerCase();
                                     }).prop('selected', true);
                                 }
+                                refreshSelect2($('#txtJobWorker'));
                                 $('#ddlJobType').val(r.Master.JobType || "BORDER AND BUTTA CUTTING BOTH");
+                                refreshSelect2($('#ddlJobType'));
                                 if (r.Master.TransactionDate) $('#txtChallanDate').val(r.Master.TransactionDate);
                                 $('#lblPageHeader').text('EDIT JOBBER TO BUTTA CUTTING (CHALLAN: ' + r.Master.ProcessTransactionNo + ')');
 
@@ -684,6 +734,7 @@
 
                 var currentGroupHeader = "";
                 var visibleCount = 0;
+                var rowsHtml = [];
 
                 $.each(list, function (idx, r) {
                     var slipNoVal = (r.SlipNo && r.SlipNo !== '-') ? r.SlipNo : ('SO14-01-' + String(idx + 1).padStart(2, '0'));
@@ -701,18 +752,19 @@
                     var parentGroup = (slipNoVal || '').split('-')[0];
                     if (parentGroup && parentGroup !== '-' && parentGroup !== currentGroupHeader) {
                         currentGroupHeader = parentGroup;
-                        var groupTr = '<tr class="order-group-row">' +
+                        rowsHtml.push('<tr class="order-group-row">' +
                             '<td class="text-center"><input type="checkbox" class="chkGroupHeader" data-group="' + currentGroupHeader + '" /></td>' +
                             '<td class="group-slip font-monospace font-weight-bold" colspan="2">' + currentGroupHeader + '</td>' +
                             '<td colspan="7"></td>' +
-                            '</tr>';
-                        $tbody.append(groupTr);
+                            '</tr>');
                     }
 
                     var isChecked = r.IsChecked ? 'checked' : '';
                     var trClass = r.IsChecked ? 'table-active' : '';
+                    var maxPcs = (r.PendingPCS || r.PCS || 0);
+                    var curAllot = (r.AllottedPcs !== undefined ? r.AllottedPcs : maxPcs);
 
-                    var tr = '<tr class="' + trClass + '" data-idx="' + idx + '" data-group="' + parentGroup + '">' +
+                    rowsHtml.push('<tr class="' + trClass + '" data-idx="' + idx + '" data-group="' + parentGroup + '">' +
                         '<td class="text-center"><input type="checkbox" class="chkRow" data-idx="' + idx + '" ' + isChecked + ' /></td>' +
                         '<td class="text-center"><span class="slip-code-badge">' + slipNoVal + '</span></td>' +
                         '<td class="text-center">' + (r.MachineNumber || 1) + '</td>' +
@@ -720,13 +772,17 @@
                         '<td>' + getColourMatchingHtml(r) + '</td>' +
                         '<td class="text-center font-weight-bold"><span class="badge bg-light text-dark border px-2 py-1">' + (r.PCS || 0) + '</span></td>' +
                         '<td class="text-center"><span class="badge bg-light text-secondary border px-2 py-1">' + (r.IssuedPCS || 0) + '</span></td>' +
-                        '<td class="text-center font-weight-bold"><span class="badge bg-danger-subtle text-danger border px-2 py-1">' + (r.PendingPCS || r.PCS || 0) + '</span></td>' +
-                        '<td class="text-center"><input type="number" class="txtProdInput txt-production" data-idx="' + idx + '" value="' + (r.AllottedPcs || r.PendingPCS || r.PCS || 0) + '" min="0" max="' + (r.PendingPCS || r.PCS || 0) + '" /></td>' +
+                        '<td class="text-center font-weight-bold"><span class="badge bg-danger-subtle text-danger border px-2 py-1">' + maxPcs + '</span></td>' +
+                        '<td class="text-center"><input type="number" class="txtProdInput txt-production" data-idx="' + idx + '" value="' + curAllot + '" min="0" max="' + maxPcs + '" /></td>' +
                         '<td class="text-center col-close-slip">' + getCloseSlipCellHtml(idx, r) + '</td>' +
-                        '</tr>';
-
-                    $tbody.append(tr);
+                        '</tr>');
                 });
+
+                if (rowsHtml.length === 0) {
+                    $tbody.append('<tr><td colspan="10" class="text-center text-muted py-3">No matching slips found.</td></tr>');
+                } else {
+                    $tbody.html(rowsHtml.join(''));
+                }
 
                 $('#lblPendingCount').text(visibleCount + ' Slips');
                 renderSummaryTable();
@@ -740,6 +796,7 @@
                 var totalInputPcs = 0;
                 var totalShortPcs = 0;
                 var checkedCount = 0;
+                var summaryHtml = [];
 
                 $.each(allSlipsList, function (idx, item) {
                     if (item.IsChecked) {
@@ -754,36 +811,24 @@
                         totalPendingPcs += pendingPcs;
                         totalInputPcs += inputPcs;
 
-                        var statusHtml = '';
-                        var shortQty = 0;
                         if (item.IsClosed && (inputPcs < pendingPcs)) {
-                            shortQty = pendingPcs - inputPcs;
-                            totalShortPcs += shortQty;
-                            statusHtml = '<span class="badge bg-danger text-white px-2 py-1">Closed (' + shortQty + ' Short)</span>';
-                        } else if (inputPcs >= pendingPcs) {
-                            statusHtml = '<span class="badge bg-success text-white px-2 py-1">Full</span>';
-                        } else {
-                            var rem = pendingPcs - inputPcs;
-                            statusHtml = '<span class="badge bg-light text-secondary border px-2 py-1">' + rem + ' Pending</span>';
+                            totalShortPcs += (pendingPcs - inputPcs);
                         }
 
-                        var tr = '<tr>' +
+                        summaryHtml.push('<tr>' +
                             '<td class="text-center font-weight-bold">' + (item.SlipNo || '-') + '</td>' +
                             '<td class="text-center">' + (item.MachineNumber || 1) + '</td>' +
                             '<td class="text-center"><strong>' + (item.DesignNo || '-') + '</strong></td>' +
                             '<td>' + getColourMatchingHtml(item) + '</td>' +
-                            '<td class="text-center font-weight-bold">' + orderPcs + '</td>' +
-                            '<td class="text-center text-secondary">' + issuedPcs + '</td>' +
-                            '<td class="text-center font-weight-bold text-danger">' + pendingPcs + '</td>' +
                             '<td class="rep-pcs text-center font-weight-bold text-primary">' + inputPcs + '</td>' +
-                            '<td class="text-center">' + statusHtml + '</td>' +
-                            '</tr>';
-                        $tbody.append(tr);
+                            '</tr>');
                     }
                 });
 
                 if (checkedCount === 0) {
-                    $tbody.append('<tr><td colspan="9" class="text-center text-muted py-3">No items added for production yet.</td></tr>');
+                    $tbody.append('<tr><td colspan="5" class="text-center text-muted py-4">No items added for production yet.</td></tr>');
+                } else {
+                    $tbody.html(summaryHtml.join(''));
                 }
 
                 $('#lblTotalOrderPcs').text(totalOrderPcs);
@@ -816,7 +861,7 @@
                     imgHtml = '<span class="badge bg-light text-muted border me-2" style="font-size:10px; padding:4px 6px;"><i class="fa fa-picture-o"></i></span>';
                 }
 
-                return '<div class="d-flex align-items-center">' + imgHtml + '<span class="font-weight-bold">' + safeCmText + '</span></div>';
+                return '<div class="d-flex align-items-center">' + imgHtml + '<span class="font-weight-bold text-truncate">' + safeCmText + '</span></div>';
             }
 
             $('#chkSelectAll').change(function () {
@@ -825,7 +870,7 @@
                     r.IsChecked = checked;
                 });
                 $('.chkRow, .chkGroupHeader').prop('checked', checked);
-                if (checked) $('#tblOrderListTable tbody tr').addClass('table-active');
+                if (checked) $('#tblOrderListTable tbody tr:not(.order-group-row)').addClass('table-active');
                 else $('#tblOrderListTable tbody tr').removeClass('table-active');
                 renderSummaryTable();
             });
@@ -833,7 +878,16 @@
             $(document).on('change', '.chkGroupHeader', function () {
                 var group = $(this).data('group');
                 var isChecked = $(this).is(':checked');
-                $('#tblOrderListTable tr[data-group="' + group + '"]').find('.chkRow').prop('checked', isChecked).trigger('change');
+                $('#tblOrderListTable tr[data-group="' + group + '"]').each(function () {
+                    var idx = $(this).data('idx');
+                    if (allSlipsList[idx] !== undefined) {
+                        allSlipsList[idx].IsChecked = isChecked;
+                    }
+                    $(this).find('.chkRow').prop('checked', isChecked);
+                    if (isChecked) $(this).addClass('table-active');
+                    else $(this).removeClass('table-active');
+                });
+                renderSummaryTable();
             });
 
             $(document).on('change', '.chkRow', function () {
@@ -904,13 +958,18 @@
             });
 
             $('#filterSlipNo').on('keyup input change', function () {
-                renderSlipsTable(allSlipsList);
+                clearTimeout(filterTimer);
+                filterTimer = setTimeout(function () {
+                    renderSlipsTable(allSlipsList);
+                }, 120);
             });
 
             $('#btnFilterReset').click(function () {
                 $('#filterSlipNo').val('');
                 $('#filterDesignNo').val('');
                 $('#filterMachineNo').val('');
+                refreshSelect2($('#filterDesignNo'));
+                refreshSelect2($('#filterMachineNo'));
                 renderSlipsTable(allSlipsList);
             });
 
@@ -939,7 +998,7 @@
             $('#btnAddForProduction').click(function () {
                 var jobberId = parseInt($('#txtJobWorker').val()) || 0;
                 if (jobberId <= 0) {
-                    showNotification('Please select Job Worker from the left panel.', true);
+                    showNotification('Please select Job Worker from the top panel.', true);
                     return;
                 }
 

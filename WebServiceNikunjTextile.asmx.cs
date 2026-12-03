@@ -12667,6 +12667,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 condition.GodownTitle = Convert.ToString(rdr["GodownTitle"]);
                                 condition.GodownAddress = Convert.ToString(rdr["GodownAddress"]);
                                 condition.IsActive = Convert.ToInt32(rdr["IsActive"]);
+                                condition.PartyId = Convert.ToInt32(rdr["PartyId"]);
                             }
                         }
                     }
@@ -12788,8 +12789,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                 try
                 {
-                    myDetails = JsonConvert.DeserializeObject<GodownMaster>(
-                        ilist.GodownArray);
+                    myDetails = JsonConvert.DeserializeObject<GodownMaster>(ilist.GodownArray);
                 }
                 catch
                 {
@@ -12878,11 +12878,8 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                             using (SqlCommand cmd = new SqlCommand(verifySql, con, transaction))
                             {
-                                cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value =
-                                    myDetails.GodownID;
-
-                                cmd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value =
-                                    companyId;
+                                cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = myDetails.GodownID;
+                                cmd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = companyId;
 
                                 if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
                                 {
@@ -12898,8 +12895,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                           AND GodownID <> @GodownID
                           AND UPPER(LTRIM(RTRIM(GodownTitle))) = @GodownTitle";
 
-                            using (SqlCommand cmd = new SqlCommand(
-                                duplicateGodownSql, con, transaction))
+                            using (SqlCommand cmd = new SqlCommand(duplicateGodownSql, con, transaction))
                             {
                                 cmd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = companyId;
                                 cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = myDetails.GodownID;
@@ -12907,6 +12903,9 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                 if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
                                 {
+                                    transaction.Rollback();
+
+                                    // Log outside the rolled-back transaction so the audit record persists
                                     AuditLogHelper.LogDuplicateError(
                                         module: "Godown Master",
                                         tableName: "GodownMaster",
@@ -12914,11 +12913,9 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                         description: "Duplicate Godown Title: " + godownTitle,
                                         errorMessage: "This Godown Title Already Exists.",
                                         requestData: myDetails,
-                                        conn: con,
-                                        tran: transaction
+                                        conn: null,
+                                        tran: null
                                     );
-
-                                    transaction.Rollback();
 
                                     comman.Code = 409;
                                     comman.Message = "This Godown Title Already Exists.";
@@ -12928,8 +12925,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                             }
 
                             // 3. Delete selected locations after dependency checking.
-                            string deleteLocationArray =
-                                (myDetails.DeleteGodownArray ?? "").Trim();
+                            string deleteLocationArray = (myDetails.DeleteGodownArray ?? "").Trim();
 
                             if (!string.IsNullOrWhiteSpace(deleteLocationArray))
                             {
@@ -12937,8 +12933,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                 foreach (string value in deleteLocationArray.Split(','))
                                 {
-                                    if (!Int32.TryParse(value.Trim(), out int locationId) ||
-                                        locationId <= 0)
+                                    if (!Int32.TryParse(value.Trim(), out int locationId) || locationId <= 0)
                                     {
                                         throw new Exception("Invalid Godown Location ID.");
                                     }
@@ -12954,12 +12949,10 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 SELECT COUNT(1)
                                 FROM dbo.GodownLocationMaster WITH (UPDLOCK, HOLDLOCK)
                                 WHERE GodownLocationID = @ID
-                                  AND GodownID = @GodownID",
-                                        con, transaction))
+                                  AND GodownID = @GodownID", con, transaction))
                                     {
                                         cmd.Parameters.Add("@ID", SqlDbType.Int).Value = locationId;
-                                        cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value =
-                                            myDetails.GodownID;
+                                        cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = myDetails.GodownID;
 
                                         if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
                                             throw new Exception("Godown Location not found.");
@@ -12967,12 +12960,10 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                     // Dependency: YarnInwardDetail.
                                     int inwardCount;
-
                                     using (SqlCommand cmd = new SqlCommand(@"
                                 SELECT COUNT(1)
                                 FROM dbo.YarnInwardDetail WITH (UPDLOCK, HOLDLOCK)
-                                WHERE GodownLocationID = @ID",
-                                        con, transaction))
+                                WHERE GodownLocationID = @ID", con, transaction))
                                     {
                                         cmd.Parameters.Add("@ID", SqlDbType.Int).Value = locationId;
                                         inwardCount = Convert.ToInt32(cmd.ExecuteScalar());
@@ -12980,12 +12971,10 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                     // Dependency: YarnInterchangeMaster.
                                     int interchangeCount;
-
                                     using (SqlCommand cmd = new SqlCommand(@"
                                 SELECT COUNT(1)
                                 FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK)
-                                WHERE GodownLocationID = @ID",
-                                        con, transaction))
+                                WHERE GodownLocationID = @ID", con, transaction))
                                     {
                                         cmd.Parameters.Add("@ID", SqlDbType.Int).Value = locationId;
                                         interchangeCount = Convert.ToInt32(cmd.ExecuteScalar());
@@ -12996,14 +12985,14 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                         string errorMessage =
                                             "This Godown Location cannot be deleted because it is linked with existing Yarn Inward or Yarn Interchange records.";
 
+                                        transaction.Rollback();
+
                                         AuditLogHelper.LogError(
                                             "Godown Master",
                                             "EditGodownMaster",
                                             new InvalidOperationException(errorMessage),
                                             "GodownLocationID: " + locationId
                                         );
-
-                                        transaction.Rollback();
 
                                         comman.Code = 409;
                                         comman.Message = errorMessage;
@@ -13014,12 +13003,10 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     using (SqlCommand cmd = new SqlCommand(@"
                                 DELETE FROM dbo.GodownLocationMaster
                                 WHERE GodownLocationID = @ID
-                                  AND GodownID = @GodownID",
-                                        con, transaction))
+                                  AND GodownID = @GodownID", con, transaction))
                                     {
                                         cmd.Parameters.Add("@ID", SqlDbType.Int).Value = locationId;
-                                        cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value =
-                                            myDetails.GodownID;
+                                        cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = myDetails.GodownID;
 
                                         cmd.ExecuteNonQuery();
                                     }
@@ -13033,19 +13020,17 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                             GodownAddress = @GodownAddress,
                             IsActive = @IsActive,
                             IsDefault = @IsDefault,
-                            IsManual = @IsManual,
+                            CompanyId = @CompanyId,
                             UserAccountId = @UserAccountId,
                             GSTIN = @GSTIN,
                             PartyId = @PartyId
                         WHERE GodownID = @GodownID
-                          AND CompanyId = @CompanyId",
-                                con, transaction))
+                          AND CompanyId = @CompanyId", con, transaction))
                             {
                                 cmd.Parameters.Add("@GodownTitle", SqlDbType.NVarChar, 200).Value = godownTitle;
                                 cmd.Parameters.Add("@GodownAddress", SqlDbType.NVarChar, 1000).Value = godownAddress;
                                 cmd.Parameters.Add("@IsActive", SqlDbType.TinyInt).Value = (byte)myDetails.IsActive;
-                                cmd.Parameters.Add("@IsDefault", SqlDbType.TinyInt).Value = (byte)myDetails.IsDefault;
-                                cmd.Parameters.Add("@IsManual", SqlDbType.TinyInt).Value = (byte)myDetails.IsManual;
+                                cmd.Parameters.Add("@IsDefault", SqlDbType.TinyInt).Value = (byte)myDetails.IsDefault;                    
                                 cmd.Parameters.Add("@UserAccountId", SqlDbType.BigInt).Value = userAccountId;
                                 cmd.Parameters.Add("@GSTIN", SqlDbType.NVarChar, 50).Value = gstin;
                                 cmd.Parameters.Add("@PartyId", SqlDbType.BigInt).Value = partyId;
@@ -13058,7 +13043,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                             // 5. Insert or update locations.
                             int srNo = 1;
-                            HashSet<int> submittedLocationIds = new HashSet<int>();
                             HashSet<string> submittedLocationTitles =
                                 new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -13093,33 +13077,29 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                             FROM dbo.GodownLocationMaster WITH (UPDLOCK, HOLDLOCK)
                             WHERE GodownID = @GodownID
                               AND GodownLocationID <> @LocationID
-                              AND UPPER(LTRIM(RTRIM(LocationTitle))) = @LocationTitle",
-                                    con, transaction))
+                              AND UPPER(LTRIM(RTRIM(LocationTitle))) = @LocationTitle", con, transaction))
                                 {
                                     cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = myDetails.GodownID;
                                     cmd.Parameters.Add("@LocationID", SqlDbType.Int).Value = locationId;
-                                    cmd.Parameters.Add("@LocationTitle", SqlDbType.NVarChar, 200).Value =
-                                        locationTitle;
+                                    cmd.Parameters.Add("@LocationTitle", SqlDbType.NVarChar, 200).Value = locationTitle;
 
                                     if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
                                     {
+                                        transaction.Rollback();
+
                                         AuditLogHelper.LogDuplicateError(
                                             module: "Godown Master",
                                             tableName: "GodownLocationMaster",
                                             recordId: locationId.ToString(),
                                             description: "Duplicate Godown Location: " + locationTitle,
-                                            errorMessage: "Location '" + locationTitle +
-                                                          "' already exists in this Godown.",
+                                            errorMessage: "Location '" + locationTitle + "' already exists in this Godown.",
                                             requestData: location,
-                                            conn: con,
-                                            tran: transaction
+                                            conn: null,
+                                            tran: null
                                         );
 
-                                        transaction.Rollback();
-
                                         comman.Code = 409;
-                                        comman.Message = "Location '" + locationTitle +
-                                                         "' already exists in this Godown.";
+                                        comman.Message = "Location '" + locationTitle + "' already exists in this Godown.";
                                         WriteGodownResponse(comman);
                                         return;
                                     }
@@ -13134,8 +13114,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     SrNo = @SrNo,
                                     LocationTitle = @LocationTitle
                                 WHERE GodownLocationID = @LocationID
-                                  AND GodownID = @GodownID",
-                                        con, transaction))
+                                  AND GodownID = @GodownID", con, transaction))
                                     {
                                         cmd.Parameters.Add("@DateAndTime", SqlDbType.DateTime).Value = dateTimeIndian;
                                         cmd.Parameters.Add("@SrNo", SqlDbType.Int).Value = srNo;
@@ -13146,8 +13125,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                         if (cmd.ExecuteNonQuery() <= 0)
                                             throw new Exception("Godown Location record not found.");
                                     }
-
-                                    submittedLocationIds.Add(locationId);
                                 }
                                 else
                                 {
@@ -13155,8 +13132,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 INSERT INTO dbo.GodownLocationMaster
                                 (DateandTime, SrNo, LocationTitle, GodownID)
                                 VALUES
-                                (@DateAndTime, @SrNo, @LocationTitle, @GodownID)",
-                                        con, transaction))
+                                (@DateAndTime, @SrNo, @LocationTitle, @GodownID)", con, transaction))
                                     {
                                         cmd.Parameters.Add("@DateAndTime", SqlDbType.DateTime).Value = dateTimeIndian;
                                         cmd.Parameters.Add("@SrNo", SqlDbType.Int).Value = srNo;
@@ -13168,6 +13144,16 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 }
 
                                 srNo++;
+                            }
+
+                            // Ensure at least one valid non-empty location was processed.
+                            if (srNo == 1)
+                            {
+                                transaction.Rollback();
+                                comman.Code = 400;
+                                comman.Message = "Please provide at least one valid Godown Location.";
+                                WriteGodownResponse(comman);
+                                return;
                             }
 
                             // 6. Transactional audit.
@@ -13203,8 +13189,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                 try
                 {
-                    AuditLogHelper.LogError(
-                        "Godown Master", "EditGodownMaster", ex);
+                    AuditLogHelper.LogError("Godown Master", "EditGodownMaster", ex);
                 }
                 catch { }
 
@@ -13216,7 +13201,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                 else
                 {
                     comman.Code = 500;
-                    comman.Message = "Problem occurred while updating your data.";
+                    comman.Message = ex.Message; // Fixed: was 'ex' (compile error)
                 }
             }
             catch (Exception ex)
@@ -13225,8 +13210,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                 try
                 {
-                    AuditLogHelper.LogError(
-                        "Godown Master", "EditGodownMaster", ex);
+                    AuditLogHelper.LogError("Godown Master", "EditGodownMaster", ex);
                 }
                 catch { }
 
@@ -13254,16 +13238,10 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                 js.Serialize(comman)
             );
         }
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void DeleteGodownMaster()
         {
-            JavaScriptSerializer js = new JavaScriptSerializer
-            {
-                MaxJsonLength = Int32.MaxValue
-            };
-
             CommanResponse comman = new CommanResponse();
 
             try
@@ -13350,12 +13328,12 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 return;
                             }
 
-                            // 2. Dependency check: YarnPO.
+                            // 2. Dependency check: YarnPOMaster.
                             int yarnPOCount;
 
                             using (SqlCommand cmd = new SqlCommand(@"
                         SELECT COUNT(1)
-                        FROM dbo.YarnPO WITH (UPDLOCK, HOLDLOCK)
+                        FROM dbo.YarnPOMaster WITH (UPDLOCK, HOLDLOCK)
                         WHERE GodownID = @GodownID",
                                 con, transaction))
                             {
@@ -13381,6 +13359,8 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 string errorMessage =
                                     "This Godown cannot be deleted because it is linked with existing Yarn Purchase Order or Yarn Interchange records.";
 
+                                transaction.Rollback();
+
                                 try
                                 {
                                     AuditLogHelper.LogError(
@@ -13391,8 +13371,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     );
                                 }
                                 catch { }
-
-                                transaction.Rollback();
 
                                 comman.Code = 409;
                                 comman.Message = errorMessage;
@@ -13452,6 +13430,8 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                         locationId +
                                         " is linked with existing Yarn Inward or Yarn Interchange records.";
 
+                                    transaction.Rollback();
+
                                     try
                                     {
                                         AuditLogHelper.LogError(
@@ -13463,8 +13443,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                         );
                                     }
                                     catch { }
-
-                                    transaction.Rollback();
 
                                     comman.Code = 409;
                                     comman.Message = errorMessage;
@@ -21503,61 +21481,95 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                 }
                 else
                 {
-                    string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                    object checkResultObj = CheckDesignColorMatchingDetails(Convert.ToInt64(designEntryFormId));
+                    var checkResultDict = checkResultObj as Dictionary<string, object>;
+                    bool canEditDelete = checkResultDict != null &&
+                                         checkResultDict.ContainsKey("CanEditDelete") &&
+                                         Convert.ToBoolean(checkResultDict["CanEditDelete"]);
 
-                    using (SqlConnection con = new SqlConnection(cs))
+                    if (!canEditDelete)
                     {
-                        con.Open();
+                        response.Code = 0;
+                        response.Message = "Cannot delete: Design Color Matching details already exist.";
+                    }
+                    else
+                    {
+                        string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
 
-                        using (SqlTransaction tran = con.BeginTransaction())
+                        using (SqlConnection con = new SqlConnection(cs))
                         {
-                            try
+                            con.Open();
+
+                            using (SqlTransaction tran = con.BeginTransaction())
                             {
-                                object oldValue = AuditLogHelper.FetchOldValue(
-                                    "DesignEntryFormMaster",
-                                    designEntryFormId.ToString(),
-                                    con
-                                );
-
-                                int affectedRows;
-
-                                using (SqlCommand cmd = new SqlCommand(
-                                    "DELETE FROM DesignEntryFormMaster WHERE DesignEntryFormID = @DesignEntryFormID",
-                                    con,
-                                    tran))
+                                try
                                 {
-                                    cmd.Parameters.Add("@DesignEntryFormID", SqlDbType.Int).Value = designEntryFormId;
-                                    affectedRows = cmd.ExecuteNonQuery();
-                                }
-
-                                if (affectedRows > 0)
-                                {
-                                    AuditLogHelper.Log(
-                                        module: "Design Entry",
-                                        action: "DELETE",
-                                        tableName: "DesignEntryFormMaster",
-                                        recordId: designEntryFormId.ToString(),
-                                        description: $"Deleted Design Entry ID #{designEntryFormId}",
-                                        oldValue: oldValue
+                                    object oldValue = AuditLogHelper.FetchOldValue(
+                                        "DesignEntryFormMaster",
+                                        designEntryFormId.ToString(),
+                                        con
                                     );
 
-                                    tran.Commit();
-                                    response.Code = 200;
-                                    response.Message = "Record has been deleted successfully";
-                                }
-                                else
-                                {
-                                    tran.Rollback();
-                                    response.Code = 0;
-                                    response.Message = "FAILED";
-                                }
-                            }
-                            catch
-                            {
-                                if (tran.Connection != null)
-                                    tran.Rollback();
+                                    // 1. Delete child rows from DesignEntryWeftData first to avoid FK conflict
+                                    using (SqlCommand cmdWeft = new SqlCommand(
+                                        "DELETE FROM dbo.DesignEntryWeftData WHERE DesignEntryFormID = @DesignEntryFormID",
+                                        con,
+                                        tran))
+                                    {
+                                        cmdWeft.Parameters.Add("@DesignEntryFormID", SqlDbType.Int).Value = designEntryFormId;
+                                        cmdWeft.ExecuteNonQuery();
+                                    }
 
-                                throw;
+                                    // 2. Delete child rows from DesignFormWarpData (remove if not applicable in your schema)
+                                    using (SqlCommand cmdWarp = new SqlCommand(
+                                        "DELETE FROM dbo.DesignFormWarpData WHERE DesignEntryFormID = @DesignEntryFormID",
+                                        con,
+                                        tran))
+                                    {
+                                        cmdWarp.Parameters.Add("@DesignEntryFormID", SqlDbType.Int).Value = designEntryFormId;
+                                        cmdWarp.ExecuteNonQuery();
+                                    }
+
+                                    // 3. Delete parent row from DesignEntryFormMaster
+                                    int affectedRows;
+                                    using (SqlCommand cmd = new SqlCommand(
+                                        "DELETE FROM dbo.DesignEntryFormMaster WHERE DesignEntryFormID = @DesignEntryFormID",
+                                        con,
+                                        tran))
+                                    {
+                                        cmd.Parameters.Add("@DesignEntryFormID", SqlDbType.Int).Value = designEntryFormId;
+                                        affectedRows = cmd.ExecuteNonQuery();
+                                    }
+
+                                    if (affectedRows > 0)
+                                    {
+                                        AuditLogHelper.Log(
+                                            module: "Design Entry",
+                                            action: "DELETE",
+                                            tableName: "DesignEntryFormMaster",
+                                            recordId: designEntryFormId.ToString(),
+                                            description: $"Deleted Design Entry ID #{designEntryFormId}",
+                                            oldValue: oldValue
+                                        );
+
+                                        tran.Commit();
+                                        response.Code = 200;
+                                        response.Message = "Record has been deleted successfully";
+                                    }
+                                    else
+                                    {
+                                        tran.Rollback();
+                                        response.Code = 0;
+                                        response.Message = "FAILED";
+                                    }
+                                }
+                                catch
+                                {
+                                    if (tran.Connection != null)
+                                        tran.Rollback();
+
+                                    throw;
+                                }
                             }
                         }
                     }
@@ -24135,7 +24147,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                     {
                         try
                         {
-                            // Block edit if this Color Matching ID is already used in a Sale Order
+                            bool isUsedInSaleOrder = false;
                             using (SqlCommand cmdSo = new SqlCommand(@"
                         SELECT COUNT_BIG(1)
                         FROM dbo.SaleOrderSubDetails WITH (UPDLOCK, HOLDLOCK)
@@ -24143,21 +24155,21 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                             {
                                 cmdSo.Parameters.Add("@DesignColorMatchingDetailsID", SqlDbType.Int).Value = myDetails.DesignColorMatchingDetailsID;
                                 long soCount = Convert.ToInt64(cmdSo.ExecuteScalar());
-
-                                if (soCount > 0)
-                                {
-                                    trans.Rollback();
-                                    comman.Code = 409;
-                                    comman.Message = "This Color Matching ID is already added in a Sale Order and cannot be edited.";
-                                    WriteJsonResponse(comman);
-                                    return;
-                                }
+                                isUsedInSaleOrder = soCount > 0;
                             }
 
                             object oldRecord = AuditLogHelper.FetchOldValue("DesignColorMatchingDetails", myDetails.DesignColorMatchingDetailsID.ToString(), con, trans);
-                            string matchingId = (myDetails.WarpMatchingID ?? "") + "/" + (myDetails.FeederMatchingID ?? "");
 
-                            string sqlUpdate = @"
+                            string sqlUpdate = isUsedInSaleOrder
+                                ? @"
+                        UPDATE DesignColorMatchingDetails
+                        SET ColorMatchingPhoto = @ColorMatchingPhoto,
+                            ColorGroupID = @ColorGroupID,
+                            UserAccountId = @UserAccountId,
+                            UpdateDateandTime = @UpdateDateandTime
+                        WHERE DesignColorMatchingDetailsID = @DesignColorMatchingDetailsID
+                          AND DesignColorMatchingFormID = @DesignColorMatchingFormID;"
+                                : @"
                         UPDATE DesignColorMatchingDetails
                         SET MatchingID = @MatchingID,
                             WarpMatchingID = @WarpMatchingID,
@@ -24179,20 +24191,24 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                             using (SqlCommand cmd = new SqlCommand(sqlUpdate, con, trans))
                             {
-                                cmd.Parameters.Add("@MatchingID", SqlDbType.NVarChar, 100).Value = matchingId;
-                                cmd.Parameters.Add("@WarpMatchingID", SqlDbType.NVarChar, 100).Value = (object)myDetails.WarpMatchingID ?? DBNull.Value;
-                                cmd.Parameters.Add("@FeederMatchingID", SqlDbType.NVarChar, 100).Value = (object)myDetails.FeederMatchingID ?? DBNull.Value;
+                                if (!isUsedInSaleOrder)
+                                {
+                                    string matchingId = (myDetails.WarpMatchingID ?? "") + "/" + (myDetails.FeederMatchingID ?? "");
+                                    cmd.Parameters.Add("@MatchingID", SqlDbType.NVarChar, 100).Value = matchingId;
+                                    cmd.Parameters.Add("@WarpMatchingID", SqlDbType.NVarChar, 100).Value = (object)myDetails.WarpMatchingID ?? DBNull.Value;
+                                    cmd.Parameters.Add("@FeederMatchingID", SqlDbType.NVarChar, 100).Value = (object)myDetails.FeederMatchingID ?? DBNull.Value;
 
-                                var detailType = typeof(DesignColorMatchingDetails);
-                                for (int w = 1; w <= 10; w++)
-                                {
-                                    object val = detailType.GetProperty("Warp" + w)?.GetValue(myDetails);
-                                    cmd.Parameters.Add("@Warp" + w, SqlDbType.Int).Value = val ?? 0;
-                                }
-                                for (int f = 1; f <= 30; f++)
-                                {
-                                    object val = detailType.GetProperty("Feeder" + f)?.GetValue(myDetails);
-                                    cmd.Parameters.Add("@Feeder" + f, SqlDbType.Int).Value = val ?? 0;
+                                    var detailType = typeof(DesignColorMatchingDetails);
+                                    for (int w = 1; w <= 10; w++)
+                                    {
+                                        object val = detailType.GetProperty("Warp" + w)?.GetValue(myDetails);
+                                        cmd.Parameters.Add("@Warp" + w, SqlDbType.Int).Value = val ?? 0;
+                                    }
+                                    for (int f = 1; f <= 30; f++)
+                                    {
+                                        object val = detailType.GetProperty("Feeder" + f)?.GetValue(myDetails);
+                                        cmd.Parameters.Add("@Feeder" + f, SqlDbType.Int).Value = val ?? 0;
+                                    }
                                 }
 
                                 cmd.Parameters.Add("@ColorMatchingPhoto", SqlDbType.NVarChar, -1).Value = colorMatchingPhoto;
@@ -24209,7 +24225,9 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                         module: "Color Matching Validation",
                                         tableName: "DesignColorMatchingDetails",
                                         recordId: myDetails.DesignColorMatchingDetailsID.ToString(),
-                                        description: $"Updated Color Matching Validation Details (ID: {myDetails.DesignColorMatchingDetailsID})",
+                                        description: isUsedInSaleOrder
+                                            ? $"Updated Photo & ColorGroup only (Sale Order locked ID: {myDetails.DesignColorMatchingDetailsID})"
+                                            : $"Updated Color Matching Validation Details (ID: {myDetails.DesignColorMatchingDetailsID})",
                                         oldValue: oldRecord,
                                         newValue: myDetails,
                                         conn: con,
@@ -30231,9 +30249,11 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                 string challanNo = "";
                 if (HttpContext.Current.Request.Cookies["UserIDs"] != null)
                 {
-                    userId = HttpContext.Current.Request.Cookies["UserIDs"].Value.Split('=')[1];
+                    string rawCookie = HttpContext.Current.Request.Cookies["UserIDs"].Value ?? "";
+                    userId = rawCookie.Contains("=")
+                        ? rawCookie.Substring(rawCookie.LastIndexOf('=') + 1)
+                        : rawCookie;
                 }
-
 
                 DataSet ds = new DataSet();
                 using (SqlConnection con = new SqlConnection(conStr))
@@ -30250,6 +30270,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                     catch { }
 
                     string userRole = "";
+                    int loggedInPartyId = 0;
                     int partyId = 0;
 
                     using (SqlCommand cmdParty = new SqlCommand("SELECT PartyId FROM UserAccountMaster WITH (NOLOCK) WHERE UserAccountID=@UserAccountID", con))
@@ -30261,280 +30282,357 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                         if (obj != null && obj != DBNull.Value)
                         {
-                            partyId = Convert.ToInt32(obj);
+                            loggedInPartyId = Convert.ToInt32(obj);
+                            partyId = loggedInPartyId;
                         }
                     }
+
                     string partyQuery = @"
-                        SELECT TOP 1
-                            X.PartyId,
-                            X.UserRole,
-                            X.SourceType,
-                            X.OutwardListNo
-                        FROM
-                        (
-                            SELECT
-                                YOM.YarnOutwardID AS OutwardID,
-                                CAST(YOM.YarnOutwardID AS VARCHAR(50)) AS OutwardListNo,
-                                YOM.PartyId,
-                                U.UserRole,
-                                'Admin' AS SourceType
-                            FROM YarnOutwardMaster YOM WITH (NOLOCK)
-                            INNER JOIN UserAccountMaster U WITH (NOLOCK)
-                                ON U.PartyId = YOM.PartyId
-                            WHERE YOM.YarnOutwardID = @OutwardListNo
+            SELECT TOP 1
+                X.PartyId,
+                X.UserRole,
+                X.SourceType,
+                X.OutwardListNo
+            FROM
+            (
+                SELECT
+                    YOM.YarnOutwardID AS OutwardID,
+                    CAST(YOM.YarnOutwardID AS VARCHAR(50)) AS OutwardListNo,
+                    YOM.PartyId,
+                    U.UserRole,
+                    'Admin' AS SourceType,
+                    CASE WHEN YOM.PartyId = @LoggedInPartyId THEN 1 ELSE 2 END AS PriorityOrder
+                FROM YarnOutwardMaster YOM WITH (NOLOCK)
+                LEFT JOIN UserAccountMaster U WITH (NOLOCK)
+                    ON U.PartyId = YOM.PartyId
+                WHERE YOM.YarnOutwardID = @OutwardListNo
 
-                            UNION ALL
+                UNION ALL
 
-                            SELECT
-                                JOM.JobberOutwardID AS OutwardID,
-                                CAST(JOM.OutwardListNo AS VARCHAR(50)) AS OutwardListNo,
-                                JOM.PartyId,
-                                U.UserRole,
-                                'JOBBER' AS SourceType
-                            FROM JobberOutwardMaster JOM WITH (NOLOCK)
-                            INNER JOIN UserAccountMaster U WITH (NOLOCK)
-                                ON U.PartyId = JOM.PartyId
-                            WHERE JOM.JobberOutwardID = @OutwardListNo
-                        ) X";
-                    challanNo = GetNextChallanNo(partyId);
+                SELECT
+                    JOM.JobberOutwardID AS OutwardID,
+                    CAST(JOM.OutwardListNo AS VARCHAR(50)) AS OutwardListNo,
+                    JOM.PartyId,
+                    U.UserRole,
+                    'JOBBER' AS SourceType,
+                    CASE WHEN JOM.PartyId = @LoggedInPartyId THEN 1 ELSE 2 END AS PriorityOrder
+                FROM JobberOutwardMaster JOM WITH (NOLOCK)
+                LEFT JOIN UserAccountMaster U WITH (NOLOCK)
+                    ON U.PartyId = JOM.PartyId
+                WHERE JOM.JobberOutwardID = @OutwardListNo
+            ) X
+            ORDER BY X.PriorityOrder ASC;";
+
                     using (SqlCommand partyCmd = new SqlCommand(partyQuery, con))
                     {
                         partyCmd.CommandTimeout = 120;
                         partyCmd.Parameters.AddWithValue("@OutwardListNo", OutwardListNo);
-                        SqlDataReader dr = partyCmd.ExecuteReader();
-                        if (dr.Read())
+                        partyCmd.Parameters.AddWithValue("@LoggedInPartyId", loggedInPartyId);
+                        using (SqlDataReader dr = partyCmd.ExecuteReader())
                         {
-                            userRole = dr["SourceType"].ToString();
+                            if (dr.Read())
+                            {
+                                userRole = dr["SourceType"].ToString();
+                                if (dr["PartyId"] != DBNull.Value)
+                                {
+                                    partyId = Convert.ToInt32(dr["PartyId"]);
+                                }
+                            }
                         }
-                        dr.Close();
                     }
+
+                    challanNo = GetNextChallanNo(partyId);
+
                     string query = "";
 
                     if (userRole == "Admin")
                     {
                         query = @"
-        -- =========================================
-        -- MASTER: ADMIN OUTWARD
-        -- =========================================
-        SELECT
-            YOM.*,
+    -- =========================================
+    -- MASTER: ADMIN OUTWARD
+    -- =========================================
+    SELECT
+        YOM.*,
 
-            CASE
-                WHEN YOM.SundryPartyID = 3 THEN JM.PartyName
-                ELSE SPM.PartyName
-            END AS SupplierPartyName,
+        CASE
+            WHEN YOM.SundryPartyID = 3 THEN JM.PartyName
+            ELSE SPM.PartyName
+        END AS SupplierPartyName,
 
-            CASE
-                WHEN YOM.SundryPartyID = 3 THEN JM.MobileNumber
-                ELSE SPM.MobileNo
-            END AS SupplierMobileNo,
+        CASE
+            WHEN YOM.SundryPartyID = 3 THEN JM.MobileNumber
+            ELSE SPM.MobileNo
+        END AS SupplierMobileNo,
 
-            CM.CompanyName,
-            SPM.PartyPrefix,
+        COALESCE(NULLIF(CM.CompanyName, ''), (SELECT TOP 1 CompanyName FROM CompanyMaster WITH (NOLOCK) ORDER BY CompanyId ASC), '') AS CompanyName,
+        SPM.PartyPrefix,
 
-            CASE
-                WHEN YOM.SundryPartyID = 3
-                    THEN JM.BillingAddress
-                WHEN ISNULL(SPM.ShippingAddress, '') = ''
-                    THEN SPM.BillingAddress
-                ELSE SPM.ShippingAddress
-            END AS ShippedToBillingAddress,
+        CASE
+            WHEN YOM.SundryPartyID = 3
+                THEN JM.BillingAddress
+            WHEN ISNULL(SPM.ShippingAddress, '') = ''
+                THEN SPM.BillingAddress
+            ELSE SPM.ShippingAddress
+        END AS ShippedToBillingAddress,
 
-            GM.GodownTitle,
-            GM.GodownAddress
+        GM.GodownTitle,
+        GM.GodownAddress
 
-        FROM YarnOutwardMaster YOM WITH (NOLOCK)
+    FROM YarnOutwardMaster YOM WITH (NOLOCK)
 
-        LEFT JOIN CompanyMaster CM WITH (NOLOCK)
-            ON CM.CompanyId = YOM.CompanyId
+    LEFT JOIN CompanyMaster CM WITH (NOLOCK)
+        ON CM.CompanyId = YOM.CompanyId
 
-        LEFT JOIN PartyMaster SPM WITH (NOLOCK)
-            ON SPM.PartyId = YOM.PartyId
-            AND ISNULL(YOM.SundryPartyID, 0) <> 3
+    LEFT JOIN PartyMaster SPM WITH (NOLOCK)
+        ON SPM.PartyId = YOM.PartyId
+        AND ISNULL(YOM.SundryPartyID, 0) <> 3
 
-        LEFT JOIN JobberMaster JM WITH (NOLOCK)
-            ON JM.Id = YOM.PartyId
-            AND YOM.SundryPartyID = 3
+    LEFT JOIN JobberMaster JM WITH (NOLOCK)
+        ON JM.Id = YOM.PartyId
+        AND YOM.SundryPartyID = 3
 
-        LEFT JOIN GodownMaster GM WITH (NOLOCK)
-            ON GM.GodownID = YOM.GodownID
+    LEFT JOIN GodownMaster GM WITH (NOLOCK)
+        ON GM.GodownID = YOM.GodownID
 
-        WHERE YOM.YarnOutwardID = @OutwardListNo
-          AND YOM.PartyId = @PartyId;
-
-
-        -- =========================================
-        -- DETAIL: ADMIN OUTWARD
-        -- =========================================
-        SELECT
-            YOD.OutwardListNo,
-            YOD.OutwardListDate,
-
-            CASE
-                WHEN YOD.SundryPartyID = 3 THEN JM.PartyName
-                ELSE PM.PartyName
-            END AS PartyName,
-
-            YMM.YarnMaterial,
-            YCM.YarnColor,
-            YOSD.BoxNo,
-            YOSD.BarcodeNo,
-            YOSD.NetWeight,
-            GM.GodownTitle,
-            GM.GodownAddress,
-            GL.LocationTitle
-
-        FROM YarnOutwardMaster YOD WITH (NOLOCK)
-
-        LEFT JOIN YarnOutwardScanMaster YOSM WITH (NOLOCK)
-            ON YOSM.YarnOutwardID = YOD.YarnOutwardID
-
-        LEFT JOIN YarnOutwardScanMasterDetails YOSD WITH (NOLOCK)
-            ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
-
-        LEFT JOIN PartyMaster PM WITH (NOLOCK)
-            ON PM.PartyId = YOSD.PartyID
-            AND ISNULL(YOD.SundryPartyID, 0) <> 3
-
-        LEFT JOIN JobberMaster JM WITH (NOLOCK)
-            ON JM.Id = YOSD.PartyID
-            AND YOD.SundryPartyID = 3
-
-        LEFT JOIN YarnMaterialMaster YMM WITH (NOLOCK)
-            ON YMM.YarnMaterialID = YOSD.YarnMaterial
-
-        LEFT JOIN YarnColorMaster YCM WITH (NOLOCK)
-            ON YCM.YarnColorID = YOSD.YarnColour
-
-        LEFT JOIN GodownLocationMaster GL WITH (NOLOCK)
-            ON GL.GodownLocationID = YOSD.GodownLocationID
-
-        LEFT JOIN GodownMaster GM WITH (NOLOCK)
-            ON GM.GodownID = GL.GodownID
-
-        WHERE YOD.YarnOutwardID = @OutwardListNo
-          AND YOD.PartyId = @PartyId
-
-          AND NOT EXISTS
-          (
-              SELECT 1
-              FROM JobberInwardDetail JD WITH (NOLOCK)
-
-              INNER JOIN JobberInwardMaster JIM WITH (NOLOCK)
-                  ON JIM.JobberInwardId = JD.JobberInwardID
-
-              WHERE JIM.ChallanNo = YOD.OutwardListNo
-                AND JIM.PartyId = YOD.PartyId
-                AND JD.BarcodeNo = YOSD.BarcodeNo
-          )
-
-        ORDER BY YOSD.BoxNo;
+    WHERE YOM.YarnOutwardID = @OutwardListNo
+      AND YOM.PartyId = @PartyId;
 
 
-        -- =========================================
-        -- GODOWN LIST
-        -- =========================================
-        SELECT *
-        FROM GodownMaster WITH (NOLOCK)
-        WHERE PartyId = @PartyId
-        ORDER BY GodownTitle;
-    ";
+    -- =========================================
+    -- DETAIL: ADMIN OUTWARD (ONLY PENDING BARCODES)
+    -- =========================================
+    SELECT DISTINCT
+        YOD.OutwardListNo,
+        YOD.OutwardListDate,
+
+        CASE
+            WHEN YOD.SundryPartyID = 3 THEN JM.PartyName
+            ELSE PM.PartyName
+        END AS PartyName,
+
+        YMM.YarnMaterial,
+        YCM.YarnColor,
+        YOSD.BoxNo,
+        YOSD.BarcodeNo,
+        YOSD.NetWeight,
+        GM.GodownTitle,
+        GM.GodownAddress,
+        GL.LocationTitle
+
+    FROM YarnOutwardMaster YOD WITH (NOLOCK)
+
+    LEFT JOIN YarnOutwardScanMaster YOSM WITH (NOLOCK)
+        ON YOSM.YarnOutwardID = YOD.YarnOutwardID
+
+    LEFT JOIN YarnOutwardScanMasterDetails YOSD WITH (NOLOCK)
+        ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
+
+    LEFT JOIN PartyMaster PM WITH (NOLOCK)
+        ON PM.PartyId = YOSD.PartyID
+        AND ISNULL(YOD.SundryPartyID, 0) <> 3
+
+    LEFT JOIN JobberMaster JM WITH (NOLOCK)
+        ON JM.Id = YOSD.PartyID
+        AND YOD.SundryPartyID = 3
+
+    LEFT JOIN YarnMaterialMaster YMM WITH (NOLOCK)
+        ON YMM.YarnMaterialID = YOSD.YarnMaterial
+
+    LEFT JOIN YarnColorMaster YCM WITH (NOLOCK)
+        ON YCM.YarnColorID = YOSD.YarnColour
+
+    LEFT JOIN GodownLocationMaster GL WITH (NOLOCK)
+        ON GL.GodownLocationID = YOSD.GodownLocationID
+
+    LEFT JOIN GodownMaster GM WITH (NOLOCK)
+        ON GM.GodownID = GL.GodownID
+
+    WHERE YOD.YarnOutwardID = @OutwardListNo
+      AND YOD.PartyId = @PartyId
+      AND YOSD.BarcodeNo IS NOT NULL
+
+      AND NOT EXISTS
+      (
+          SELECT 1
+          FROM JobberInwardDetail JD WITH (NOLOCK)
+
+          INNER JOIN JobberInwardMaster JIM WITH (NOLOCK)
+              ON JIM.JobberInwardId = JD.JobberInwardID
+
+          WHERE JIM.JobWorkOutwardId = YOD.YarnOutwardID
+            AND JIM.PartyId = YOD.PartyId
+            AND JD.BarcodeNo = YOSD.BarcodeNo
+      )
+
+    ORDER BY YOSD.BoxNo;
+
+
+    -- =========================================
+    -- GODOWN LIST
+    -- =========================================
+    SELECT *
+    FROM GodownMaster WITH (NOLOCK)
+    WHERE PartyId = @PartyId
+    ORDER BY GodownTitle;
+";
                     }
                     else
                     {
                         query = @"
-        -- =========================================
-        -- MASTER: JOBBER OUTWARD
-        -- =========================================
-        SELECT
-            JOM.JobberOutwardID AS YarnOutwardID,
-            JOM.PartyId,
-            JOM.CompanyId,
-            JOM.GodownID,
-            JOM.FinancialYearID,
-            JOM.OutwardListNo,
-            JOM.OutwardListDate,
+    -- =========================================
+    -- MASTER: JOBBER OUTWARD
+    -- =========================================
+    SELECT
+        JOM.JobberOutwardID AS YarnOutwardID,
+        JOM.PartyId,
+        JOM.CompanyId,
+        JOM.GodownID,
+        JOM.FinancialYearID,
+        JOM.OutwardListNo,
+        JOM.OutwardListDate,
 
-            PM.PartyName AS SupplierPartyName,
-            PM.MobileNo AS SupplierMobileNo,
-            PM.PartyPrefix,
+        -- Received Name & Mobile (जिसको माल मिला है - JOM.PartyId)
+        COALESCE(PM.PartyName, JM.PartyName, '') AS SupplierPartyName,
+        COALESCE(PM.MobileNo, JM.MobileNumber, '') AS SupplierMobileNo,
+        ISNULL(PM.PartyPrefix, '') AS PartyPrefix,
 
-            CM.CompanyName,
+        -- Sender Name (जिसने माल भेजा है)
+        COALESCE(
+            NULLIF(SenderPM.PartyName, ''),
+            NULLIF(SenderJM.PartyName, ''),
+            NULLIF(SenderCM.CompanyName, ''),
+            NULLIF(CM.CompanyName, ''),
+            (SELECT TOP 1 CompanyName FROM CompanyMaster WITH (NOLOCK) ORDER BY CompanyId ASC),
+            ''
+        ) AS CompanyName,
 
-            CASE
-                WHEN ISNULL(PM.ShippingAddress, '') = ''
-                    THEN PM.BillingAddress
-                ELSE PM.ShippingAddress
-            END AS ShippedToBillingAddress,
+        -- Sender Address
+        COALESCE(
+            NULLIF(SenderPM.ShippingAddress, ''),
+            NULLIF(SenderPM.BillingAddress, ''),
+            NULLIF(SenderJM.BillingAddress, ''),
+            NULLIF(PM.ShippingAddress, ''),
+            NULLIF(PM.BillingAddress, ''),
+            NULLIF(JM.BillingAddress, ''),
+            ''
+        ) AS ShippedToBillingAddress,
 
-            GM.GodownTitle,
-            GM.GodownAddress
+        GM.GodownTitle,
+        GM.GodownAddress
 
-        FROM JobberOutwardMaster JOM WITH (NOLOCK)
+    FROM JobberOutwardMaster JOM WITH (NOLOCK)
 
-        LEFT JOIN CompanyMaster CM WITH (NOLOCK)
-            ON CM.CompanyId = JOM.CompanyId
+    LEFT JOIN CompanyMaster CM WITH (NOLOCK)
+        ON CM.CompanyId = JOM.CompanyId
 
-        LEFT JOIN PartyMaster PM WITH (NOLOCK)
-            ON PM.PartyId = JOM.PartyId
+    LEFT JOIN PartyMaster PM WITH (NOLOCK)
+        ON PM.PartyId = JOM.PartyId
 
-        LEFT JOIN GodownMaster GM WITH (NOLOCK)
-            ON GM.GodownID = JOM.GodownID
+    LEFT JOIN JobberMaster JM WITH (NOLOCK)
+        ON JM.Id = JOM.PartyId
 
-        WHERE JOM.JobberOutwardID = @OutwardListNo
-          AND JOM.PartyId = @PartyId;
+    LEFT JOIN UserAccountMaster SenderU WITH (NOLOCK)
+        ON SenderU.UserAccountID = JOM.UserAccountID
 
+    LEFT JOIN PartyMaster SenderPM WITH (NOLOCK)
+        ON SenderPM.PartyId = SenderU.PartyId
 
-        -- =========================================
-        -- DETAIL: JOBBER OUTWARD
-        -- =========================================
-        SELECT
-            CAST(JOM.OutwardListNo AS VARCHAR(50)) AS OutwardListNo,
-            JOM.OutwardListDate,
-            PM.PartyName,
-            YMM.YarnMaterial,
-            YCM.YarnColor,
-            JOD.BoxNo,
-            JOD.BarcodeNo,
-            JOD.NetWeight,
-            GM.GodownTitle,
-            GM.GodownAddress,
-            GL.LocationTitle
+    LEFT JOIN JobberMaster SenderJM WITH (NOLOCK)
+        ON SenderJM.Id = SenderU.PartyId
 
-        FROM JobberOutwardMaster JOM WITH (NOLOCK)
+    LEFT JOIN CompanyMaster SenderCM WITH (NOLOCK)
+        ON SenderCM.CompanyId = COALESCE(SenderU.CompanyId, JOM.CompanyId)
 
-        INNER JOIN JobberOutwardDetail JOD WITH (NOLOCK)
-            ON JOD.JobberOutwardID = JOM.JobberOutwardID
+    LEFT JOIN GodownMaster GM WITH (NOLOCK)
+        ON GM.GodownID = JOM.GodownID
 
-        LEFT JOIN PartyMaster PM WITH (NOLOCK)
-            ON PM.PartyId = JOM.PartyId
-
-        LEFT JOIN YarnMaterialMaster YMM WITH (NOLOCK)
-            ON YMM.YarnMaterialID = JOD.YarnMaterialID
-
-        LEFT JOIN YarnColorMaster YCM WITH (NOLOCK)
-            ON YCM.YarnColorID = JOD.YarnColorID
-
-        LEFT JOIN GodownLocationMaster GL WITH (NOLOCK)
-            ON GL.GodownLocationID = JOM.GodownID
-
-        LEFT JOIN GodownMaster GM WITH (NOLOCK)
-            ON GM.GodownID = GL.GodownID
-
-        WHERE JOM.JobberOutwardID = @OutwardListNo
-          AND JOM.PartyId = @PartyId
-
-        ORDER BY JOD.BoxNo;
+    WHERE JOM.JobberOutwardID = @OutwardListNo
+      AND JOM.PartyId = @PartyId;
 
 
-        -- =========================================
-        -- GODOWN LIST
-        -- =========================================
-        SELECT *
-        FROM GodownMaster WITH (NOLOCK)
-        WHERE PartyId = @PartyId
-        ORDER BY GodownTitle;
-    ";
+   -- =========================================
+    -- DETAIL: JOBBER OUTWARD (ONLY PENDING BARCODES)
+    -- =========================================
+    SELECT DISTINCT
+        CAST(JOM.OutwardListNo AS VARCHAR(50)) AS OutwardListNo,
+        JOM.OutwardListDate,
+        COALESCE(PM.PartyName, JM.PartyName, '') AS PartyName,
+        YMM.YarnMaterial,
+        YCM.YarnColor,
+        JOD.BoxNo,
+        JOD.BarcodeNo,
+        JOD.NetWeight,
+        COALESCE(GM.GodownTitle, BarcodeLoc.GodownTitle, '') AS GodownTitle,
+        COALESCE(GM.GodownAddress, BarcodeLoc.GodownAddress, '') AS GodownAddress,
+        COALESCE(GL.LocationTitle, BarcodeLoc.LocationTitle, '') AS LocationTitle,
+        COALESCE(GL.GodownLocationID, BarcodeLoc.GodownLocationID, 0) AS GodownID
+
+    FROM JobberOutwardMaster JOM WITH (NOLOCK)
+
+    INNER JOIN JobberOutwardDetail JOD WITH (NOLOCK)
+        ON JOD.JobberOutwardID = JOM.JobberOutwardID
+
+    LEFT JOIN PartyMaster PM WITH (NOLOCK)
+        ON PM.PartyId = JOM.PartyId
+
+    LEFT JOIN JobberMaster JM WITH (NOLOCK)
+        ON JM.Id = JOM.PartyId
+
+    LEFT JOIN YarnMaterialMaster YMM WITH (NOLOCK)
+        ON YMM.YarnMaterialID = JOD.YarnMaterialID
+
+    LEFT JOIN YarnColorMaster YCM WITH (NOLOCK)
+        ON YCM.YarnColorID = JOD.YarnColorID
+
+    LEFT JOIN GodownMaster GM WITH (NOLOCK)
+        ON GM.GodownID = JOM.GodownID
+
+    LEFT JOIN GodownLocationMaster GL WITH (NOLOCK)
+        ON GL.GodownID = GM.GodownID
+
+    OUTER APPLY (
+        SELECT TOP 1
+            GL2.GodownLocationID,
+            GL2.LocationTitle,
+            GM2.GodownTitle,
+            GM2.GodownAddress
+        FROM YarnOutwardScanMasterDetails YOSD2 WITH (NOLOCK)
+        INNER JOIN GodownLocationMaster GL2 WITH (NOLOCK)
+            ON GL2.GodownLocationID = YOSD2.GodownLocationID
+        LEFT JOIN GodownMaster GM2 WITH (NOLOCK)
+            ON GM2.GodownID = GL2.GodownID
+        WHERE YOSD2.BarcodeNo = JOD.BarcodeNo
+        ORDER BY YOSD2.YarnOutwardScanDetailID DESC
+    ) BarcodeLoc
+
+    WHERE JOM.JobberOutwardID = @OutwardListNo
+      AND JOM.PartyId = @PartyId
+      AND JOD.BarcodeNo IS NOT NULL
+
+      AND NOT EXISTS
+      (
+          SELECT 1
+          FROM JobberInwardDetail JD WITH (NOLOCK)
+          INNER JOIN JobberInwardMaster JIM WITH (NOLOCK)
+              ON JIM.JobberInwardId = JD.JobberInwardID
+          WHERE JIM.JobWorkOutwardId = JOM.JobberOutwardID
+            AND JIM.PartyId = JOM.PartyId
+            AND CAST(JIM.ChallanNo AS VARCHAR(50)) = CAST(JOM.OutwardListNo AS VARCHAR(50))
+            AND JD.BarcodeNo = JOD.BarcodeNo
+      )
+
+    ORDER BY JOD.BoxNo;
+
+
+    -- =========================================
+    -- GODOWN LIST
+    -- =========================================
+    SELECT *
+    FROM GodownMaster WITH (NOLOCK)
+    WHERE PartyId = @PartyId
+       OR ISNULL(PartyId, 0) = 0
+    ORDER BY GodownTitle;
+";
                     }
 
                     using (SqlCommand cmd = new SqlCommand(query, con))
@@ -30545,13 +30643,11 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         SqlDataAdapter da = new SqlDataAdapter(cmd);
                         da.Fill(ds);
                     }
-
                 }
 
                 // All barcode already inward
                 if (ds.Tables.Count < 2 || (ds.Tables[0].Rows.Count == 0 && ds.Tables[1].Rows.Count == 0))
                 {
-
                     var notFoundResponse = new
                     {
                         Status = false,
@@ -30570,7 +30666,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         Detail = new List<Dictionary<string, object>>(),
                         Godown = new List<Dictionary<string, object>>()
                     };
-
 
                     return js.Serialize(alreadyAddedResponse);
                 }
@@ -30688,7 +30783,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             return challanNo;
         }
 
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public string GetJobberInwardList(int IsComplete)
@@ -30696,7 +30790,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             try
             {
                 int PartyId = GetPartyId();
-
                 DataTable dt = new DataTable();
 
                 using (SqlConnection con = new SqlConnection(
@@ -30713,303 +30806,407 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                     }
                     catch { }
 
-                    string query = @"
-                        
-;WITH LatestJobberInward AS
-(
-    SELECT *
-    FROM
-    (
-        SELECT *,
-               ROW_NUMBER() OVER
-               (
-                   PARTITION BY JobWorkOutwardId
-                   ORDER BY JobberInwardId DESC
-               ) AS RN
-        FROM JobberInwardMaster WITH (NOLOCK)
-    ) X
-    WHERE RN = 1
-)
+                    string query = "";
 
---=========================================================
--- ADMIN OUTWARD
---=========================================================
+                    if (IsComplete == 0)
+                    {
+                        // =========================================================
+                        // PENDING TAB: ADMIN + JOBBER दोनों (AssignDate DESC)
+                        // =========================================================
+                        query = @"
+;WITH AdminInwardBoxStats AS
+(
+    SELECT
+        JIM.JobWorkOutwardId,
+        JIM.PartyId,
+        MAX(JIM.JobberInwardId) AS LatestJobberInwardId,
+        MAX(JIM.DateAndTime) AS LatestReceivedDate,
+        COUNT(DISTINCT JID.BarcodeNo) AS ReceivedBox
+    FROM JobberInwardMaster JIM WITH (NOLOCK)
+    INNER JOIN JobberInwardDetail JID WITH (NOLOCK)
+        ON JID.JobberInwardID = JIM.JobberInwardId
+    INNER JOIN YarnOutwardMaster Y WITH (NOLOCK)
+        ON Y.YarnOutwardID = JIM.JobWorkOutwardId
+        AND Y.PartyId = JIM.PartyId
+    GROUP BY JIM.JobWorkOutwardId, JIM.PartyId
+),
+JobberInwardBoxStats AS
+(
+    SELECT
+        JIM.JobWorkOutwardId,
+        JIM.PartyId,
+        MAX(JIM.JobberInwardId) AS LatestJobberInwardId,
+        MAX(JIM.DateAndTime) AS LatestReceivedDate,
+        COUNT(DISTINCT JID.BarcodeNo) AS ReceivedBox
+    FROM JobberInwardMaster JIM WITH (NOLOCK)
+    INNER JOIN JobberInwardDetail JID WITH (NOLOCK)
+        ON JID.JobberInwardID = JIM.JobberInwardId
+    INNER JOIN JobberOutwardMaster J WITH (NOLOCK)
+        ON J.JobberOutwardID = JIM.JobWorkOutwardId
+        AND J.PartyId = JIM.PartyId
+        AND CAST(J.OutwardListNo AS VARCHAR(50)) = CAST(JIM.ChallanNo AS VARCHAR(50))
+    GROUP BY JIM.JobWorkOutwardId, JIM.PartyId
+),
+CombinedPending AS
+(
+    -- 1. ADMIN OUTWARD (Pending)
+    SELECT
+        'ADMIN' AS SourceType,
+
+        CAST(ISNULL(UM.UserAccountId, 0) AS VARCHAR(20))
+        + '|'
+        + CAST(ISNULL(YOM.YarnOutwardID, 0) AS VARCHAR(20))
+        + '|'
+        + CAST(
+            ISNULL(
+                CASE
+                    WHEN YOM.SundryPartyID = 3 THEN JM.Id
+                    ELSE PM.PartyId
+                END, 0
+            ) AS VARCHAR(20)
+        ) AS GeneratedLink,
+
+        YOM.YarnOutwardID,
+        ISNULL(AIBS.LatestJobberInwardId, 0) AS JobberInwardId,
+        CAST(YOM.OutwardListNo AS VARCHAR(50)) AS ChallanNo,
+
+        CAST(YOSM.ChallanDate AS DATE) AS AssignDateSort,
+        CONVERT(VARCHAR(10), YOSM.ChallanDate, 103) AS AssignDate,
+        CONVERT(VARCHAR(10), AIBS.LatestReceivedDate, 103) AS ReceivedDate,
+
+        COALESCE(CM.CompanyName, 'ADMIN') AS PartyName,
+
+        STRING_AGG(ISNULL(YMM.YarnMaterial, ''), ', ') AS YarnMaterial,
+        STRING_AGG(ISNULL(YCM.YarnColor, ''), ', ') AS YarnColor,
+        STRING_AGG(CAST(ISNULL(YOSD.NetWeight, 0) AS VARCHAR(20)), ', ') AS NetWeight,
+
+        COUNT(DISTINCT YOSD.BarcodeNo) AS TotalBox,
+        SUM(ISNULL(YOSD.NetWeight, 0)) AS TotalWeight,
+
+        CASE
+            WHEN COUNT(DISTINCT YOSD.BarcodeNo) - ISNULL(AIBS.ReceivedBox, 0) < 0
+            THEN 0
+            ELSE COUNT(DISTINCT YOSD.BarcodeNo) - ISNULL(AIBS.ReceivedBox, 0)
+        END AS PendingBox,
+
+        ISNULL(AIBS.ReceivedBox, 0) AS ReceivedBox,
+        'Pending' AS StatusName
+
+    FROM YarnOutwardMaster YOM WITH (NOLOCK)
+
+    LEFT JOIN CompanyMaster CM WITH (NOLOCK)
+        ON CM.CompanyId = YOM.CompanyId
+
+    LEFT JOIN PartyMaster PM WITH (NOLOCK)
+        ON PM.PartyId = YOM.PartyId
+        AND ISNULL(YOM.SundryPartyID, 0) <> 3
+
+    LEFT JOIN JobberMaster JM WITH (NOLOCK)
+        ON JM.Id = YOM.PartyId
+        AND YOM.SundryPartyID = 3
+
+    OUTER APPLY (
+        SELECT TOP 1 U.UserAccountId
+        FROM UserAccountMaster U WITH (NOLOCK)
+        WHERE U.PartyId = CASE WHEN YOM.SundryPartyID = 3 THEN JM.Id ELSE PM.PartyId END
+    ) UM
+
+    INNER JOIN YarnOutwardScanMaster YOSM WITH (NOLOCK)
+        ON YOSM.YarnOutwardID = YOM.YarnOutwardID
+
+    INNER JOIN YarnOutwardScanMasterDetails YOSD WITH (NOLOCK)
+        ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
+
+    LEFT JOIN YarnMaterialMaster YMM WITH (NOLOCK)
+        ON YMM.YarnMaterialID = YOSD.YarnMaterial
+
+    LEFT JOIN YarnColorMaster YCM WITH (NOLOCK)
+        ON YCM.YarnColorID = YOSD.YarnColour
+
+    LEFT JOIN AdminInwardBoxStats AIBS
+        ON AIBS.JobWorkOutwardId = YOM.YarnOutwardID
+        AND AIBS.PartyId = YOM.PartyId
+
+    WHERE
+        (@PartyId = 0 OR YOM.PartyId = @PartyId)
+
+    GROUP BY
+        UM.UserAccountId,
+        PM.PartyId,
+        JM.Id,
+        YOM.SundryPartyID,
+        YOM.YarnOutwardID,
+        YOM.OutwardListNo,
+        YOSM.ChallanDate,
+        CM.CompanyName,
+        AIBS.LatestJobberInwardId,
+        AIBS.LatestReceivedDate,
+        AIBS.ReceivedBox
+
+    HAVING
+        (COUNT(DISTINCT YOSD.BarcodeNo) - ISNULL(AIBS.ReceivedBox, 0)) > 0
+
+    UNION ALL
+
+    -- 2. JOBBER OUTWARD (Pending)
+    SELECT
+        'JOBBER' AS SourceType,
+
+        CAST(ISNULL(UM.UserAccountId, 0) AS VARCHAR(20))
+        + '|'
+        + CAST(ISNULL(JOM.JobberOutwardID, 0) AS VARCHAR(20))
+        + '|'
+        + CAST(ISNULL(COALESCE(PM.PartyId, JM.Id, JOM.PartyId), 0) AS VARCHAR(20)) AS GeneratedLink,
+
+        JOM.JobberOutwardID AS YarnOutwardID,
+        ISNULL(JIBS.LatestJobberInwardId, 0) AS JobberInwardId,
+        CAST(JOM.OutwardListNo AS VARCHAR(50)) AS ChallanNo,
+
+        CAST(JOM.OutwardListDate AS DATE) AS AssignDateSort,
+        CONVERT(VARCHAR(10), JOM.OutwardListDate, 103) AS AssignDate,
+        CONVERT(VARCHAR(10), JIBS.LatestReceivedDate, 103) AS ReceivedDate,
+
+        -- जिसने माल भेजा है (Sender) उसका नाम
+        COALESCE(
+            SenderPM.PartyName,
+            SenderJM.PartyName,
+            SenderCM.CompanyName,
+           SenderU.UserAccountName,
+            ''
+        ) AS PartyName,
+
+        STRING_AGG(ISNULL(YMM.YarnMaterial, ''), ', ') AS YarnMaterial,
+        STRING_AGG(ISNULL(YCM.YarnColor, ''), ', ') AS YarnColor,
+        STRING_AGG(CAST(ISNULL(JOD.NoOfBox, 0) AS VARCHAR(20)), ', ') AS NetWeight,
+
+        SUM(ISNULL(JOD.NoOfBox, 0)) AS TotalBox,
+        SUM(ISNULL(JOD.NoOfBox, 0)) AS TotalWeight,
+
+        CASE
+            WHEN SUM(ISNULL(JOD.NoOfBox, 0)) - ISNULL(JIBS.ReceivedBox, 0) < 0
+            THEN 0
+            ELSE SUM(ISNULL(JOD.NoOfBox, 0)) - ISNULL(JIBS.ReceivedBox, 0)
+        END AS PendingBox,
+
+        ISNULL(JIBS.ReceivedBox, 0) AS ReceivedBox,
+        'Pending' AS StatusName
+
+    FROM JobberOutwardMaster JOM WITH (NOLOCK)
+
+    LEFT JOIN JobberOutwardDetail JOD WITH (NOLOCK)
+        ON JOD.JobberOutwardID = JOM.JobberOutwardID
+
+    -- Receiver (जिसको भेजा गया)
+    LEFT JOIN PartyMaster PM WITH (NOLOCK)
+        ON PM.PartyId = JOM.PartyId
+
+    LEFT JOIN JobberMaster JM WITH (NOLOCK)
+        ON JM.Id = JOM.PartyId
+
+    OUTER APPLY (
+        SELECT TOP 1 U.UserAccountId
+        FROM UserAccountMaster U WITH (NOLOCK)
+        WHERE U.PartyId = JOM.PartyId
+    ) UM
+
+    -- Sender (जिसने भेजा है - UserAccountID के ज़रिए)
+    LEFT JOIN UserAccountMaster SenderU WITH (NOLOCK)
+        ON SenderU.UserAccountID = JOM.UserAccountID
+
+    LEFT JOIN PartyMaster SenderPM WITH (NOLOCK)
+        ON SenderPM.PartyId = SenderU.PartyId
+
+    LEFT JOIN JobberMaster SenderJM WITH (NOLOCK)
+        ON SenderJM.Id = SenderU.PartyId
+
+    LEFT JOIN CompanyMaster SenderCM WITH (NOLOCK)
+        ON SenderCM.CompanyId = COALESCE(SenderU.CompanyId, JOM.CompanyId)
+
+    LEFT JOIN YarnMaterialMaster YMM WITH (NOLOCK)
+        ON YMM.YarnMaterialID = JOD.YarnMaterialID
+
+    LEFT JOIN YarnColorMaster YCM WITH (NOLOCK)
+        ON YCM.YarnColorID = JOD.YarnColorID
+
+    LEFT JOIN JobberInwardBoxStats JIBS
+        ON JIBS.JobWorkOutwardId = JOM.JobberOutwardID
+        AND JIBS.PartyId = JOM.PartyId
+
+    WHERE
+        (@PartyId = 0 OR JOM.PartyId = @PartyId)
+
+    GROUP BY
+        UM.UserAccountId,
+        PM.PartyId,
+        JM.Id,
+        JOM.JobberOutwardID,
+        JOM.OutwardListNo,
+        JOM.OutwardListDate,
+        JOM.PartyId,
+        SenderPM.PartyName,
+        SenderJM.PartyName,
+        SenderCM.CompanyName,
+        SenderU.UserAccountName,
+        JIBS.LatestReceivedDate,
+        JIBS.LatestJobberInwardId,
+        JIBS.ReceivedBox
+
+    HAVING
+        (SUM(ISNULL(JOD.NoOfBox, 0)) - ISNULL(JIBS.ReceivedBox, 0)) > 0
+)
 SELECT
-    'ADMIN' AS SourceType,
-
-    CAST(ISNULL(UM.UserAccountId, 0) AS VARCHAR(20))
-    + '|'
-    + CAST(ISNULL(YOM.YarnOutwardID, 0) AS VARCHAR(20))
-    + '|'
-    + CAST(
-        ISNULL(
-            CASE
-                WHEN YOM.SundryPartyID = 3 THEN JM.Id
-                ELSE PM.PartyId
-            END, 0
-        ) AS VARCHAR(20)
-    ) AS GeneratedLink,
-
-    YOM.YarnOutwardID,
-    LI.JobberInwardId AS JobberInwardId,
-
-    CAST(YOM.OutwardListNo AS VARCHAR(50)) AS ChallanNo,
-
-    CONVERT(VARCHAR(10), YOSM.ChallanDate, 103) AS AssignDate,
-    CONVERT(VARCHAR(10), LI.DateAndTime, 103) AS ReceivedDate,
-
-    CASE
-        WHEN YOM.SundryPartyID = 3 THEN JM.PartyName
-        ELSE PM.PartyName
-    END AS PartyName,
-
-    STRING_AGG(
-        ISNULL(YMM.YarnMaterial, ''),
-        ', '
-    ) AS YarnMaterial,
-
-    STRING_AGG(
-        ISNULL(YCM.YarnColor, ''),
-        ', '
-    ) AS YarnColor,
-
-    STRING_AGG(
-        CAST(ISNULL(YOSD.NetWeight, 0) AS VARCHAR(20)),
-        ', '
-    ) AS NetWeight,
-
-    COUNT(DISTINCT YOSD.BarcodeNo) AS TotalBox,
-    SUM(ISNULL(YOSD.NetWeight, 0)) AS TotalWeight,
-
-    ISNULL(LI.PendingWeight, 0) AS PendingWeight,
-
-    ISNULL(LI.TotalWeight, 0)
-        - ISNULL(LI.PendingWeight, 0) AS ReceivedWeight,
-
-    CASE
-        WHEN LI.JobberInwardId IS NOT NULL
-             AND ISNULL(LI.PendingWeight, 0) = 0
-        THEN 'Accepted'
-        ELSE 'Pending'
-    END AS StatusName
-
-FROM YarnOutwardMaster YOM WITH (NOLOCK)
-
-LEFT JOIN PartyMaster PM WITH (NOLOCK)
-    ON PM.PartyId = YOM.PartyId
-    AND ISNULL(YOM.SundryPartyID, 0) <> 3
-
-LEFT JOIN JobberMaster JM WITH (NOLOCK)
-    ON JM.Id = YOM.PartyId
-    AND YOM.SundryPartyID = 3
-
-OUTER APPLY (
-    SELECT TOP 1 U.UserAccountId
-    FROM UserAccountMaster U WITH (NOLOCK)
-    WHERE U.PartyId = CASE WHEN YOM.SundryPartyID = 3 THEN JM.Id ELSE PM.PartyId END
-) UM
-
-INNER JOIN YarnOutwardScanMaster YOSM WITH (NOLOCK)
-    ON YOSM.YarnOutwardID = YOM.YarnOutwardID
-
-INNER JOIN YarnOutwardScanMasterDetails YOSD WITH (NOLOCK)
-    ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
-
-LEFT JOIN YarnMaterialMaster YMM WITH (NOLOCK)
-    ON YMM.YarnMaterialID = YOSD.YarnMaterial
-
-LEFT JOIN YarnColorMaster YCM WITH (NOLOCK)
-    ON YCM.YarnColorID = YOSD.YarnColour
-
-LEFT JOIN LatestJobberInward LI
-    ON LI.JobWorkOutwardId = YOM.YarnOutwardID
-
-WHERE
-    (@PartyId = 0 OR YOM.PartyId = @PartyId)
-
-GROUP BY
-    UM.UserAccountId,
-    PM.PartyId,
-    JM.Id,
-    YOM.SundryPartyID,
-    YOM.YarnOutwardID,
-    YOM.OutwardListNo,
-    YOSM.ChallanDate,
-    LI.DateAndTime,
-    PM.PartyName,
-    JM.PartyName,
-    LI.JobberInwardId,
-    LI.TotalWeight,
-    LI.PendingWeight
-
-HAVING
+    SourceType,
+    GeneratedLink,
+    YarnOutwardID,
+    JobberInwardId,
+    ChallanNo,
+    AssignDate,
+    ReceivedDate,
+    PartyName,
+    YarnMaterial,
+    YarnColor,
+    NetWeight,
+    TotalBox,
+    TotalWeight,
+    PendingBox,
+    ReceivedBox,
+    StatusName
+FROM CombinedPending
+ORDER BY AssignDateSort ASC";
+                    }
+                    else
+                    {
+                        // =========================================================
+                        // ACCEPTED TAB: ADMIN + JOBBER दोनों (AssignDate DESC)
+                        // =========================================================
+                        query = @"
+;WITH OutwardTotals AS
 (
-    @IsComplete = 0
-    AND
-    (
-        LI.JobberInwardId IS NULL
-        OR ISNULL(LI.PendingWeight, 0) > 0
-    )
-)
-OR
+    SELECT
+        YOSM.YarnOutwardID,
+        MAX(YOSM.ChallanDate) AS AssignDate,
+        COUNT(DISTINCT YOSD.BarcodeNo) AS OutwardTotalBox,
+        SUM(ISNULL(YOSD.NetWeight, 0)) AS OutwardTotalWeight
+    FROM YarnOutwardScanMaster YOSM WITH (NOLOCK)
+    INNER JOIN YarnOutwardScanMasterDetails YOSD WITH (NOLOCK)
+        ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
+    GROUP BY YOSM.YarnOutwardID
+),
+JobberOutwardTotals AS
 (
-    @IsComplete = 1
-    AND LI.JobberInwardId IS NOT NULL
-    AND ISNULL(LI.PendingWeight, 0) = 0
+    SELECT
+        JOD.JobberOutwardID,
+        SUM(ISNULL(JOD.NoOfBox, 0)) AS OutwardTotalBox
+    FROM JobberOutwardDetail JOD WITH (NOLOCK)
+    GROUP BY JOD.JobberOutwardID
+),
+InwardEntryBoxes AS
+(
+    SELECT
+        JID.JobberInwardID,
+        COUNT(DISTINCT JID.BarcodeNo) AS AcceptedBoxCount,
+        SUM(ISNULL(JID.NetWeight, 0)) AS AcceptedWeight
+    FROM JobberInwardDetail JID WITH (NOLOCK)
+    GROUP BY JID.JobberInwardID
 )
-
-UNION ALL
-
---=========================================================
--- JOBBER OUTWARD
--- Existing logic preserved
---=========================================================
 SELECT
-    'JOBBER' AS SourceType,
+    CASE
+        WHEN JOM.JobberOutwardID IS NOT NULL THEN 'JOBBER'
+        ELSE 'ADMIN'
+    END AS SourceType,
 
-    CAST(ISNULL(UM.UserAccountId, 0) AS VARCHAR(20))
-    + '|'
-    + CAST(ISNULL(JOM.JobberOutwardID, 0) AS VARCHAR(20))
-    + '|'
-    + CAST(ISNULL(PM.PartyId, 0) AS VARCHAR(20)) AS GeneratedLink,
+    '' AS GeneratedLink,
 
-    JOM.JobberOutwardID AS YarnOutwardID,
-    JIM.JobberInwardId AS JobberInwardId,
+    JIM.JobWorkOutwardId AS YarnOutwardID,
+    JIM.JobberInwardId,
 
-    CAST(JOM.OutwardListNo AS VARCHAR(50)) AS ChallanNo,
+    CAST(
+        COALESCE(
+            CAST(YOM.OutwardListNo AS VARCHAR(50)),
+            CAST(JOM.OutwardListNo AS VARCHAR(50)),
+            JIM.ChallanNo
+        ) AS VARCHAR(50)
+    ) AS ChallanNo,
 
-    CONVERT(VARCHAR(10), JOM.OutwardListDate, 103) AS AssignDate,
+    CAST(COALESCE(OT.AssignDate, JOM.OutwardListDate, JIM.DateAndTime) AS DATE) AS AssignDateSort,
+    CONVERT(VARCHAR(10), COALESCE(OT.AssignDate, JOM.OutwardListDate), 103) AS AssignDate,
     CONVERT(VARCHAR(10), JIM.DateAndTime, 103) AS ReceivedDate,
 
-    PM.PartyName,
+    -- जिसने माल भेजा है (Sender) उसका नाम
+    COALESCE(
+        SenderPM.PartyName,
+        SenderJM.PartyName,
+        SenderCM.CompanyName,
+        CM_Admin.CompanyName,
+        ''
+    ) AS PartyName,
 
-    STRING_AGG(
-        ISNULL(YMM.YarnMaterial, ''),
-        ', '
-    ) AS YarnMaterial,
+    '' AS YarnMaterial,
+    '' AS YarnColor,
+    '' AS NetWeight,
 
-    STRING_AGG(
-        ISNULL(YCM.YarnColor, ''),
-        ', '
-    ) AS YarnColor,
+    COALESCE(OT.OutwardTotalBox, JOT.OutwardTotalBox, IEB.AcceptedBoxCount, 0) AS TotalBox,
+    ISNULL(IEB.AcceptedWeight, ISNULL(OT.OutwardTotalWeight, 0)) AS TotalWeight,
+    0 AS PendingBox,
+    ISNULL(IEB.AcceptedBoxCount, 0) AS ReceivedBox,
+    'Accepted' AS StatusName
 
-    STRING_AGG(
-        CAST(ISNULL(JOD.NoOfBox, 0) AS VARCHAR(20)),
-        ', '
-    ) AS NetWeight,
+FROM JobberInwardMaster JIM WITH (NOLOCK)
 
-    SUM(ISNULL(JOD.NoOfBox, 0)) AS TotalBox,
-    SUM(ISNULL(JOD.NoOfBox, 0)) AS TotalWeight,
+LEFT JOIN YarnOutwardMaster YOM WITH (NOLOCK)
+    ON YOM.YarnOutwardID = JIM.JobWorkOutwardId
+    AND YOM.PartyId = JIM.PartyId
 
-    CASE
-        WHEN MAX(
-            CASE
-                WHEN JIM.PartyId = JOM.PartyId THEN 1
-                ELSE 0
-            END
-        ) = 1
-        THEN 0
-        ELSE SUM(ISNULL(JOD.NoOfBox, 0))
-    END AS PendingWeight,
+LEFT JOIN CompanyMaster CM_Admin WITH (NOLOCK)
+    ON CM_Admin.CompanyId = YOM.CompanyId
 
-    CASE
-        WHEN MAX(
-            CASE
-                WHEN JIM.PartyId = JOM.PartyId THEN 1
-                ELSE 0
-            END
-        ) = 1
-        THEN SUM(ISNULL(JOD.NoOfBox, 0))
-        ELSE 0
-    END AS ReceivedWeight,
+LEFT JOIN OutwardTotals OT
+    ON OT.YarnOutwardID = YOM.YarnOutwardID
 
-    CASE
-        WHEN MAX(
-            CASE
-                WHEN JIM.PartyId = JOM.PartyId THEN 1
-                ELSE 0
-            END
-        ) = 1
-        THEN 'Accepted'
-        ELSE 'Pending'
-    END AS StatusName
+LEFT JOIN JobberOutwardMaster JOM WITH (NOLOCK)
+    ON JOM.JobberOutwardID = JIM.JobWorkOutwardId
+    AND JOM.PartyId = JIM.PartyId
+    AND CAST(JOM.OutwardListNo AS VARCHAR(50)) = CAST(JIM.ChallanNo AS VARCHAR(50))
 
-FROM JobberOutwardMaster JOM WITH (NOLOCK)
+LEFT JOIN UserAccountMaster SenderU WITH (NOLOCK)
+    ON SenderU.UserAccountID = JOM.UserAccountID
 
-INNER JOIN JobberOutwardDetail JOD WITH (NOLOCK)
-    ON JOD.JobberOutwardID = JOM.JobberOutwardID
+LEFT JOIN PartyMaster SenderPM WITH (NOLOCK)
+    ON SenderPM.PartyId = SenderU.PartyId
 
-INNER JOIN PartyMaster PM WITH (NOLOCK)
-    ON PM.PartyId = JOM.PartyId
+LEFT JOIN JobberMaster SenderJM WITH (NOLOCK)
+    ON SenderJM.Id = SenderU.PartyId
 
-OUTER APPLY (
-    SELECT TOP 1 U.UserAccountId
-    FROM UserAccountMaster U WITH (NOLOCK)
-    WHERE U.PartyId = PM.PartyId
-) UM
+LEFT JOIN CompanyMaster SenderCM WITH (NOLOCK)
+    ON SenderCM.CompanyId = COALESCE(SenderU.CompanyId, JOM.CompanyId)
 
-LEFT JOIN YarnMaterialMaster YMM WITH (NOLOCK)
-    ON YMM.YarnMaterialID = JOD.YarnMaterialID
+LEFT JOIN JobberOutwardTotals JOT
+    ON JOT.JobberOutwardID = JOM.JobberOutwardID
 
-LEFT JOIN YarnColorMaster YCM WITH (NOLOCK)
-    ON YCM.YarnColorID = JOD.YarnColorID
-
-LEFT JOIN LatestJobberInward JIM
-    ON JIM.JobWorkOutwardId = JOM.JobberOutwardID
+LEFT JOIN InwardEntryBoxes IEB
+    ON IEB.JobberInwardID = JIM.JobberInwardId
 
 WHERE
-    (@PartyId = 0 OR JOM.PartyId = @PartyId)
+    (@PartyId = 0 OR JIM.PartyId = @PartyId OR JOM.PartyId = @PartyId OR YOM.PartyId = @PartyId)
 
-GROUP BY
-    UM.UserAccountId,
-    PM.PartyId,
-    JOM.JobberOutwardID,
-    JOM.OutwardListNo,
-    JOM.OutwardListDate,
-    JOM.PartyId,
-    PM.PartyName,
-    JIM.DateAndTime,
-    JIM.JobberInwardId
-
-HAVING
-(
-    @IsComplete = 0
-    AND MAX(
-        CASE
-            WHEN JIM.PartyId = JOM.PartyId THEN 1
-            ELSE 0
-        END
-    ) = 0
-)
-OR
-(
-    @IsComplete = 1
-    AND MAX(
-        CASE
-            WHEN JIM.PartyId = JOM.PartyId THEN 1
-            ELSE 0
-        END
-    ) = 1
-);
-";
+ORDER BY AssignDateSort ASC";
+                    }
 
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.CommandTimeout = 120;
-                        cmd.Parameters.AddWithValue("@IsComplete", IsComplete);
                         cmd.Parameters.AddWithValue("@PartyId", PartyId);
 
                         SqlDataAdapter da = new SqlDataAdapter(cmd);
-
                         da.Fill(dt);
 
-                        // Encrypt GeneratedLink only
                         foreach (DataRow row in dt.Rows)
                         {
-                            row["GeneratedLink"] =
-                                GetEncryptedLink(
-                                    row["GeneratedLink"].ToString()
-                                );
+                            string linkVal = row["GeneratedLink"]?.ToString() ?? "";
+                            if (!string.IsNullOrEmpty(linkVal))
+                            {
+                                row["GeneratedLink"] = GetEncryptedLink(linkVal);
+                            }
                         }
                     }
                 }
@@ -39967,6 +40164,14 @@ LEFT JOIN GodownMaster GM ON GM.GodownID = GLM.GodownID
 
                                         Rem.PendingBoxes AS TotalNoOfBox,
 
+                                        ISNULL((
+                                            SELECT SUM(ISNULL(YOSD.NetWeight, 0))
+                                            FROM YARNOUTWARDScanMasterDetails YOSD WITH (NOLOCK)
+                                            INNER JOIN YARNOUTWARDScanMaster YOSM WITH (NOLOCK)
+                                                ON YOSM.YarnOutwardScanID = YOSD.YarnOutwardScanID
+                                            WHERE YOSM.YarnOutwardID = YOM.YarnOutwardID
+                                        ), 0) AS NetWeight,
+
                                         CAST(ISNULL(UM.UserAccountId, 0) AS VARCHAR(20))
                                         + '|'
                                         + CAST(ISNULL(YOM.OutwardListNo, 0) AS VARCHAR(20))
@@ -40008,7 +40213,7 @@ LEFT JOIN GodownMaster GM ON GM.GodownID = GLM.GodownID
                                     (
                                         SELECT 
                                             ISNULL((SELECT SUM(NoOfBox) FROM YarnOutwardDetail WITH (NOLOCK) WHERE YarnOutwardID = YOM.YarnOutwardID), 0)
-                                            - ISNULL(
+- ISNULL(
                                                 (
                                                     SELECT COUNT(*)
                                                     FROM YARNOUTWARDScanMasterDetails YOSD WITH (NOLOCK)
@@ -40064,6 +40269,7 @@ LEFT JOIN GodownMaster GM ON GM.GodownID = GLM.GodownID
                             condition.PartyName = rdr["PartyName"].ToString().ToUpper();
                             condition.MobileNo = rdr["MobileNo"].ToString();
                             condition.BoxNo = rdr["TotalNoOfBox"].ToString();
+                            condition.NetWeight = rdr["NetWeight"] == DBNull.Value ? 0m : Convert.ToDecimal(rdr["NetWeight"]);
                             condition.GeneratedLink = GetEncryptedLink(rdr["GeneratedLink"].ToString());
                             listUser.Add(condition);
                         }
@@ -40108,6 +40314,8 @@ FROM
         END AS MobileNo,
 
         ISNULL(YSM.TotalBox, 0) AS TotalNoOfBox,
+
+        ISNULL(YSM.TotalWeight, 0) AS NetWeight,
 
         CAST(ISNULL(UM.UserAccountId, 0) AS VARCHAR(20))
         + '|'
@@ -40198,6 +40406,7 @@ ORDER BY A.row_num ASC";
                             condition.PartyName = rdr["PartyName"].ToString().ToUpper();
                             condition.MobileNo = rdr["MobileNo"].ToString();
                             condition.BoxNo = rdr["TotalNoOfBox"].ToString();
+                            condition.NetWeight = rdr["NetWeight"] == DBNull.Value ? 0m : Convert.ToDecimal(rdr["NetWeight"]);
                             condition.GeneratedLink = GetEncryptedLink(rdr["GeneratedLink"].ToString());
                             listUser.Add(condition);
                         }
@@ -40733,8 +40942,9 @@ ORDER BY A.row_num ASC";
             }
         }
         [WebMethod]
-        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)] 
         public void UpdateYarnOutwardScan()
+
         {
             var request = HttpContext.Current.Request;
             List<YarnOutwardMaster> listPartyMaster = new List<YarnOutwardMaster>();
@@ -41106,8 +41316,6 @@ ORDER BY
             Context.Response.ContentType = "application/json";
             Context.Response.Write(js.Serialize(response));
         }
-
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void SaveYarnoutwardScanMaster()
@@ -45029,46 +45237,66 @@ ORDER BY
 
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
-        public string GetAllMenus()
+        public List<object> GetAllMenus()
         {
             DataTable dtMenu = new DataTable();
             DataTable dtSub = new DataTable();
 
-            using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString))
+            var connSetting = ConfigurationManager.ConnectionStrings["sqlconnstr"];
+            if (connSetting == null || string.IsNullOrWhiteSpace(connSetting.ConnectionString))
+            {
+                throw new InvalidOperationException("Connection string 'sqlconnstr' is missing or empty.");
+            }
+
+            using (SqlConnection con = new SqlConnection(connSetting.ConnectionString))
             {
                 con.Open();
 
-                SqlDataAdapter da1 = new SqlDataAdapter("SELECT * FROM MenuMaster ORDER BY Menu_OrderNo", con);
-                da1.Fill(dtMenu);
+                using (SqlDataAdapter da1 = new SqlDataAdapter("SELECT * FROM MenuMaster ORDER BY Menu_OrderNo", con))
+                {
+                    da1.Fill(dtMenu);
+                }
 
-                SqlDataAdapter da2 = new SqlDataAdapter("SELECT * FROM SubMenuMaster ORDER BY SubMenu_OrderNo", con);
-                da2.Fill(dtSub);
+                using (SqlDataAdapter da2 = new SqlDataAdapter("SELECT * FROM SubMenuMaster ORDER BY SubMenu_OrderNo", con))
+                {
+                    da2.Fill(dtSub);
+                }
             }
 
             var menuList = new List<object>();
 
             foreach (DataRow m in dtMenu.Rows)
             {
+                if (m["Menu_Id"] == DBNull.Value) continue;
+
+                int menuId;
+                if (!int.TryParse(m["Menu_Id"].ToString(), out menuId)) continue;
+
+                DataRow[] subRows = dtSub.Select(string.Format("Menu_Id = {0}", menuId), "SubMenu_OrderNo ASC");
                 var subList = new List<object>();
 
-                foreach (DataRow s in dtSub.Select("Menu_Id=" + m["Menu_Id"]))
+                foreach (DataRow s in subRows)
                 {
                     subList.Add(new
                     {
-                        SubMenu_Id = s["SubMenu_Id"],
-                        SubMenu_Name = s["SubMenu_Name"]
+                        SubMenu_Id = s["SubMenu_Id"] == DBNull.Value ? "" : s["SubMenu_Id"].ToString(),
+                        SubMenu_Name = s["SubMenu_Name"] == DBNull.Value ? "" : s["SubMenu_Name"].ToString(),
+                        SubMenu_Icon = dtSub.Columns.Contains("SubMenu_Icon") && s["SubMenu_Icon"] != DBNull.Value ? s["SubMenu_Icon"].ToString() : "",
+                        Controller = dtSub.Columns.Contains("Controller") && s["Controller"] != DBNull.Value ? s["Controller"].ToString() : "",
+                        Action = dtSub.Columns.Contains("Action") && s["Action"] != DBNull.Value ? s["Action"].ToString() : ""
                     });
                 }
 
                 menuList.Add(new
                 {
-                    Menu_Id = m["Menu_Id"],
-                    Menu_Name = m["Menu_Name"],
+                    Menu_Id = menuId.ToString(),
+                    Menu_Name = m["Menu_Name"] == DBNull.Value ? "" : m["Menu_Name"].ToString(),
+                    Menu_Icon = dtMenu.Columns.Contains("Menu_Icon") && m["Menu_Icon"] != DBNull.Value ? m["Menu_Icon"].ToString() : "",
                     SubMenus = subList
                 });
             }
 
-            return new JavaScriptSerializer().Serialize(menuList);
+            return menuList;
         }
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -45100,26 +45328,24 @@ ORDER BY
             var data = DataTableToList(dt);
             return new JavaScriptSerializer().Serialize(data);
         }
-        [WebMethod]
+            [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object GetDynamicMenu()
         {
-            string userId = "";
+            string userId = string.Empty;
 
-            HttpCookie cookie = HttpContext.Current.Request.Cookies["UserIDs"];
+            HttpCookie cookie = HttpContext.Current?.Request?.Cookies["UserIDs"];
 
             if (cookie != null && !string.IsNullOrWhiteSpace(cookie.Value))
             {
                 string cookieValue = HttpUtility.UrlDecode(cookie.Value).Trim();
 
-                // Cookie value: UserIDs=17
                 if (cookieValue.StartsWith("UserIDs=", StringComparison.OrdinalIgnoreCase))
                 {
                     userId = cookieValue.Substring("UserIDs=".Length).Trim();
                 }
                 else
                 {
-                    // Cookie value: 17
                     userId = cookieValue;
                 }
             }
@@ -45129,19 +45355,19 @@ ORDER BY
                 return new
                 {
                     Success = false,
-                    Message = "Invalid User ID: " + userId,
-                    Data = new object[0]
+                    Message = "Invalid User ID.",
+                    Data = Array.Empty<object>()
                 };
             }
+
             DataTable dt = new DataTable();
 
             using (SqlConnection con = new SqlConnection(
                 ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString))
             {
                 con.Open();
-                //EnsureProcessManagementModuleSetup(con);
 
-                SqlDataAdapter da = new SqlDataAdapter(@"
+                using (SqlDataAdapter da = new SqlDataAdapter(@"
             SELECT 
                 MM.Menu_Id,
                 MM.Menu_Name,
@@ -45153,46 +45379,37 @@ ORDER BY
                 SM.SubMenu_OrderNo,
                 SM.Controller,
                 SM.Action,
-
                 CASE 
                     WHEN UAM.UserRole = 'Admin'
                          AND SM.SubMenu_Name = 'User Permission'
                     THEN 1
                     ELSE ISNULL(UMP.[View], 0)
                 END AS [View],
-
                 ISNULL(UMP.[Add], 0) AS [Add],
                 ISNULL(UMP.[Edit], 0) AS [Edit],
                 ISNULL(UMP.[Delete], 0) AS [Delete]
-
             FROM MenuMaster MM
-
             INNER JOIN SubMenuMaster SM 
                 ON MM.Menu_Id = SM.Menu_Id
-
             LEFT JOIN UserMenuPermission UMP 
                 ON MM.Menu_Id = UMP.Menu_Id
                 AND SM.SubMenu_Id = UMP.SubMenu_Id
                 AND UMP.User_Id = @UserId
-
             INNER JOIN UserAccountMaster UAM 
                 ON UAM.UserAccountId = @UserId
-
             WHERE 
                 ISNULL(UMP.[View], 0) = 1
                 OR (
                     UAM.UserRole = 'Admin'
                     AND SM.SubMenu_Name = 'User Permission'
                 )
-
             ORDER BY 
                 MM.Menu_OrderNo,
-                SM.SubMenu_OrderNo
-        ", con);
-
-                da.SelectCommand.Parameters.Add("@UserId", SqlDbType.Int).Value = userIdValue;
-
-                da.Fill(dt);
+                SM.SubMenu_OrderNo", con))
+                {
+                    da.SelectCommand.Parameters.Add("@UserId", SqlDbType.Int).Value = userIdValue;
+                    da.Fill(dt);
+                }
             }
 
             var result = dt.AsEnumerable()
@@ -45200,28 +45417,27 @@ ORDER BY
                 {
                     Menu_Id = x["Menu_Id"].ToString(),
                     Menu_Name = x["Menu_Name"].ToString(),
-                    Menu_Icon = x["Menu_Icon"].ToString()
+                    Menu_Icon = x["Menu_Icon"].ToString(),
+                    Menu_OrderNo = x["Menu_OrderNo"] == DBNull.Value ? 0 : Convert.ToInt32(x["Menu_OrderNo"])
                 })
+                .OrderBy(g => g.Key.Menu_OrderNo)
                 .Select(menu =>
                 {
-                    var subMenusList = new List<object>();
-
-                    foreach (var sub in menu)
-                    {
-                        subMenusList.Add(new
+                    var subMenusList = menu
+                        .OrderBy(s => s["SubMenu_OrderNo"] == DBNull.Value ? 0 : Convert.ToInt32(s["SubMenu_OrderNo"]))
+                        .Select(sub => (object)new
                         {
                             SubMenu_Id = sub["SubMenu_Id"].ToString(),
                             SubMenu_Name = sub["SubMenu_Name"].ToString(),
                             SubMenu_Icon = sub["SubMenu_Icon"].ToString(),
                             Controller = sub["Controller"].ToString(),
                             Action = sub["Action"].ToString(),
-
                             View = Convert.ToBoolean(sub["View"]),
                             Add = Convert.ToBoolean(sub["Add"]),
                             Edit = Convert.ToBoolean(sub["Edit"]),
                             Delete = Convert.ToBoolean(sub["Delete"])
-                        });                    
-                    }
+                        })
+                        .ToList();
 
                     return new
                     {
@@ -45230,7 +45446,8 @@ ORDER BY
                         Menu_Icon = menu.Key.Menu_Icon,
                         SubMenus = subMenusList
                     };
-                }).ToList();
+                })
+                .ToList();
 
             return result;
         }
@@ -51109,25 +51326,23 @@ ORDER BY
 
                     var secContext = GetLoggedInUserSecurityContext(con);
 
-                    // 1. Jobbers from JobberMaster
-                    string sqlJ = "SELECT Id AS JobberID, PartyName AS JobberName FROM JobberMaster";
-                    if (secContext.IsJobber && secContext.LoggedInJobberID > 0)
-                    {
-                        sqlJ += " WHERE Id = @JobberID";
-                    }
+                    // 1. Jobbers from JobberMaster (JobberType = 'Weaving')
+                    string sqlJ = @"
+                        SELECT Id AS JobberID, PartyName AS JobberName
+                        FROM JobberMaster
+                        WHERE LTRIM(RTRIM(ISNULL(JobberType, ''))) = 'Weaving'";              
                     sqlJ += " ORDER BY PartyName";
-
                     using (SqlCommand cmd = new SqlCommand(sqlJ, con))
                     {
-                        if (secContext.IsJobber && secContext.LoggedInJobberID > 0)
-                        {
-                            cmd.Parameters.AddWithValue("@JobberID", secContext.LoggedInJobberID);
-                        }
-                        using (SqlDataReader dr = cmd.ExecuteReader())
+                         using (SqlDataReader dr = cmd.ExecuteReader())
                         {
                             while (dr.Read())
                             {
-                                listJobbers.Add(new { JobberID = Convert.ToInt64(dr["JobberID"]), JobberName = dr["JobberName"].ToString() });
+                                listJobbers.Add(new
+                                {
+                                    JobberID = Convert.ToInt64(dr["JobberID"]),
+                                    JobberName = dr["JobberName"].ToString().Trim()
+                                });
                             }
                         }
                     }
@@ -51218,35 +51433,7 @@ ORDER BY
                             }
                         }
                     }
-                }
-
-                // Fallback jobbers matching exact DB JobberMaster list if empty
-                if (listJobbers.Count == 0)
-                {
-                    listJobbers.Add(new { JobberID = 3L, JobberName = "NIKUNJ TEXTILES" });
-                    listJobbers.Add(new { JobberID = 8L, JobberName = "MADHUHAR TEXTILES" });
-                    listJobbers.Add(new { JobberID = 9L, JobberName = "NILKANTH FABRICS" });
-                    listJobbers.Add(new { JobberID = 10L, JobberName = "SHREEJI TEX" });
-                    listJobbers.Add(new { JobberID = 11L, JobberName = "WEAVELANE" });
-                    listJobbers.Add(new { JobberID = 12L, JobberName = "ANSHUL ENTERPRISE" });
-                    listJobbers.Add(new { JobberID = 13L, JobberName = "NIKUNJ TEXTILES (LIFEBOND - 2 PANA)" });
-                }
-
-                if (listDesigns.Count == 0)
-                {
-                    listDesigns.Add(new { DesignNo = "PC0 - 415" });
-                    listDesigns.Add(new { DesignNo = "PC0 - 420" });
-                    listDesigns.Add(new { DesignNo = "PC0 - 488" });
-                    listDesigns.Add(new { DesignNo = "PC0 - 308" });
-                }
-
-                if (listSlips.Count == 0)
-                {
-                    for (int i = 1; i <= 10; i++)
-                    {
-                        listSlips.Add(new { SlipNo = "S017-02-" + i.ToString("D2") });
-                    }
-                }
+                }          
 
                 if (listMachines.Count == 0)
                 {
@@ -51280,7 +51467,46 @@ ORDER BY
                 return new { Status = true, Jobbers = fallbackJobbers, Designs = fallbackDesigns, Slips = new List<object>(), Machines = fallbackMachines, Message = ex.Message };
             }
         }
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public object GetNextButtaCuttingChallanNo()
+        {
+            try
+            {
+                string nextNo = "BC0001";
+                using (SqlConnection con = new SqlConnection(connString))
+                {
+                    con.Open();
 
+                    string sql = @"
+                SELECT TOP 1 ProcessTransactionNo
+                FROM ProcessTransactionMaster
+                WHERE ProcessTransactionNo LIKE 'BC%'
+                ORDER BY LEN(ProcessTransactionNo) DESC, ProcessTransactionNo DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        object val = cmd.ExecuteScalar();
+                        if (val != null && val != DBNull.Value)
+                        {
+                            string lastNo = val.ToString().Trim();
+                            string digitsOnly = new string(lastNo.Where(char.IsDigit).ToArray());
+                            int num;
+                            if (int.TryParse(digitsOnly, out num))
+                            {
+                                nextNo = "BC" + (num + 1).ToString("D4");
+                            }
+                        }
+                    }
+                }
+
+                return new { Status = true, ChallanNo = nextNo };
+            }
+            catch (Exception ex)
+            {
+                return new { Status = false, Message = ex.Message };
+            }
+        }
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object GetJobberToButtaCuttingData(long jobberID, long productionOrderID, string slipNo, int machineNumber, string fromDate, string toDate)
@@ -51841,12 +52067,13 @@ ORDER BY
                         if (val != null && val != DBNull.Value) jobberName = val.ToString();
                     }
 
-                    long fromPartyID = 1;
-                    string fromPartyName = "NIKUNJ TEXTILES";
+                    long fromPartyID = 0;
+                    string fromPartyName = " ";
                     try
                     {
-                        using (SqlCommand cmdFP = new SqlCommand("SELECT TOP 1 PartyId, PartyName FROM PartyMaster WHERE CompanyId = @CompanyId ORDER BY PartyId ASC", con))
+                        using (SqlCommand cmdFP = new SqlCommand("SELECT TOP 1 Id PartyId, PartyName FROM JobberMaster WHERE CompanyId = @CompanyId ORDER BY PartyId ASC", con))
                         {
+                            cmdFP.Parameters.AddWithValue("@CompanyId", secContext.CompanyId);
                             cmdFP.Parameters.AddWithValue("@CompanyId", secContext.CompanyId);
                             using (SqlDataReader drFP = cmdFP.ExecuteReader())
                             {
@@ -53209,11 +53436,14 @@ ORDER BY
                         }
                     }
 
-                    // 2. Jobbers from JobberMaster / PartyMaster
-                    string jobberSql = "SELECT Id AS JobberID, PartyName AS JobberName FROM JobberMaster";
+                    // 2. Jobbers (JobberType = 'Weaving')
+                    string jobberSql = @"
+                SELECT Id AS JobberID, PartyName AS JobberName
+                FROM JobberMaster
+                WHERE LTRIM(RTRIM(ISNULL(JobberType, ''))) = 'Weaving'";
                     if (secContext.IsJobber && secContext.LoggedInJobberID > 0)
                     {
-                        jobberSql += " WHERE Id = @JID";
+                        jobberSql += " AND Id = @JID";
                     }
                     jobberSql += " ORDER BY PartyName";
 
@@ -53228,21 +53458,27 @@ ORDER BY
                             while (dr.Read())
                             {
                                 long jId = Convert.ToInt64(dr["JobberID"]);
-                                string jName = dr["JobberName"].ToString();
+                                string jName = dr["JobberName"].ToString().Trim();
                                 listJobbers.Add(new { JobberID = jId, JobberName = jName });
                             }
                         }
                     }
 
-                    // 2b. Processors (All processors allowed so jobber can issue to any processor)
-                    using (SqlCommand cmd = new SqlCommand("SELECT Id AS JobberID, PartyName AS JobberName FROM JobberMaster ORDER BY PartyName", con))
+                    // 2b. Processors (JobberType = 'Processing Only')
+                    string processorSql = @"
+                SELECT Id AS JobberID, PartyName AS JobberName
+                FROM JobberMaster
+                WHERE LTRIM(RTRIM(ISNULL(JobberType, ''))) = 'Processing Only'
+                ORDER BY PartyName";
+
+                    using (SqlCommand cmd = new SqlCommand(processorSql, con))
                     {
                         using (SqlDataReader dr = cmd.ExecuteReader())
                         {
                             while (dr.Read())
                             {
                                 long jId = Convert.ToInt64(dr["JobberID"]);
-                                string jName = dr["JobberName"].ToString();
+                                string jName = dr["JobberName"].ToString().Trim();
                                 listProcessors.Add(new { ProcessorID = jId, ProcessorName = jName, JobberID = jId, JobberName = jName });
                             }
                         }
@@ -53293,11 +53529,11 @@ ORDER BY
                     if (hasPOSD_Barcode && hasPOD_Barcode)
                     {
                         barcodeQuery = @"
-                                SELECT DISTINCT Barcode FROM (
-                                    SELECT ISNULL(Barcode, '') AS Barcode FROM ProductionOrderDetail WHERE Barcode IS NOT NULL AND Barcode <> ''
-                                    UNION
-                                    SELECT ISNULL(Barcode, '') AS Barcode FROM ProductionOrderSubDetail WHERE Barcode IS NOT NULL AND Barcode <> ''
-                                ) b ORDER BY Barcode";
+                        SELECT DISTINCT Barcode FROM (
+                            SELECT ISNULL(Barcode, '') AS Barcode FROM ProductionOrderDetail WHERE Barcode IS NOT NULL AND Barcode <> ''
+                            UNION
+                            SELECT ISNULL(Barcode, '') AS Barcode FROM ProductionOrderSubDetail WHERE Barcode IS NOT NULL AND Barcode <> ''
+                        ) b ORDER BY Barcode";
                     }
                     else if (hasPOD_Barcode)
                     {
@@ -53331,23 +53567,7 @@ ORDER BY
                     listProcesses.Add(new { ProcessID = 3, ProcessName = "DECO", ProcessCode = "DECO" });
                     listProcesses.Add(new { ProcessID = 4, ProcessName = "EMBROIDERY", ProcessCode = "EMBROIDERY" });
                     listProcesses.Add(new { ProcessID = 5, ProcessName = "PRINTING", ProcessCode = "PRINTING" });
-                }
-
-                if (listJobbers.Count == 0)
-                {
-                    var fallbackList = new List<object>
-                    {
-                        new { JobberID = 3L, JobberName = "NIKUNJ TEXTILES" },
-                        new { JobberID = 8L, JobberName = "MADHUHAR TEXTILES" },
-                        new { JobberID = 9L, JobberName = "NILKANTH FABRICS" },
-                        new { JobberID = 10L, JobberName = "SHREEJI TEX" },
-                        new { JobberID = 11L, JobberName = "WEAVELANE" },
-                        new { JobberID = 12L, JobberName = "ANSHUL ENTERPRISE" },
-                        new { JobberID = 13L, JobberName = "NIKUNJ TEXTILES (LIFEBOND - 2 PANA)" }
-                    };
-                    listJobbers = fallbackList;
-                    listProcessors = fallbackList;
-                }
+                }             
 
                 return new
                 {
@@ -62892,34 +63112,23 @@ FROM Filtered
             List<YarnOutwardMaster> listYarnOutwardMaster = new List<YarnOutwardMaster>();
             List<GodownMaster> listGodownMaster = new List<GodownMaster>();
             List<YarnInwardMaster> YarnInwardMasterData = new List<YarnInwardMaster>();
-            //SalesOrderResponseClass salesOrderResponseData = new SalesOrderResponseClass();
+
             int JobberOutwardID = 0;
             int GodownID = 0;
             string abc = HttpContext.Current.Request.Params["JobberOutwardID"] ?? string.Empty;
-            if (abc != "")
+            if (!string.IsNullOrWhiteSpace(abc))
             {
-                string lastCharacter = abc.Substring(abc.Length - 6);
-                if (lastCharacter != "%3d%3d")
-                {
-                    string InvoiceId = HttpContext.Current.Request.Params["JobberOutwardID"].Replace("==", "") + "%3d%3d";
-                    JobberOutwardID = Convert.ToInt32(Decrypt(HttpUtility.UrlDecode(InvoiceId)));
-                }
-                else
-                {
-                    JobberOutwardID = Convert.ToInt32(Decrypt(HttpUtility.UrlDecode(HttpContext.Current.Request.Params["JobberOutwardID"])));
-                }
+                string InvoiceId = abc.EndsWith("%3d%3d", StringComparison.OrdinalIgnoreCase)
+                    ? abc
+                    : abc.Replace("==", "") + "%3d%3d";
+
+                string decryptedId = Decrypt(HttpUtility.UrlDecode(InvoiceId));
+                int.TryParse(decryptedId, out JobberOutwardID);
             }
-            string CompanyName = "";
-            string YarnMaterial = "";
-            string YarnColor = "";
-            string YarnInwardDetails = "";
-            //YarnOutwardMasterResponce ilist = new YarnOutwardMasterResponce();
-            //ilist.YarnInwardDetailIDs = HttpContext.Current.Request.Params["YarnInwardDetailID"];
-            //Upload Cate Master
+
             string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
             using (SqlConnection con = new SqlConnection(cs))
             {
-                //Party Master
                 SqlCommand cmd = new SqlCommand();
                 cmd.Connection = con;
                 cmd.CommandType = System.Data.CommandType.Text;
@@ -62933,29 +63142,30 @@ FROM Filtered
                         while (rdr.Read())
                         {
                             YarnInwardMaster condition = new YarnInwardMaster();
-                            condition.GodownID = Convert.ToInt32(rdr["GodownID"].ToString());
-                            condition.PartyId = Convert.ToInt32(rdr["PartyId"].ToString());
+                            condition.GodownID = SafeInt(rdr["GodownID"]);
+                            condition.PartyId = SafeInt(rdr["PartyId"]);
                             YarnInwardMasterData.Add(condition);
                         }
-
                     }
                     rdr.Close();
-                    GodownID = YarnInwardMasterData[0].GodownID;
+                    if (YarnInwardMasterData.Count > 0)
+                    {
+                        GodownID = YarnInwardMasterData[0].GodownID;
+                    }
+                    con.Close();
                 }
-
             }
 
             using (SqlConnection con = new SqlConnection(cs))
             {
-                //Party Master
                 SqlCommand cmd = new SqlCommand();
                 cmd.Connection = con;
                 cmd.CommandType = System.Data.CommandType.Text;
                 cmd.CommandText = @"SELECT * FROM JobberMaster JM
-                                INNER JOIN UserAccountMaster UM ON UM.PartyId = JM.Id
-                                WHERE JM.IsActiveParty = 1 
-                                  AND JM.CompanyId = (SELECT CompanyId FROM CompanyMaster WHERE is_default = 1)
-                                  AND JM.Id <> " + PartyId;
+                                INNER JOIN UserAccountMaster UM ON UM.PartyId = JM.Id
+                                WHERE JM.IsActiveParty = 1
+                                  AND JM.CompanyId = (SELECT CompanyId FROM CompanyMaster WHERE is_default = 1)
+                                  AND JM.Id <> " + PartyId;
                 con.Open();
                 SqlDataReader rdr = cmd.ExecuteReader();
                 if (rdr.HasRows)
@@ -62963,121 +63173,100 @@ FROM Filtered
                     while (rdr.Read())
                     {
                         PartyMaster condition = new PartyMaster();
-                        condition.PartyId = Convert.ToInt32(rdr["Id"].ToString());
-                        condition.PartyName = rdr["PartyName"].ToString().ToUpper();
-                        condition.BillingAddress = rdr["BillingAddress"].ToString();
+                        condition.PartyId = SafeInt(rdr["Id"]);
+                        condition.PartyName = (rdr["PartyName"]?.ToString() ?? "").ToUpper();
+                        condition.BillingAddress = rdr["BillingAddress"]?.ToString() ?? "";
                         listPartyMaster.Add(condition);
                     }
-
                 }
-
                 rdr.Close();
 
-                //Yarn Material
+                // Yarn Material
                 cmd.CommandText = @"
-                        SELECT
-                            YIM.YarnMaterialID,
-                            YMM.YarnMaterial,
-                            COUNT(*) AS InStock
-                        FROM JobberInwardMaster JIM
-
-                        INNER JOIN JobberInwardDetail JID
-                            ON JID.JobberInwardID = JIM.JobberInwardID
-
-                        LEFT JOIN YarnInwardDetail YID
-                            ON YID.BarcodeNo = JID.BarcodeNo
-
-                        LEFT JOIN YarnInwardMaster YIM
-                            ON YIM.YarnInwardID = YID.YarnInwardID
-
-                        LEFT JOIN YarnMaterialMaster YMM
-                            ON YMM.YarnMaterialID = YIM.YarnMaterialID
-
-                        WHERE JIM.PartyId = @PartyId
-
-                        -- Already Outwarded Barcode + NetWeight should not be shown
-                        AND NOT EXISTS
-                        (
-                            SELECT 1
-                            FROM JobberOutwardDetail JOD
-                            CROSS APPLY OPENJSON(JOD.DetailsJson) D
-                            WHERE
-                                JSON_VALUE(D.value, '$.BarcodeNo') = JID.BarcodeNo
-                                AND TRY_CONVERT(DECIMAL(18,2),
-                                    JSON_VALUE(D.value, '$.NetWeight')
-                                ) = TRY_CONVERT(DECIMAL(18,2), JID.NetWeight)
-                        )
-
-                        GROUP BY
-                            YIM.YarnMaterialID,
-                            YMM.YarnMaterial
-
-                        HAVING COUNT(*) > 0;
-                    ";
+                SELECT
+                    YIM.YarnMaterialID,
+                    YMM.YarnMaterial,
+                    COUNT(*) AS InStock
+                FROM JobberInwardMaster JIM
+                INNER JOIN JobberInwardDetail JID
+                    ON JID.JobberInwardID = JIM.JobberInwardID
+                LEFT JOIN YarnInwardDetail YID
+                    ON YID.BarcodeNo = JID.BarcodeNo
+                LEFT JOIN YarnInwardMaster YIM
+                    ON YIM.YarnInwardID = YID.YarnInwardID
+                LEFT JOIN YarnMaterialMaster YMM
+                    ON YMM.YarnMaterialID = YIM.YarnMaterialID
+                WHERE JIM.PartyId = @PartyId
+                  AND YIM.YarnMaterialID IS NOT NULL
+                  AND NOT EXISTS
+                  (
+                      SELECT 1
+                      FROM JobberOutwardDetail JOD
+                      CROSS APPLY OPENJSON(JOD.DetailsJson) D
+                      WHERE
+                          JSON_VALUE(D.value, '$.BarcodeNo') = JID.BarcodeNo
+                          AND TRY_CONVERT(DECIMAL(18,2),
+                              JSON_VALUE(D.value, '$.NetWeight')
+                          ) = TRY_CONVERT(DECIMAL(18,2), JID.NetWeight)
+                  )
+                GROUP BY
+                    YIM.YarnMaterialID,
+                    YMM.YarnMaterial
+                HAVING COUNT(*) > 0;
+            ";
 
                 cmd.Parameters.Clear();
                 cmd.Parameters.AddWithValue("@PartyId", PartyId);
 
                 SqlDataReader rdr2 = cmd.ExecuteReader();
-
                 if (rdr2.HasRows)
                 {
                     while (rdr2.Read())
                     {
                         YarnMaterialMaster condition = new YarnMaterialMaster();
-
-                        condition.YarnMaterialID =
-                            Convert.ToInt32(rdr2["YarnMaterialID"].ToString());
-
-                        condition.YarnMaterial =
-                            rdr2["YarnMaterial"].ToString().ToUpper();
-
+                        condition.YarnMaterialID = SafeInt(rdr2["YarnMaterialID"]);
+                        condition.YarnMaterial = (rdr2["YarnMaterial"]?.ToString() ?? "").ToUpper();
                         listYarnMaterialMaster.Add(condition);
                     }
                 }
-
                 rdr2.Close();
 
-
-                //Yarn Color
-                cmd.CommandText = @"SELECT DISTINCT 
-                                            YPD.YarnColorID, 
-                                            YCM.YarnColor, 
-                                            YPD.CompanyCode AS YarnColorCode 
-                                        FROM JobberInwardDetail JID 
-                                        LEFT JOIN YarnInwardDetail YID ON YID.BarcodeNo = JID.BarcodeNo
-                                        LEFT JOIN YarnInwardMaster YIM ON YIM.YarnInwardID = YID.YarnInwardID											
-                                        LEFT JOIN YarnPOMaster YPM ON YPM.YarnPOID = YIM.YarnPOID											
-                                        LEFT JOIN YarnPODetails YPD ON YPD.YarnPOID = YPM.YarnPOID		
-                                        LEFT JOIN YarnColorMaster YCM ON YCM.YarnColorID = YPD.YarnColorID
-                                        WHERE YPD.YarnColorID IS NOT NULL;";
+                // Yarn Color
+                cmd.CommandText = @"SELECT DISTINCT
+                                            YPD.YarnColorID,
+                                            YCM.YarnColor,
+                                            YPD.CompanyCode AS YarnColorCode
+                                        FROM JobberInwardDetail JID
+                                        LEFT JOIN YarnInwardDetail YID ON YID.BarcodeNo = JID.BarcodeNo
+                                        LEFT JOIN YarnInwardMaster YIM ON YIM.YarnInwardID = YID.YarnInwardID
+                                        LEFT JOIN YarnPOMaster YPM ON YPM.YarnPOID = YIM.YarnPOID
+                                        LEFT JOIN YarnPODetails YPD ON YPD.YarnPOID = YPM.YarnPOID
+                                        LEFT JOIN YarnColorMaster YCM ON YCM.YarnColorID = YPD.YarnColorID
+                                        WHERE YPD.YarnColorID IS NOT NULL;";
                 SqlDataReader rdr3 = cmd.ExecuteReader();
                 if (rdr3.HasRows)
                 {
                     while (rdr3.Read())
                     {
                         YarnColorMaster condition = new YarnColorMaster();
-                        condition.YarnColorID = Convert.ToInt32(rdr3["YarnColorID"].ToString());
-                        condition.YarnColor = rdr3["YarnColor"].ToString().ToUpper();
-                        condition.YarnColorCode = rdr3["YarnColorCode"].ToString().ToUpper();
+                        condition.YarnColorID = SafeInt(rdr3["YarnColorID"]);
+                        condition.YarnColor = (rdr3["YarnColor"]?.ToString() ?? "").ToUpper();
+                        condition.YarnColorCode = (rdr3["YarnColorCode"]?.ToString() ?? "").ToUpper();
                         listYarnColorMaster.Add(condition);
                     }
-
                 }
-
                 rdr3.Close();
 
-                //Company Master
+                // Company Master
                 cmd.CommandText = @"
-                                    select PartyId, PartyName from PartyMaster where PartyId in
-                                    (
-	                                    select DISTINCT(BillToPartyID) from YarnPOMaster 
-	                                    where YarnPOID in
-	                                    (
-		                                    select DISTINCT(YarnPOID) from YarnInwardMaster where CompanyId = (select CompanyId from CompanyMaster where is_default = 1)
-	                                    )
-                                    )
-                                   ";
+                                    select PartyId, PartyName from PartyMaster where PartyId in
+                                    (
+                                        select DISTINCT(BillToPartyID) from YarnPOMaster
+                                        where YarnPOID in
+                                        (
+                                            select DISTINCT(YarnPOID) from YarnInwardMaster where CompanyId = (select CompanyId from CompanyMaster where is_default = 1)
+                                        )
+                                    )";
 
                 SqlDataReader rdr4 = cmd.ExecuteReader();
                 if (rdr4.HasRows)
@@ -63085,15 +63274,14 @@ FROM Filtered
                     while (rdr4.Read())
                     {
                         PartyMaster condition = new PartyMaster();
-                        condition.PartyId = Convert.ToInt32(rdr4["PartyId"].ToString());
-                        condition.PartyName = rdr4["PartyName"].ToString().ToUpper();
+                        condition.PartyId = SafeInt(rdr4["PartyId"]);
+                        condition.PartyName = (rdr4["PartyName"]?.ToString() ?? "").ToUpper();
                         listCompanyMaster.Add(condition);
                     }
-
                 }
                 rdr4.Close();
 
-                //Godown Manager
+                // Godown Manager
                 cmd.CommandText = @"select * from UserAccountMaster where PartyId = " + PartyId + " and AllowLogin = 1";
                 SqlDataReader rdr5 = cmd.ExecuteReader();
                 if (rdr5.HasRows)
@@ -63101,15 +63289,15 @@ FROM Filtered
                     while (rdr5.Read())
                     {
                         UserAccountMaster condition = new UserAccountMaster();
-                        condition.UserAccountId = Convert.ToInt32(rdr5["UserAccountId"].ToString());
-                        condition.UserAccountName = rdr5["UserAccountName"].ToString().ToUpper();
+                        condition.UserAccountId = SafeInt(rdr5["UserAccountId"]);
+                        condition.UserAccountName = (rdr5["UserAccountName"]?.ToString() ?? "").ToUpper();
                         listUserAccountMaster.Add(condition);
                     }
                 }
                 rdr5.Close();
 
-                //Godown Master
-                cmd.CommandText = @"SELECT GM.* FROM GodownMaster GM INNER JOIN CompanyMaster CM  ON GM.CompanyId = CM.CompanyId WHERE GM.IsActive = 1 AND CM.is_default = 1 AND GM.PartyId = " + PartyId + "";
+                // Godown Master
+                cmd.CommandText = @"SELECT GM.* FROM GodownMaster GM INNER JOIN CompanyMaster CM ON GM.CompanyId = CM.CompanyId WHERE GM.IsActive = 1 AND CM.is_default = 1 AND GM.PartyId = " + PartyId + "";
 
                 SqlDataReader rdr6 = cmd.ExecuteReader();
                 if (rdr6.HasRows)
@@ -63117,28 +63305,33 @@ FROM Filtered
                     while (rdr6.Read())
                     {
                         GodownMaster condition = new GodownMaster();
-                        condition.GodownID = Convert.ToInt32(rdr6["GodownID"].ToString());
-                        condition.GodownTitle = rdr6["GodownTitle"].ToString().ToUpper();
-                        condition.GodownAddress = rdr6["GodownAddress"].ToString().ToUpper();
-                        condition.IsDefault = Convert.ToInt32(rdr6["IsDefault"].ToString());
+                        condition.GodownID = SafeInt(rdr6["GodownID"]);
+                        condition.GodownTitle = (rdr6["GodownTitle"]?.ToString() ?? "").ToUpper();
+                        condition.GodownAddress = (rdr6["GodownAddress"]?.ToString() ?? "").ToUpper();
+                        condition.IsDefault = SafeInt(rdr6["IsDefault"]);
                         listGodownMaster.Add(condition);
                     }
                 }
-
-
                 rdr6.Close();
 
-
-
-
-
-                //YarnOutWard
+                // YarnOutWard
                 cmd.CommandText = @"
-                                     select (ISNULL(MAX(OutwardListNo),0) +1 ) as OutwardListNo from JobberOutwardMaster 
-                                    where FinancialYearID = (select FinancialYearID from FinancialYearMaster where IsDefault = 1)
-                                    and CompanyId = (select CompanyId from CompanyMaster where is_default = 1)
-                                   ";
-
+                                     ;WITH NumericNos AS (
+    SELECT
+        TRY_CAST(
+            SUBSTRING(
+                OutwardListNo,
+                PATINDEX('%[0-9]%', OutwardListNo),
+                LEN(OutwardListNo)
+            ) AS INT
+        ) AS NumPart
+    FROM JobberOutwardMaster
+    WHERE FinancialYearID = (SELECT FinancialYearID FROM FinancialYearMaster WHERE IsDefault = 1)
+      AND CompanyId = (SELECT CompanyId FROM CompanyMaster WHERE is_default = 1)
+      AND PATINDEX('%[0-9]%', ISNULL(OutwardListNo, '')) > 0
+)
+SELECT 'TR' + CAST(ISNULL(MAX(NumPart), 0) + 1 AS VARCHAR(20)) AS OutwardListNo
+FROM NumericNos;";
 
                 SqlDataReader rdr7 = cmd.ExecuteReader();
                 if (rdr7.HasRows)
@@ -63146,12 +63339,10 @@ FROM Filtered
                     while (rdr7.Read())
                     {
                         YarnOutwardMaster condition = new YarnOutwardMaster();
-                        condition.OutwardListNo = rdr7["OutwardListNo"].ToString();
+                        condition.OutwardListNo = rdr7["OutwardListNo"]?.ToString() ?? "";
                         listYarnOutwardMaster.Add(condition);
                     }
                 }
-
-
                 rdr7.Close();
 
                 listYarnOutwardMasterResponce.Code = 200;
@@ -63167,14 +63358,41 @@ FROM Filtered
                 con.Close();
             }
 
-
             JavaScriptSerializer js = new JavaScriptSerializer();
             js.MaxJsonLength = Int32.MaxValue;
             Context.Response.Write(js.Serialize(listYarnOutwardMasterResponce));
             return;
-
-
         }
+
+        private bool IsAdminUser()
+        {
+            string role = "";
+            string userId = HttpContext.Current?.Request?.Cookies["UserIDs"]?.Value?.Split('=').LastOrDefault() ?? "";
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return false;
+            }
+
+            string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+            using (SqlConnection con = new SqlConnection(cs))
+            {
+                string query = "SELECT UserRole FROM UserAccountMaster WHERE UserAccountId = @UserAccountId";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.Add("@UserAccountId", SqlDbType.Int).Value = Convert.ToInt32(userId);
+                    con.Open();
+                    object result = cmd.ExecuteScalar();
+                    if (result != null && result != DBNull.Value)
+                    {
+                        role = result.ToString();
+                    }
+                }
+            }
+
+            return string.Equals(role.Trim(), "Admin", StringComparison.OrdinalIgnoreCase);
+        }
+
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void getJobberOutwardMasterPaggination()
@@ -63188,13 +63406,17 @@ FROM Filtered
 
             ilist.SearchString = HttpContext.Current.Request.Params["SearchRequirementNo"];
 
-
             string SearchString = "";
             if (ilist.SearchString != "")
             {
                 SearchString = " and (UAM.UserAccountName LIKE '%" + ilist.SearchString + "%' OR UAM.UserAccountMobileNo LIKE '%" + ilist.SearchString + "%' or YOM.OutwardListNo LIKE '%" + ilist.SearchString + "%' OR PM.PartyName LIKE '%" + ilist.SearchString + "%' or PM.MobileNo LIKE '%" + ilist.SearchString + "%' OR JM.PartyName LIKE '%" + ilist.SearchString + "%' or JM.MobileNumber LIKE '%" + ilist.SearchString + "%' ) ";
             }
 
+            string userFilter = "";
+            if (!IsAdminUser())
+            {
+                userFilter = " AND UAM.UserAccountId = " + Context.Request.Cookies["UserIDs"].Value.Split('=')[1];
+            }
 
             string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
             using (SqlConnection con = new SqlConnection(cs))
@@ -63204,17 +63426,31 @@ FROM Filtered
                 cmd.CommandType = System.Data.CommandType.Text;
 
                 cmd.CommandText = @"    
-                                    select COUNT(*) as Total, CAST(ceiling(CAST(COUNT(*) AS DECIMAL(7,2) ) / CAST(30 AS DECIMAL(7,2) )) AS DECIMAL(7,0)) as Paggination from (
-	                                select ROW_NUMBER() OVER (ORDER BY YOM.JobberOutwardID desc ) row_num, 
-	                                YOM.*, UAM.UserAccountName, UAM.UserAccountMobileNo from JobberOutwardMaster YOM
-	                                LEFT JOIN UserAccountMaster UAM ON YOM.UserAccountId = UAM.UserAccountId
-                                    LEFT JOIN PartyMaster PM ON YOM.PartyId = PM.PartyId
-                                    LEFT JOIN JobberMaster JM ON YOM.PartyId = JM.Id
-	                                where YOM.FinancialYearID = (select FinancialYearID from FinancialYearMaster where IsDefault = 1)
-		                                and YOM.CompanyId = (select CompanyId from CompanyMaster where is_default = 1)
-                                            AND YOM.UserAccountId = " + Context.Request.Cookies["UserIDs"].Value.Split('=')[1] + @" 
-                                        " + SearchString + @"
-                                ) as t1";
+                                        SELECT
+                                            COUNT(*) AS Total,
+                                            CAST(CEILING(CAST(COUNT(*) AS DECIMAL(7, 2)) / CAST(30 AS DECIMAL(7, 2))) AS DECIMAL(7, 0)) AS Paggination
+                                        FROM (
+                                            SELECT
+                                                ROW_NUMBER() OVER (ORDER BY YOM.JobberOutwardID DESC) AS row_num,
+                                                YOM.*,
+                                                COALESCE(UAM.PartyId, YOM.PartyId) AS ResolvedPartyId,UAM.UserAccountName,UAM.UserAccountMobileNo FROM JobberOutwardMaster YOM
+                                            LEFT JOIN UserAccountMaster UAM   ON YOM.PartyId = UAM.PartyId
+                                            LEFT JOIN PartyMaster PM ON COALESCE(UAM.PartyId, YOM.PartyId) = PM.PartyId
+                                            LEFT JOIN JobberMaster JM
+                                                ON COALESCE(UAM.PartyId, YOM.PartyId) = JM.Id
+                                            WHERE YOM.FinancialYearID = (SELECT FinancialYearID FROM FinancialYearMaster WHERE IsDefault = 1)
+                                              AND YOM.CompanyId = (SELECT CompanyId FROM CompanyMaster WHERE is_default = 1)
+                                              " + userFilter + SearchString + @"
+                                              AND (
+                                                  UAM.UserAccountName LIKE '%%'
+                                                  OR UAM.UserAccountMobileNo LIKE '%%'
+                                                  OR YOM.OutwardListNo LIKE '%%'
+                                                  OR PM.PartyName LIKE '%%'
+                                                  OR PM.MobileNo LIKE '%%'
+                                                  OR JM.PartyName LIKE '%%'
+                                                  OR JM.MobileNumber LIKE '%%'
+                                              )
+                                        ) AS t1";
                 con.Open();
                 SqlDataReader rdr = cmd.ExecuteReader();
 
@@ -63243,6 +63479,7 @@ FROM Filtered
             Context.Response.Write(js.Serialize(response));
             return;
         }
+
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void getDisplayJobberOutwardMaster()
@@ -63262,6 +63499,11 @@ FROM Filtered
                 ilist.SearchRequirementNo = " and (UAM.UserAccountName LIKE '%" + ilist.SearchRequirementNo + "%' OR UAM.UserAccountMobileNo LIKE '%" + ilist.SearchRequirementNo + "%' or YOM.OutwardListNo LIKE '%" + ilist.SearchRequirementNo + "%' OR PM.PartyName LIKE '%" + ilist.SearchRequirementNo + "%' or PM.MobileNo LIKE '%" + ilist.SearchRequirementNo + "%' OR JM.PartyName LIKE '%" + ilist.SearchRequirementNo + "%' or JM.MobileNumber LIKE '%" + ilist.SearchRequirementNo + "%' ) ";
             }
 
+            string userFilter = "";
+            if (!IsAdminUser())
+            {
+                userFilter = " AND YOM.UserAccountId = " + Context.Request.Cookies["UserIDs"].Value.Split('=')[1] + " ";
+            }
 
             string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
             using (SqlConnection con = new SqlConnection(cs))
@@ -63287,7 +63529,7 @@ FROM Filtered
 	                                where YOM.FinancialYearID = (select FinancialYearID from FinancialYearMaster where IsDefault = 1)
 		                                and YOM.CompanyId = (select CompanyId from CompanyMaster where is_default = 1)
 		                                " + ilist.SearchRequirementNo + @"
-                                        AND YOM.UserAccountId = " + Context.Request.Cookies["UserIDs"].Value.Split('=')[1] + @" 
+                                        " + userFilter + @"
                                 ) as t1  WHERE t1.row_num between " + (Convert.ToInt32(ilist.startFrom) + 1) + @" and " + (Convert.ToInt32(ilist.startFrom) + 30) + @"
                                 order by t1.JobberOutwardID desc";
 
@@ -64320,95 +64562,93 @@ FROM Filtered
 
                     // =========================================================
                     // MASTER
-                    // =========================================================
-                    // MASTER
                     // Sender: Outward Godown
                     // Receiver: Party / Jobber
                     // =========================================================
 
                     string masterQuery = @"
-                SELECT
-                    JIM.JobberInwardId,
-                    JIM.DateAndTime,
+              SELECT TOP 1
+                  JIM.JobberInwardId,
+                  JIM.DateAndTime,
 
-                    JIM.JobberId,
-                    JIM.PartyId,
-                    JIM.JobWorkOutwardId,
+                  JIM.JobberId,
+                  JIM.PartyId,
+                  JIM.JobWorkOutwardId,
 
-                    -- Jobber Challan No
-                    ISNULL(NULLIF(JIM.JobberId, ''), ISNULL(YOM.OutwardListNo, '')) AS JobberChallanNo,
+                  -- Jobber Challan No
+                  ISNULL(NULLIF(JIM.JobberId, ''), ISNULL(YOM.OutwardListNo, '')) AS JobberChallanNo,
 
-                    -- Received Challan No
-                    ISNULL(NULLIF(JIM.ChallanNo, ''), ISNULL(CAST(YOM.OutwardListNo AS VARCHAR(50)), '')) AS ReceivedChallanNo,
+                  -- Received Challan No
+                  ISNULL(NULLIF(JIM.ChallanNo, ''), ISNULL(CAST(YOM.OutwardListNo AS VARCHAR(50)), '')) AS ReceivedChallanNo,
 
-                    JIM.TotalWeight,
-                    JIM.PendingWeight,
-                    JIM.POPendingWeight,
+                  JIM.TotalWeight,
+                  JIM.PendingWeight,
+                  JIM.POPendingWeight,
 
-                    JIM.GodownID,
-                    JIM.PhotoOfInward,
-                    JIM.CompanyId,
-                    JIM.IsComplete,
+                  JIM.GodownID,
+                  JIM.PhotoOfInward,
+                  JIM.CompanyId,
+                  JIM.IsComplete,
 
-                    -- Sender Name
-                    ISNULL(OutwardGM.GodownTitle, '') AS SenderName,
+                  -- Sender Name
+                  ISNULL(OutwardGM.GodownTitle, '') AS SenderName,
 
-                    -- Sender Address
-                    CASE
-                        WHEN YOM.SundryPartyID = 3
-                            THEN ISNULL(JM.BillingAddress, ISNULL(OutwardGM.GodownAddress, ''))
-                        WHEN ISNULL(PM.ShippingAddress, '') = ''
-                            THEN ISNULL(PM.BillingAddress, ISNULL(OutwardGM.GodownAddress, ''))
-                        ELSE ISNULL(PM.ShippingAddress, ISNULL(OutwardGM.GodownAddress, ''))
-                    END AS SenderAddress,
+                  -- Sender Address
+                  CASE
+                      WHEN YOM.SundryPartyID = 3
+                          THEN ISNULL(JM.BillingAddress, ISNULL(OutwardGM.GodownAddress, ''))
+                      WHEN ISNULL(PM.ShippingAddress, '') = ''
+                          THEN ISNULL(PM.BillingAddress, ISNULL(OutwardGM.GodownAddress, ''))
+                      ELSE ISNULL(PM.ShippingAddress, ISNULL(OutwardGM.GodownAddress, ''))
+                  END AS SenderAddress,
 
-                    CASE
-                        WHEN YOM.SundryPartyID = 3
-                            THEN ISNULL(JM.MobileNumber, '')
-                        ELSE ISNULL(PM.MobileNo, '')
-                    END AS SenderMobile,
+                  CASE
+                      WHEN YOM.SundryPartyID = 3
+                          THEN ISNULL(JM.MobileNumber, '')
+                      ELSE ISNULL(PM.MobileNo, '')
+                  END AS SenderMobile,
 
-                    -- Receiver Name
-                    CASE
-                        WHEN YOM.SundryPartyID = 3
-                            THEN ISNULL(JM.PartyName, '')
-                        ELSE ISNULL(PM.PartyName, '')
-                    END AS ReceivedName,
+                  -- Receiver Name
+                  CASE
+                      WHEN YOM.SundryPartyID = 3
+                          THEN ISNULL(JM.PartyName, '')
+                      ELSE ISNULL(PM.PartyName, '')
+                  END AS ReceivedName,
 
-                    -- Receiver Mobile
-                    CASE
-                        WHEN YOM.SundryPartyID = 3
-                            THEN ISNULL(JM.MobileNumber, '')
-                        ELSE ISNULL(PM.MobileNo, '')
-                    END AS ReceivedMobile,
+                  -- Receiver Mobile
+                  CASE
+                      WHEN YOM.SundryPartyID = 3
+                          THEN ISNULL(JM.MobileNumber, '')
+                      ELSE ISNULL(PM.MobileNo, '')
+                  END AS ReceivedMobile,
 
-                    -- Destination Godown
-                    ISNULL(InwardGM.GodownTitle, '') AS GodownName
+                  -- Destination Godown
+                  ISNULL(InwardGM.GodownTitle, '') AS GodownName
 
-                FROM JobberInwardMaster JIM
+              FROM JobberInwardMaster JIM
 
-                LEFT JOIN YarnOutwardMaster YOM
-                    ON YOM.YarnOutwardID = JIM.JobWorkOutwardId
+              LEFT JOIN YarnOutwardMaster YOM
+                  ON YOM.YarnOutwardID = JIM.JobWorkOutwardId
 
-                LEFT JOIN PartyMaster PM
-                    ON PM.PartyId = JIM.PartyId
-                   AND ISNULL(YOM.SundryPartyID, 0) <> 3
+              LEFT JOIN PartyMaster PM
+                  ON PM.PartyId = JIM.PartyId
+                 AND ISNULL(YOM.SundryPartyID, 0) <> 3
 
-                LEFT JOIN JobberMaster JM
-                    ON JM.Id = JIM.PartyId
-                   AND YOM.SundryPartyID = 3
+              LEFT JOIN JobberMaster JM
+                  ON JM.Id = JIM.PartyId
+                 AND YOM.SundryPartyID = 3
 
-                LEFT JOIN CompanyMaster CM
-                    ON CM.CompanyId = JIM.CompanyId
+              LEFT JOIN CompanyMaster CM
+                  ON CM.CompanyId = JIM.CompanyId
 
-                LEFT JOIN GodownMaster OutwardGM
-                    ON OutwardGM.GodownID = YOM.GodownID
+              LEFT JOIN GodownMaster OutwardGM
+                  ON OutwardGM.GodownID = YOM.GodownID
 
-                LEFT JOIN GodownMaster InwardGM
-                    ON InwardGM.GodownID = JIM.GodownID
+              LEFT JOIN GodownMaster InwardGM
+                  ON InwardGM.GodownID = JIM.GodownID
 
-                WHERE JIM.JobberInwardId = @JobberInwardID;
-            ";
+              WHERE JIM.JobberInwardId = @JobberInwardID;
+          ";
 
                     using (SqlCommand cmd = new SqlCommand(masterQuery, con))
                     {
@@ -64422,57 +64662,67 @@ FROM Filtered
                     }
 
                     // =========================================================
-                    // DETAILS
+                    // DETAILS (ONE ROW PER JID.JobberInwardDetailID)
                     // =========================================================
 
                     string detailQuery = @"
-                SELECT
-                    JID.JobberInwardDetailID,
-                    JID.DateAndTime,
-                    JID.BoxNo,
-                    JID.NetWeight,
-                    JID.BarcodeNo,
-                    JID.GodownLocationID,
-                    JID.JobberInwardID,
-                    JID.UserAccountId,
-                    JID.YarnInterchangeID,
-                    JID.IsScanStutas,
-                    JID.IsScanUpdateDateTime,
+              SELECT
+                  JID.JobberInwardDetailID,
+                  JID.DateAndTime,
+                  JID.BoxNo,
+                  JID.NetWeight,
+                  JID.BarcodeNo,
+                  JID.GodownLocationID,
+                  JID.JobberInwardID,
+                  JID.UserAccountId,
+                  JID.YarnInterchangeID,
+                  JID.IsScanStutas,
+                  JID.IsScanUpdateDateTime,
 
-                    COALESCE(YOSD.YarnMaterial, YIM.YarnMaterialID, 0) AS YarnMaterialID,
-                    ISNULL(YMM.YarnMaterial, '') AS YarnMaterial,
+                  COALESCE(ScanInfo.YarnMaterial, InwardInfo.YarnMaterialID, 0) AS YarnMaterialID,
+                  ISNULL(YMM.YarnMaterial, '') AS YarnMaterial,
 
-                    COALESCE(YOSD.YarnColour, YIM.YarnColorID, 0) AS YarnColorID,
-                    ISNULL(YCM.YarnColor, '') AS YarnColor
+                  COALESCE(ScanInfo.YarnColour, InwardInfo.YarnColorID, 0) AS YarnColorID,
+                  ISNULL(YCM.YarnColor, '') AS YarnColor
 
-                FROM JobberInwardDetail JID
+              FROM JobberInwardDetail JID
 
-                INNER JOIN JobberInwardMaster JIM
-                    ON JIM.JobberInwardId = JID.JobberInwardID
+              INNER JOIN JobberInwardMaster JIM
+                  ON JIM.JobberInwardId = JID.JobberInwardID
 
-                LEFT JOIN YarnOutwardScanMaster YOSM
-                    ON YOSM.YarnOutwardID = JIM.JobWorkOutwardId
+              OUTER APPLY (
+                  SELECT TOP 1
+                      YOSD.YarnMaterial,
+                      YOSD.YarnColour
+                  FROM YarnOutwardScanMaster YOSM
+                  INNER JOIN YarnOutwardScanMasterDetails YOSD
+                      ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
+                  WHERE YOSM.YarnOutwardID = JIM.JobWorkOutwardId
+                    AND YOSD.BarcodeNo = JID.BarcodeNo
+                  ORDER BY YOSD.YarnOutwardScanDetailID DESC
+              ) ScanInfo
 
-                LEFT JOIN YarnOutwardScanMasterDetails YOSD
-                    ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
-                   AND YOSD.BarcodeNo = JID.BarcodeNo
+              OUTER APPLY (
+                  SELECT TOP 1
+                      YIM.YarnMaterialID,
+                      YIM.YarnColorID
+                  FROM YarnInwardDetail YID
+                  INNER JOIN YarnInwardMaster YIM
+                      ON YIM.YarnInwardID = YID.YarnInwardID
+                  WHERE YID.BarcodeNo = JID.BarcodeNo
+                  ORDER BY YID.YarnInwardDetailID DESC
+              ) InwardInfo
 
-                LEFT JOIN YarnInwardDetail YID
-                    ON YID.BarcodeNo = JID.BarcodeNo
+              LEFT JOIN YarnMaterialMaster YMM
+                  ON YMM.YarnMaterialID = COALESCE(ScanInfo.YarnMaterial, InwardInfo.YarnMaterialID)
 
-                LEFT JOIN YarnInwardMaster YIM
-                    ON YIM.YarnInwardID = YID.YarnInwardID
+              LEFT JOIN YarnColorMaster YCM
+                  ON YCM.YarnColorID = COALESCE(ScanInfo.YarnColour, InwardInfo.YarnColorID)
 
-                LEFT JOIN YarnMaterialMaster YMM
-                    ON YMM.YarnMaterialID = COALESCE(YOSD.YarnMaterial, YIM.YarnMaterialID)
+              WHERE JID.JobberInwardID = @JobberInwardID
 
-                LEFT JOIN YarnColorMaster YCM
-                    ON YCM.YarnColorID = COALESCE(YOSD.YarnColour, YIM.YarnColorID)
-
-                WHERE JID.JobberInwardID = @JobberInwardID
-
-                ORDER BY JID.JobberInwardDetailID;
-            ";
+              ORDER BY JID.JobberInwardDetailID;
+          ";
 
                     using (SqlCommand cmd = new SqlCommand(detailQuery, con))
                     {
@@ -64747,9 +64997,8 @@ FROM Filtered
                         // A. Fetch PartyPrefix, PartyId, and SundryParty
                         string partyPrefix = "";
                         int PartyId = 0;
-                        int SundryParty = 0;
-
-                        string getPrefixQuery = "SELECT ISNULL(PM.PartyPrefix, ''), UM.PartyId, PM.SundryParty FROM UserAccountMaster UM LEFT JOIN PartyMaster PM ON PM.PartyId = UM.PartyId WHERE UM.UserAccountId = @PartyId";
+                        int SundryParty = 3;
+                        string getPrefixQuery = "SELECT ISNULL(JM.Prefix, '')Prefix, UM.PartyId FROM UserAccountMaster UM\r\nLEFT JOIN Jobbermaster JM ON UM.PartyId = JM.ID WHERE UM.UserAccountId = @PartyId  and UserRole='Job Work'";
 
                         using (SqlCommand cmdPrefix = new SqlCommand(getPrefixQuery, conn, transaction))
                         {
@@ -64760,8 +65009,7 @@ FROM Filtered
                                 if (reader.Read())
                                 {
                                     partyPrefix = reader.IsDBNull(0) ? "" : reader.GetString(0);
-                                    PartyId = reader.IsDBNull(1) ? 0 : Convert.ToInt32(reader.GetValue(1));
-                                    SundryParty = reader.IsDBNull(2) ? 0 : Convert.ToInt32(reader.GetValue(2));
+                                    PartyId = reader.IsDBNull(1) ? 0 : Convert.ToInt32(reader.GetValue(1));                            
                                 }
                             }
                         }

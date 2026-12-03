@@ -2,32 +2,97 @@
     Layout = "/_LayoutPage1.cshtml";
 }
 
+<style>
+    .jobber-inward-card {
+        border: 1px solid #e6ebf1;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .jobber-inward-header {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1e293b;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid #eef2f6;
+    }
+
+    #tblJobberInward thead th {
+        background-color: #f8fafc;
+        color: #334155;
+        font-weight: 600;
+        font-size: 13px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    #tblJobberInward tbody td {
+        vertical-align: middle;
+        font-size: 13.5px;
+    }
+
+    .pagination-info {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    #divPaggination {
+        margin-bottom: 0;
+        gap: 4px;
+    }
+
+        #divPaggination .page-link {
+            border-radius: 6px;
+            color: #334155;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        #divPaggination .page-item.active .page-link {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            color: #fff;
+        }
+
+    .view-info-box {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        min-height: 44px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+</style>
+
 <!-- Content wrapper start -->
 <div class="content-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
-    <div class="card-header-lg">
-        <a href="/createJobberInward" id="createJobberInward" class="btn btn-primary" style="float:right;"> <i class="fa fa-plus"></i> Add  JobberInward </a>
-    </div>
-    <div style="float:none;clear:both;">
-        <br />
+    <div class="card-header-lg d-flex justify-content-end mb-3">
+        <a href="/createJobberInward" id="createJobberInward" class="btn btn-primary">
+            <i class="fa fa-plus me-1"></i> Add JobberInward
+        </a>
     </div>
 
     <!-- Row start -->
-    <div class="card">
-        <div class="card-body">
+    <div class="card jobber-inward-card">
+        <div class="card-body p-4">
 
-            <div class="form-section-header">Jobber Inward List</div>
+            <div class="jobber-inward-header">Jobber Inward List</div>
+
             <!-- Tabs & Search Bar -->
-            <div class="row align-items-center mb-3">
+            <div class="row align-items-center justify-content-between mb-3 g-2">
                 <div class="col-md-6 col-12">
-                    <ul class="nav nav-pills">
+                    <ul class="nav nav-pills gap-2">
                         <li class="nav-item">
                             <a class="nav-link active tab-filter"
                                href="javascript:void(0)"
                                data-status="0">
                                 Pending
-                                <span class="badge badge-warning ml-1" id="lblPendingCount">0</span>
+                                <span class="badge bg-warning text-dark ms-1" id="lblPendingCount">0</span>
                             </a>
                         </li>
                         <li class="nav-item">
@@ -35,14 +100,14 @@
                                href="javascript:void(0)"
                                data-status="1">
                                 Accepted
-                                <span class="badge badge-success ml-1" id="lblAcceptedCount">0</span>
+                                <span class="badge bg-success ms-1" id="lblAcceptedCount">0</span>
                             </a>
                         </li>
                     </ul>
                 </div>
-                <div class="col-md-6 col-12 text-md-right mt-2 mt-md-0">
-                    <div style="max-width:320px; display:inline-block; width:100%;">
-                        <input type="text" id="txtSearchJobberInward" class="form-control" placeholder="Search Challan / Party / Material..." onkeyup="onSearchInput()" />
+                <div class="col-md-6 col-12 d-flex justify-content-md-end">
+                    <div style="max-width: 340px; width: 100%;">
+                        <input type="text" id="txtSearchJobberInward" class="form-control" placeholder="Search Challan / Party..." onkeyup="onSearchInput()" />
                     </div>
                 </div>
             </div>
@@ -51,21 +116,18 @@
                 <!-- Tab Pane -->
                 <div class="tab-pane fade show active" id="pending" role="tabpanel">
                     <div class="table-responsive">
-                        <table id="tblJobberInward" class="table table-bordered table-striped table-hover">
+                        <table id="tblJobberInward" class="table table-bordered table-striped table-hover align-middle mb-0">
                             <thead>
-                                <tr>
+                                <tr id="tblJobberInwardHeader">
                                     <th>Source <br />Type</th>
                                     <th>Challan <br /> No</th>
                                     <th>Assign<br />Date </th>
                                     <th>Received<br />Date </th>
                                     <th>Party<br />Name</th>
-                                    <th>Yarn<br /> Material</th>
-                                    <th>Yarn<br /> Color</th>
-                                    <th>Total<br /> Box</th>
-                                    <th>Net<br /> Weight</th>
-                                    <th>Total<br /> Weight</th>
-                                    <th>Pending<br /> Weight</th>
-                                    <th>Received<br /> Weight</th>
+                                    <th class="text-center">Total<br /> Box</th>
+                                    <th class="text-end">Total<br /> Weight</th>
+                                    <th class="text-center col-pending-box">Pending<br /> Box</th>
+                                    <th class="text-center">Received<br /> Box</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
@@ -73,12 +135,16 @@
                         </table>
                     </div>
 
-                    <nav aria-label="Page navigation" class="mt-3">
-                        <ul class="pagination justify-content-center" id="divPaggination">
-                        </ul>
-                    </nav>
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-3 pt-2 gap-2">
+                        <div class="pagination-info" id="lblPaginationInfo"></div>
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-center mb-0" id="divPaggination">
+                            </ul>
+                        </nav>
+                    </div>
                 </div>
             </div>
+
             <div class="modal fade"
                  id="jobberInwardViewModal"
                  tabindex="-1"
@@ -97,8 +163,9 @@
                             <h5 class="modal-title">
                                 View Jobber Inward
                             </h5>
-                            <button type="button"  class="close btnCloseJobberInward" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>  </button>
+                            <button type="button" class="close btnCloseJobberInward" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
 
                         </div>
 
@@ -106,16 +173,16 @@
                         <div class="modal-body" style="overflow:auto">
 
                             <!-- =========================================
-                         TOP INFORMATION
-                    ========================================== -->
+                                 TOP INFORMATION
+                            ========================================== -->
 
-                            <div class="row">
+                            <div class="row g-3">
 
                                 <!-- Date -->
                                 <div class="col-md-3">
-                                    <div class="form-group">
+                                    <div class="form-group mb-0">
 
-                                        <label>
+                                        <label class="form-label fw-semibold">
                                             Date <span class="text-danger">*</span>
                                         </label>
 
@@ -130,9 +197,9 @@
 
                                 <!-- Jobber Challan -->
                                 <div class="col-md-3">
-                                    <div class="form-group">
+                                    <div class="form-group mb-0">
 
-                                        <label>
+                                        <label class="form-label fw-semibold">
                                             Jobber Challan No
                                             <span class="text-danger">*</span>
                                         </label>
@@ -148,9 +215,9 @@
 
                                 <!-- Received Challan -->
                                 <div class="col-md-3">
-                                    <div class="form-group">
+                                    <div class="form-group mb-0">
 
-                                        <label>
+                                        <label class="form-label fw-semibold">
                                             Received Challan No
                                             <span class="text-danger">*</span>
                                         </label>
@@ -166,9 +233,9 @@
 
                                 <!-- Godown -->
                                 <div class="col-md-3">
-                                    <div class="form-group">
+                                    <div class="form-group mb-0">
 
-                                        <label>
+                                        <label class="form-label fw-semibold">
                                             Select Godown
                                         </label>
 
@@ -184,21 +251,21 @@
 
 
                             <!-- =========================================
-                         SENDER / RECEIVER INFORMATION
-                    ========================================== -->
+                                 SENDER / RECEIVER INFORMATION
+                            ========================================== -->
 
-                            <div class="row mt-2">
+                            <div class="row mt-3 g-3">
 
                                 <!-- Sender Name -->
                                 <div class="col-md-6">
 
-                                    <div class="form-group">
+                                    <div class="form-group mb-0">
 
-                                        <label>
+                                        <label class="form-label fw-semibold">
                                             Sender Name
                                         </label>
 
-                                        <div id="viewSenderName" style="font-size: 14px; font-weight:bold;">
+                                        <div id="viewSenderName" class="view-info-box">
                                         </div>
 
                                     </div>
@@ -209,15 +276,13 @@
                                 <!-- Received Name -->
                                 <div class="col-md-6">
 
-                                    <div class="form-group">
+                                    <div class="form-group mb-0">
 
-                                        <label>
+                                        <label class="form-label fw-semibold">
                                             Received Name
                                         </label>
 
-                                        <div id="viewReceivedName"
-                                             class="font-weight-bold"
-                                            style="font-size: 14px; font-weight:bold;">
+                                        <div id="viewReceivedName" class="view-info-box">
                                         </div>
 
                                     </div>
@@ -228,15 +293,13 @@
                                 <!-- Sender Address -->
                                 <div class="col-md-6">
 
-                                    <div class="form-group">
+                                    <div class="form-group mb-0">
 
-                                        <label>
+                                        <label class="form-label fw-semibold">
                                             Sender Address
                                         </label>
 
-                                        <div id="viewSenderAddress"
-                                             class="font-weight-bold"
-                                            style="font-size: 14px; font-weight:bold;">
+                                        <div id="viewSenderAddress" class="view-info-box">
                                         </div>
 
                                     </div>
@@ -247,15 +310,13 @@
                                 <!-- Received Mobile -->
                                 <div class="col-md-6">
 
-                                    <div class="form-group">
+                                    <div class="form-group mb-0">
 
-                                        <label>
+                                        <label class="form-label fw-semibold">
                                             Received Mobile
                                         </label>
 
-                                        <div id="viewReceivedMobile"
-                                             class="font-weight-bold"
-                                             style="font-size: 14px; font-weight:bold;">
+                                        <div id="viewReceivedMobile" class="view-info-box">
                                         </div>
 
                                     </div>
@@ -265,22 +326,22 @@
                             </div>
 
 
-                            <hr />
+                            <hr class="my-4" />
 
 
                             <!-- =========================================
-                         BOX DETAILS
-                    ========================================== -->
+                                 BOX DETAILS
+                            ========================================== -->
 
                             <div class="table-responsive">
 
                                 <table id="tblJobberInwardView"
-                                       class="table table-bordered table-striped table-hover">
+                                       class="table table-bordered table-striped table-hover mb-0">
 
                                     <thead>
                                         <tr>
 
-                                            <th style="width:40px;">
+                                            <th style="width:50px;">
                                                 #
                                             </th>
 
@@ -290,18 +351,6 @@
 
                                             <th>
                                                 Barcode No
-                                            </th>
-
-                                            <th>
-                                                Yarn Material
-                                            </th>
-
-                                            <th>
-                                                Yarn Color
-                                            </th>
-
-                                            <th>
-                                                Net Weight
                                             </th>
 
                                         </tr>
@@ -323,7 +372,7 @@
                             <button type="button"
                                     class="btn btn-secondary btnCloseJobberInward">
 
-                                <i class="fa fa-arrow-left"></i>
+                                <i class="fa fa-arrow-left me-1"></i>
                                 Back
 
                             </button>
@@ -340,6 +389,7 @@
 </div>
 @section Scripts{
     <script>
+        $('body').addClass('fullscreen');
         var currentPagePermission = {};
         var allJobberInwardData = [];
         var filteredJobberInwardData = [];
@@ -348,7 +398,7 @@
         var currentStatus = 0;
         var prevNo = 0;
 
-        $(document).ready(function () {            
+        $(document).ready(function () {
             var permission = getCookie("PagePermission");
             if (permission != null && permission != "") {
                 var currentPagePermission = JSON.parse(permission);
@@ -368,6 +418,18 @@
         });
         var notes = $('#notes').notify({ removeIcon: '<i class="icon-close"></i>' });
 
+        function togglePendingBoxColumn(isAcceptedTab) {
+            if (isAcceptedTab == 1) {
+                $(".col-pending-box").hide();
+            } else {
+                $(".col-pending-box").show();
+            }
+        }
+
+        function getColspanCount() {
+            return currentStatus == 1 ? 9 : 10;
+        }
+
         function onSearchInput() {
             var search = ($("#txtSearchJobberInward").val() || "").trim().toLowerCase();
             if (!search) {
@@ -375,12 +437,10 @@
             } else {
                 filteredJobberInwardData = allJobberInwardData.filter(function (item) {
                     return (item.ChallanNo && item.ChallanNo.toLowerCase().includes(search)) ||
-                           (item.PartyName && item.PartyName.toLowerCase().includes(search)) ||
-                           (item.YarnMaterial && item.YarnMaterial.toLowerCase().includes(search)) ||
-                           (item.YarnColor && item.YarnColor.toLowerCase().includes(search)) ||
-                           (item.SourceType && item.SourceType.toLowerCase().includes(search)) ||
-                           (item.AssignDate && item.AssignDate.toLowerCase().includes(search)) ||
-                           (item.ReceivedDate && item.ReceivedDate.toLowerCase().includes(search));
+                        (item.PartyName && item.PartyName.toLowerCase().includes(search)) ||
+                        (item.SourceType && item.SourceType.toLowerCase().includes(search)) ||
+                        (item.AssignDate && item.AssignDate.toLowerCase().includes(search)) ||
+                        (item.ReceivedDate && item.ReceivedDate.toLowerCase().includes(search));
                 });
             }
             currentPage = 1;
@@ -390,11 +450,13 @@
 
         function BindDataTable(IsComplete) {
             currentStatus = IsComplete;
+            togglePendingBoxColumn(IsComplete);
             $("#txtSearchJobberInward").val('');
+            $("#lblPaginationInfo").text('');
             currentPage = 1;
             prevNo = 0;
             $('#divPaggination').hide();
-            $("#tblJobberInward tbody").html("<tr><td colspan='13' class='text-center py-4'><i class='fa fa-spinner fa-spin fa-2x text-primary'></i><br/><span class='text-muted small'>Loading data...</span></td></tr>");
+            $("#tblJobberInward tbody").html("<tr><td colspan='" + getColspanCount() + "' class='text-center py-4'><i class='fa fa-spinner fa-spin fa-2x text-primary'></i><br/><span class='text-muted small'>Loading data...</span></td></tr>");
 
             $.ajax({
                 type: "POST",
@@ -402,7 +464,7 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 data: JSON.stringify({ IsComplete: IsComplete }),
-               
+
                 success: function (res) {
                     var data = JSON.parse(res.d);
                     allJobberInwardData = Array.isArray(data) ? data : [];
@@ -417,15 +479,17 @@
                 },
                 error: function (xhr) {
                     console.log(xhr.responseText);
-                    $("#tblJobberInward tbody").html("<tr><td colspan='13' class='text-center text-danger'>Error Loading Data</td></tr>");
+                    $("#tblJobberInward tbody").html("<tr><td colspan='" + getColspanCount() + "' class='text-center text-danger'>Error Loading Data</td></tr>");
                 }
             });
         }
 
         function renderPagedData() {
+            var cols = getColspanCount();
             var totalRecords = filteredJobberInwardData.length;
             if (totalRecords === 0) {
-                $("#tblJobberInward tbody").html("<tr><td colspan='13' class='text-center text-muted py-3'>No records found.</td></tr>");
+                $("#tblJobberInward tbody").html("<tr><td colspan='" + cols + "' class='text-center text-muted py-3'>No records found.</td></tr>");
+                $("#lblPaginationInfo").text("");
                 $('#divPaggination').hide();
                 return;
             }
@@ -437,6 +501,8 @@
             var startIndex = (currentPage - 1) * pageSize;
             var endIndex = Math.min(startIndex + pageSize, totalRecords);
             var pageItems = filteredJobberInwardData.slice(startIndex, endIndex);
+
+            $("#lblPaginationInfo").text("Showing " + (startIndex + 1) + " to " + endIndex + " of " + totalRecords + " entries");
 
             var html = "";
             $.each(pageItems, function (i, item) {
@@ -470,13 +536,12 @@
                 html += "<td>" + (item.AssignDate || "") + "</td>";
                 html += "<td>" + (item.ReceivedDate || "") + "</td>";
                 html += "<td>" + (item.PartyName || "") + "</td>";
-                html += "<td>" + (item.YarnMaterial || "") + "</td>";
-                html += "<td>" + (item.YarnColor || "") + "</td>";
                 html += "<td class='text-center'>" + parseInt(item.TotalBox || 0) + "</td>";
-                html += "<td class='text-end'>" + (item.NetWeight || "0") + "</td>";
                 html += "<td class='text-end'>" + parseFloat(item.TotalWeight || 0).toFixed(2) + "</td>";
-                html += "<td class='text-end'>" + parseFloat(item.PendingWeight || 0).toFixed(2) + "</td>";
-                html += "<td class='text-end'>" + parseFloat(item.ReceivedWeight || 0).toFixed(2) + "</td>";
+                if (currentStatus != 1) {
+                    html += "<td class='text-center col-pending-box'>" + parseInt(item.PendingBox || 0) + "</td>";
+                }
+                html += "<td class='text-center'>" + parseInt(item.ReceivedBox || 0) + "</td>";
                 html += "<td>" + statusBadge + "</td>";
                 html += "</tr>";
             });
@@ -645,7 +710,7 @@
             var jobberInwardID = $(this).data("id");
 
             $("#jobberInwardViewDetails").html(
-                "<tr><td colspan='6' class='text-center'>" +
+                "<tr><td colspan='3' class='text-center'>" +
                 "<i class='fa fa-spinner fa-spin'></i> Loading..." +
                 "</td></tr>"
             );
@@ -680,8 +745,6 @@
                     var master = result.Master;
                     var details = result.Details;
 
-                    console.log("GetJobberInwardView master", master)
-                    console.log("GetJobberInwardView details", details)
                     // =====================================
                     // MASTER
                     // =====================================
@@ -693,11 +756,11 @@
                     );
 
                     $("#viewJobberChallanNo").val(
-                        master[0].JobberChallanNo || ""  
+                        master[0].JobberChallanNo || ""
                     );
 
                     $("#viewReceivedChallanNo").val(
-                        master[0].ReceivedChallanNo || master[0].JobWorkOutwardId || "" 
+                        master[0].ReceivedChallanNo || master[0].JobWorkOutwardId || ""
                     );
 
                     $("#viewGodown").val(
@@ -722,39 +785,27 @@
 
 
                     // =====================================
-                    // DETAILS
+                    // DETAILS (DEDUPLICATED)
                     // =====================================
 
                     var html = "";
+                    var seenKeys = {};
+                    var rowCounter = 0;
 
-                    $.each(details, function (i, item) {
+                    $.each(details || [], function (i, item) {
+                        var dedupKey = ((item.BarcodeNo || "") + "|" + (item.BoxNo || "")).trim();
+                        if (dedupKey !== "|" && seenKeys[dedupKey]) {
+                            return true;
+                        }
+                        if (dedupKey !== "|") {
+                            seenKeys[dedupKey] = true;
+                        }
 
+                        rowCounter++;
                         html += "<tr>";
-
-                        html += "<td>" +
-                            (i + 1) +
-                            "</td>";
-
-                        html += "<td>" +
-                            (item.BoxNo || "") +
-                            "</td>";
-
-                        html += "<td>" +
-                            (item.BarcodeNo || "") +
-                            "</td>";
-
-                        html += "<td>" +
-                            (item.YarnMaterial || "") +
-                            "</td>";
-
-                        html += "<td>" +
-                            (item.YarnColor || "") +
-                            "</td>";
-
-                        html += "<td>" +
-                            (item.NetWeight || "0") +
-                            "</td>";
-
+                        html += "<td>" + rowCounter + "</td>";
+                        html += "<td>" + (item.BoxNo || "") + "</td>";
+                        html += "<td>" + (item.BarcodeNo || "") + "</td>";
                         html += "</tr>";
                     });
 
@@ -762,7 +813,7 @@
 
                         html =
                             "<tr>" +
-                            "<td colspan='6' class='text-center'>" +
+                            "<td colspan='3' class='text-center'>" +
                             "No details found" +
                             "</td>" +
                             "</tr>";

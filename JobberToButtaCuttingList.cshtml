@@ -21,40 +21,112 @@
         align-items: center;
     }
 
+    .production-list-tabs {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #f4f8fd;
+        border-left: 1px solid #c9cfd6;
+        border-right: 1px solid #c9cfd6;
+        border-bottom: 1px solid #c9cfd6;
+        padding: 6px 12px 0;
+    }
+
+        .production-list-tabs .nav-link {
+            border: 1px solid transparent;
+            border-bottom: 0;
+            border-radius: 3px 3px 0 0;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #495057;
+            background: #e9eff6;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+            .production-list-tabs .nav-link:hover {
+                color: #164f87;
+                background: #dde8f5;
+            }
+
+            .production-list-tabs .nav-link.active {
+                color: #164f87;
+                background: #fff;
+                border-color: #c9cfd6;
+                position: relative;
+                top: 1px;
+            }
+
+        .production-list-tabs .tab-badge {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            background: #d8e5f3;
+            color: #164f87;
+        }
+
+        .production-list-tabs .nav-link.active .tab-badge {
+            background: #164f87;
+            color: #fff;
+        }
+
     .production-list-filter {
         border: 1px solid #c9cfd6;
         border-top: 0;
         background: #fff;
         padding: 10px 12px;
     }
+        .production-list-filter .filter-btn-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
 
-    .production-list-filter label {
-        display: block;
-        color: #164f87;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        margin-bottom: 3px;
-    }
+        .production-list-filter .filter-icon-btn {
+            width: 34px !important;
+            min-width: 34px !important;
+            height: 31px !important;
+            padding: 0 !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2px;
+            font-size: 13px;
+        }
 
-    .production-list-filter .form-control,
-    .production-list-filter select {
-        height: 31px !important;
-        min-height: 31px !important;
-        padding: 4px 8px !important;
-        font-size: 12px !important;
-        border: 1px solid #c7cdd4 !important;
-        border-radius: 2px !important;
-        box-shadow: none !important;
-    }
+        .production-list-filter label {
+            display: block;
+            color: #164f87;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
 
-    .production-list-filter .btn {
-        height: 31px;
-        min-width: 82px;
-        font-size: 12px;
-        padding: 4px 12px;
-        border-radius: 2px;
-    }
+        .production-list-filter .form-control,
+        .production-list-filter select {
+            height: 31px !important;
+            min-height: 31px !important;
+            padding: 4px 8px !important;
+            font-size: 12px !important;
+            border: 1px solid #c7cdd4 !important;
+            border-radius: 2px !important;
+            box-shadow: none !important;
+        }
+
+        .production-list-filter .btn {
+            height: 31px;
+            min-width: 82px;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 2px;
+        }
 
     .production-list-table-scroll {
         width: 100%;
@@ -73,48 +145,105 @@
         font-size: 12px !important;
     }
 
-    #tblChallanList th,
-    #tblChallanList td {
-        border: 1px solid #c9cfd6 !important;
-        padding: 4px 6px !important;
-        height: 32px !important;
-        line-height: 20px !important;
-        vertical-align: middle !important;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+        #tblChallanList th,
+        #tblChallanList td {
+            border: 1px solid #c9cfd6 !important;
+            padding: 4px 6px !important;
+            height: 32px !important;
+            line-height: 20px !important;
+            vertical-align: middle !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
-    #tblChallanList thead th {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        background: #e4eef9 !important;
-        color: #202020 !important;
-        font-size: 11px !important;
-        font-weight: 700 !important;
-        text-align: center !important;
-        height: 34px !important;
-        border: 1px solid #aeb9c6 !important;
-    }
+        #tblChallanList thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #e4eef9 !important;
+            color: #202020 !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+            height: 34px !important;
+            border: 1px solid #aeb9c6 !important;
+        }
 
-    /* Column Widths */
-    #tblChallanList th:nth-child(1), #tblChallanList td:nth-child(1) { width: 38px !important; text-align: center !important; }
-    #tblChallanList th:nth-child(2), #tblChallanList td:nth-child(2) { width: 50px !important; text-align: center !important; }
-    #tblChallanList th:nth-child(3), #tblChallanList td:nth-child(3) { width: 120px !important; text-align: center !important; }
-    #tblChallanList th:nth-child(4), #tblChallanList td:nth-child(4) { width: 95px !important; text-align: center !important; }
-    #tblChallanList th:nth-child(5), #tblChallanList td:nth-child(5) { width: 100px !important; text-align: center !important; }
-    #tblChallanList th:nth-child(6), #tblChallanList td:nth-child(6) { width: 160px !important; text-align: left !important; }
-    #tblChallanList th:nth-child(7), #tblChallanList td:nth-child(7) { width: 160px !important; text-align: left !important; }
-    #tblChallanList th:nth-child(8), #tblChallanList td:nth-child(8) { width: 175px !important; text-align: left !important; }
-    #tblChallanList th:nth-child(9), #tblChallanList td:nth-child(9) { width: 95px !important; text-align: right !important; }
-    #tblChallanList th:nth-child(10), #tblChallanList td:nth-child(10) { width: 105px !important; text-align: right !important; }
-    #tblChallanList th:nth-child(11), #tblChallanList td:nth-child(11) { width: 100px !important; text-align: right !important; }
-    #tblChallanList th:nth-child(12), #tblChallanList td:nth-child(12) { width: 110px !important; text-align: center !important; }
-    #tblChallanList th:nth-child(13), #tblChallanList td:nth-child(13) { width: 130px !important; text-align: center !important; }
+        /* Column Widths */
+        #tblChallanList th:nth-child(1), #tblChallanList td:nth-child(1) {
+            width: 38px !important;
+            text-align: center !important;
+        }
 
-    #tblChallanList tbody tr:hover td { background: #f7f9fb !important; }
-    #tblChallanList tbody td { color: #30343b; background: #fff; }
+        #tblChallanList th:nth-child(2), #tblChallanList td:nth-child(2) {
+            width: 50px !important;
+            text-align: center !important;
+        }
+
+        #tblChallanList th:nth-child(3), #tblChallanList td:nth-child(3) {
+            width: 120px !important;
+            text-align: center !important;
+        }
+
+        #tblChallanList th:nth-child(4), #tblChallanList td:nth-child(4) {
+            width: 95px !important;
+            text-align: center !important;
+        }
+
+        #tblChallanList th:nth-child(5), #tblChallanList td:nth-child(5) {
+            width: 100px !important;
+            text-align: center !important;
+        }
+
+        #tblChallanList th:nth-child(6), #tblChallanList td:nth-child(6) {
+            width: 160px !important;
+            text-align: left !important;
+        }
+
+        #tblChallanList th:nth-child(7), #tblChallanList td:nth-child(7) {
+            width: 160px !important;
+            text-align: left !important;
+        }
+
+        #tblChallanList th:nth-child(8), #tblChallanList td:nth-child(8) {
+            width: 175px !important;
+            text-align: left !important;
+        }
+
+        #tblChallanList th:nth-child(9), #tblChallanList td:nth-child(9) {
+            width: 95px !important;
+            text-align: right !important;
+        }
+
+        #tblChallanList th:nth-child(10), #tblChallanList td:nth-child(10) {
+            width: 105px !important;
+            text-align: right !important;
+        }
+
+        #tblChallanList th:nth-child(11), #tblChallanList td:nth-child(11) {
+            width: 100px !important;
+            text-align: right !important;
+        }
+
+        #tblChallanList th:nth-child(12), #tblChallanList td:nth-child(12) {
+            width: 110px !important;
+            text-align: center !important;
+        }
+
+        #tblChallanList th:nth-child(13), #tblChallanList td:nth-child(13) {
+            width: 130px !important;
+            text-align: center !important;
+        }
+
+        #tblChallanList tbody tr:hover td {
+            background: #f7f9fb !important;
+        }
+
+        #tblChallanList tbody td {
+            color: #30343b;
+            background: #fff;
+        }
 
     .po-number {
         font-weight: 700;
@@ -130,9 +259,24 @@
         font-weight: 700;
         text-align: center;
     }
-    .po-status.issued { background: #fff8e6; color: #b76e00; border: 1px solid #ffe58f; }
-    .po-status.partial { background: #e6f7ff; color: #0958d9; border: 1px solid #91caff; }
-    .po-status.received { background: #f6ffed; color: #389e0d; border: 1px solid #b7eb8f; }
+
+        .po-status.issued {
+            background: #fff8e6;
+            color: #b76e00;
+            border: 1px solid #ffe58f;
+        }
+
+        .po-status.partial {
+            background: #e6f7ff;
+            color: #0958d9;
+            border: 1px solid #91caff;
+        }
+
+        .po-status.received {
+            background: #f6ffed;
+            color: #389e0d;
+            border: 1px solid #b7eb8f;
+        }
 
     .po-action {
         display: inline-flex;
@@ -149,8 +293,16 @@
         font-size: 11px;
         text-decoration: none !important;
     }
-    .po-action:hover { background: #eef5fb; color: #164f87; }
-    .po-action.delete:hover { background: #fff1f0; color: #d93025; }
+
+        .po-action:hover {
+            background: #eef5fb;
+            color: #164f87;
+        }
+
+        .po-action.delete:hover {
+            background: #fff1f0;
+            color: #d93025;
+        }
 
     .production-list-footer {
         border: 1px solid #c9cfd6;
@@ -173,22 +325,28 @@
         align-items: center;
         gap: 3px;
     }
-    .production-list-pagination button {
-        min-width: 30px;
-        height: 28px;
-        padding: 2px 7px;
-        border: 1px solid #c4cbd3;
-        background: #fff;
-        color: #333;
-        border-radius: 2px;
-        font-size: 12px;
-    }
-    .production-list-pagination button.active {
-        background: #e4eef9;
-        border-color: #9eb8d2;
-        font-weight: 700;
-    }
-    .production-list-pagination button:disabled { opacity: .45; cursor: not-allowed; }
+
+        .production-list-pagination button {
+            min-width: 30px;
+            height: 28px;
+            padding: 2px 7px;
+            border: 1px solid #c4cbd3;
+            background: #fff;
+            color: #333;
+            border-radius: 2px;
+            font-size: 12px;
+        }
+
+            .production-list-pagination button.active {
+                background: #e4eef9;
+                border-color: #9eb8d2;
+                font-weight: 700;
+            }
+
+            .production-list-pagination button:disabled {
+                opacity: .45;
+                cursor: not-allowed;
+            }
 
     .cm-thumb-img {
         width: 28px;
@@ -208,13 +366,27 @@
 
             <!-- PAGE HEADER WITH ACTION BUTTON -->
             <div class="production-list-header">
-                <span>JOBBER TO BUTTA CUTTING LIST (Issue Tracking)</span>
+                <span>JOBBER TO BUTTA CUTTING LIST (Issue &amp; Receive Tracking)</span>
                 <div>
                     <a href="~/JobberToButtaCutting.cshtml" class="btn btn-primary btn-sm px-3">
-                        <i class="fa fa-plus me-1"></i> New Jobber To Butta Cutting
+                        <i class="fa fa-plus me-1"></i> Butta Cutting Challan
                     </a>
                 </div>
             </div>
+
+            <!-- TWO TABS: ISSUE AND RECEIVE -->
+            <ul class="nav production-list-tabs" id="challanTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link active" id="tabIssue" data-tab="ISSUE" role="tab" aria-selected="true">
+                        <i class="fa fa-upload"></i> Issue <span class="tab-badge" id="tabCountIssue">0</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" id="tabReceive" data-tab="RECEIVE" role="tab" aria-selected="false">
+                        <i class="fa fa-download"></i> Receive <span class="tab-badge" id="tabCountReceive">0</span>
+                    </button>
+                </li>
+            </ul>
 
             <!-- FILTERS SECTION (Process Filter Internal To BUTTA CUTTING) -->
             <div class="production-list-filter">
@@ -243,16 +415,18 @@
                         <label>To Date</label>
                         <input type="date" id="listToDate" class="form-control" />
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 text-end">
-                        <button type="button" id="btnSearchList" class="btn btn-primary me-1">
-                            <i class="fa fa-search me-1"></i> Search
-                        </button>
-                        <button type="button" id="btnResetList" class="btn btn-outline-secondary me-1">
-                            <i class="fa fa-refresh me-1"></i> Reset
-                        </button>
-                        <button type="button" id="btnPrintList" class="btn btn-danger">
-                            <i class="fa fa-print me-1"></i> Print
-                        </button>
+                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                        <div class="filter-btn-group">
+                            <button type="button" id="btnSearchList" class="btn btn-primary filter-icon-btn" title="Search" aria-label="Search" data-bs-toggle="tooltip" data-bs-placement="top">
+                                <i class="fa fa-search"></i>
+                            </button>
+                            <button type="button" id="btnResetList" class="btn btn-outline-secondary filter-icon-btn" title="Reset" aria-label="Reset" data-bs-toggle="tooltip" data-bs-placement="top">
+                                <i class="fa fa-refresh"></i>
+                            </button>
+                            <button type="button" id="btnPrintList" class="btn btn-danger filter-icon-btn" title="Print" aria-label="Print" data-bs-toggle="tooltip" data-bs-placement="top">
+                                <i class="fa fa-print"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -308,7 +482,7 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white py-2">
-                <h6 class="modal-title m-0"><i class="fa fa-eye me-2"></i>Butta Cutting Issue Details - <span id="lblViewTxnNo"></span></h6>
+                <h6 class="modal-title m-0"><i class="fa fa-eye me-2"></i>Butta Cutting Details - <span id="lblViewTxnNo"></span></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
@@ -382,7 +556,7 @@
                     <table class="table table-bordered table-sm table-striped m-0">
                         <thead class="bg-light">
                             <tr>
-                                <th class="text-center">DATE & TIME</th>
+                                <th class="text-center">DATE &amp; TIME</th>
                                 <th class="text-center">PROCESS</th>
                                 <th class="text-center">TYPE</th>
                                 <th>FROM PARTY</th>
@@ -424,348 +598,412 @@
 </div>
 
 @section Scripts{
-<script>
-    function getUrlProcessID() {
-        var urlParams = new URLSearchParams(window.location.search);
-        return parseInt(urlParams.get('processID')) || 0;
-    }
-
-    $(document).ready(function () {
-        $('body').addClass('fullscreen');
-        var buttaCuttingProcessID = getUrlProcessID();
-
-        loadFilterDropdowns();
-
-        function showNotification(msg, isError) {
-            if (typeof toastr !== 'undefined') {
-                if (isError) toastr.error(msg);
-                else toastr.success(msg);
-            } else {
-                alert(msg);
-            }
+    <script>
+        function getUrlProcessID() {
+            var urlParams = new URLSearchParams(window.location.search);
+            return parseInt(urlParams.get('processID')) || 0;
         }
 
-        function loadFilterDropdowns() {
-            $.ajax({
-                type: "POST",
-                url: "WebServiceNikunjTextile.asmx/GetGenericProcessFilterDropdowns",
-                data: '{}',
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (res) {
-                    var data = res.d || res;
-                    if (data) {
-                        var qPid = getUrlProcessID();
-                        if (qPid > 0) {
-                            buttaCuttingProcessID = qPid;
-                        } else if (data.Processes && data.Processes.length > 0) {
-                            var bProc = data.Processes.find(function(p){ 
-                                return (p.ProcessCode === "BUTTA_CUTTING") || (p.ProcessName && p.ProcessName.toUpperCase().indexOf("BUTTA") !== -1); 
-                            });
-                            if (bProc) { buttaCuttingProcessID = bProc.ProcessID; }
+        $(document).ready(function () {
+            $('body').addClass('fullscreen');
+            var buttaCuttingProcessID = getUrlProcessID();
+            var activeTab = 'ISSUE';
+            var allChallanRecords = [];
+            var todayStr = new Date().toISOString().split('T')[0];
+
+            loadFilterDropdowns();
+            if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                [].slice.call(document.querySelectorAll('.filter-icon-btn[data-bs-toggle="tooltip"]')).forEach(function (el) {
+                    new bootstrap.Tooltip(el);
+                });
+            }
+            function showNotification(msg, isError) {
+                if (typeof toastr !== 'undefined') {
+                    if (isError) toastr.error(msg);
+                    else toastr.success(msg);
+                } else {
+                    alert(msg);
+                }
+            }
+
+            function isReceiveRecord(item) {
+                var txnType = (item.TransactionType || '').toString().toUpperCase().trim();
+                var statusText = (item.StatusText || '').toString().toUpperCase().trim();
+                return txnType === 'RECEIVE' || statusText === 'RECEIVED';
+            }
+
+            function updateTabCounts(records) {
+                var issueCount = 0;
+                var receiveCount = 0;
+                $.each(records || [], function (idx, item) {
+                    if (isReceiveRecord(item)) receiveCount++;
+                    else issueCount++;
+                });
+                $('#tabCountIssue').text(issueCount);
+                $('#tabCountReceive').text(receiveCount);
+            }
+
+            function renderChallanTable() {
+                var $tbody = $('#tblChallanListBody').empty();
+                var filtered = (allChallanRecords || []).filter(function (item) {
+                    return activeTab === 'RECEIVE' ? isReceiveRecord(item) : !isReceiveRecord(item);
+                });
+
+                if (filtered.length > 0) {
+                    var count = 0;
+                    $.each(filtered, function (idx, item) {
+                        count++;
+                        var statusText = item.StatusText || (isReceiveRecord(item) ? "RECEIVED" : "ISSUED");
+                        var statusBadge = '';
+
+                        if (statusText === 'RECEIVED') {
+                            statusBadge = '<span class="po-status received">RECEIVED</span>';
+                        } else if (statusText === 'PARTIALLY RECEIVED') {
+                            statusBadge = '<span class="po-status partial">PARTIAL</span>';
+                        } else {
+                            statusBadge = '<span class="po-status issued">ISSUED</span>';
                         }
-                        if (data.Jobbers && data.Jobbers.length > 0) {
+
+                        var tr = '<tr>' +
+                            '<td class="text-center"><input type="checkbox" class="chkRowList" /></td>' +
+                            '<td class="text-center">' + count + '</td>' +
+                            '<td class="text-center"><span class="po-number">' + item.ProcessTransactionNo + '</span></td>' +
+                            '<td class="text-center">' + item.TransactionDate + '</td>' +
+                            '<td class="text-center font-weight-bold text-primary">' + (item.ProcessName || 'BUTTA CUTTING') + '</td>' +
+                            '<td><strong>' + (item.JobberName || '-') + '</strong></td>' +
+                            '<td><strong>' + (item.ProcessorName || '-') + '</strong></td>' +
+                            '<td class="text-center">' + (item.JobType || '-') + '</td>' +
+                            '<td class="text-end font-weight-bold">' + (item.TotalIssuePCS || 0) + '</td>' +
+                            '<td class="text-end font-weight-bold text-primary">' + (item.TotalReceivePCS || 0) + '</td>' +
+                            '<td class="text-end font-weight-bold text-danger">' + (item.PendingPCS || 0) + '</td>' +
+                            '<td class="text-center">' + statusBadge + '</td>' +
+                            '<td class="text-center">' +
+                            '<button type="button" class="po-action btnViewChallan" data-id="' + item.ProcessTransactionID + '" title="View Details"><i class="fa fa-eye"></i></button>' +
+                            '<button type="button" class="po-action btnViewHistory" data-id="' + item.ProcessTransactionID + '" title="Movement History"><i class="fa fa-history"></i></button>' +
+                            '<a href="JobberToButtaCutting.cshtml?id=' + item.ProcessTransactionID + '" class="po-action" title="Edit"><i class="fa fa-pencil"></i></a>' +
+                            '<button type="button" class="po-action delete btnDeleteChallan" data-id="' + item.ProcessTransactionID + '" title="Delete"><i class="fa fa-trash"></i></button>' +
+                            '</td>' +
+                            '</tr>';
+                        $tbody.append(tr);
+                    });
+
+                    $('#lblTotalRecords').text(count);
+                } else {
+                    $('#lblTotalRecords').text(0);
+                    var emptyLabel = activeTab === 'RECEIVE' ? 'Receive' : 'Issue';
+                    $tbody.append('<tr><td colspan="13" class="text-center text-muted py-4">No Butta Cutting ' + emptyLabel + ' records found matching criteria.</td></tr>');
+                }
+            }
+
+            // TAB CLICK HANDLER (ISSUE / RECEIVE)
+            $('#challanTabs .nav-link').on('click', function () {
+                var selectedTab = $(this).data('tab');
+                if (!selectedTab || selectedTab === activeTab) return;
+
+                activeTab = selectedTab;
+                $('#challanTabs .nav-link').removeClass('active').attr('aria-selected', 'false');
+                $(this).addClass('active').attr('aria-selected', 'true');
+                $('#chkSelectAllList').prop('checked', false);
+
+                renderChallanTable();
+            });
+
+            function loadFilterDropdowns() {
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/GetGenericProcessFilterDropdowns",
+                    data: '{}',
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        var data = (res && res.d !== undefined) ? res.d : res;
+                        if (typeof data === "string") {
+                            data = JSON.parse(data);
+                        }
+
+                        if (data) {
+                            var qPid = getUrlProcessID();
+                            if (qPid > 0) {
+                                buttaCuttingProcessID = qPid;
+                            } else if (data.Processes && data.Processes.length > 0) {
+                                var bProc = data.Processes.find(function (p) {
+                                    return (p.ProcessCode === "BUTTA_CUTTING") || (p.ProcessName && p.ProcessName.toUpperCase().indexOf("BUTTA") !== -1);
+                                });
+                                if (bProc) { buttaCuttingProcessID = bProc.ProcessID; }
+                            }
+
                             var $jobber = $('#listFilterJobber').empty();
-                            if (data.Jobbers.length > 1) {
+                            if (data.Jobbers && data.Jobbers.length > 0) {
+                                if (data.Jobbers.length > 1) {
+                                    $jobber.append('<option value="">-- ALL JOBBERS --</option>');
+                                }
+                                $.each(data.Jobbers, function (i, j) {
+                                    $jobber.append($('<option>', { value: j.JobberID, text: j.JobberName }));
+                                });
+                                if (data.Jobbers.length === 1) {
+                                    $jobber.val(data.Jobbers[0].JobberID).prop('disabled', true);
+                                } else {
+                                    $jobber.prop('disabled', false);
+                                }
+                            } else {
                                 $jobber.append('<option value="">-- ALL JOBBERS --</option>');
                             }
-                            $.each(data.Jobbers, function (i, j) {
-                                $jobber.append('<option value="' + j.JobberID + '">' + j.JobberName + '</option>');
-                            });
-                            if (data.Jobbers.length === 1) {
-                                $jobber.val(data.Jobbers[0].JobberID).prop('disabled', true);
-                            }
-                        }
-                        if (data.Processors && data.Processors.length > 0) {
+
                             var $processor = $('#listFilterProcessor').empty().append('<option value="">-- ALL PROCESSORS --</option>');
-                            $.each(data.Processors, function (i, p) {
-                                $processor.append('<option value="' + p.JobberID + '">' + p.JobberName + '</option>');
-                            });
-                        }
-                    }
-                    fetchChallanList();
-                },
-                error: function() {
-                    fetchChallanList();
-                }
-            });
-        }
-
-        function fetchChallanList() {
-            var req = {
-                fromDate: $('#listFromDate').val() || "",
-                toDate: $('#listToDate').val() || "",
-                jobberID: parseInt($('#listFilterJobber').val()) || 0,
-                processID: buttaCuttingProcessID, // Strictly locked to BUTTA CUTTING
-                processorID: parseInt($('#listFilterProcessor').val()) || 0,
-                searchNo: $('#listSearchNo').val() || ""
-            };
-
-            var $tbody = $('#tblChallanListBody').empty().append('<tr><td colspan="13" class="text-center py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading Butta Cutting issue records...</td></tr>');
-
-            $.ajax({
-                type: "POST",
-                url: "WebServiceNikunjTextile.asmx/GetJobberToProcessList",
-                data: JSON.stringify(req),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (res) {
-                    var list = res.d || res;
-                    $tbody.empty();
-
-                    if (Array.isArray(list) && list.length > 0) {
-                        var count = 0;
-                        $.each(list, function (idx, item) {
-                            count++;
-                            var statusText = item.StatusText || "ISSUED";
-                            var statusBadge = '';
-
-                            if (statusText === 'RECEIVED') {
-                                statusBadge = '<span class="po-status received">RECEIVED</span>';
-                            } else if (statusText === 'PARTIALLY RECEIVED') {
-                                statusBadge = '<span class="po-status partial">PARTIAL</span>';
-                            } else {
-                                statusBadge = '<span class="po-status issued">ISSUED</span>';
+                            if (data.Processors && data.Processors.length > 0) {
+                                $.each(data.Processors, function (i, p) {
+                                    var pId = (p.ProcessorID !== undefined) ? p.ProcessorID : p.JobberID;
+                                    var pName = (p.ProcessorName !== undefined) ? p.ProcessorName : p.JobberName;
+                                    $processor.append($('<option>', { value: pId, text: pName }));
+                                });
                             }
 
-                            var tr = '<tr>' +
-                                '<td class="text-center"><input type="checkbox" class="chkRowList" /></td>' +
-                                '<td class="text-center">' + count + '</td>' +
-                                '<td class="text-center"><span class="po-number">' + item.ProcessTransactionNo + '</span></td>' +
-                                '<td class="text-center">' + item.TransactionDate + '</td>' +
-                                '<td class="text-center font-weight-bold text-primary">' + (item.ProcessName || 'BUTTA CUTTING') + '</td>' +
-                                '<td><strong>' + (item.JobberName || '-') + '</strong></td>' +
-                                '<td><strong>' + (item.ProcessorName || '-') + '</strong></td>' +
-                                '<td class="text-center">' + (item.JobType || '-') + '</td>' +
-                                '<td class="text-end font-weight-bold">' + (item.TotalIssuePCS || 0) + '</td>' +
-                                '<td class="text-end font-weight-bold text-primary">' + (item.TotalReceivePCS || 0) + '</td>' +
-                                '<td class="text-end font-weight-bold text-danger">' + (item.PendingPCS || 0) + '</td>' +
-                                '<td class="text-center">' + statusBadge + '</td>' +
-                                '<td class="text-center">' +
-                                '<button type="button" class="po-action btnViewChallan" data-id="' + item.ProcessTransactionID + '" title="View Details"><i class="fa fa-eye"></i></button>' +
-                                '<button type="button" class="po-action btnViewHistory" data-id="' + item.ProcessTransactionID + '" title="Movement History"><i class="fa fa-history"></i></button>' +
-                                '<a href="JobberToButtaCutting.cshtml?id=' + item.ProcessTransactionID + '" class="po-action" title="Edit Issue"><i class="fa fa-pencil"></i></a>' +
-                                '<button type="button" class="po-action delete btnDeleteChallan" data-id="' + item.ProcessTransactionID + '" title="Delete"><i class="fa fa-trash"></i></button>' +
-                                '</td>' +
-                                '</tr>';
-                            $tbody.append(tr);
-                        });
-
-                        $('#lblTotalRecords').text(count);
-                    } else {
-                        $('#lblTotalRecords').text(0);
-                        $tbody.append('<tr><td colspan="13" class="text-center text-muted py-4">No Butta Cutting issue records found matching criteria.</td></tr>');
+                            if ($jobber.data('select2')) $jobber.trigger('change.select2');
+                            if ($processor.data('select2')) $processor.trigger('change.select2');
+                        }
+                        fetchChallanList();
+                    },
+                    error: function () {
+                        fetchChallanList();
                     }
-                },
-                error: function () {
-                    $('#lblTotalRecords').text(0);
-                    $tbody.html('<tr><td colspan="13" class="text-center text-danger py-4">Error fetching Butta Cutting issue records.</td></tr>');
-                }
+                });
+            }
+
+            function fetchChallanList() {
+                var req = {
+                    fromDate: $('#listFromDate').val() || "",
+                    toDate: $('#listToDate').val() || "",
+                    jobberID: parseInt($('#listFilterJobber').val()) || 0,
+                    processID: buttaCuttingProcessID, // Strictly locked to BUTTA CUTTING
+                    processorID: parseInt($('#listFilterProcessor').val()) || 0,
+                    searchNo: $('#listSearchNo').val() || ""
+                };
+
+                $('#tblChallanListBody').empty().append('<tr><td colspan="13" class="text-center py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading Butta Cutting records...</td></tr>');
+
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/GetJobberToProcessList",
+                    data: JSON.stringify(req),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        var list = res.d || res;
+                        allChallanRecords = Array.isArray(list) ? list : [];
+                        updateTabCounts(allChallanRecords);
+                        renderChallanTable();
+                    },
+                    error: function () {
+                        allChallanRecords = [];
+                        updateTabCounts([]);
+                        $('#lblTotalRecords').text(0);
+                        $('#tblChallanListBody').html('<tr><td colspan="13" class="text-center text-danger py-4">Error fetching Butta Cutting records.</td></tr>');
+                    }
+                });
+            }
+
+            $('#btnSearchList').click(function () { fetchChallanList(); });
+            $('#btnResetList').click(function () {
+                $('#listFromDate').val('');
+                $('#listToDate').val('');
+                $('#listFilterJobber').val('');
+                $('#listFilterProcessor').val('');
+                $('#listSearchNo').val('');
+                fetchChallanList();
             });
-        }
 
-        $('#btnSearchList').click(function () { fetchChallanList(); });
-        $('#btnResetList').click(function () {
-            $('#listFromDate').val(todayStr);
-            $('#listToDate').val(todayStr);
-            $('#listFilterJobber').val('');
-            $('#listFilterProcessor').val('');
-            $('#listSearchNo').val('');
-            fetchChallanList();
-        });
+            $('#btnPrintList').click(function () {
+                window.print();
+            });
 
-        $('#btnPrintList').click(function () {
-            window.print();
-        });
+            // VIEW MODAL HANDLER
+            $(document).on('click', '.btnViewChallan', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/GetJobberToProcessDetail",
+                    data: JSON.stringify({ processTransactionID: id }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        var r = res.d || res;
+                        if (r && r.Status) {
+                            $('#lblViewTxnNo, #lblViewChallanNo').text(r.Master.ProcessTransactionNo);
+                            $('#lblViewJobWorker').text(r.Master.JobberName || '-');
+                            $('#lblViewProcessor').text(r.Master.ProcessorName || '-');
+                            $('#lblViewProcess').text(r.Master.ProcessName || 'BUTTA CUTTING');
+                            $('#lblViewChallanDate').text(r.Master.TransactionDateStr || r.Master.TransactionDate || '-');
 
-        // VIEW MODAL HANDLER
-        $(document).on('click', '.btnViewChallan', function () {
-            var id = $(this).data('id');
-            $.ajax({
-                type: "POST",
-                url: "WebServiceNikunjTextile.asmx/GetJobberToProcessDetail",
-                data: JSON.stringify({ processTransactionID: id }),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (res) {
-                    var r = res.d || res;
-                    if (r && r.Status) {
-                        $('#lblViewTxnNo, #lblViewChallanNo').text(r.Master.ProcessTransactionNo);
-                        $('#lblViewJobWorker').text(r.Master.JobberName || '-');
-                        $('#lblViewProcessor').text(r.Master.ProcessorName || '-');
-                        $('#lblViewProcess').text(r.Master.ProcessName || 'BUTTA CUTTING');
-                        $('#lblViewChallanDate').text(r.Master.TransactionDateStr || r.Master.TransactionDate || '-');
+                            var $tbody = $('#tblViewChallanBody').empty();
+                            var totIssue = 0, totRec = 0, totShort = 0;
 
-                        var $tbody = $('#tblViewChallanBody').empty();
-                        var totIssue = 0, totRec = 0, totShort = 0;
+                            $.each(r.Details, function (i, d) {
+                                var issuePcs = parseFloat(d.IssuePCS || d.PCS || 0);
+                                var recPcs = parseFloat(d.ReceivePCS || 0);
+                                var shortPcs = parseFloat(d.ShortPCS || 0);
 
-                        $.each(r.Details, function (i, d) {
-                            var issuePcs = parseFloat(d.IssuePCS || d.PCS || 0);
-                            var recPcs = parseFloat(d.ReceivePCS || 0);
-                            var shortPcs = parseFloat(d.ShortPCS || 0);
+                                totIssue += issuePcs;
+                                totRec += recPcs;
+                                totShort += shortPcs;
 
-                            totIssue += issuePcs;
-                            totRec += recPcs;
-                            totShort += shortPcs;
+                                var tr = '<tr>' +
+                                    '<td class="text-center">' + (i + 1) + '</td>' +
+                                    '<td class="text-center font-weight-bold">' + d.SlipNo + '</td>' +
+                                    '<td class="text-center">' + d.MachineNumber + '</td>' +
+                                    '<td class="text-center font-weight-bold">' + d.DesignNo + '</td>' +
+                                    '<td>' + getColourMatchingHtml(d) + '</td>' +
+                                    '<td class="text-center font-weight-bold">' + issuePcs + '</td>' +
+                                    '<td class="text-center font-weight-bold text-primary">' + recPcs + '</td>' +
+                                    '<td class="text-center font-weight-bold text-danger">' + shortPcs + '</td>' +
+                                    '</tr>';
+                                $tbody.append(tr);
+                            });
 
-                            var tr = '<tr>' +
-                                '<td class="text-center">' + (i + 1) + '</td>' +
-                                '<td class="text-center font-weight-bold">' + d.SlipNo + '</td>' +
-                                '<td class="text-center">' + d.MachineNumber + '</td>' +
-                                '<td class="text-center font-weight-bold">' + d.DesignNo + '</td>' +
-                                '<td>' + getColourMatchingHtml(d) + '</td>' +
-                                '<td class="text-center font-weight-bold">' + issuePcs + '</td>' +
-                                '<td class="text-center font-weight-bold text-primary">' + recPcs + '</td>' +
-                                '<td class="text-center font-weight-bold text-danger">' + shortPcs + '</td>' +
-                                '</tr>';
-                            $tbody.append(tr);
-                        });
+                            $('#lblViewTotalIssuePcs').text(totIssue);
+                            $('#lblViewTotalReceivePcs').text(totRec);
+                            $('#lblViewTotalShortPcs').text(totShort);
 
-                        $('#lblViewTotalIssuePcs').text(totIssue);
-                        $('#lblViewTotalReceivePcs').text(totRec);
-                        $('#lblViewTotalShortPcs').text(totShort);
+                            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                                var mEl = document.getElementById('modalViewChallan');
+                                var m = bootstrap.Modal.getInstance(mEl) || new bootstrap.Modal(mEl);
+                                m.show();
+                            } else {
+                                $('#modalViewChallan').modal('show');
+                            }
+                        } else {
+                            showNotification(r ? r.Message : 'Failed to fetch details.', true);
+                        }
+                    }
+                });
+            });
+
+            // HISTORY MODAL HANDLER
+            $(document).on('click', '.btnViewHistory', function () {
+                var id = $(this).data('id');
+                var $tbody = $('#tblHistoryLogBody').empty().append('<tr><td colspan="10" class="text-center py-3"><i class="fa fa-spinner fa-spin me-1"></i> Loading movement history...</td></tr>');
+
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/GetJobberToProcessDetail",
+                    data: JSON.stringify({ processTransactionID: id }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        var r = res.d || res;
+                        if (r && r.Status && r.Details && r.Details.length > 0) {
+                            var firstSlip = r.Details[0].SlipNo || "";
+                            var podId = r.Details[0].ProductionOrderDetailID || 0;
+
+                            $.ajax({
+                                type: "POST",
+                                url: "WebServiceNikunjTextile.asmx/GetProcessTransactionHistoryLog",
+                                data: JSON.stringify({ slipNo: firstSlip, productionOrderDetailID: podId }),
+                                contentType: "application/json; charset=utf-8",
+                                dataType: "json",
+                                success: function (hRes) {
+                                    var hData = hRes.d || hRes;
+                                    $tbody.empty();
+                                    if (hData && hData.Status && Array.isArray(hData.History) && hData.History.length > 0) {
+                                        $.each(hData.History, function (i, h) {
+                                            var tr = '<tr>' +
+                                                '<td class="text-center">' + (h.DateStr || '-') + '</td>' +
+                                                '<td class="text-center font-weight-bold text-primary">' + (h.ProcessName || 'BUTTA CUTTING') + '</td>' +
+                                                '<td class="text-center"><span class="badge bg-secondary">' + (h.TransactionType || 'ISSUE') + '</span></td>' +
+                                                '<td>' + (h.FromPartyName || '-') + '</td>' +
+                                                '<td>' + (h.ToPartyName || '-') + '</td>' +
+                                                '<td class="text-center font-weight-bold">' + (h.SlipNo || '-') + '</td>' +
+                                                '<td class="text-center">' + (h.MachineNumber || 1) + '</td>' +
+                                                '<td class="text-end font-weight-bold text-primary">' + (h.Qty || 0) + '</td>' +
+                                                '<td class="text-end font-weight-bold text-danger">' + (h.ShortQty || 0) + '</td>' +
+                                                '<td>' + (h.Remark || '-') + '</td>' +
+                                                '</tr>';
+                                            $tbody.append(tr);
+                                        });
+                                    } else {
+                                        $tbody.html('<tr><td colspan="10" class="text-center text-muted py-3">No history logs recorded yet.</td></tr>');
+                                    }
+                                }
+                            });
+                        } else {
+                            $tbody.html('<tr><td colspan="10" class="text-center text-muted py-3">No details found.</td></tr>');
+                        }
 
                         if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-                            var mEl = document.getElementById('modalViewChallan');
+                            var mEl = document.getElementById('modalHistoryLog');
                             var m = bootstrap.Modal.getInstance(mEl) || new bootstrap.Modal(mEl);
                             m.show();
                         } else {
-                            $('#modalViewChallan').modal('show');
+                            $('#modalHistoryLog').modal('show');
                         }
-                    } else {
-                        showNotification(r ? r.Message : 'Failed to fetch details.', true);
                     }
-                }
+                });
             });
-        });
 
-        // HISTORY MODAL HANDLER
-        $(document).on('click', '.btnViewHistory', function () {
-            var id = $(this).data('id');
-            var $tbody = $('#tblHistoryLogBody').empty().append('<tr><td colspan="10" class="text-center py-3"><i class="fa fa-spinner fa-spin me-1"></i> Loading movement history...</td></tr>');
+            // DELETE HANDLER
+            $(document).on('click', '.btnDeleteChallan', function () {
+                var id = $(this).data('id');
+                if (!confirm('Are you sure you want to delete this challan? This will restore the available Jobber stock.')) return;
 
-            $.ajax({
-                type: "POST",
-                url: "WebServiceNikunjTextile.asmx/GetJobberToProcessDetail",
-                data: JSON.stringify({ processTransactionID: id }),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (res) {
-                    var r = res.d || res;
-                    if (r && r.Status && r.Details && r.Details.length > 0) {
-                        var firstSlip = r.Details[0].SlipNo || "";
-                        var podId = r.Details[0].ProductionOrderDetailID || 0;
-
-                        $.ajax({
-                            type: "POST",
-                            url: "WebServiceNikunjTextile.asmx/GetProcessTransactionHistoryLog",
-                            data: JSON.stringify({ slipNo: firstSlip, productionOrderDetailID: podId }),
-                            contentType: "application/json; charset=utf-8",
-                            dataType: "json",
-                            success: function (hRes) {
-                                var hData = hRes.d || hRes;
-                                $tbody.empty();
-                                if (hData && hData.Status && Array.isArray(hData.History) && hData.History.length > 0) {
-                                    $.each(hData.History, function (i, h) {
-                                        var tr = '<tr>' +
-                                            '<td class="text-center">' + (h.DateStr || '-') + '</td>' +
-                                            '<td class="text-center font-weight-bold text-primary">' + (h.ProcessName || 'BUTTA CUTTING') + '</td>' +
-                                            '<td class="text-center"><span class="badge bg-secondary">' + (h.TransactionType || 'ISSUE') + '</span></td>' +
-                                            '<td>' + (h.FromPartyName || '-') + '</td>' +
-                                            '<td>' + (h.ToPartyName || '-') + '</td>' +
-                                            '<td class="text-center font-weight-bold">' + (h.SlipNo || '-') + '</td>' +
-                                            '<td class="text-center">' + (h.MachineNumber || 1) + '</td>' +
-                                            '<td class="text-end font-weight-bold text-primary">' + (h.Qty || 0) + '</td>' +
-                                            '<td class="text-end font-weight-bold text-danger">' + (h.ShortQty || 0) + '</td>' +
-                                            '<td>' + (h.Remark || '-') + '</td>' +
-                                            '</tr>';
-                                        $tbody.append(tr);
-                                    });
-                                } else {
-                                    $tbody.html('<tr><td colspan="10" class="text-center text-muted py-3">No history logs recorded yet.</td></tr>');
-                                }
-                            }
-                        });
-                    } else {
-                        $tbody.html('<tr><td colspan="10" class="text-center text-muted py-3">No details found.</td></tr>');
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/DeleteJobberToProcess",
+                    data: JSON.stringify({ processTransactionID: id }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        var r = res.d || res;
+                        if (r && r.Status) {
+                            showNotification('Challan deleted successfully.', false);
+                            fetchChallanList();
+                        } else {
+                            showNotification(r ? r.Message : 'Delete failed.', true);
+                        }
                     }
-
-                    if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-                        var mEl = document.getElementById('modalHistoryLog');
-                        var m = bootstrap.Modal.getInstance(mEl) || new bootstrap.Modal(mEl);
-                        m.show();
-                    } else {
-                        $('#modalHistoryLog').modal('show');
-                    }
-                }
+                });
             });
-        });
 
-        // DELETE HANDLER
-        $(document).on('click', '.btnDeleteChallan', function () {
-            var id = $(this).data('id');
-            if (!confirm('Are you sure you want to delete this issue challan? This will restore the available Jobber stock.')) return;
+            function getColourMatchingHtml(r) {
+                var photoPath = r.PhotoPath || r.ColorMatchingPhoto || r.ImageUrl || '';
+                var cmText = r.ColourMatchingName || (r.ColourMatchingID > 0 ? ('CM-' + r.ColourMatchingID) : '-');
+                var imgSrc = '';
 
-            $.ajax({
-                type: "POST",
-                url: "WebServiceNikunjTextile.asmx/DeleteJobberToProcess",
-                data: JSON.stringify({ processTransactionID: id }),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (res) {
-                    var r = res.d || res;
-                    if (r && r.Status) {
-                        showNotification('Challan deleted successfully.', false);
-                        fetchChallanList();
-                    } else {
-                        showNotification(r ? r.Message : 'Delete failed.', true);
-                    }
+                if (photoPath) {
+                    photoPath = photoPath.replace(/\\/g, '/');
+                    if (photoPath.indexOf('~/') === 0) imgSrc = photoPath.replace('~/', '/');
+                    else if (photoPath.indexOf('/') !== 0) imgSrc = '/' + photoPath;
+                    else imgSrc = photoPath;
                 }
-            });
-        });
 
-        function getColourMatchingHtml(r) {
-            var photoPath = r.PhotoPath || r.ColorMatchingPhoto || r.ImageUrl || '';
-            var cmText = r.ColourMatchingName || (r.ColourMatchingID > 0 ? ('CM-' + r.ColourMatchingID) : '-');
-            var imgSrc = '';
+                var safeCmText = $('<div>').text(cmText || '-').html();
+                var safeDesignNo = $('<div>').text(r.DesignNo || '-').html();
+                var safeImgSrc = $('<div>').text(imgSrc || '').html();
 
-            if (photoPath) {
-                photoPath = photoPath.replace(/\\/g, '/');
-                if (photoPath.indexOf('~/') === 0) imgSrc = photoPath.replace('~/', '/');
-                else if (photoPath.indexOf('/') !== 0) imgSrc = '/' + photoPath;
-                else imgSrc = photoPath;
-            }
-
-            var safeCmText = $('<div>').text(cmText || '-').html();
-            var safeDesignNo = $('<div>').text(r.DesignNo || '-').html();
-            var safeImgSrc = $('<div>').text(imgSrc || '').html();
-
-            var imgHtml = '';
-            if (imgSrc) {
-                imgHtml = '<img src="' + safeImgSrc + '" class="cm-thumb-img me-2" data-img="' + safeImgSrc + '" data-design="' + safeDesignNo + '" data-cm="' + safeCmText + '" title="Click to enlarge image" />';
-            } else {
-                imgHtml = '<span class="badge bg-light text-muted border me-2" style="font-size:10px; padding:3px 5px;"><i class="fa fa-picture-o"></i></span>';
-            }
-
-            return '<div class="d-flex align-items-center">' + imgHtml + '<span class="font-weight-bold">' + safeCmText + '</span></div>';
-        }
-
-        $(document).on('click', 'img.cm-thumb-img', function () {
-            var imgUrl = $(this).attr('data-img');
-            var designNo = $(this).attr('data-design');
-            var colourMatching = $(this).attr('data-cm');
-            if (imgUrl) {
-                $('#imgPreviewTarget').attr('src', imgUrl);
-                $('#imgPreviewCaption').text('Design No: ' + (designNo || '-') + ' | Colour Matching: ' + (colourMatching || '-'));
-                if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-                    var modalEl = document.getElementById('modalImagePreview');
-                    var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-                    modal.show();
+                var imgHtml = '';
+                if (imgSrc) {
+                    imgHtml = '<img src="' + safeImgSrc + '" class="cm-thumb-img me-2" data-img="' + safeImgSrc + '" data-design="' + safeDesignNo + '" data-cm="' + safeCmText + '" title="Click to enlarge image" />';
                 } else {
-                    $('#modalImagePreview').modal('show');
+                    imgHtml = '<span class="badge bg-light text-muted border me-2" style="font-size:10px; padding:3px 5px;"><i class="fa fa-picture-o"></i></span>';
                 }
+
+                return '<div class="d-flex align-items-center">' + imgHtml + '<span class="font-weight-bold">' + safeCmText + '</span></div>';
             }
+
+            $(document).on('click', 'img.cm-thumb-img', function () {
+                var imgUrl = $(this).attr('data-img');
+                var designNo = $(this).attr('data-design');
+                var colourMatching = $(this).attr('data-cm');
+                if (imgUrl) {
+                    $('#imgPreviewTarget').attr('src', imgUrl);
+                    $('#imgPreviewCaption').text('Design No: ' + (designNo || '-') + ' | Colour Matching: ' + (colourMatching || '-'));
+                    if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                        var modalEl = document.getElementById('modalImagePreview');
+                        var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                        modal.show();
+                    } else {
+                        $('#modalImagePreview').modal('show');
+                    }
+                }
+            });
         });
-    });
-</script>
+    </script>
 }

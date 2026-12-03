@@ -106,12 +106,39 @@
                 url: '/WebServiceNikunjTextile.asmx/GetAllMenus',
                 type: 'POST',
                 contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
                 success: function (res) {
-                    let data = JSON.parse(res.d);
-                    $('#ddlMenu').empty().append('<option value="0">Select Menu</option>');
-                    $.each(data, function (i, m) {
-                        $('#ddlMenu').append(`<option value="${m.Menu_Id}">${m.Menu_Name}</option>`);
-                    });
+                    var data = res && res.d !== undefined ? res.d : res;
+                    if (typeof data === 'string') {
+                        try {
+                            data = JSON.parse(data);
+                        } catch (e) {
+                            console.error("Failed to parse GetAllMenus response:", e, data);
+                            return;
+                        }
+                    }
+
+                    var $ddl = $('#ddlMenu');
+                    $ddl.empty().append('<option value="0">Select Menu</option>');
+
+                    if (Array.isArray(data)) {
+                        $.each(data, function (i, m) {
+                            if (!m) return;
+                            var id = m.Menu_Id != null ? m.Menu_Id : '';
+                            var name = m.Menu_Name != null ? m.Menu_Name : '';
+                            $ddl.append($('<option>', {
+                                value: id,
+                                text: name
+                            }));
+                        });
+                    }
+
+                    if ($ddl.data('select2')) {
+                        $ddl.trigger('change.select2');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error loading menus dropdown:", error, xhr.responseText);
                 }
             });
         }
@@ -130,7 +157,7 @@
             let menuId = $('#ddlMenu').val();
             let userId = $('#ddlUser').val();
 
-            if (menuId == 0) {
+            if (!menuId || menuId == 0) {
                 $('#tblPermission tbody').empty();
                 return;
             }
@@ -139,49 +166,72 @@
                 url: '/WebServiceNikunjTextile.asmx/GetAllMenus',
                 type: 'POST',
                 contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
                 success: function (res) {
-                    let data = JSON.parse(res.d);
-                    let html = '';
-                    let selectedMenu = data.find(x => x.Menu_Id == menuId);
+                    let data = (res && res.d !== undefined) ? res.d : res;
 
-                    if (!selectedMenu) {
+                    if (typeof data === 'string') {
+                        let trimmed = data.trim();
+                        if (!trimmed) {
+                            $('#tblPermission tbody').empty();
+                            return;
+                        }
+                        try {
+                            data = JSON.parse(trimmed);
+                        } catch (e) {
+                            console.error("Failed to parse GetAllMenus response in loadSubMenuTable:", e, trimmed);
+                            return;
+                        }
+                    }
+
+                    if (!Array.isArray(data)) {
                         $('#tblPermission tbody').empty();
                         return;
                     }
 
+                    let selectedMenu = data.find(x => String(x.Menu_Id) === String(menuId));
+
+                    if (!selectedMenu || !Array.isArray(selectedMenu.SubMenus)) {
+                        $('#tblPermission tbody').empty();
+                        return;
+                    }
+
+                    let html = '';
                     $.each(selectedMenu.SubMenus, function (i, sub) {
                         html += `
-                                    <tr>
-                                        <td>${sub.SubMenu_Name}</td>
-                                        <td>
-                                            <input type="checkbox" class="chkAll"
-                                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
-                                        </td>
-                                        <td>
-                                            <input type="checkbox" class="chkView"
-                                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
-                                        </td>
-                                        <td>
-                                            <input type="checkbox" class="chkAdd"
-                                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
-                                        </td>
-                                        <td>
-                                            <input type="checkbox" class="chkEdit"
-                                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
-                                        </td>
-                                        <td>
-                                            <input type="checkbox" class="chkDelete"
-                                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
-                                        </td>
-                                    </tr>`;
+                    <tr>
+                        <td>${sub.SubMenu_Name}</td>
+                        <td>
+                            <input type="checkbox" class="chkAll"
+                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
+                        </td>
+                        <td>
+                            <input type="checkbox" class="chkView"
+                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
+                        </td>
+                        <td>
+                            <input type="checkbox" class="chkAdd"
+                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
+                        </td>
+                        <td>
+                            <input type="checkbox" class="chkEdit"
+                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
+                        </td>
+                        <td>
+                            <input type="checkbox" class="chkDelete"
+                                data-menu="${menuId}" data-sub="${sub.SubMenu_Id}">
+                        </td>
+                    </tr>`;
                     });
 
                     $('#tblPermission tbody').html(html);
 
-                    // ✅ Load old permission AFTER table render
-                    if (userId != 0) {
+                    if (userId && userId != 0 && typeof loadUserPermission === "function") {
                         loadUserPermission(userId, menuId);
                     }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error in loadSubMenuTable:", error, xhr.responseText);
                 }
             });
         }

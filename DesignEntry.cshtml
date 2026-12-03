@@ -30,6 +30,29 @@
         color: var(--erp-text-main);
     }
 
+    /* Full-page Action Loading Overlay */
+    #loading-wrapper {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(2px);
+        z-index: 9999;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: #FFFFFF;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+        #loading-wrapper .spinner-border {
+            width: 2.25rem;
+            height: 2.25rem;
+            color: #FFFFFF;
+        }
+
     /* Page Header Hero Card */
     .erp-hero-header {
         background: #FFFFFF;
@@ -93,12 +116,12 @@
         text-decoration: none !important;
     }
 
-    .erp-btn-primary:hover {
-        background: var(--erp-blue-hover) !important;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
-        color: #FFFFFF !important;
-    }
+        .erp-btn-primary:hover {
+            background: var(--erp-blue-hover) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+            color: #FFFFFF !important;
+        }
 
     /* Filter Card */
     .erp-card {
@@ -124,15 +147,15 @@
         min-width: 320px;
     }
 
-    .erp-search-box i {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--erp-text-muted);
-        font-size: 14px;
-        pointer-events: none;
-    }
+        .erp-search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--erp-text-muted);
+            font-size: 14px;
+            pointer-events: none;
+        }
 
     .erp-search-input {
         padding-left: 38px !important;
@@ -144,11 +167,11 @@
         transition: all 0.2s ease;
     }
 
-    .erp-search-input:focus {
-        background: #FFFFFF;
-        border-color: var(--erp-blue);
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
+        .erp-search-input:focus {
+            background: #FFFFFF;
+            border-color: var(--erp-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
 
     /* Modern ERP Table */
     .erp-table-container {
@@ -165,34 +188,34 @@
         border-spacing: 0;
     }
 
-    #designEntryTable thead th {
-        background-color: var(--erp-navy) !important;
-        color: #FFFFFF !important;
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-        padding: 13px 14px;
-        vertical-align: middle;
-        border: none;
-        white-space: nowrap;
-    }
+        #designEntryTable thead th {
+            background-color: var(--erp-navy) !important;
+            color: #FFFFFF !important;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 13px 14px;
+            vertical-align: middle;
+            border: none;
+            white-space: nowrap;
+        }
 
-    #designEntryTable tbody td {
-        padding: 12px 14px;
-        vertical-align: middle;
-        border-top: 1px solid #F1F5F9;
-        border-bottom: none;
-        border-left: none;
-        border-right: none;
-        font-size: 13px;
-        color: var(--erp-text-main);
-        transition: background-color 0.15s ease;
-    }
+        #designEntryTable tbody td {
+            padding: 12px 14px;
+            vertical-align: middle;
+            border-top: 1px solid #F1F5F9;
+            border-bottom: none;
+            border-left: none;
+            border-right: none;
+            font-size: 13px;
+            color: var(--erp-text-main);
+            transition: background-color 0.15s ease;
+        }
 
-    #designEntryTable tbody tr:hover td {
-        background-color: #F8FAFC !important;
-    }
+        #designEntryTable tbody tr:hover td {
+            background-color: #F8FAFC !important;
+        }
 
     .erp-order-no {
         font-weight: 700;
@@ -243,12 +266,12 @@
         border: 1px solid #FDE68A;
     }
 
-    .erp-btn-quick-edit:hover {
-        background: #D97706;
-        color: #FFFFFF !important;
-        border-color: #D97706;
-        transform: translateY(-1px);
-    }
+        .erp-btn-quick-edit:hover {
+            background: #D97706;
+            color: #FFFFFF !important;
+            border-color: #D97706;
+            transform: translateY(-1px);
+        }
 
     .erp-btn-edit {
         background: #EFF6FF;
@@ -256,12 +279,12 @@
         border: 1px solid #DBEAFE;
     }
 
-    .erp-btn-edit:hover {
-        background: var(--erp-blue);
-        color: #FFFFFF !important;
-        border-color: var(--erp-blue);
-        transform: translateY(-1px);
-    }
+        .erp-btn-edit:hover {
+            background: var(--erp-blue);
+            color: #FFFFFF !important;
+            border-color: var(--erp-blue);
+            transform: translateY(-1px);
+        }
 
     .erp-btn-view {
         background: #F0FDFA;
@@ -269,12 +292,12 @@
         border: 1px solid #CCFBF1;
     }
 
-    .erp-btn-view:hover {
-        background: var(--erp-teal);
-        color: #FFFFFF !important;
-        border-color: var(--erp-teal);
-        transform: translateY(-1px);
-    }
+        .erp-btn-view:hover {
+            background: var(--erp-teal);
+            color: #FFFFFF !important;
+            border-color: var(--erp-teal);
+            transform: translateY(-1px);
+        }
 
     .erp-btn-delete {
         background: #FEF2F2;
@@ -282,12 +305,12 @@
         border: 1px solid #FECACA;
     }
 
-    .erp-btn-delete:hover {
-        background: #DC2626;
-        color: #FFFFFF !important;
-        border-color: #DC2626;
-        transform: translateY(-1px);
-    }
+        .erp-btn-delete:hover {
+            background: #DC2626;
+            color: #FFFFFF !important;
+            border-color: #DC2626;
+            transform: translateY(-1px);
+        }
 
     .action-disabled {
         pointer-events: none !important;
@@ -309,12 +332,12 @@
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .erp-design-thumb:hover {
-        transform: scale(1.2);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        z-index: 10;
-        position: relative;
-    }
+        .erp-design-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 10;
+            position: relative;
+        }
 
     .erp-no-thumb {
         width: 48px;
@@ -362,19 +385,19 @@
         padding: 0 8px;
     }
 
-    .page-btn:hover {
-        background: #F8FAFC;
-        border-color: var(--erp-blue);
-        color: var(--erp-blue);
-    }
+        .page-btn:hover {
+            background: #F8FAFC;
+            border-color: var(--erp-blue);
+            color: var(--erp-blue);
+        }
 
-    .page-btn.active {
-        background: var(--erp-blue) !important;
-        border-color: var(--erp-blue) !important;
-        color: #FFFFFF !important;
-        font-weight: 600;
-        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
-    }
+        .page-btn.active {
+            background: var(--erp-blue) !important;
+            border-color: var(--erp-blue) !important;
+            color: #FFFFFF !important;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
 
     .page-dots {
         padding: 0 6px;
@@ -397,16 +420,16 @@
         cursor: pointer;
     }
 
-    .erp-nav-btn:hover:not(:disabled) {
-        background: #F8FAFC;
-        border-color: var(--erp-navy);
-        color: var(--erp-navy);
-    }
+        .erp-nav-btn:hover:not(:disabled) {
+            background: #F8FAFC;
+            border-color: var(--erp-navy);
+            color: var(--erp-navy);
+        }
 
-    .erp-nav-btn:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
+        .erp-nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
 
     /* Print styles */
     @@media print {
@@ -443,6 +466,12 @@
     }
 </style>
 
+<!-- Loading wrapper start -->
+<div id="loading-wrapper">
+    <div class="spinner-border" role="status"></div>
+    <span id="loading-text">Loading...</span>
+</div>
+
 <!-- Content wrapper start -->
 <div class="content-wrapper">
     <input type="hidden" id="rowStartCount" value="0" />
@@ -460,7 +489,7 @@
             </div>
         </div>
         <div>
-            <a href="CreateDesignEntry" id="AddDesignEntry" class="erp-btn-primary">
+            <a href="CreateDesignEntry" id="AddDesignEntry" class="erp-btn-primary" onclick="handleAddDesignEntryClick(event)">
                 <i class="fa fa-plus-circle"></i> Add Design Entry Form
             </a>
         </div>
@@ -749,8 +778,65 @@
         var totalPages = 1;
         var currentPage = 1;
         var pageSize = 30;
+        var pendingActions = {};
+
+        function setActionLoading(actionKey, actionLabel, isLoading) {
+            if (isLoading) {
+                pendingActions[actionKey] = {
+                    label: actionLabel,
+                    sentAt: new Date().toLocaleTimeString()
+                };
+            } else {
+                delete pendingActions[actionKey];
+            }
+
+            var keys = Object.keys(pendingActions);
+            if (keys.length > 0) {
+                var waiting = keys.map(function (k) {
+                    return pendingActions[k].label + " (since " + pendingActions[k].sentAt + ")";
+                });
+                // $("#loading-text").text("Waiting for response: " + waiting.join(", "));
+                // $("#loading-wrapper").css("display", "flex");
+                // $("#pageInfo").html("<span class='text-warning fw-semibold'>⏳ Waiting for response: " + waiting.join(" | ") + "</span>");
+                // console.warn("[PENDING RESPONSE]", actionKey, pendingActions);
+            } else {
+                $("#loading-wrapper").hide();
+                $("#loading-text").text("Loading...");
+                console.log("[RESPONSE RECEIVED]", actionKey);
+                if (totalRecords > 0) {
+                    $("#pageInfo").text(`Showing page ${currentPage} of ${totalPages} (${totalRecords} designs)`);
+                } else {
+                    $("#pageInfo").text("0 records found");
+                }
+            }
+        }
+
+        function handleAddDesignEntryClick(e) {
+            var addBtn = $("#AddDesignEntry");
+            if (addBtn.hasClass("action-disabled")) {
+                if (e) e.preventDefault();
+                return false;
+            }
+            addBtn.addClass("action-disabled");
+            setActionLoading("add_design_nav", "Opening Add Design Entry Form", true);
+            return true;
+        }
 
         $(document).ready(function () {
+            if (typeof getCookie === "function") {
+                var permission = getCookie("PagePermission");
+                if (permission != null && permission != "") {
+                    try {
+                        currentPagePermission = JSON.parse(permission);
+                        if (currentPagePermission.Add === false) {
+                            $("#AddDesignEntry").hide();
+                        }
+                    } catch (e) {
+                        console.log("Invalid PagePermission cookie:", e);
+                    }
+                }
+            }
+
             FunctionIsLogin();
             loadDesignCategories();
             displayPagginationData();
@@ -761,6 +847,7 @@
         var notess = $('#notess').notify({ removeIcon: '<i class="icon-close"></i>' });
 
         function FunctionIsLogin() {
+            setActionLoading("login_check", "Session Check", true);
             $.ajax({
                 type: "POST",
                 url: '/WebServiceNikunjTextile.asmx/checkLoginStatus',
@@ -768,11 +855,15 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 success: function (data, status) {
+                    setActionLoading("login_check", "Session Check", false);
                     if (data.d == "false") {
                         window.location.replace("/Index");
                     }
                 },
-                error: function (request, status, error) { console.log(error); }
+                error: function (request, status, error) {
+                    setActionLoading("login_check", "Session Check", false);
+                    console.log(error);
+                }
             });
         }
 
@@ -791,6 +882,8 @@
             formData.append('SearchDesignNo', searchdesignNo);
             formData.append('startFrom', rowStart);
 
+            setActionLoading("load_designs", "Load Designs", true);
+
             $.ajax({
                 type: "POST",
                 url: '/WebServiceNikunjTextile.asmx/getDesignEntryFormMaster',
@@ -799,6 +892,8 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
+                    setActionLoading("load_designs", "Load Designs", false);
+
                     var dataTableBody = $('#designEntryTable tbody');
                     dataTableBody.empty();
 
@@ -825,10 +920,10 @@
                         temp += "<tr>";
                         temp += "<td class='text-center text-muted fw-bold'>" + (srno++) + "</td>";
                         temp += "<td class='text-center'><div class='erp-action-btn-group'>";
-                        temp += "<a href='javascript:void(0);' id='quickEditBtn_" + designID + "' class='erp-btn-action erp-btn-quick-edit' style='display: none;' title='Quick Update (Category, Rate, HSN)' onclick='openQuickUpdateModal(" + designID + ", \"" + fullDesignNo + "\", " + catId + ", " + saleRateVal + ", \"" + hsnVal + "\")'><i class='fa fa-pencil-square-o'></i></a>";
-                        temp += "<a href='javascript:void(0);' id='editBtn_" + designID + "' class='erp-btn-action erp-btn-edit action-disabled' title='Edit' onclick='showEditRecords(" + designID + ")'><i class='fa fa-pencil'></i></a>";
+                        // temp += "<a href='javascript:void(0);' id='quickEditBtn_" + designID + "' class='erp-btn-action erp-btn-quick-edit' style='display: none;' title='Quick Update (Category, Rate, HSN)' onclick='openQuickUpdateModal(" + designID + ", \"" + fullDesignNo + "\", " + catId + ", " + saleRateVal + ", \"" + hsnVal + "\")'><i class='fa fa-pencil-square-o'></i></a>";
+                        temp += "<a href='javascript:void(0);' id='editBtn_" + designID + "' class='erp-btn-action erp-btn-edit ' title='Edit' onclick='showEditRecords(" + designID + ")'><i class='fa fa-pencil'></i></a>";
                         temp += "<a href='javascript:void(0);' class='erp-btn-action erp-btn-view' title='Details' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + designID + ")'><i class='fa fa-eye'></i></a>";
-                        temp += "<a href='javascript:void(0);' id='deleteBtn_" + designID + "' class='erp-btn-action erp-btn-delete action-disabled' title='Delete' onclick='functionUserDelete(" + designID + ")'><i class='fa fa-trash'></i></a>";
+                        temp += "<a href='javascript:void(0);' id='deleteBtn_" + designID + "' class='erp-btn-action erp-btn-delete ' title='Delete' onclick='functionUserDelete(" + designID + ")'><i class='fa fa-trash'></i></a>";
                         temp += "</div></td>";
 
                         temp += "<td class='erp-date-cell text-center'>" + (item.DesignDates || "-") + "</td>";
@@ -866,6 +961,7 @@
                     }
                 },
                 error: function (request, status, error) {
+                    setActionLoading("load_designs", "Load Designs", false);
                     console.log(error);
                 }
             });
@@ -876,6 +972,8 @@
             var formData = new FormData();
             formData.append('SearchString', searchdesignNo);
 
+            setActionLoading("pagination_load", "Pagination Load", true);
+
             $.ajax({
                 type: "POST",
                 url: '/WebServiceNikunjTextile.asmx/getDesignEntryFormPaggination',
@@ -884,6 +982,8 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
+                    setActionLoading("pagination_load", "Pagination Load", false);
+
                     if (!response.listPagginationMaster || response.listPagginationMaster.length === 0 || response.listPagginationMaster[0].Paggination == "0") {
                         totalRecords = 0;
                         totalPages = 1;
@@ -901,6 +1001,9 @@
                         $("#pageInfo").text(`Showing page ${currentPage} of ${totalPages} (${totalRecords} designs)`);
                         renderPageNumbers();
                     }
+                },
+                error: function () {
+                    setActionLoading("pagination_load", "Pagination Load", false);
                 }
             });
         }
@@ -910,7 +1013,6 @@
             let startPage = Math.max(1, currentPage - 2);
             let endPage = Math.min(totalPages, currentPage + 2);
 
-            // First page
             if (startPage > 1) {
                 html += `<button type="button" class="page-btn" data-page="1">1</button>`;
                 if (startPage > 2) {
@@ -918,25 +1020,23 @@
                 }
             }
 
-            // Middle pages
             for (let i = startPage; i <= endPage; i++) {
                 html += `
-                    <button type="button" class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">
-                        ${i}
-                    </button>
-                `;
+                            <button type="button" class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">
+                                ${i}
+                            </button>
+                        `;
             }
 
-            // Last page
             if (endPage < totalPages) {
                 if (endPage < totalPages - 1) {
                     html += `<span class="page-dots">...</span>`;
                 }
                 html += `
-                    <button type="button" class="page-btn" data-page="${totalPages}">
-                        ${totalPages}
-                    </button>
-                `;
+                            <button type="button" class="page-btn" data-page="${totalPages}">
+                                ${totalPages}
+                            </button>
+                        `;
             }
 
             $("#pageNumbers").html(html);
@@ -978,17 +1078,27 @@
 
         function showRecords(id) {
             $("#edit-id").val(id);
+            setActionLoading("view_" + id, "View #" + id, true);
+            $("#PhotoOfDesign-preview").html("<div class='text-center text-muted p-4'><i class='fa fa-spinner fa-spin me-1'></i> Loading...</div>");
+            $("#PhotoOfSketch-preview").html("<div class='text-center text-muted p-4'><i class='fa fa-spinner fa-spin me-1'></i> Loading...</div>");
+
             $.ajax({
                 type: "GET",
                 url: '/WebServiceNikunjTextile.asmx/getEncryptID?id=' + id,
                 dataType: 'json',
                 success: function (response) {
-                    ViewRecordQueryString(response.listEncryptDecrypt[0].DecryptID);
+                    ViewRecordQueryString(response.listEncryptDecrypt[0].DecryptID, id);
+                },
+                error: function () {
+                    setActionLoading("view_" + id, "View #" + id, false);
+                    Swal.fire("Error!", "Unable to load design details.", "error");
                 }
             });
         }
 
-        function ViewRecordQueryString(DecryptID) {
+        function ViewRecordQueryString(DecryptID, originalId) {
+            var key = "view_" + (originalId || DecryptID);
+            var label = "View #" + (originalId || DecryptID);
             var formData = new FormData();
             formData.append('DesignEntryFormID', DecryptID);
 
@@ -1000,6 +1110,8 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
+                    setActionLoading(key, label, false);
+
                     for (var i = 0; i < response.listDesignEntryForm.length; i++) {
                         if (response.listDesignEntryForm[i].PhotoOfDesign && response.listDesignEntryForm[i].PhotoOfDesign.trim() !== "") {
                             $("#PhotoOfDesign-preview").html("<img src='" + response.listDesignEntryForm[i].PhotoOfDesign + "' style='width:100%;margin-top:-54px;'>");
@@ -1029,7 +1141,6 @@
                         $("#SaleRate").html(modalSaleRate > 0 ? modalSaleRate.toFixed(2) : "-");
                         $("#HSNCode").html(response.listDesignEntryForm[i].HSNCode || "-");
 
-                        // Render Warp Data
                         var tempWarnQuality = "";
                         for (var j = 0; j < response.listDesignEntryForm[i].listDesignFormWarpData.length; j++) {
                             tempWarnQuality += '<div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-12"><span style="font-size: large;">' + (j + 1) + '</span></div>';
@@ -1040,7 +1151,6 @@
                         }
                         $("#divWarnQuality").html(tempWarnQuality);
 
-                        // Render Weft Data
                         var tempWeftData = "";
                         for (var k = 0; k < response.listDesignEntryForm[i].listDesignEntryWeftData.length; k++) {
                             tempWeftData += '<div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-12"><span style="font-size: larger;">Feeder ' + (k + 1) + '</span></div>';
@@ -1053,17 +1163,31 @@
                         }
                         $("#divWeftData").html(tempWeftData);
                     }
+                },
+                error: function () {
+                    setActionLoading(key, label, false);
+                    Swal.fire("Error!", "Unable to load design details.", "error");
                 }
             });
         }
 
         function showEditRecords(id) {
+            var editBtn = $("#editBtn_" + id);
+            setActionLoading("edit_" + id, "Edit #" + id, true);
+            editBtn.addClass("action-disabled");
+
             $.ajax({
                 type: "GET",
                 url: '/WebServiceNikunjTextile.asmx/getEncryptID?id=' + id,
                 dataType: 'json',
                 success: function (response) {
+                    setActionLoading("edit_" + id, "Edit #" + id, false);
                     window.location.href = '/UpdateDesignEntry?id=' + response.listEncryptDecrypt[0].DecryptID;
+                },
+                error: function () {
+                    setActionLoading("edit_" + id, "Edit #" + id, false);
+                    editBtn.removeClass("action-disabled");
+                    Swal.fire("Error!", "Unable to open edit page.", "error");
                 }
             });
         }
@@ -1079,8 +1203,14 @@
                 confirmButtonText: 'Yes, delete it!'
             }).then((result) => {
                 if (result.isConfirmed) {
+                    var $deleteBtn = $("#deleteBtn_" + id);
+                    var originalBtnHtml = $deleteBtn.html();
+                    $deleteBtn.addClass("action-disabled").html('<i class="fa fa-spinner fa-spin"></i>');
+
                     var formData = new FormData();
                     formData.append('DesignEntryFormID', id);
+
+                    setActionLoading("delete_" + id, "Delete #" + id, true);
 
                     $.ajax({
                         type: "POST",
@@ -1090,13 +1220,21 @@
                         contentType: false,
                         processData: false,
                         success: function (response) {
+                            setActionLoading("delete_" + id, "Delete #" + id, false);
                             if (response.Code == 200 || response.Code == "200") {
                                 Swal.fire('Deleted!', 'Design Entry Form deleted successfully.', 'success');
-                                displayData(0);
+                                var rowStart = $("#rowStartCount").val() || 0;
+                                displayData(rowStart);
                                 displayPagginationData();
                             } else {
+                                $deleteBtn.removeClass("action-disabled").html(originalBtnHtml);
                                 Swal.fire('Error!', response.Message || 'Problem occurred while submitting your data.', 'error');
                             }
+                        },
+                        error: function () {
+                            setActionLoading("delete_" + id, "Delete #" + id, false);
+                            $deleteBtn.removeClass("action-disabled").html(originalBtnHtml);
+                            Swal.fire('Error!', 'Problem occurred while submitting your data.', 'error');
                         }
                     });
                 }
@@ -1113,6 +1251,10 @@
         }
 
         function checkDesignColorMatchingPermission(id) {
+            var key = "perm_" + id;
+            var label = "Check Matching #" + id;
+            setActionLoading(key, label, true);
+
             $.ajax({
                 type: "POST",
                 url: '/WebServiceNikunjTextile.asmx/CheckDesignColorMatchingDetails',
@@ -1120,6 +1262,8 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 success: function (response) {
+                    setActionLoading(key, label, false);
+
                     var data = response.d ? response.d : response;
                     if (typeof data === "string") {
                         try { data = JSON.parse(data); } catch (e) { }
@@ -1131,18 +1275,17 @@
                     }
 
                     if (canEdit) {
-                        // Edit & Delete are enabled -> Quick Update button hidden
                         $("#editBtn_" + id).removeClass("action-disabled");
                         $("#deleteBtn_" + id).removeClass("action-disabled");
                         $("#quickEditBtn_" + id).hide();
                     } else {
-                        // Edit & Delete are disabled -> Quick Update button shown
-                        $("#editBtn_" + id).addClass("action-disabled");
+                        $("#editBtn_" + id).removeClass("action-disabled");
                         $("#deleteBtn_" + id).addClass("action-disabled");
                         $("#quickEditBtn_" + id).css("display", "inline-flex");
                     }
                 },
                 error: function (request, status, error) {
+                    setActionLoading(key, label, false);
                     console.log("Unable to check Design Color Matching Details: " + id);
                     console.log(request.responseText);
                 }
@@ -1151,6 +1294,7 @@
 
         var ArrayDesignCategory = [];
         function loadDesignCategories() {
+            setActionLoading("load_categories", "Load Categories", true);
             $.ajax({
                 type: "POST",
                 url: '/WebServiceNikunjTextile.asmx/getAllDesignEntryForm',
@@ -1158,6 +1302,7 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
+                    setActionLoading("load_categories", "Load Categories", false);
                     if (response && response.listDesignCategoryMaster && response.listDesignCategoryMaster.length > 0) {
                         ArrayDesignCategory = response.listDesignCategoryMaster;
                         var opts = "<option value=''>Select Design Category</option>";
@@ -1166,6 +1311,9 @@
                         }
                         $("#quickDesignCategory").html(opts);
                     }
+                },
+                error: function () {
+                    setActionLoading("load_categories", "Load Categories", false);
                 }
             });
         }
@@ -1211,6 +1359,8 @@
             formData.append('SaleRate', saleRate);
             formData.append('HSNCode', (hsnCode || "").trim());
 
+            setActionLoading("quick_update_" + designId, "Quick Update #" + designId, true);
+
             $.ajax({
                 type: "POST",
                 url: '/WebServiceNikunjTextile.asmx/QuickUpdateDesignCategoryRateHSN',
@@ -1219,6 +1369,7 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
+                    setActionLoading("quick_update_" + designId, "Quick Update #" + designId, false);
                     btn.prop("disabled", false).html('<i class="fa fa-check-circle me-1"></i> Update');
                     var res = response;
                     if (typeof res === "string") {
@@ -1241,6 +1392,7 @@
                     }
                 },
                 error: function (request, status, error) {
+                    setActionLoading("quick_update_" + designId, "Quick Update #" + designId, false);
                     btn.prop("disabled", false).html('<i class="fa fa-check-circle me-1"></i> Update');
                     Swal.fire("Error", "Server error while updating design.", "error");
                 }

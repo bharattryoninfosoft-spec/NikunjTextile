@@ -693,6 +693,7 @@
                 var hashes = window.location.href.slice(window.location.href.indexOf('?') + 1).split('&');
 
                 functionDesignEntryForm(hashes[0].split('=')[1]);
+              
 
             }, 1000);
 
@@ -2150,7 +2151,7 @@
 
                         $("#divWeftData").html(tempWeftData);
                         $("#txtWeftData").val(txtWeftData);
-
+                        checkDesignColorMatchingPermission(response.listDesignEntryForm[i].DesignEntryFormID)
 
 
                     }
@@ -2440,7 +2441,92 @@
 
         }
 
+        function checkDesignColorMatchingPermission(DesignEntryFormID) {
+            $.ajax({
+                type: "POST",
+                url: '/WebServiceNikunjTextile.asmx/CheckDesignColorMatchingDetails',
+                data: JSON.stringify({ id: DesignEntryFormID }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    var data = response.d ? response.d : response;
+                    if (typeof data === "string") {
+                        try { data = JSON.parse(data); } catch (e) { }
+                    }
 
+                    var canEdit = false;
+                    if (data && (data.Code == 200 || data.Code == "200")) {
+                        canEdit = (data.CanEditDelete === true || data.CanEditDelete === "true" || data.CanEditDelete === 1 || data.CanEditDelete === "1");
+                    }
+                    if (canEdit == false) {
+                        applyUpdateFieldRestrictions();
+                    }
+                },
+                error: function (request, status, error) {
+                    console.log("Unable to check Design Color Matching Details: " + id);
+                    console.log(request.responseText);
+                }
+            });
+}
+                function applyUpdateFieldRestrictions() {
+                    // Allowed controls jo DISABLE NAHI honge:
+                    // - Warp Pattern (#warnquality)
+                    // - Pick On Loom (#PickOnLoom)
+                    // - Remark (#Remark)
+                    // - Sketcher (#Sketcher)
+                    // - Sale Rate (#SaleRate)
+                    // - HSN Code (#HSNCode)
+                    // - Design Category (#DesignCategory)
+                    // - Clear Photo Of Design & Clear Photo Of Sketch buttons
+                    // - Back & Update Design Form buttons (taaki user form back/update kar sake)
+
+                    var allowedIds = [
+                        "warnquality",
+                        "PickOnLoom",
+                        "Remark",
+                        "Sketcher",
+                        "SaleRate",
+                        "HSNCode",
+                        "DesignCategory"
+                    ];
+
+                    // Card ke andar sabhi inputs, selects, textareas aur buttons disable karein
+                    $(".card").find("input, select, textarea, button").each(function() {
+                        var $el = $(this);
+                        var id = $el.attr("id") || "";
+                        var onclickAttr = ($el.attr("onclick") || "").toString();
+
+                        // File inputs ko bhi disable rakhein (kyunki Clear buttons allowed hain, direct file upload nahi)
+                        if ($el.attr("type") === "file") {
+                            $el.prop("disabled", true);
+                            return;
+                        }
+
+                        // Allowed form fields ko enable rakhein
+                        if (allowedIds.indexOf(id) !== -1) {
+                            $el.prop("disabled", false);
+                            return;
+                        }
+
+                        // Allowed clear buttons aur footer action buttons ko enable rakhein
+                        if (
+                            onclickAttr.indexOf("clearPhotoOfDesignDefault()") !== -1 ||
+                            onclickAttr.indexOf("clearPhotoOfSketchDefault()") !== -1 ||
+                            id === "savebtn" ||
+                            $el.closest(".modal-footer").length > 0
+                        ) {
+                            $el.prop("disabled", false);
+                            return;
+                        }
+
+                        // Baaki sabhi fields aur buttons (ADD WARP DATA, ADD WEFT DATA, delete icons, warp/weft inputs/selects, etc.) disable karein
+                        $el.prop("disabled", true);
+                    });
+
+                    // Delete icons (<i> tags) ke click ko block karein
+                    $("#divWarpData, #divWeftData").find("i[onclick*='deleteWarpData'], i[onclick*='deleteWeftData']")
+                                .css({ "pointer-events": "none", "opacity": "0.4" });
+                        }
 
     </script>
 

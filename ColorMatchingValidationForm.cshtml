@@ -278,23 +278,25 @@
             isCurrentMatchingLockedInSaleOrder = Boolean(locked);
             var canAdd = currentPagePermission.Add !== false;
 
-            $("#upload-ColorMatching-default").prop("disabled", isCurrentMatchingLockedInSaleOrder);
-            $("#btnclearColorMatchingDefault")
-                .prop("disabled", isCurrentMatchingLockedInSaleOrder)
-                .toggle(!isCurrentMatchingLockedInSaleOrder);
-            $("#ColorGroup").prop("disabled", isCurrentMatchingLockedInSaleOrder);
+            // Image aur Color Group lock nahi honge
+            $("#upload-ColorMatching-default").prop("disabled", false);
+            $("#ColorGroup").prop("disabled", false);
 
             if (isCurrentMatchingLockedInSaleOrder) {
-                $("#savebtn").prop("disabled", true).hide();
+                // Clear photo aur normal matching edit lock rahenge
+                $("#btnclearColorMatchingDefault").prop("disabled", true).hide();
+                $("#savebtn").prop("disabled", false).removeClass("btn-primary").addClass("btn-warning").text("Update Color Photo").toggle(canAdd);
+
                 if ($("#saleOrderLockAlert").length === 0) {
                     $("#divColorMatchingTable").prepend(
                         '<div id="saleOrderLockAlert" class="alert alert-warning py-2 px-3 mb-2" style="font-size:0.82rem;font-weight:600;">' +
-                        '<i class="fa fa-lock me-1"></i> This Color Matching ID is already added in a Sale Order and cannot be edited.' +
+                        '<i class="fa fa-lock me-1"></i> This Color Matching ID is already used in a Sale Order. Only Color Matching Photo and Color Group can be updated.' +
                         '</div>'
                     );
                 }
             } else {
                 $("#saleOrderLockAlert").remove();
+                $("#btnclearColorMatchingDefault").prop("disabled", false).show();
                 $("#savebtn").prop("disabled", false).toggle(canAdd);
             }
         }
@@ -359,9 +361,10 @@
                 }
             });
         }
-
         function saveImage(input) {
-            if (isCurrentMatchingLockedInSaleOrder) {
+            var isColorMatchingPhoto = (input.id === "upload-ColorMatching-default");
+
+            if (isCurrentMatchingLockedInSaleOrder && !isColorMatchingPhoto) {
                 input.value = "";
                 return false;
             }
@@ -375,15 +378,38 @@
                     $(previewStr).css('color', 'initial');
                 };
                 fildr.readAsDataURL(input.files[0]);
+
+                if (input.id == "upload-PhotoOfDesign-default") {
+                    $("#txttempPhotoOfDesign").val("");
+                }
+                else if (input.id == "upload-PhotoOfSketch-default") {
+                    $("#txttempPhotoOfSketch").val("");
+                }
+
+                // Lock hone par Color Matching photo choose karne ke baad save button enable/show karein
+                if (isCurrentMatchingLockedInSaleOrder && isColorMatchingPhoto) {
+                    $("#savebtn")
+                        .prop("disabled", false)
+                        .removeClass("btn-primary")
+                        .addClass("btn-warning")
+                        .text("Update Color Photo")
+                        .show();
+                }
+
                 return true;
             }
-
-            var message = (input.id == "upload-image" || input.id == "upload-image-default")
-                ? "Photo Of Sketch Is Needed."
-                : "Photo Of Design Is Needed.";
-            $(previewStr).html(message);
-            $(previewStr).css('color', 'red');
-            return false;
+            else {
+                var message = "";
+                if (input.id == "upload-image" || input.id == "upload-image-default") {
+                    message = "Photo Of Sketch Is Needed.";
+                }
+                else {
+                    message = "Photo Of Design Is Needed.";
+                }
+                $(previewStr).html(message);
+                $(previewStr).css('color', 'red');
+                return false;
+            }
         }
 
         function clearColorMatchingDefault() {
@@ -711,12 +737,106 @@
         }
 
         function checkSave() {
+            var hasNewColorPhoto = $('#upload-ColorMatching-default')[0].files.length > 0;
+            var tempPhoto = $("#upload-ColorMatching-temp-default").val();
+            var selectedDetailId = $("#ColorMatchingID").val();
+            var colorGroupEl = document.getElementById("ColorGroup");
+            var colorMatchingIdEl = document.getElementById("ColorMatchingID");
+
+            // Lock state mein sirf Color Group aur Image update allow karein
             if (isCurrentMatchingLockedInSaleOrder) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Locked Record',
-                    text: 'This Color Matching ID is already used in a Sale Order and cannot be edited.'
+                if (!validate(colorGroupEl) || !validate(colorMatchingIdEl)) {
+                    return false;
+                }
+
+                if (!hasNewColorPhoto && tempPhoto == "") {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Photo Required',
+                        text: 'Please upload Color Matching Photo.'
+                    });
+                    return false;
+                }
+
+                var lockedRow = (DesignColorMatchingDetails || []).find(function (item) {
+                    return String(item.DesignColorMatchingDetailsID) === String(selectedDetailId);
                 });
+
+                if (!lockedRow) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Locked Record',
+                        text: 'Unable to find locked Color Matching record.'
+                    });
+                    return false;
+                }
+
+                $("#loading-wrapper").show();
+
+                var warpLength = parseInt($("#warpLength").val(), 10) || 0;
+                var weftLength = parseInt($("#weftLength").val(), 10) || 0;
+
+                var lockedPayload = {
+                    DesignColorMatchingDetailsID: lockedRow.DesignColorMatchingDetailsID,
+                    DesignColorMatchingFormID: $("#DesignNo").val().split("|")[1],
+                    ColorGroupID: $("#ColorGroup").val(),
+                    ColorMatchingPhoto: tempPhoto,
+                    WarpMatchingID: lockedRow.WarpMatchingID,
+                    FeederMatchingID: lockedRow.FeederMatchingID
+                };
+
+                for (var wa = 0; wa < warpLength; wa++) {
+                    var sno = wa + 1;
+                    lockedPayload["Warp" + sno] = lockedRow["Warp" + sno];
+                }
+
+                for (var we = 0; we < weftLength; we++) {
+                    var wSno = we + 1;
+                    lockedPayload["Feeder" + wSno] = lockedRow["Feeder" + wSno];
+                }
+
+                var lockedFormData = new FormData();
+                lockedFormData.append('DesignColorMatchingDetails', JSON.stringify(lockedPayload));
+                if (hasNewColorPhoto) {
+                    lockedFormData.append('ColorMatching', $('#upload-ColorMatching-default')[0].files[0]);
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/WebServiceNikunjTextile.asmx/UpdateDesignColorMatchingValidationFormMaster',
+                    data: lockedFormData,
+                    dataType: 'json',
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        $("#loading-wrapper").hide();
+                        if (response.Code == 200) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: 'Color Photo & Color Group Updated Successfully.',
+                                confirmButtonText: 'OK'
+                            }).then(() => {
+                                getDesignNo(document.getElementById("DesignNo"));
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.Message
+                            });
+                        }
+                    },
+                    error: function () {
+                        $("#loading-wrapper").hide();
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: 'Problem has occurred while submitting your data.'
+                        });
+                    }
+                });
+
                 return false;
             }
 
@@ -741,10 +861,6 @@
             }
 
             $("#spanDuplicate").html("");
-
-            var colorGroupEl = document.getElementById("ColorGroup");
-            var colorMatchingIdEl = document.getElementById("ColorMatchingID");
-            var tempPhoto = $("#upload-ColorMatching-temp-default").val();
 
             if (!validate(colorGroupEl) || !validate(colorMatchingIdEl)) {
                 $("#loading-wrapper").hide();

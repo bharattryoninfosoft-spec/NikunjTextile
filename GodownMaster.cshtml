@@ -14,7 +14,15 @@
         <!-- Godown Modal -->
         <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addNewContactLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg" role="document">
-                <div class="modal-content">
+                <div class="modal-content position-relative">
+                    <!-- Modal Loader Overlay -->
+                    <div id="godownModalLoader" class="d-none position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center bg-white bg-opacity-75" style="z-index: 1055; border-radius: inherit;">
+                        <div class="spinner-border text-primary" role="status" style="width: 2.5rem; height: 2.5rem;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <span id="godownModalLoaderText" class="mt-2 fw-semibold text-primary">Processing, please wait...</span>
+                    </div>
+
                     <div class="modal-header">
                         <h5 class="modal-title" id="addNewContactLabel">Add Godown / Warehouse</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -192,6 +200,18 @@
             displayData(0);
         });
 
+        // --- MODAL LOADER HELPER ---
+        function toggleModalLoader(show, message) {
+            if (show) {
+                $("#godownModalLoaderText").text(message || "Processing, please wait...");
+                $("#godownModalLoader").removeClass("d-none");
+                $("#saveViewbtn, #savebtn, #editbtn, #cancelbtn, #addNewContact .btn-close").prop("disabled", true);
+            } else {
+                $("#godownModalLoader").addClass("d-none");
+                $("#saveViewbtn, #savebtn, #editbtn, #cancelbtn, #addNewContact .btn-close").prop("disabled", false);
+            }
+        }
+
         function FunctionIsLogin() {
             $.ajax({
                 type: "POST",
@@ -257,25 +277,25 @@
                                 : "<span class='badge bg-secondary'>Not Default</span>";
 
                             temp += `<tr>
-                                    <td>${SrNo++}</td>
-                                    <td>${item.GodownTitle} ${item.PartyType ? `<span class='badge bg-info ms-1'>${item.PartyType}</span>` : ''}</td>
-                                    <td>${item.GodownAddress || '-'}</td>
-                                    <td>${activeBadge}</td>
-                                    <td>${defaultBadge}</td>
-                                    <td>
-                                        <div class='actions d-flex gap-2'>
-                                            <a href='javascript:void(0)' class='EditBtn' title='Edit' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(${item.GodownID})'>
-                                                <i class='icon-edit1 text-info'></i>
-                                            </a>
-                                            <a href='javascript:void(0)' class='DeleteBtn' title='Delete' onclick='functionYarnDelete(${item.GodownID})'>
-                                                <i class='icon-x-circle text-danger '></i>
-                                            </a>
-                                            <a href='javascript:void(0)' title='Toggle Default Status' onclick='functionYarnActive(${item.GodownID})'>
-                                                <i class='icon-verified_user text-primary'></i>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>`;
+                                            <td>${SrNo++}</td>
+                                            <td>${escapeHtml(item.GodownTitle)} ${item.PartyType ? `<span class='badge bg-info ms-1'>${escapeHtml(item.PartyType)}</span>` : ''}</td>
+                                            <td>${escapeHtml(item.GodownAddress) || '-'}</td>
+                                            <td>${activeBadge}</td>
+                                            <td>${defaultBadge}</td>
+                                            <td>
+                                                <div class='actions d-flex gap-2'>
+                                                    <a href='javascript:void(0)' class='EditBtn' title='Edit' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(${item.GodownID})'>
+                                                        <i class='icon-edit1 text-info'></i>
+                                                    </a>
+                                                    <a href='javascript:void(0)' class='DeleteBtn' title='Delete' onclick='functionYarnDelete(${item.GodownID})'>
+                                                        <i class='icon-x-circle text-danger '></i>
+                                                    </a>
+                                                    <a href='javascript:void(0)' title='Toggle Default Status' onclick='functionYarnActive(${item.GodownID})'>
+                                                        <i class='icon-verified_user text-primary'></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>`;
                         });
                     } else if (rowStart == 0) {
                         temp = `<tr><td colspan='6' class='text-center text-muted'>No Godown / Warehouse records found</td></tr>`;
@@ -294,8 +314,7 @@
                 $("#divNoOfRack, #divGoLocation").show();
             }
         }
-        // --- ADD LOCATIONS (HANDLES BOTH MANUAL SINGLE ROW & AUTO GENERATION) ---
-        
+
         // --- ADD LOCATIONS (HANDLES BOTH MANUAL SINGLE ROW & AUTO SEQUENCING) ---
         function AddLocationbtn() {
             var godownTitle = document.getElementById('GodownTitle');
@@ -322,24 +341,24 @@
                 // --- MANUAL ENTRY MODE: Add single blank row for manual typing ---
                 var currentIndex = nextIndex++;
                 temp = `<tr id="trLocation${currentIndex}">
-                    <td style="width:10%; text-align: end; vertical-align: middle;">
-                        <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${currentIndex}')"></i>
-                    </td>
-                    <td style="width: 90%;">
-                        <div class="field-wrapper m-0">
-                            <input type="hidden" id="GodownLocationID${currentIndex}" value="0">
-                            <input type="text" id="GodownLocation${currentIndex}" placeholder="Location Title" class="form-control clear-field" onfocusout="checkManualDuplicate(this)">
-                            <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
-                            <div class="invalid-feedback">Please Mention Unique Location Title</div>
-                        </div>
-                    </td>
-                </tr>`;
+                            <td style="width:10%; text-align: end; vertical-align: middle;">
+                                <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${currentIndex}')"></i>
+                            </td>
+                            <td style="width: 90%;">
+                                <div class="field-wrapper m-0">
+                                    <input type="hidden" id="GodownLocationID${currentIndex}" value="0">
+                                    <input type="text" id="GodownLocation${currentIndex}" placeholder="Location Title" class="form-control clear-field" onfocusout="checkManualDuplicate(this)">
+                                    <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
+                                    <div class="invalid-feedback">Please Mention Unique Location Title</div>
+                                </div>
+                            </td>
+                        </tr>`;
                 txtColorArray += currentIndex + "|";
                 $("#tableItemData").append(temp);
                 $("#txtLocationArray").val(txtColorArray);
                 setTimeout(() => { $("#GodownLocation" + currentIndex).focus(); }, 200);
             } else {
-                // --- AUTO GENERATION MODE: Your exact code block ---
+                // --- AUTO GENERATION MODE ---
                 var noOfRack = document.getElementById('NoOfRack');
                 var prefixTitle = document.getElementById('PrefixTitle');
 
@@ -349,6 +368,11 @@
                 }
 
                 var countToAdd = parseInt(noOfRack.value);
+                if (isNaN(countToAdd) || countToAdd <= 0) {
+                    Toast.fire({ icon: 'warning', title: 'No Of Racks must be greater than 0.' });
+                    return;
+                }
+
                 var prefix = prefixTitle.value.trim().toUpperCase();
 
                 var existingPrefixCount = 0;
@@ -392,18 +416,18 @@
                     var currentIndex = nextIndex++;
 
                     temp += `<tr id="trLocation${currentIndex}">
-                        <td style="width:10%; text-align: end; vertical-align: middle;">
-                            <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${currentIndex}')"></i>
-                        </td>
-                        <td style="width: 90%;">
-                            <div class="field-wrapper m-0">
-                                <input type="hidden" id="GodownLocationID${currentIndex}" value="0">
-                                <input type="text" id="GodownLocation${currentIndex}" placeholder="Location Title" class="form-control clear-field is-valid" value="${generatedTitle}" onfocusout="validate(this)">
-                                <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
-                                <div class="invalid-feedback">Please Mention Location Title</div>
-                            </div>
-                        </td>
-                    </tr>`;
+                                <td style="width:10%; text-align: end; vertical-align: middle;">
+                                    <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${currentIndex}')"></i>
+                                </td>
+                                <td style="width: 90%;">
+                                    <div class="field-wrapper m-0">
+                                        <input type="hidden" id="GodownLocationID${currentIndex}" value="0">
+                                        <input type="text" id="GodownLocation${currentIndex}" placeholder="Location Title" class="form-control clear-field is-valid" value="${escapeHtml(generatedTitle)}" onfocusout="checkManualDuplicate(this)">
+                                        <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
+                                        <div class="invalid-feedback">Please Mention Unique Location Title</div>
+                                    </div>
+                                </td>
+                            </tr>`;
                     txtColorArray += currentIndex + "|";
                 }
 
@@ -414,6 +438,7 @@
                 Toast.fire({ icon: 'success', title: 'Locations added successfully!' });
             }
         }
+
         function checkManualDuplicate(inputElement) {
             validate(inputElement);
 
@@ -499,7 +524,6 @@
         }
 
         function removeGodownLocationRow(abc, locationId) {
-
             // Existing database location ID ko delete list mein add karo
             if (locationId && locationId !== "0") {
                 var deleteArray = $("#txtDeleteLocationArray").val() || "";
@@ -530,8 +554,10 @@
             );
         }
 
-        function clearAll() {
-            BindParty();
+        function clearAll(callback) {
+            toggleModalLoader(false);
+            BindParty(callback);
+            $("#edit-id").val('');
             $("#savebtn, #saveViewbtn").show();
             $("#editbtn").hide();
             $("#addNewContactLabel").html("Add Godown / Warehouse");
@@ -600,6 +626,8 @@
             var formData = new FormData();
             formData.append('GodownArray', JSON.stringify(godownDataObject));
 
+            toggleModalLoader(true, "Saving Godown...");
+
             $.ajax({
                 type: "POST",
                 url: '/WebServiceNikunjTextile.asmx/insertGodownMaster',
@@ -619,6 +647,9 @@
                 },
                 error: function () {
                     Toast.fire({ icon: 'error', title: 'An error occurred while saving the record.' });
+                },
+                complete: function () {
+                    toggleModalLoader(false);
                 }
             });
         }
@@ -631,22 +662,27 @@
             var locationList = [];
             var txtColorArray = $("#txtLocationArray").val();
             var txtColorData = txtColorArray ? txtColorArray.slice(0, -1).split('|') : [];
+            var isLocationValid = true;
 
             for (var j = 0; j < txtColorData.length; j++) {
                 if (txtColorData[j] != "") {
-                    var GLVal = $("#GodownLocation" + txtColorData[j]).val();
+                    var GL = document.getElementById("GodownLocation" + txtColorData[j]);
                     var GIDVal = $("#GodownLocationID" + txtColorData[j]).val() || "0";
-                    if (GLVal && GLVal.trim() !== "") {
-                        locationList.push({
-                            SrNo: (locationList.length + 1).toString(),
-                            GodownLocationID: GIDVal,
-                            LocationTitle: GLVal
-                        });
+                    if (GL) {
+                        if (!validate(GL)) {
+                            isLocationValid = false;
+                        } else {
+                            locationList.push({
+                                SrNo: (locationList.length + 1).toString(),
+                                GodownLocationID: GIDVal,
+                                LocationTitle: $(GL).val()
+                            });
+                        }
                     }
                 }
             }
 
-            if (locationList.length === 0) {
+            if (!isLocationValid || locationList.length === 0) {
                 Toast.fire({ icon: 'warning', title: 'Please provide at least one valid Godown Location.' });
                 return;
             }
@@ -668,6 +704,8 @@
             var formData = new FormData();
             formData.append('GodownArray', JSON.stringify(godownDataObject));
 
+            toggleModalLoader(true, "Updating Godown...");
+
             $.ajax({
                 type: "POST",
                 url: '/WebServiceNikunjTextile.asmx/EditGodownMaster',
@@ -679,32 +717,39 @@
                     if (response.Code == 200) {
                         Toast.fire({ icon: 'success', title: response.Message || 'Updated Successfully!' });
                         clearAll();
-                        displayData($("#rowStartCount").val());
+                        displayData(0);
                         $("#cancelbtn").click();
                     } else {
                         Toast.fire({ icon: 'error', title: response.Message });
                     }
+                },
+                error: function () {
+                    Toast.fire({ icon: 'error', title: 'An error occurred while updating the record.' });
+                },
+                complete: function () {
+                    toggleModalLoader(false);
                 }
             });
         }
 
         // --- RECORD FETCH & ACTIONS ---
         function showRecords(id) {
-            clearAll();
-            $("#edit-id").val(id);
-            $("#saveViewbtn, #savebtn").hide();
-            $("#editbtn").show();
-            $("#addNewContactLabel").html("Edit Godown / Warehouse");
+            clearAll(function () {
+                $("#edit-id").val(id);
+                $("#saveViewbtn, #savebtn").hide();
+                $("#editbtn").show();
+                $("#addNewContactLabel").html("Edit Godown / Warehouse");
 
-            $.ajax({
-                type: "GET",
-                url: '/WebServiceNikunjTextile.asmx/getEncryptID?id=' + id,
-                dataType: 'json',
-                success: function (response) {
-                    if (response && response.listEncryptDecrypt && response.listEncryptDecrypt.length > 0) {
-                        ViewRecordQueryString(response.listEncryptDecrypt[0].DecryptID);
+                $.ajax({
+                    type: "GET",
+                    url: '/WebServiceNikunjTextile.asmx/getEncryptID?id=' + id,
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response && response.listEncryptDecrypt && response.listEncryptDecrypt.length > 0) {
+                            ViewRecordQueryString(response.listEncryptDecrypt[0].DecryptID);
+                        }
                     }
-                }
+                });
             });
         }
 
@@ -722,7 +767,7 @@
                 success: function (response) {
                     if (response.listGodownMaster && response.listGodownMaster.length > 0) {
                         var master = response.listGodownMaster[0];
-                        console.log("getGodownMasterById", master);
+                        console.log("getGodownMasterById",master)
                         $("#GodownTitle").val(master.GodownTitle);
                         $("#GodownAddress").val(master.GodownAddress);
                         $("#GSTNumber").val(master.GSTIN);
@@ -731,8 +776,10 @@
                         $("#IsManually").prop('checked', master.IsManual == "1");
                         functionIsManual();
 
-                        if (master.PartyId) {
+                        if (master.PartyId && master.PartyId != "0") {
                             $("#ddlParty").val(master.PartyId).trigger('change');
+                        } else {
+                            $("#ddlParty").val("").trigger('change');
                         }
 
                         var temp = "";
@@ -742,18 +789,18 @@
                             $.each(master.listGodownLocationMaster, function (j, loc) {
                                 var ArrayNo = j + 1;
                                 temp += `<tr id="trLocation${ArrayNo}">
-                                        <td style="width:10%; text-align: end; vertical-align: middle;">
-                                            <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${ArrayNo}')"></i>
-                                        </td>
-                                        <td style="width: 90%;">
-                                            <div class="field-wrapper m-0">
-                                                <input type="hidden" id="GodownLocationID${ArrayNo}" value="${loc.GodownLocationID}">
-                                                <input type="text" id="GodownLocation${ArrayNo}" placeholder="Location Title" class="form-control clear-field" onfocusout="validate(this)" value="${loc.LocationTitle}">
-                                                <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
-                                                <div class="invalid-feedback">Please Mention Location Title</div>
-                                            </div>
-                                        </td>
-                                    </tr>`;
+                                                <td style="width:10%; text-align: end; vertical-align: middle;">
+                                                    <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${ArrayNo}')"></i>
+                                                </td>
+                                                <td style="width: 90%;">
+                                                    <div class="field-wrapper m-0">
+                                                        <input type="hidden" id="GodownLocationID${ArrayNo}" value="${loc.GodownLocationID}">
+                                                        <input type="text" id="GodownLocation${ArrayNo}" placeholder="Location Title" class="form-control clear-field" onfocusout="checkManualDuplicate(this)" value="${escapeHtml(loc.LocationTitle)}">
+                                                        <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
+                                                        <div class="invalid-feedback">Please Mention Unique Location Title</div>
+                                                    </div>
+                                                </td>
+                                            </tr>`;
                                 txtColorArray += ArrayNo + "|";
                             });
                         }
@@ -764,77 +811,78 @@
                 }
             });
         }
-         function functionYarnDelete(id) {
-             Swal.fire({
-                 title: 'Are you sure?',
-                 text: "You want to delete this Godown / Warehouse!",
-                 icon: 'warning',
-                 showCancelButton: true,
-                 confirmButtonColor: '#d33',
-                 cancelButtonColor: '#3085d6',
-                 confirmButtonText: 'Yes, delete it!'
-             }).then((result) => {
-                 if (result.isConfirmed) {
-                     var formData = new FormData();
-                     formData.append('GodownID', id);
 
-                     $.ajax({
-                         type: "POST",
-                         url: '/WebServiceNikunjTextile.asmx/DeleteGodownMaster',
-                         data: formData,
-                         dataType: 'json',
-                         contentType: false,
-                         processData: false,
+        function functionYarnDelete(id) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to delete this Godown / Warehouse!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    var formData = new FormData();
+                    formData.append('GodownID', id);
 
-                         success: function (response) {
-                             response = response.d || response;
+                    $.ajax({
+                        type: "POST",
+                        url: '/WebServiceNikunjTextile.asmx/DeleteGodownMaster',
+                        data: formData,
+                        dataType: 'json',
+                        contentType: false,
+                        processData: false,
 
-                             if (typeof response === "string") {
-                                 response = JSON.parse(response);
-                             }
+                        success: function (response) {
+                            response = response.d || response;
 
-                             if (response.Code == 200) {
-                                 Toast.fire({
-                                     icon: 'success',
-                                     title: response.Message || 'Godown deleted successfully.'
-                                 });
+                            if (typeof response === "string") {
+                                response = JSON.parse(response);
+                            }
 
-                                 displayData($("#rowStartCount").val());
-                             } else {
-                                 Toast.fire({
-                                     icon: 'error',
-                                     title: response.Message || 'Error deleting Godown.'
-                                 });
-                             }
-                         },
+                            if (response.Code == 200) {
+                                Toast.fire({
+                                    icon: 'success',
+                                    title: response.Message || 'Godown deleted successfully.'
+                                });
 
-                         error: function (xhr, status, error) {
-                             var errorMessage = 'Problem occurred while deleting Godown.';
+                                displayData(0);
+                            } else {
+                                Toast.fire({
+                                    icon: 'error',
+                                    title: response.Message || 'Error deleting Godown.'
+                                });
+                            }
+                        },
 
-                             try {
-                                 var response = JSON.parse(xhr.responseText);
-                                 response = response.d || response;
+                        error: function (xhr, status, error) {
+                            var errorMessage = 'Problem occurred while deleting Godown.';
 
-                                 if (typeof response === "string") {
-                                     response = JSON.parse(response);
-                                 }
+                            try {
+                                var response = JSON.parse(xhr.responseText);
+                                response = response.d || response;
 
-                                 if (response.Message) {
-                                     errorMessage = response.Message;
-                                 }
-                             } catch (e) {
-                                 // Keep default error message
-                             }
+                                if (typeof response === "string") {
+                                    response = JSON.parse(response);
+                                }
 
-                             Toast.fire({
-                                 icon: 'error',
-                                 title: errorMessage
-                             });
-                         }
-                     });
-                 }
-             });
-         }
+                                if (response.Message) {
+                                    errorMessage = response.Message;
+                                }
+                            } catch (e) {
+                                // Keep default error message
+                            }
+
+                            Toast.fire({
+                                icon: 'error',
+                                title: errorMessage
+                            });
+                        }
+                    });
+                }
+            });
+        }
 
         function functionYarnActive(abc) {
             Swal.fire({
@@ -858,7 +906,7 @@
                         success: function (response) {
                             if (response.Code == 1) {
                                 Toast.fire({ icon: 'success', title: 'Default Godown status updated.' });
-                                displayData($("#rowStartCount").val());
+                                displayData(0);
                             } else {
                                 Toast.fire({ icon: 'error', title: 'Problem occurred updating default state.' });
                             }
@@ -868,7 +916,7 @@
             });
         }
 
-        function BindParty() {
+        function BindParty(callback) {
             $.ajax({
                 type: "POST",
                 url: "/WebServiceNikunjTextile.asmx/AllPartyData",
@@ -886,6 +934,10 @@
                     if ($.fn.select2 && $ddl.hasClass("select2-hidden-accessible")) {
                         $ddl.trigger('change');
                     }
+
+                    if (typeof callback === "function") {
+                        callback();
+                    }
                 }
             });
         }
@@ -902,6 +954,16 @@
                 $el.addClass("is-valid").removeClass("is-invalid");
                 return true;
             }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
     </script>
 }

@@ -2,11 +2,13 @@
     Layout = "/_LayoutPage1.cshtml";
 }
 
-
 <div class="content-wrapper">
     <input type="hidden" id="hdnUserAccountId" value="" />
     <input type="hidden" id="hdnOutwardListNo" value="" />
     <input type="hidden" id="hdnPartyId" value="" />
+    <input type="hidden" id="hdnCompanyId" value="" />
+    <input type="hidden" id="hdnFinancialYearID" value="" />
+    <input type="hidden" id="YarnOutwardID" value="" />
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
     <!-- Row start -->
@@ -48,7 +50,6 @@
                                 <div class="card-body">
                                     <!-- Row start -->
                                     <div class="row justify-content-between" style="border-bottom: 1px solid #c3c3c3; margin-top: -20px; ">
-                                        <div id="notes"></div>
                                         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                             <!-- Row start -->
                                             <div class="row gutters">
@@ -75,7 +76,7 @@
                                                         <input id="ddlPONumber"
                                                                type="text"
                                                                class="form-control clear-field detail"
-                                                               @*oninput="OnPONumber(this.value)*@ readonly>
+                                                               readonly>
                                                         <div class="field-placeholder">
                                                             Received Challan No <sup style="color:red;">*</sup>
                                                         </div>
@@ -83,31 +84,19 @@
                                                     <!-- Field wrapper end -->
                                                 </div>
                                                 <div class="col-3">
-
                                                     <!-- Field wrapper start -->
                                                     <div class="field-wrapper">
-                                                        <select id="ddlGodown" class="select-single detail" title="Select Godown Selecteion" data-live-search="true">
+                                                        <select id="ddlGodown" class="select-single detail" title="Select Godown Selection" data-live-search="true">
                                                         </select>
                                                         <div class="field-placeholder">Select Godown </div>
                                                     </div>
                                                     <!-- Field wrapper end -->
-
                                                 </div>
-                                                <!--<div class="col-6">-->
-                                                <!-- Field wrapper start -->
-                                                <!--<div class="field-wrapper">-->
-                                                <!--<input type="text" class="form-control" id="CompanyName" title="CompanyName" placeholder="CompanyName" readonly>-->
-                                                <!--<label id="CompanyName" style=" margin-top: 8px; margin-left: 15px; display: inline-block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; cursor: pointer; ">
-                                                    </label>
-                                                    <div class="field-placeholder">Company Name</div>
-                                                </div>-->
-                                                <!-- Field wrapper end -->
-                                                <!--</div>-->
+
                                                 <div class="col-6">
                                                     <!-- Field wrapper start -->
                                                     <div class="field-wrapper">
-                                                        <!--<input type="text" class="form-control" id="ShippedToName" title="Shipped To Name" placeholder="Shipped To Name" readonly>-->
-                                                        <label id="ShippedToName" style=" margin-top: 8px; margin-left: 15px; display: inline-block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; cursor: pointer; ">
+                                                        <label id="ShippedToName" style="margin-top: 8px; margin-left: 15px; display: inline-block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; cursor: pointer;">
                                                         </label>
                                                         <div class="field-placeholder">Sender Name</div>
                                                     </div>
@@ -116,8 +105,7 @@
                                                 <div class="col-6">
                                                     <!-- Field wrapper start -->
                                                     <div class="field-wrapper">
-                                                        <!--<input type="text" class="form-control" id="SupplierName" title="Supplier Name" placeholder="Supplier Name" readonly>-->
-                                                        <label id="SupplierName" style=" margin-top: 8px; margin-left: 15px; display: inline-block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; cursor: pointer; ">
+                                                        <label id="SupplierName" style="margin-top: 8px; margin-left: 15px; display: inline-block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; cursor: pointer;">
                                                         </label>
                                                         <div class="field-placeholder">Received Name</div>
                                                     </div>
@@ -126,8 +114,7 @@
                                                 <div class="col-6">
                                                     <!-- Field wrapper start -->
                                                     <div class="field-wrapper">
-                                                        <!--<textarea id="ShippedToAddress" class="form-control detail" rows="3" placeholder="Enter Shipped To Address" readonly></textarea>-->
-                                                        <label id="ShippedToAddress" style=" margin-top: 8px; margin-left: 15px; display: inline-block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; cursor: pointer; ">
+                                                        <label id="ShippedToAddress" style="margin-top: 8px; margin-left: 15px; display: inline-block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; cursor: pointer;">
                                                         </label>
                                                         <div class="field-placeholder">Sender Address</div>
                                                     </div>
@@ -135,12 +122,12 @@
                                                 </div>
                                                 <div class="col-6">
                                                     <div class="field-wrapper">
-                                                        <!--<input type="text" class="form-control" id="MobileNo" title="MobileNo" placeholder="MobileNo" readonly>-->
-                                                        <label id="MobileNo" style=" margin-top: 8px; margin-left: 15px; display: inline-block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; cursor: pointer; ">
+                                                        <label id="MobileNo" style="margin-top: 8px; margin-left: 15px; display: inline-block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; cursor: pointer;">
                                                         </label>
                                                         <div class="field-placeholder">Received Mobile</div>
                                                     </div>
                                                 </div>
+
                                                 <table id="tblYarnDetail" class="table table-bordered table-striped">
                                                     <thead>
                                                         <tr>
@@ -158,15 +145,11 @@
                                                     <tbody>
                                                     </tbody>
                                                 </table>
+
                                                 <div class="modal-footer" style="border: none;">
                                                     <a href="JobberYarnInward" class="btn btn-light" style="font-size: medium;"><i class="fa fa-arrow-left"></i>Back</a>
                                                     <button id="Savebtn" type="button" class="btn btn-primary" style="font-size: medium;">Save</button>
                                                 </div>
-                                                <input type="hidden" id="YarnOutwardID" />
-                                                <input type="hidden" id="hdnPartyId" />
-                                                <input type="hidden" id="hdnCompanyId" />
-                                                <input type="hidden" id="hdnUserAccountId" />
-                                                <input type="hidden" id="hdnFinancialYearID" />
                                             </div>
                                         </div>
                                     </div>
@@ -176,13 +159,12 @@
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
+
 @section Scripts{
     <script>
-
         $('body').addClass('fullscreen');
         var currentPagePermission = {};
         $(document).ready(function () {
@@ -190,7 +172,7 @@
             if (permission != null && permission != "") {
                 var currentPagePermission = JSON.parse(permission);
                 if (currentPagePermission.Add == false) {
-                    $("#savebtn").hide();
+                    $("#Savebtn").hide();
                 }
             }
             if ($.fn.DataTable.isDataTable('#tableYarnOutward')) {
@@ -200,15 +182,12 @@
             $(document).keydown(function (key) {
                 var li = $('li');
                 switch (parseInt(key.which, 10)) {
-
                     case 27:
                         $("#DivDDLItemDetail").hide();
                         $("#DivAddItem").show();
-                        //Esc Key
                         $("#CloseItemModel").click();
                         $("#cancelbtn").click();
                         $("#cancelItembtn").click();
-
                         break;
 
                     case 40:
@@ -238,7 +217,6 @@
                             liSelected = li.last().addClass('selected');
                         }
                         break;
-
 
                     default:
                         break;
@@ -274,16 +252,17 @@
         });
 
         $('body').click(function (evt) {
-            if (evt.target.id == "DivAddParty") { } else if (evt.target.id == "DivDDLPartyDetail") { }
-            else if (evt.target.id == "DivLblPartyDetails") { } else if (evt.target.id == "users-list") { }
-            else if (evt.target.id == "btnChangeParty") { } else {
+            if (evt.target.id == "DivAddParty" || evt.target.id == "DivDDLPartyDetail" ||
+                evt.target.id == "DivLblPartyDetails" || evt.target.id == "users-list" ||
+                evt.target.id == "btnChangeParty") {
+            } else {
                 if ($("#PartyArray").val() == "") {
                     $("#DivDDLPartyDetail").hide();
                     $("#DivAddParty").show();
                 }
-
             }
         });
+
         function validateFloatKeyPress(el, evt) {
             var charCode = (evt.which) ? evt.which : event.keyCode;
             var number = el.value.split('.');
@@ -300,20 +279,20 @@
             }
             return true;
         }
+
         function getSelectionStart(o) {
             if (o.createTextRange) {
-                var r = document.selection.createRange().duplicate()
-                r.moveEnd('character', o.value.length)
-                if (r.text == '') return o.value.length
-                return o.value.lastIndexOf(r.text)
-            } else return o.selectionStart
+                var r = document.selection.createRange().duplicate();
+                r.moveEnd('character', o.value.length);
+                if (r.text == '') return o.value.length;
+                return o.value.lastIndexOf(r.text);
+            } else return o.selectionStart;
         }
+
         var notes = $('#notes').notify({
             removeIcon: '<i class="icon-close"></i>'
         });
-        var notess = $('#notess').notify({
-            removeIcon: '<i class="icon-close"></i>'
-        });
+
         function getDefaultCompany() {
             $.ajax({
                 type: "GET",
@@ -334,6 +313,7 @@
                 }
             });
         }
+
         function FunctionIsLogin() {
             $.ajax({
                 type: "POST",
@@ -351,6 +331,7 @@
                 }
             });
         }
+
         function logout() {
             $.ajax({
                 type: "POST",
@@ -366,24 +347,21 @@
                 }
             });
         }
+
         function clearAll() {
             getDefaultCompany();
-            $("#savebtn").show();
+            $("#Savebtn").show();
             $("#Updatebtn").hide();
             $("#addNewContactLabel").html("Add Design Entry Form");
             $("#add-alert").hide();
-
             $("#YarnColor").val('');
-
             $(".company-invalid-feedback").hide();
-
             $(".clear-field").removeClass("is-valid is-invalid");
             $(".invalid-feedback").hide();
             $(".valid-feedback").hide();
         }
 
         function OnPONumber(value) {
-
             if (value == "" || isNaN(value))
                 return;
 
@@ -396,25 +374,24 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 success: function (res) {
-
                     var data = JSON.parse(res.d);
+                    console.log("getJobberInwardMaster", data);
+
                     if (data.Status == false) {
                         $("#ddlGodown").empty();
-                        $("#CompanyName").empty();
                         $("#ShippedToName").empty();
                         $("#SupplierName").empty();
                         $("#ShippedToAddress").empty();
                         $("#MobileNo").empty();
                         $("#YarnOutwardID").val("");
                         $("#hdnPartyId").val("");
+                        $("#hdnCompanyId").val("");
                         $("#hdnFinancialYearID").val("");
-                        $("#txtInwardDate").val("");
                         $("#tblYarnDetail tbody").empty();
                         return;
                     }
 
                     $("#ddlGodown").empty();
-
                     $.each(data.Godown, function (i, item) {
                         $("#ddlGodown").append(
                             $("<option></option>")
@@ -423,29 +400,29 @@
                         );
                     });
 
-                    $("#CompanyName").empty();
                     $("#ShippedToName").empty();
                     $("#SupplierName").empty();
                     $("#ShippedToAddress").empty();
                     $("#MobileNo").empty();
                     $("#YarnOutwardID").val("");
                     $("#hdnPartyId").val("");
+                    $("#hdnCompanyId").val("");
                     $("#hdnFinancialYearID").val("");
-                    $("#txtInwardDate").val("");
+
                     if (data.Master != null && data.Master.length > 0) {
                         var m = data.Master[0];
 
-                        $("#CompanyName").text(m.CompanyName || "");
-                        $("#ShippedToName").text(m.GodownTitle || "");
+                        // Sender Name में CompanyName (या बैकअप में GodownTitle) सेट किया
+                        $("#ShippedToName").text(m.CompanyName || m.GodownTitle || "");
                         $("#SupplierName").text(m.SupplierPartyName || "");
                         $("#ShippedToAddress").text(m.ShippedToBillingAddress || "");
                         $("#MobileNo").text(m.SupplierMobileNo || "");
                         $("#YarnOutwardID").val(m.YarnOutwardID || "");
                         $("#hdnPartyId").val(m.PartyId || "");
+                        $("#hdnCompanyId").val(m.CompanyId || "");
                         $("#hdnFinancialYearID").val(m.FinancialYearID || "");
                         $("#txtPartyChallanNo").val(data.ChallanNo || "");
                         $("#ddlPONumber").val(m.OutwardListNo || "");
-                        if (m.OutwardDate != null) { $("#txtInwardDate").val(m.OutwardDate); }
 
                         if (m.GodownID && $("#ddlGodown option[value='" + m.GodownID + "']").length > 0) {
                             $("#ddlGodown").val(m.GodownID);
@@ -496,7 +473,7 @@
                 row += "<td>" + (item.YarnMaterial || "") + "</td>";
                 row += "<td>" + (item.YarnColor || "") + "</td>";
                 row += "<td class='weight'>" + (item.NetWeight || 0) + "</td>";
-                row += "<td>" + (item.LocationTitle || "") + "</td>";
+                row += "<td>" + (item.LocationTitle || item.GodownTitle || "-") + "</td>";
                 row += "</tr>";
 
                 $("#tblYarnDetail tbody").append(row);
@@ -504,10 +481,12 @@
 
             $("#chkAll").prop("checked", false);
         }
+
         $(document).on("change", "#chkAll", function () {
             $(".chkItem").prop("checked", $(this).prop("checked"));
             GetSelectedRows();
         });
+
         function GetSelectedRows() {
             var selectedRows = [];
             $("#tblYarnDetail tbody .chkItem:checked").each(function () {
@@ -524,8 +503,6 @@
         }
 
         $("#Savebtn").click(function () {
-
-            // First retrieve selected rows so validation checks run accurately
             var selectedRows = [];
             $("#tblYarnDetail tbody .chkItem:checked").each(function () {
                 var tr = $(this).closest("tr");
@@ -575,6 +552,7 @@
                 });
                 return;
             }
+
             if ($("#txtPartyChallanNo").val() == "") {
                 Swal.fire({
                     icon: 'warning',
@@ -674,8 +652,6 @@
                     });
                 }
             });
-
         });
-
     </script>
 }
