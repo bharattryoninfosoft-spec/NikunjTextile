@@ -3,317 +3,510 @@
 }
 
 <style>
-    .production-list-page {
-        width: 100%;
-        padding: 0;
+    /* ERP Modern Layout & Theme Variables */
+    :root {
+        --erp-primary: #1a56db;
+        --erp-primary-hover: #1e429f;
+        --erp-navy: #1e3a5f;
+        --erp-navy-dark: #132843;
+        --erp-border: #e2e8f0;
+        --erp-bg-subtle: #f8fafc;
+        --erp-text-main: #1e293b;
+        --erp-text-muted: #64748b;
     }
 
-    .production-list-header {
-        background: #e5f0fc;
-        color: #222;
-        font-size: 14px;
-        font-weight: 700;
-        padding: 8px 12px;
-        border-radius: 2px 2px 0 0;
-        margin-bottom: 0;
+    .erp-page-wrapper {
+        padding: 12px 14px;
+        width: 100%;
+    }
+
+    /* Hero Header Banner */
+    .erp-hero-header {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
 
-    .production-list-filter {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #fff;
-        padding: 10px 12px;
+    .erp-hero-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
     }
 
-    .production-list-filter label {
+    .erp-hero-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+        flex-shrink: 0;
+    }
+
+    .erp-hero-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .erp-hero-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    .erp-hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .erp-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--erp-primary);
+        color: #ffffff !important;
+        border: 1px solid var(--erp-primary);
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+    .erp-btn-primary:hover {
+        background: var(--erp-primary-hover);
+        border-color: var(--erp-primary-hover);
+    }
+
+    .erp-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        color: #334155 !important;
+        border: 1px solid #cbd5e1;
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+    .erp-btn-outline:hover {
+        background: #f1f5f9;
+        color: #0f172a !important;
+        border-color: #94a3b8;
+    }
+
+    /* Main Card */
+    .erp-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    /* Filter Section */
+    .erp-filter-section {
+        padding: 14px 16px;
+        background: var(--erp-bg-subtle);
+        border-bottom: 1px solid var(--erp-border);
+    }
+
+    .erp-filter-section label {
         display: block;
-        color: #164f87;
+        color: #1e40af;
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        margin-bottom: 3px;
+        letter-spacing: 0.3px;
+        margin-bottom: 4px;
     }
 
-    .production-list-filter .form-control,
-    .production-list-filter select {
-        height: 31px !important;
-        min-height: 31px !important;
-        padding: 4px 8px !important;
-        font-size: 12px !important;
-        border: 1px solid #c7cdd4 !important;
-        border-radius: 2px !important;
+    .erp-filter-section .form-control,
+    .erp-filter-section select {
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 5px 10px !important;
+        font-size: 12.5px !important;
+        color: var(--erp-text-main);
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
         box-shadow: none !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .production-list-filter .btn {
-        height: 31px;
-        min-width: 82px;
-        font-size: 12px;
-        padding: 4px 12px;
-        border-radius: 2px;
+    .erp-filter-section .form-control:focus,
+    .erp-filter-section select:focus {
+        border-color: var(--erp-primary) !important;
+        box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12) !important;
     }
 
-    .production-list-table-scroll {
+    .erp-filter-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .erp-filter-actions .btn {
+        height: 34px;
+        padding: 0 14px;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Table Scroll Container */
+    .erp-table-container {
         width: 100%;
-        max-height: 570px;
+        max-height: 560px;
         overflow: auto;
-        border: 1px solid #bfc7d1;
-        background: #fff;
+        background: #ffffff;
     }
 
     #tblJobberReceiveList {
         width: 100% !important;
-        min-width: 1400px;
+        min-width: 1420px;
         table-layout: fixed !important;
-        border-collapse: collapse !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
         margin: 0 !important;
-        font-size: 12px !important;
-    }
-
-    #tblJobberReceiveList th,
-    #tblJobberReceiveList td {
-        border: 1px solid #c9cfd6 !important;
-        padding: 4px 6px !important;
-        height: 32px !important;
-        line-height: 20px !important;
-        vertical-align: middle !important;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 12.5px !important;
     }
 
     #tblJobberReceiveList thead th {
         position: sticky;
         top: 0;
         z-index: 20;
-        background: #e4eef9 !important;
-        color: #202020 !important;
+        background: #1e3a5f !important;
+        color: #ffffff !important;
         font-size: 11px !important;
-        font-weight: 700 !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
         text-align: center !important;
-        height: 34px !important;
-        border: 1px solid #aeb9c6 !important;
+        height: 38px !important;
+        padding: 6px 8px !important;
+        border-bottom: 1px solid #132843 !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+        white-space: nowrap;
+    }
+
+    #tblJobberReceiveList tbody td {
+        padding: 7px 8px !important;
+        height: 38px !important;
+        vertical-align: middle !important;
+        color: var(--erp-text-main);
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-right: 1px solid #f1f5f9 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #tblJobberReceiveList tbody tr:nth-child(even) td {
+        background: #fafbfc;
+    }
+
+    #tblJobberReceiveList tbody tr:hover td {
+        background: #eff6ff !important;
     }
 
     /* Column Widths */
-    #tblJobberReceiveList th:nth-child(1), #tblJobberReceiveList td:nth-child(1) { width: 45px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(2), #tblJobberReceiveList td:nth-child(2) { width: 130px !important; text-align: center !important; font-weight: 700; color: #0d6efd; }
-    #tblJobberReceiveList th:nth-child(3), #tblJobberReceiveList td:nth-child(3) { width: 95px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(4), #tblJobberReceiveList td:nth-child(4) { width: 140px !important; text-align: left !important; }
-    #tblJobberReceiveList th:nth-child(5), #tblJobberReceiveList td:nth-child(5) { width: 120px !important; text-align: center !important; font-weight: 700; }
-    #tblJobberReceiveList th:nth-child(6), #tblJobberReceiveList td:nth-child(6) { width: 140px !important; text-align: left !important; }
+    #tblJobberReceiveList th:nth-child(1), #tblJobberReceiveList td:nth-child(1) { width: 52px !important; text-align: center !important; }
+    #tblJobberReceiveList th:nth-child(2), #tblJobberReceiveList td:nth-child(2) { width: 135px !important; text-align: center !important; }
+    #tblJobberReceiveList th:nth-child(3), #tblJobberReceiveList td:nth-child(3) { width: 98px !important; text-align: center !important; }
+    #tblJobberReceiveList th:nth-child(4), #tblJobberReceiveList td:nth-child(4) { width: 145px !important; text-align: left !important; }
+    #tblJobberReceiveList th:nth-child(5), #tblJobberReceiveList td:nth-child(5) { width: 120px !important; text-align: center !important; }
+    #tblJobberReceiveList th:nth-child(6), #tblJobberReceiveList td:nth-child(6) { width: 145px !important; text-align: left !important; }
     #tblJobberReceiveList th:nth-child(7), #tblJobberReceiveList td:nth-child(7) { width: 90px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(8), #tblJobberReceiveList td:nth-child(8) { width: 100px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(9), #tblJobberReceiveList td:nth-child(9) { width: 100px !important; text-align: right !important; }
-    #tblJobberReceiveList th:nth-child(10), #tblJobberReceiveList td:nth-child(10) { width: 100px !important; text-align: right !important; }
-    #tblJobberReceiveList th:nth-child(11), #tblJobberReceiveList td:nth-child(11) { width: 110px !important; text-align: right !important; font-weight: 700; color: #d93025; }
-    #tblJobberReceiveList th:nth-child(12), #tblJobberReceiveList td:nth-child(12) { width: 110px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(13), #tblJobberReceiveList td:nth-child(13) { width: 160px !important; text-align: center !important; }
+    #tblJobberReceiveList th:nth-child(8), #tblJobberReceiveList td:nth-child(8) { width: 105px !important; text-align: center !important; }
+    #tblJobberReceiveList th:nth-child(9), #tblJobberReceiveList td:nth-child(9) { width: 105px !important; text-align: right !important; }
+    #tblJobberReceiveList th:nth-child(10), #tblJobberReceiveList td:nth-child(10) { width: 105px !important; text-align: right !important; }
+    #tblJobberReceiveList th:nth-child(11), #tblJobberReceiveList td:nth-child(11) { width: 115px !important; text-align: right !important; }
+    #tblJobberReceiveList th:nth-child(12), #tblJobberReceiveList td:nth-child(12) { width: 125px !important; text-align: center !important; }
+    #tblJobberReceiveList th:nth-child(13), #tblJobberReceiveList td:nth-child(13) { width: 175px !important; text-align: center !important; }
 
-    #tblJobberReceiveList tbody tr:hover td { background: #f7f9fb !important; }
-    #tblJobberReceiveList tbody td { color: #30343b; background: #fff; }
+    /* Status Badges */
+    .po-status {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 5px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+    }
+    .po-status.pending { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .po-status.partial { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .po-status.received { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
 
-   
-    .po-status.pending { background: #fff8e6; color: #b76e00; border: 1px solid #ffe58f; }
-    .po-status.partial { color: #0958d9;}
-    .po-status.received { background: #f6ffed; color: #389e0d; border: 1px solid #b7eb8f; }
+    /* Action Buttons */
+    .erp-action-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
 
     .po-action {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 2px 8px;
-        margin: 0 1px;
-        border: 1px solid #b9c2cc;
-        background: #fff;
-        color: #333;
-        border-radius: 2px;
+        height: 26px;
+        padding: 0 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 5px;
         cursor: pointer;
-        font-size: 11px;
+        font-size: 11.5px;
         text-decoration: none !important;
+        transition: all 0.15s ease;
     }
-    .po-action:hover { background: #eef5fb; color: #164f87; }
-    .po-action.btn-receive { background: #198754; color: #fff; border-color: #198754; font-weight: 600; }
-    .po-action.btn-receive:hover { background: #146c43; color: #fff; }
+    .po-action:hover {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #93c5fd;
+    }
+    .po-action.btn-receive {
+        background: #16a34a;
+        color: #ffffff !important;
+        border-color: #16a34a;
+        font-weight: 600;
+    }
+    .po-action.btn-receive:hover {
+        background: #15803d;
+        border-color: #15803d;
+    }
 
-    .production-list-footer {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #fff;
-        padding: 7px 10px;
+    /* Footer & Pagination Bar */
+    .erp-pagination-bar {
+        padding: 10px 16px;
+        background: #ffffff;
+        border-top: 1px solid var(--erp-border);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12.5px;
     }
 
-    .production-list-total {
-        font-weight: 700;
-        color: #333;
+    .erp-total-badge {
+        font-weight: 600;
+        color: #334155;
+        background: #f1f5f9;
+        padding: 5px 12px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
     }
 
     .production-list-pagination {
         display: flex;
         align-items: center;
-        gap: 3px;
+        gap: 4px;
     }
     .production-list-pagination button {
         min-width: 30px;
-        height: 28px;
-        padding: 2px 7px;
-        border: 1px solid #c4cbd3;
-        background: #fff;
-        color: #333;
-        border-radius: 2px;
+        height: 30px;
+        padding: 2px 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 6px;
         font-size: 12px;
+        font-weight: 500;
+        transition: all 0.15s ease;
+    }
+    .production-list-pagination button:hover:not(:disabled) {
+        background: #f1f5f9;
+        border-color: #94a3b8;
     }
     .production-list-pagination button.active {
-        background: #e4eef9;
-        border-color: #9eb8d2;
+        background: var(--erp-primary);
+        border-color: var(--erp-primary);
+        color: #ffffff;
         font-weight: 700;
     }
-    .production-list-pagination button:disabled { opacity: .45; cursor: not-allowed; }
+    .production-list-pagination button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
 </style>
 
-<div class="content-wrapper production-list-page">
+<div class="content-wrapper erp-page-wrapper">
     <div id="notes"></div>
 
-    <div class="card border-0">
-        <div class="card-body p-0">
-
-            <!-- PAGE HEADER -->
-            <div class="production-list-header">
-                <span id="lblPageHeaderTitle">JOBBER RECEIVE (Pending Issue Back Challans)</span>
-                <div>
-                    <a href="~/ProcessIssueBackList.cshtml" class="btn btn-outline-primary btn-sm px-3 me-2">
-                        <i class="fa fa-list me-1"></i> Issue Back List
-                    </a>
-                    <a href="~/ProcessStock.cshtml" class="btn btn-primary btn-sm px-3">
-                        <i class="fa fa-cubes me-1"></i> Process Stock
-                    </a>
-                </div>
+    <!-- ERP Hero Header Banner -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-arrow-circle-down"></i>
             </div>
-
-            <!-- FILTERS SECTION -->
-            <div class="production-list-filter">
-                <div class="row g-2 align-items-end">
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Jobber (To)</label>
-                        <select id="jrFilterJobber" class="form-control">
-                            <option value="">-- ALL JOBBERS --</option>
-                        </select>
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Process</label>
-                        <select id="jrFilterProcess" class="form-control">
-                            <option value="">-- ALL PROCESSES --</option>
-                        </select>
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Processor (From)</label>
-                        <select id="jrFilterProcessor" class="form-control">
-                            <option value="">-- ALL PROCESSORS --</option>
-                        </select>
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>SO Number</label>
-                        <input type="text" id="jrFilterSONumber" class="form-control" placeholder="SO No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Slip No</label>
-                        <input type="text" id="jrFilterSlipNo" class="form-control" placeholder="Slip No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Design No</label>
-                        <input type="text" id="jrFilterDesignNo" class="form-control" placeholder="Design No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Machine No</label>
-                        <input type="number" id="jrFilterMachineNo" class="form-control" min="1" placeholder="Machine No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Challan No</label>
-                        <input type="text" id="jrSearchNo" class="form-control" placeholder="Challan No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>From Date</label>
-                        <input type="date" id="jrFromDate" class="form-control" />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>To Date</label>
-                        <input type="date" id="jrToDate" class="form-control" />
-                    </div>
-                    <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 text-end ms-auto">
-                        <button type="button" id="btnSearchJobberReceiveList" class="btn btn-primary me-1">
-                            <i class="fa fa-search me-1"></i> Search
-                        </button>
-                        <button type="button" id="btnResetJobberReceiveList" class="btn btn-outline-secondary">
-                            <i class="fa fa-refresh me-1"></i> Reset
-                        </button>
-                    </div>
-                </div>
+            <div>
+                <h4 class="erp-hero-title" id="lblPageHeaderTitle">Jobber Receive</h4>
+                <p class="erp-hero-subtitle" id="lblPageHeaderSubtitle">Manage pending issue back challans and record jobber inward receipts</p>
             </div>
-
-            <!-- MAIN TABLE -->
-            <div class="production-list-table-scroll">
-                <table id="tblJobberReceiveList" class="table table-bordered table-hover m-0">
-                    <thead>
-                        <tr>
-                            <th>SR NO</th>
-                            <th>ISSUE BACK NO</th>
-                            <th>DATE</th>
-                            <th>JOBBER (TO)</th>
-                            <th>PROCESS</th>
-                            <th>PROCESSOR (FROM)</th>
-                            <th>SLIP NO</th>
-                            <th>DESIGN NO</th>
-                            <th>ISSUE BACK PCS</th>
-                            <th>RECEIVED PCS</th>
-                            <th>PENDING RECEIVE PCS</th>
-                            <th>STATUS</th>
-                            <th>ACTION</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tblJobberReceiveListBody">
-                        <tr>
-                            <td colspan="13" class="text-center text-muted py-4">
-                                <i class="fa fa-spinner fa-spin me-1"></i> Loading pending receive records...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- FOOTER WITH TOTAL RECORDS & PAGINATION -->
-            <div class="production-list-footer">
-                <div class="production-list-total">
-                    Total Pending Issue Back Challans: <span id="lblTotalRecords">0</span>
-                </div>
-                <div id="jobberReceivePagination" class="production-list-pagination"></div>
-            </div>
-
         </div>
+        <div class="erp-hero-actions">
+            <a href="~/ProcessIssueBackList.cshtml" class="erp-btn-outline">
+                <i class="fa fa-list"></i> Issue Back List
+            </a>
+            <a href="~/ProcessStock.cshtml" class="erp-btn-primary">
+                <i class="fa fa-cubes"></i> Process Stock
+            </a>
+        </div>
+    </div>
+
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+
+        <!-- Filter Toolbar -->
+        <div class="erp-filter-section">
+            <div class="row g-2 align-items-end">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>Jobber (To)</label>
+                    <select id="jrFilterJobber" class="form-control">
+                        <option value="">-- ALL JOBBERS --</option>
+                    </select>
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>Process</label>
+                    <select id="jrFilterProcess" class="form-control">
+                        <option value="">-- ALL PROCESSES --</option>
+                    </select>
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>Processor (From)</label>
+                    <select id="jrFilterProcessor" class="form-control">
+                        <option value="">-- ALL PROCESSORS --</option>
+                    </select>
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>SO Number</label>
+                    <input type="text" id="jrFilterSONumber" class="form-control" placeholder="SO No..." />
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>Slip No</label>
+                    <input type="text" id="jrFilterSlipNo" class="form-control" placeholder="Slip No..." />
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>Design No</label>
+                    <input type="text" id="jrFilterDesignNo" class="form-control" placeholder="Design No..." />
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>Machine No</label>
+                    <input type="number" id="jrFilterMachineNo" class="form-control" min="1" placeholder="Machine No..." />
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>Challan No</label>
+                    <input type="text" id="jrSearchNo" class="form-control" placeholder="Challan No..." />
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>From Date</label>
+                    <input type="date" id="jrFromDate" class="form-control" />
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label>To Date</label>
+                    <input type="date" id="jrToDate" class="form-control" />
+                </div>
+                <div class="col-xl-4 col-lg-6 col-md-8 col-sm-12 ms-auto">
+                    <div class="erp-filter-actions">
+                        <button type="button" id="btnSearchJobberReceiveList" class="btn btn-primary">
+                            <i class="fa fa-search"></i> Search
+                        </button>
+                        <button type="button" id="btnResetJobberReceiveList" class="btn btn-outline-secondary bg-white">
+                            <i class="fa fa-refresh"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="erp-table-container">
+            <table id="tblJobberReceiveList" class="table align-middle m-0">
+                <thead>
+                    <tr>
+                        <th>SR NO</th>
+                        <th>ISSUE BACK NO</th>
+                        <th>DATE</th>
+                        <th>JOBBER (TO)</th>
+                        <th>PROCESS</th>
+                        <th>PROCESSOR (FROM)</th>
+                        <th>SLIP NO</th>
+                        <th>DESIGN NO</th>
+                        <th>ISSUE BACK PCS</th>
+                        <th>RECEIVED PCS</th>
+                        <th>PENDING PCS</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="tblJobberReceiveListBody">
+                    <tr>
+                        <td colspan="13" class="text-center text-muted py-4">
+                            <i class="fa fa-spinner fa-spin me-1"></i> Loading pending receive records...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="erp-pagination-bar">
+            <div class="erp-total-badge">
+                Total Pending Issue Back Challans: <span id="lblTotalRecords" class="text-primary fw-bold">0</span>
+            </div>
+            <div id="jobberReceivePagination" class="production-list-pagination"></div>
+        </div>
+
     </div>
 </div>
 
 <!-- VIEW DETAILS MODAL -->
 <div class="modal fade" id="mdlJobberReceiveViewDetail" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header bg-light py-2">
-                <h6 class="modal-title font-weight-bold" id="mdlJobberReceiveDetailTitle">Issue Back Challan Detail</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3">
+            <div class="modal-header py-3 px-4" style="background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%); color: #fff;">
+                <h6 class="modal-title fw-bold m-0 text-white" id="mdlJobberReceiveDetailTitle">
+                    <i class="fa fa-file-text-o me-2"></i>Issue Back Challan Detail
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
                 <div id="mdlJobberReceiveDetailContent">
                     <div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading details...</div>
                 </div>
             </div>
-            <div class="modal-footer py-2">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            <div class="modal-footer py-2 bg-light">
+                <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -321,19 +514,21 @@
 
 <!-- HISTORY LOG MODAL -->
 <div class="modal fade" id="mdlJobberReceiveHistory" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-light py-2">
-                <h6 class="modal-title font-weight-bold">Movement History Log</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3">
+            <div class="modal-header py-3 px-4" style="background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%); color: #fff;">
+                <h6 class="modal-title fw-bold m-0 text-white">
+                    <i class="fa fa-history me-2"></i>Movement History Log
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
                 <div id="mdlJobberReceiveHistoryContent">
                     <div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading history...</div>
                 </div>
             </div>
-            <div class="modal-footer py-2">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            <div class="modal-footer py-2 bg-light">
+                <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -350,7 +545,8 @@
     $(document).ready(function () {
         $('body').addClass('fullscreen');
         if (procParam === 'BUTTA_CUTTING' || procParam === 'BUTTA CUTTING') {
-            $('#lblPageHeaderTitle').text('JOBBER RECEIVE (BUTTA CUTTING) (Pending Issue Back Challans)');
+            $('#lblPageHeaderTitle').text('Jobber Receive (Butta Cutting)');
+            $('#lblPageHeaderSubtitle').text('Manage pending Butta Cutting issue back challans and record receipts');
             document.title = "Jobber Receive (Butta Cutting) - Nikunj Textile";
         }
 
@@ -460,7 +656,7 @@
         $('#lblTotalRecords').text(total);
 
         if (total === 0) {
-            $('#tblJobberReceiveListBody').html('<tr><td colspan="13" class="text-center text-muted py-4">No pending receive issue back challans found.</td></tr>');
+            $('#tblJobberReceiveListBody').html('<tr><td colspan="13" class="text-center text-muted py-4"><i class="fa fa-folder-open-o me-2"></i>No pending receive issue back challans found.</td></tr>');
             $('#jobberReceivePagination').empty();
             return;
         }
@@ -486,24 +682,24 @@
             }
 
             html += '<tr>';
-            html += '<td class="text-center">' + srNo + '</td>';
-            html += '<td class="text-center font-weight-bold text-primary">' + item.ProcessTransactionNo + '</td>';
+            html += '<td class="text-center text-muted fw-bold">' + srNo + '</td>';
+            html += '<td class="text-center fw-bold text-primary">' + item.ProcessTransactionNo + '</td>';
             html += '<td class="text-center">' + item.TransactionDate + '</td>';
             html += '<td>' + item.JobberName + '</td>';
-            html += '<td class="text-center font-weight-bold">' + item.ProcessName + '</td>';
+            html += '<td class="text-center fw-bold">' + item.ProcessName + '</td>';
             html += '<td>' + item.ProcessorName + '</td>';
             html += '<td class="text-center">' + (item.SlipNo || '-') + '</td>';
             html += '<td class="text-center">' + (item.DesignNo || '-') + '</td>';
             html += '<td class="text-end">' + item.TotalIssueBackPCS + '</td>';
             html += '<td class="text-end">' + item.TotalJobberReceivePCS + '</td>';
-            html += '<td class="text-end font-weight-bold text-danger">' + item.PendingJobberReceivePCS + '</td>';
+            html += '<td class="text-end fw-bold text-danger">' + item.PendingJobberReceivePCS + '</td>';
             html += '<td class="text-center">' + statusBadge + '</td>';
-            html += '<td class="text-center">';
+            html += '<td class="text-center"><div class="erp-action-group">';
             html += '<a href="JobberReceive.cshtml?issueBackID=' + item.ProcessTransactionID + '" class="po-action btn-receive" title="Jobber Receive"><i class="fa fa-arrow-down me-1"></i> Receive</a>';
             html += '<button type="button" class="po-action" onclick="viewChallanDetail(' + item.ProcessTransactionID + ')" title="View Details"><i class="fa fa-eye"></i></button>';
             html += '<button type="button" class="po-action" onclick="viewChallanHistory(\'\', ' + item.ProcessTransactionID + ')" title="History"><i class="fa fa-history"></i></button>';
             html += '<button type="button" class="po-action" onclick="printChallan(' + item.ProcessTransactionID + ')" title="Print"><i class="fa fa-print"></i></button>';
-            html += '</td>';
+            html += '</div></td>';
             html += '</tr>';
         });
 
@@ -549,7 +745,7 @@
                 var d = res.d || res;
                 if (d.Status && d.Master) {
                     var m = d.Master;
-                    var html = '<div class="row mb-3 bg-light p-2 border rounded">';
+                    var html = '<div class="row mb-3 bg-light p-2 border rounded mx-0">';
                     html += '<div class="col-md-3"><strong>Issue Back Challan:</strong> ' + m.ProcessTransactionNo + '</div>';
                     html += '<div class="col-md-3"><strong>Date:</strong> ' + m.TransactionDateStr + '</div>';
                     html += '<div class="col-md-3"><strong>Process:</strong> ' + m.ProcessName + '</div>';
@@ -559,17 +755,17 @@
                     html += '</div>';
 
                     html += '<table class="table table-bordered table-sm m-0">';
-                    html += '<thead class="bg-light"><tr><th>SR</th><th>SLIP NO</th><th>DESIGN</th><th>COLOUR MATCHING</th><th>MACHINE</th><th>ISSUED BACK PCS</th></tr></thead><tbody>';
+                    html += '<thead class="table-light"><tr><th class="text-center">SR</th><th class="text-center">SLIP NO</th><th>DESIGN</th><th>COLOUR MATCHING</th><th class="text-center">MACHINE</th><th class="text-end">ISSUED BACK PCS</th></tr></thead><tbody>';
 
                     if (d.Details && d.Details.length > 0) {
                         $.each(d.Details, function (i, det) {
                             html += '<tr>';
                             html += '<td class="text-center">' + (i + 1) + '</td>';
-                            html += '<td class="text-center font-weight-bold">' + det.SlipNo + '</td>';
+                            html += '<td class="text-center fw-bold">' + det.SlipNo + '</td>';
                             html += '<td>' + det.DesignNo + '</td>';
                             html += '<td>' + (det.ColourMatchingName || '-') + '</td>';
                             html += '<td class="text-center">' + det.MachineNumber + '</td>';
-                            html += '<td class="text-end font-weight-bold text-success">' + det.IssueBackPCS + '</td>';
+                            html += '<td class="text-end fw-bold text-success">' + det.IssueBackPCS + '</td>';
                             html += '</tr>';
                         });
                     } else {
@@ -597,8 +793,8 @@
             success: function (res) {
                 var d = res.d || res;
                 if (d.Status && d.History) {
-                    var html = '<table class="table table-bordered table-sm font-size-12 m-0">';
-                    html += '<thead class="bg-light"><tr><th>DATE</th><th>TYPE</th><th>PROCESS</th><th>FROM</th><th>TO</th><th>SLIP NO</th><th>QTY</th><th>REMARK</th></tr></thead><tbody>';
+                    var html = '<table class="table table-bordered table-sm m-0" style="font-size: 12px;">';
+                    html += '<thead class="table-light"><tr><th>DATE</th><th>TYPE</th><th>PROCESS</th><th>FROM</th><th>TO</th><th>SLIP NO</th><th class="text-end">QTY</th><th>REMARK</th></tr></thead><tbody>';
                     if (d.History.length > 0) {
                         $.each(d.History, function (i, h) {
                             html += '<tr>';
@@ -608,7 +804,7 @@
                             html += '<td>' + h.FromPartyName + '</td>';
                             html += '<td>' + h.ToPartyName + '</td>';
                             html += '<td>' + h.SlipNo + '</td>';
-                            html += '<td class="text-end font-weight-bold">' + h.Qty + '</td>';
+                            html += '<td class="text-end fw-bold">' + h.Qty + '</td>';
                             html += '<td>' + (h.Remark || '-') + '</td>';
                             html += '</tr>';
                         });

@@ -273,21 +273,20 @@
     }
 </style>
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <div class="container-fluid">
         
         <!-- Header & Action Row -->
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h4 class="fw-bold mb-1" style="color: #1e293b;">
-                    <i class="bi bi-file-earmark-bar-graph text-primary me-2"></i>Sale Order Jobber Assignment Report
-                </h4>
-                <p class="text-muted mb-0 font-size-xs" style="font-size: 0.85rem;">
-                    Track Sale Order Details with 3-level Slip Hierarchy (Order, Design, Colour Sub-details) and Jobber Assignment status.
-                </p>
+        <div class="erp-hero-header">
+            <div class="erp-hero-title-group">
+                <div class="erp-hero-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
+                <div>
+                    <h1 class="erp-hero-title">Sale Order Jobber Assignment Report</h1>
+                    <p class="erp-hero-subtitle">Track Sale Order Details with 3-level Slip Hierarchy (Order, Design, Colour Sub-details) and Jobber Assignment status</p>
+                </div>
             </div>
-            <div class="d-flex gap-2">
-                <button type="button" class="btn btn-outline-secondary btn-export" onclick="loadReportData()">
+            <div class="erp-hero-actions">
+                <button type="button" class="btn erp-btn-outline btn-export" onclick="loadReportData()">
                     <i class="fa fa-refresh"></i> Refresh
                 </button>
                 <button type="button" class="btn btn-outline-danger btn-export" onclick="exportPDF()">
@@ -296,7 +295,7 @@
                 <button type="button" class="btn btn-outline-success btn-export" onclick="exportExcel()">
                     <i class="fa fa-file-excel-o"></i> Excel
                 </button>
-                <button type="button" class="btn btn-outline-primary btn-export" onclick="printReport()">
+                <button type="button" class="btn erp-btn-primary btn-export" onclick="printReport()">
                     <i class="fa fa-print"></i> Print
                 </button>
             </div>
@@ -377,8 +376,8 @@
                     </div>
                 </div>
 
-                <div class="table-responsive table-container">
-                    <table class="table table-bordered align-middle text-nowrap mb-0" id="tblSaleOrderJobberReport">
+                <div class="erp-table-container table-responsive table-container">
+                    <table class="table erp-table align-middle text-nowrap mb-0" id="tblSaleOrderJobberReport">
                         <thead>
                             <tr>
                                 <th style="width: 45px;">#</th>

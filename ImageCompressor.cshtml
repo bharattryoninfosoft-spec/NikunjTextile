@@ -86,17 +86,26 @@
     }
 </style>
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-compress"></i></div>
+            <div>
+                <h1 class="erp-hero-title">Batch Image &amp; Folder Compressor</h1>
+                <p class="erp-hero-subtitle">Compress nested image folders and subfolders into a downloadable ZIP</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <span class="badge bg-primary px-3 py-2">Multiple Folders &amp; Subfolder Support</span>
+        </div>
+    </div>
+
     <div class="row gutters">
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
             
-            <div class="card">
-                <div class="card-header-lg d-flex justify-content-between align-items-center">
-                    <h4><i class="icon-folder me-2 text-primary"></i> Batch Image & Folder Compressor</h4>
-                    <span class="badge bg-primary">Multiple Folders & Subfolder Support</span>
-                </div>
-
-                <div class="card-body">
+            <div class="erp-card">
+                <div class="card-body p-3">
                     <!-- Drop Zone & Folder Selection -->
                     <div class="row gutters mb-3">
                         <div class="col-12">
@@ -211,8 +220,8 @@
                     <!-- File List Table -->
                     <div id="fileTableContainer" class="mt-3" style="display:none;">
                         <h6 class="fw-bold text-secondary mb-2"><i class="fa fa-list me-1"></i> Detected Files & Nested Folders Structure</h6>
-                        <div class="file-tree-container">
-                            <table class="table table-sm table-hover table-bordered m-0 file-tree-table">
+                        <div class="erp-table-container file-tree-container">
+                            <table class="table erp-table table-sm table-hover m-0 file-tree-table">
                                 <thead>
                                     <tr>
                                         <th style="width: 50px;" class="text-center">#</th>

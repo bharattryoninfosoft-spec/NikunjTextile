@@ -76,9 +76,27 @@
     }
 </style>
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
+
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Update Yarn Purchase Order</h4>
+                <p class="erp-hero-subtitle">Modify purchase order details, vendor, godown, and item quantities</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="YarnPO" class="erp-btn-outline">
+                <i class="fa fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
 
     <!-- Hidden Trigger Button for Modals -->
     <button id="AddPartyModel" style="float:right; display:none;" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact"></button>

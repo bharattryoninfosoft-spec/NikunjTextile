@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 
@@ -10,8 +10,7 @@
 
     #tblBroker {
         width: 100%;
-        min-width: 950px;
-        table-layout: fixed;
+        table-layout: auto;
         margin-bottom: 0;
     }
 
@@ -41,7 +40,8 @@
             /* Address */
             #tblBroker th:nth-child(4),
             #tblBroker td:nth-child(4) {
-                width: 260px;
+                width: 240px;
+                max-width: 260px;
             }
 
             /* City */
@@ -60,26 +60,20 @@
             /* Action */
             #tblBroker th:nth-child(7),
             #tblBroker td:nth-child(7) {
-                width: 100px;
+                width: 125px;
                 text-align: center;
                 white-space: nowrap;
             }
 
         /* =========================================================
-       ADDRESS - MAXIMUM 2 LINES
+       ADDRESS - PROPER TABLE CELL WRAPPING
        ========================================================= */
 
         #tblBroker .address-column {
             white-space: normal !important;
             word-break: break-word;
             overflow-wrap: anywhere;
-            line-height: 20px;
-            height: 70px;
-            max-height: 70px;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
-            overflow: hidden;
+            line-height: 1.4;
         }
 
         /* Other columns remain single line */
@@ -89,7 +83,7 @@
 </style>
 
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
 
     <!-- =====================================================
          TOAST
@@ -103,24 +97,27 @@
 
 
     <!-- =====================================================
-         HEADER
+         ERP HERO HEADER
          ====================================================== -->
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-
-        <h4 class="m-0">
-            Broker Management
-        </h4>
-
-        <button class="btn btn-primary brokerModal"
-                data-bs-toggle="modal"
-                data-bs-target="#brokerModal">
-
-            <i class="fa fa-plus me-1"></i>
-            Add Broker
-
-        </button>
-
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-briefcase"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Broker Master</h4>
+                <p class="erp-hero-subtitle">Manage broker profiles, contact details, GSTIN, and status</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <button class="erp-btn-primary brokerModal"
+                    data-bs-toggle="modal"
+                    data-bs-target="#brokerModal">
+                <i class="fa fa-plus"></i>
+                Add Broker
+            </button>
+        </div>
     </div>
 
 
@@ -136,11 +133,11 @@
 
         <div class="modal-dialog modal-lg">
 
-            <div class="modal-content">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
 
                 <!-- Modal Header -->
 
-                <div class="modal-header">
+                <div class="modal-header erp-modal-header py-3 px-4">
 
                     <h5 class="modal-title"
                         id="brokerModalLabel">
@@ -148,7 +145,7 @@
                     </h5>
 
                     <button type="button"
-                            class="btn-close"
+                            class="btn-close btn-close-white"
                             data-bs-dismiss="modal"
                             aria-label="Close">
                     </button>
@@ -377,7 +374,7 @@
 
                 <!-- Modal Footer -->
 
-                <div class="modal-footer">
+                <div class="modal-footer bg-light py-2 px-4">
 
                     <button type="button"
                             id="saveBtn"
@@ -417,25 +414,14 @@
          BROKER TABLE
          ====================================================== -->
 
-    <div class="row">
-
-        <div class="col-12">
-
-            <div class="card">
-
-                <div class="card-body">
-
-                    <div class="form-section-header mb-3 fw-bold">
-                        Broker Master
-                    </div>
-
-
-                    <div class="table-responsive">
-
-                        <table id="tblBroker"
-                               class="table table-bordered table-hover align-middle">
-
-                            <thead class="table-primary">
+    <div class="erp-card">
+        <div class="erp-filter-toolbar">
+            <h6 class="erp-filter-label"><i class="fa fa-list-ul me-1 text-primary"></i> Broker List</h6>
+        </div>
+        <div class="erp-table-container table-responsive">
+            <table id="tblBroker"
+                   class="table erp-table table-hover align-middle">
+                <thead>
 
                                 <tr>
 
@@ -451,7 +437,7 @@
                                         Mobile
                                     </th>
 
-                                    <th style="width:260px;">
+                                    <th>
                                         Address
                                     </th>
 

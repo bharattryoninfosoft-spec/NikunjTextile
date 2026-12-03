@@ -89,20 +89,24 @@
     }
 </style>
 
-<div class="audit-container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h3 class="fw-bold text-dark mb-1">🛡️ System Audit Log</h3>
-            <p class="text-muted mb-0">Monitor user mutations (CREATE, UPDATE, DELETE), security events, and system errors in real-time.</p>
+<div class="content-wrapper erp-page-wrapper audit-container">
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-shield"></i></div>
+            <div>
+                <h1 class="erp-hero-title">System Audit Log</h1>
+                <p class="erp-hero-subtitle">Monitor user mutations (CREATE, UPDATE, DELETE), security events, and system errors in real-time</p>
+            </div>
         </div>
-        <div>
-            <button class="btn btn-outline-success btn-sm me-2" onclick="exportToExcel()"><i class="fa fa-file-excel-o me-1"></i> Export Excel</button>
-            <button class="btn btn-primary btn-sm" onclick="loadAuditLogs(1)"><i class="fa fa-refresh me-1"></i> Refresh</button>
+        <div class="erp-hero-actions">
+            <button class="btn btn-outline-success" onclick="exportToExcel()"><i class="fa fa-file-excel-o me-1"></i> Export Excel</button>
+            <button class="btn erp-btn-primary" onclick="loadAuditLogs(1)"><i class="fa fa-refresh me-1"></i> Refresh</button>
         </div>
     </div>
 
     <!-- Filter Panel -->
-    <div class="card-panel">
+    <div class="erp-card mb-3">
+        <div class="erp-filter-toolbar">
         <div class="row g-3">
             <div class="col-md-2">
                 <label class="form-label small fw-bold text-secondary">From Date</label>
@@ -182,10 +186,10 @@
     </div>
 
     <!-- Data Table Panel -->
-    <div class="card-panel p-0 overflow-hidden">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="tblAuditLogs">
-                <thead class="table-light">
+    <div class="erp-card p-0 overflow-hidden">
+        <div class="erp-table-container table-responsive">
+            <table class="table erp-table table-hover align-middle mb-0" id="tblAuditLogs">
+                <thead>
                     <tr>
                         <th>Date & Time</th>
                         <th>User</th>
@@ -205,7 +209,7 @@
             </table>
         </div>
         <!-- Pagination Footer -->
-        <div class="d-flex justify-content-between align-items-center p-3 border-top bg-light">
+        <div class="erp-footer-bar d-flex justify-content-between align-items-center">
             <div>
                 <span id="lblPaginationSummary" class="text-muted small">Showing 0 to 0 of 0 entries</span>
             </div>
@@ -222,9 +226,9 @@
 <div class="modal fade" id="modalAuditDetails" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">🔍 Audit Log Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-header erp-modal-header">
+                <h5 class="modal-title fw-bold text-white"><i class="fa fa-search me-2"></i>Audit Log Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="row bg-light p-3 rounded mb-3 g-2">

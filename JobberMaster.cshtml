@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 <style>
@@ -71,22 +71,35 @@
 </style>
 
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="0" />
 
-    <div class="card-header-lg clearfix mb-3">
-        <button id="btnOpenPartyModal" style="float:right;" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="AddJobberModel()">
-            <i class="fa fa-plus me-1"></i> Add Jobber
-        </button>
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Jobber Master</h4>
+                <p class="erp-hero-subtitle">Manage weaving & processing jobbers, contact info, and machine details</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <button id="btnOpenPartyModal" type="button" class="erp-btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="AddJobberModel()">
+                <i class="fa fa-plus"></i> Add Jobber
+            </button>
+        </div>
+    </div>
 
-        <!-- Jobber Modal -->
-        <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="addNewContactLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl" role="document">
-                <div class="modal-content" id="JobberModal">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="addNewContactLabel">Add Jobber</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
+    <!-- Jobber Modal -->
+    <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="addNewContactLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden" id="JobberModal">
+                <div class="modal-header erp-modal-header py-3 px-4">
+                    <h5 class="modal-title" id="addNewContactLabel">Add Jobber</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
 
                     <div class="modal-body" style="overflow-y: auto; max-height: calc(100vh - 200px);">
                         <div class="container-fluid" id="DivJobberMaster">
@@ -278,55 +291,50 @@
 
                     <input id="hfJobberID" type="hidden" value="0" />
 
-                    <div class="modal-footer">
-                        <button id="btnSave" type="button" class="btn btn-primary" onclick="checkSaveView()">Save</button>
-                        <button id="btnSaveAndNew" type="button" class="btn btn-outline-primary" onclick="checkSave()">Save & New</button>
-                        <button id="editbtn" type="button" class="btn btn-primary" onclick="checkEdit()" style="display:none;">Update</button>
-                        <button id="cancelbtn" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    </div>
+                <div class="modal-footer bg-light py-2 px-4">
+                    <button id="btnSave" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkSaveView()">Save</button>
+                    <button id="btnSaveAndNew" type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold bg-white" onclick="checkSave()">Save & New</button>
+                    <button id="editbtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkEdit()" style="display:none;">Update</button>
+                    <button id="cancelbtn" type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold bg-white" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Data Grid View -->
-    <div class="row gutters mt-2">
-        <div class="col-12">
-            <div class="card jobber-list-card">
-                <div class="card-body">
-                    <div class="form-section-header mb-3">
-                        Jobber Master List
-                    </div>
-                    <div class="d-flex justify-content-end mb-3">
-                        <input id="search-jobber-name"
-                               placeholder="Search Party Name / Mobile No / City..."
-                               type="text"
-                               class="form-control jobber-search"
-                               onkeyup="functionSearch(this)">
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table mb-0 jobber-table" id="tblJobber">
-                            <thead>
-                                <tr>
-                                    <th style="width:70px;">Sr No</th>
-                                    <th>Jobber Type</th>
-                                    <th>Party Name</th>
-                                    <th>Mobile Number</th>
-                                    <th>City</th>
-                                    <th style="width:110px;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td colspan="6" class="text-center">
-                                        Loading...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+        <div class="erp-filter-toolbar">
+            <h6 class="erp-filter-label"><i class="fa fa-list-ul me-1 text-primary"></i> Jobber Master List</h6>
+            <div class="erp-search-box">
+                <i class="fa fa-search"></i>
+                <input id="search-jobber-name"
+                       placeholder="Search Party Name / Mobile No / City..."
+                       type="text"
+                       class="form-control"
+                       onkeyup="functionSearch(this)">
             </div>
+        </div>
+
+        <div class="erp-table-container table-responsive">
+            <table class="table erp-table table-hover align-middle mb-0" id="tblJobber">
+                <thead>
+                    <tr>
+                        <th style="width:70px;">Sr No</th>
+                        <th>Jobber Type</th>
+                        <th>Party Name</th>
+                        <th>Mobile Number</th>
+                        <th>City</th>
+                        <th style="width:110px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            Loading...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

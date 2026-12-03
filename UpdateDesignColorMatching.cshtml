@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 <style>
@@ -37,9 +37,27 @@
     }
 </style>
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
+
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-palette2"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Update Design Color Matching</h4>
+                <p class="erp-hero-subtitle">Edit warp &amp; feeder color combinations and matching rows</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="ColorMatching" class="erp-btn-outline">
+                <i class="fa fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
 
     <!-- Row start -->
     <div class="row gutters">

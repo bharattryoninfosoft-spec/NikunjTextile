@@ -87,40 +87,40 @@
 
             string query = @"
 SELECT
-    YPD.YarnPODetailID,
-    YPM.YarnPOID,
-    ISNULL(YPM.PONo, '') AS YarnPONo,
-    ISNULL(YPM.CompanyPartyID, 0) AS CompanyPartyID,
-    ISNULL(PM.PartyName, '') AS Company,
-    ISNULL(YPD.YarnMaterialID, 0) AS YarnMaterialID,
-    ISNULL(YM.YarnMaterial, '') AS YarnMaterial,
-    ISNULL(YPD.YarnColorID, 0) AS YarnColorID,
-    ISNULL(YC.YarnColor, '') AS YarnColor,
-    ISNULL(YPD.CompanyCode, '') AS CompanyCode,
-    (
-        SELECT COUNT(1) 
-        FROM YarnInwardMaster YIM WITH (NOLOCK) 
-        WHERE YIM.YarnPODetailIDCompanyCode = YPD.YarnPODetailID
-    ) AS InwardMasterCount,
-    (
-        SELECT COUNT(1) 
-        FROM YarnInterchangeMaster YIC WITH (NOLOCK) 
-        WHERE YIC.YarnPODetailID = YPD.YarnPODetailID
-    ) AS InterChangeCount
+YPD.YarnPODetailID,
+YPM.YarnPOID,
+ISNULL(YPM.PONo, '') AS YarnPONo,
+ISNULL(YPM.CompanyPartyID, 0) AS CompanyPartyID,
+ISNULL(PM.PartyName, '') AS Company,
+ISNULL(YPD.YarnMaterialID, 0) AS YarnMaterialID,
+ISNULL(YM.YarnMaterial, '') AS YarnMaterial,
+ISNULL(YPD.YarnColorID, 0) AS YarnColorID,
+ISNULL(YC.YarnColor, '') AS YarnColor,
+ISNULL(YPD.CompanyCode, '') AS CompanyCode,
+(
+    SELECT COUNT(1)
+    FROM YarnInwardMaster YIM WITH (NOLOCK)
+    WHERE YIM.YarnPODetailIDCompanyCode = YPD.YarnPODetailID
+) AS InwardMasterCount,
+(
+    SELECT COUNT(1)
+    FROM YarnInterchangeMaster YIC WITH (NOLOCK)
+    WHERE YIC.YarnPODetailID = YPD.YarnPODetailID
+) AS InterChangeCount
 FROM YarnPODetails YPD WITH (NOLOCK)
 INNER JOIN YarnPOMaster YPM WITH (NOLOCK)
-    ON YPD.YarnPOID = YPM.YarnPOID
+ON YPD.YarnPOID = YPM.YarnPOID
 LEFT JOIN PartyMaster PM WITH (NOLOCK)
-    ON YPM.CompanyPartyID = PM.PartyID
+ON YPM.CompanyPartyID = PM.PartyID
 LEFT JOIN yarnmaterialMaster YM WITH (NOLOCK)
-    ON YPD.YarnMaterialID = YM.YarnMaterialID
+ON YPD.YarnMaterialID = YM.YarnMaterialID
 LEFT JOIN YarnColorMaster YC WITH (NOLOCK)
-    ON YPD.YarnColorID = YC.YarnColorID
+ON YPD.YarnColorID = YC.YarnColorID
 ORDER BY
-    PM.PartyName,
-    YM.YarnMaterial,
-    YC.YarnColor,
-    YPD.YarnPODetailID DESC;";
+PM.PartyName,
+YM.YarnMaterial,
+YC.YarnColor,
+YPD.YarnPODetailID DESC;";
 
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
@@ -211,7 +211,7 @@ ORDER BY
 
             // 2. Check YarnInwardDetail (Barcodes / Boxes created)
             using (SqlCommand cmd = new SqlCommand(@"
-SELECT COUNT(1) 
+SELECT COUNT(1)
 FROM YarnInwardDetail D WITH (NOLOCK)
 INNER JOIN YarnInwardMaster M WITH (NOLOCK) ON D.YarnInwardID = M.YarnInwardID
 WHERE M.YarnPODetailIDCompanyCode = @ID", con))
@@ -230,10 +230,10 @@ WHERE M.YarnPODetailIDCompanyCode = @ID", con))
 SELECT COUNT(1)
 FROM YARNOUTWARDScanMasterDetails OSD WITH (NOLOCK)
 WHERE OSD.YarnInwardDetailID IN (
-    SELECT D.YarnInwardDetailID
-    FROM YarnInwardDetail D WITH (NOLOCK)
-    INNER JOIN YarnInwardMaster M WITH (NOLOCK) ON D.YarnInwardID = M.YarnInwardID
-    WHERE M.YarnPODetailIDCompanyCode = @ID
+SELECT D.YarnInwardDetailID
+FROM YarnInwardDetail D WITH (NOLOCK)
+INNER JOIN YarnInwardMaster M WITH (NOLOCK) ON D.YarnInwardID = M.YarnInwardID
+WHERE M.YarnPODetailIDCompanyCode = @ID
 )", con))
             {
                 cmd.CommandTimeout = 60;
@@ -271,7 +271,8 @@ WHERE OSD.YarnInwardDetailID IN (
         List<string> reasons;
         bool isUsed = IsRecordUsedInDatabase(id, out reasons);
 
-        return new JavaScriptSerializer().Serialize(new {
+        return new JavaScriptSerializer().Serialize(new
+        {
             status = true,
             id = id,
             isUsed = isUsed,
@@ -364,7 +365,8 @@ WHERE OSD.YarnInwardDetailID IN (
         bool isUsed = IsRecordUsedInDatabase(id, out reasons);
         if (isUsed)
         {
-            return new JavaScriptSerializer().Serialize(new {
+            return new JavaScriptSerializer().Serialize(new
+            {
                 status = false,
                 isBlocked = true,
                 message = "UPDATE BLOCKED BY SERVER VALIDATION: This record is in active use: " + string.Join("; ", reasons)
@@ -394,11 +396,11 @@ WHERE OSD.YarnInwardDetailID IN (
                     }
 
                     string sqlUpdateDetails = @"
-UPDATE YarnPODetails 
-SET 
-    YarnMaterialID = @YarnMaterialID,
-    YarnColorID = @YarnColorID,
-    CompanyCode = @CompanyCode
+UPDATE YarnPODetails
+SET
+YarnMaterialID = @YarnMaterialID,
+YarnColorID = @YarnColorID,
+CompanyCode = @CompanyCode
 WHERE YarnPODetailID = @YarnPODetailID";
 
                     using (SqlCommand cmdUpd = new SqlCommand(sqlUpdateDetails, con, trans))
@@ -412,8 +414,8 @@ WHERE YarnPODetailID = @YarnPODetailID";
                     }
 
                     string sqlUpdateMaster = @"
-UPDATE YarnPOMaster 
-SET CompanyPartyID = @CompanyPartyID 
+UPDATE YarnPOMaster
+SET CompanyPartyID = @CompanyPartyID
 WHERE YarnPOID = @YarnPOID";
 
                     using (SqlCommand cmdUpdMaster = new SqlCommand(sqlUpdateMaster, con, trans))
@@ -437,60 +439,365 @@ WHERE YarnPOID = @YarnPOID";
     }
 }
 
-<!-- Styling overrides to ensure badges and tags display with solid colors and high contrast -->
 <style>
+    :root {
+        --erp-primary: #1a56db;
+        --erp-primary-hover: #1e429f;
+        --erp-navy: #1e3a5f;
+        --erp-navy-dark: #132843;
+        --erp-border: #e2e8f0;
+        --erp-bg-subtle: #f8fafc;
+        --erp-text-main: #1e293b;
+        --erp-text-muted: #64748b;
+    }
+
+    .erp-page-wrapper {
+        padding: 12px 14px;
+        width: 100%;
+    }
+
+    /* Hero Header Banner */
+    .erp-hero-header {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .erp-hero-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .erp-hero-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+        flex-shrink: 0;
+    }
+
+    .erp-hero-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .erp-hero-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    .erp-hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .erp-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        color: #334155 !important;
+        border: 1px solid #cbd5e1;
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+        .erp-btn-outline:hover {
+            background: #f1f5f9;
+            color: #0f172a !important;
+            border-color: #94a3b8;
+        }
+
+    /* Main ERP Card */
+    .erp-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    /* Filter Toolbar */
+    .erp-filter-section {
+        padding: 12px 16px;
+        background: var(--erp-bg-subtle);
+        border-bottom: 1px solid var(--erp-border);
+    }
+
+        .erp-filter-section .form-control,
+        .erp-filter-section select {
+            height: 35px !important;
+            min-height: 35px !important;
+            font-size: 12.5px !important;
+            color: var(--erp-text-main);
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+            box-shadow: none !important;
+        }
+
+            .erp-filter-section .form-control:focus,
+            .erp-filter-section select:focus {
+                border-color: var(--erp-primary) !important;
+                box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12) !important;
+            }
+
+    .erp-search-box {
+        position: relative;
+        width: 100%;
+    }
+
+        .erp-search-box i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .erp-search-box input {
+            padding-left: 32px !important;
+        }
+
+    /* Stat Pills */
+    .erp-stat-pills {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .erp-stat-pill {
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+    }
+
+        .erp-stat-pill.total {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .erp-stat-pill.editable {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        .erp-stat-pill.blocked {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+    /* Table Styling */
+    .erp-table-container {
+        width: 100%;
+        max-height: 560px;
+        overflow: auto;
+        background: #ffffff;
+    }
+
+    #tblYarnMaster {
+        width: 100% !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        margin: 0 !important;
+        font-size: 12.5px !important;
+    }
+
+        #tblYarnMaster thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #1e3a5f !important;
+            color: #ffffff !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+            padding: 10px 12px !important;
+            border-bottom: 1px solid #132843 !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+            white-space: nowrap;
+        }
+
+        #tblYarnMaster tbody td {
+            padding: 8px 12px !important;
+            vertical-align: middle !important;
+            color: var(--erp-text-main);
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0 !important;
+            border-right: 1px solid #f1f5f9 !important;
+        }
+
+        #tblYarnMaster tbody tr:nth-child(even) td {
+            background: #fafbfc;
+        }
+
+        #tblYarnMaster tbody tr:hover td {
+            background: #eff6ff !important;
+        }
+
+    /* Badges & Pills */
     .badge-status-editable {
-        background-color: #198754 !important;
-        color: #ffffff !important;
-        font-size: 12px !important;
-        font-weight: 600 !important;
-        padding: 5px 12px !important;
-        border-radius: 4px !important;
+        background-color: #dcfce7 !important;
+        color: #15803d !important;
+        border: 1px solid #bbf7d0 !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        padding: 3px 9px !important;
+        border-radius: 5px !important;
         display: inline-block !important;
         white-space: nowrap !important;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
     }
+
     .badge-status-inuse {
-        background-color: #dc3545 !important;
-        color: #ffffff !important;
-        font-size: 12px !important;
-        font-weight: 600 !important;
-        padding: 5px 12px !important;
-        border-radius: 4px !important;
+        background-color: #fee2e2 !important;
+        color: #b91c1c !important;
+        border: 1px solid #fecaca !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        padding: 3px 9px !important;
+        border-radius: 5px !important;
         display: inline-block !important;
         white-space: nowrap !important;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
     }
+
     .company-code-pill {
         display: inline-block;
-        font-weight: 600;
-        color: #1e3a8a;
+        font-weight: 700;
+        color: #1e40af;
         background-color: #eff6ff;
         border: 1px solid #bfdbfe;
-        padding: 3px 8px;
-        border-radius: 4px;
-        font-size: 12px;
+        padding: 3px 9px;
+        border-radius: 5px;
+        font-size: 11.5px;
         letter-spacing: 0.3px;
     }
+
+    /* Action Buttons */
+    .erp-btn-edit {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        border-radius: 6px;
+        border: 1px solid #93c5fd;
+        background: #eff6ff;
+        color: #1d4ed8;
+        transition: all 0.15s ease;
+    }
+
+        .erp-btn-edit:hover {
+            background: #1d4ed8;
+            color: #ffffff;
+            border-color: #1d4ed8;
+        }
+
+    .erp-btn-blocked {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    /* Footer & Pagination Bar */
+    .erp-pagination-bar {
+        padding: 10px 16px;
+        background: #ffffff;
+        border-top: 1px solid var(--erp-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+        .erp-pagination-bar .pagination {
+            margin: 0 !important;
+            gap: 4px;
+        }
+
+        .erp-pagination-bar .page-link {
+            border-radius: 6px !important;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+
+        .erp-pagination-bar .page-item.active .page-link {
+            background-color: var(--erp-primary);
+            border-color: var(--erp-primary);
+            color: #ffffff;
+        }
 
     /* Modal Layout & Overlap Prevention */
     #modalEditYarnMaster .modal-dialog {
         max-width: 720px;
         margin: 1.75rem auto;
     }
+
     #modalEditYarnMaster .modal-content {
-        border-radius: 8px;
+        border-radius: 10px;
         overflow: hidden;
         border: none;
         display: flex;
         flex-direction: column;
     }
+
     #modalEditYarnMaster .modal-body {
         max-height: calc(85vh - 140px) !important;
         overflow-y: auto !important;
         padding: 1.25rem 1.5rem !important;
         flex: 1 1 auto;
     }
+
     #modalEditYarnMaster .modal-footer {
         padding: 0.75rem 1.5rem !important;
         background-color: #f8fafc !important;
@@ -501,91 +808,110 @@ WHERE YarnPOID = @YarnPOID";
         gap: 10px;
         flex-shrink: 0;
     }
-    #modalEditYarnMaster .modal-footer .btn {
-        margin: 0 !important;
+
+        #modalEditYarnMaster .modal-footer .btn {
+            margin: 0 !important;
+        }
+
+    .erp-modal-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #334155;
+        text-transform: uppercase;
+        letter-spacing: 0.25px;
+        margin-bottom: 5px;
+        display: block;
     }
 </style>
 
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <div id="notes"></div>
 
-    <div class="card">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap" style="padding: 1rem 1.25rem;">
-            <div>
-                <h4 class="mb-0 text-primary font-weight-bold">
-                    <i class="fa fa-cubes text-info mr-2"></i> Yarn Product Master
-                </h4>
-                <small class="text-muted">Manage & validate Company, Yarn Material, Yarn Color, and Company Code before updating.</small>
+    <!-- ERP Hero Header Banner -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-cubes"></i>
             </div>
-            @*<div class="mt-2 mt-md-0">
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadGridData()">
-                    <i class="fa fa-refresh mr-1" id="btnRefreshIcon"></i> Refresh List
-                </button>
-            </div>*@
+            <div>
+                <h4 class="erp-hero-title">Yarn Product Master</h4>
+                <p class="erp-hero-subtitle">Manage &amp; validate Company, Yarn Material, Yarn Color, and Company Code before updating</p>
+            </div>
         </div>
+        <div class="erp-hero-actions">
+            <button type="button" class="erp-btn-outline" onclick="loadGridData()">
+                <i class="fa fa-refresh" id="btnRefreshIcon"></i> Refresh List
+            </button>
+        </div>
+    </div>
 
-        <div class="card-body">
-            <!-- Filter & Status Summary Bar -->
-            <div class="row align-items-center mb-3">
-                <div class="col-md-3 col-12 mb-2 mb-md-0">
-                    <div class="input-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text bg-light"><i class="fa fa-search"></i></span>
-                        </div>
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+        <!-- Filter & Status Summary Bar -->
+        <div class="erp-filter-section">
+            <div class="row g-2 align-items-center">
+                <div class="col-xl-4 col-lg-4 col-md-5 col-sm-12">
+                    <div class="erp-search-box">
+                        <i class="fa fa-search"></i>
                         <input type="text" id="txtSearchGrid" class="form-control" placeholder="Search Company, Material, Color, Code..." onkeyup="onSearchGrid()" />
                     </div>
                 </div>
-                <div class="col-md-3 col-12 mb-2 mb-md-0">
+                <div class="col-xl-3 col-lg-3 col-md-4 col-sm-12">
                     <select id="ddlStatusFilter" class="form-control" onchange="onStatusFilterChange()">
                         <option value="ALL">All Records</option>
                         <option value="UNUSED">Editable (Unused Only)</option>
                         <option value="USED">Blocked (In Use Only)</option>
                     </select>
                 </div>
-                @*<div class="col-md-6 col-12 text-md-right text-center">
-                    <span class="badge" style="background-color: #6c757d !important; color: #ffffff !important; font-size: 12px; padding: 6px 12px; border-radius: 4px; margin-right: 6px; display: inline-block;">
-                        Total: <span id="lblTotalCount" class="font-weight-bold">0</span>
-                    </span>
-                    <span class="badge" style="background-color: #198754 !important; color: #ffffff !important; font-size: 12px; padding: 6px 12px; border-radius: 4px; margin-right: 6px; display: inline-block;">
-                        <i class="fa fa-check-circle mr-1"></i> Editable (Unused): <span id="lblUnusedCount" class="font-weight-bold">0</span>
-                    </span>
-                    <span class="badge" style="background-color: #dc3545 !important; color: #ffffff !important; font-size: 12px; padding: 6px 12px; border-radius: 4px; display: inline-block;">
-                        <i class="fa fa-ban mr-1"></i> Blocked (In Use): <span id="lblUsedCount" class="font-weight-bold">0</span>
-                    </span>
-                </div>*@
+                <div class="col-xl-5 col-lg-5 col-md-3 col-sm-12">
+                    <div class="erp-stat-pills">
+                        <span class="erp-stat-pill total">
+                            Total: <strong id="lblTotalCount">0</strong>
+                        </span>
+                        <span class="erp-stat-pill editable">
+                            <i class="fa fa-check-circle"></i> Editable: <strong id="lblUnusedCount">0</strong>
+                        </span>
+                        <span class="erp-stat-pill blocked">
+                            <i class="fa fa-ban"></i> Blocked: <strong id="lblUsedCount">0</strong>
+                        </span>
+                    </div>
+                </div>
             </div>
+        </div>
 
-            <!-- Table Grid -->
-            <div class="table-responsive">
-                <table class="table table-bordered table-striped table-hover m-0" id="tblYarnMaster">
-                    <thead class="bg-primary text-white">
-                        <tr>
-                            <th style="width: 50px; text-align: center;">Sr No</th>
-                            <th>Company</th>
-                            <th>Yarn Material</th>
-                            <th>Yarn Color</th>
-                            <th style="text-align: center;">Company Code</th>
-                            @*<th style="width: 160px; text-align: center;">Usage Status</th>
+        <!-- Table Grid -->
+        <div class="erp-table-container">
+            <table class="table align-middle m-0" id="tblYarnMaster">
+                <thead>
+                    <tr>
+                        <th style="width: 65px; text-align: center;">Sr No</th>
+                        <th>Company</th>
+                        <th>Yarn Material</th>
+                        <th>Yarn Color</th>
+                        <th style="width: 170px; text-align: center;">Company Code</th>
+                        @*<th style="width: 150px; text-align: center;">Usage Status</th>
                             <th>Usage Details / Block Reason</th>*@
-                            <th style="width: 140px; text-align: center;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td colspan="8" class="text-center py-4">
-                                <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
-                                <br />
-                                <span class="text-muted small mt-2 d-inline-block">Loading records and verifying usage...</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                        <th style="width: 130px; text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                            <br />
+                            <span class="text-muted small mt-2 d-inline-block">Loading records and verifying usage...</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-            <!-- Pagination -->
-            <nav aria-label="Page navigation" class="mt-3">
-                <ul class="pagination justify-content-center" id="divPaggination"></ul>
+        <!-- Pagination Footer -->
+        <div class="erp-pagination-bar">
+            <div class="small text-muted fw-semibold" id="lblPageRangeInfo">Showing Yarn Product Master records</div>
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-end" id="divPaggination"></ul>
             </nav>
         </div>
     </div>
@@ -595,9 +921,9 @@ WHERE YarnPOID = @YarnPOID";
 <div class="modal fade" id="modalEditYarnMaster" tabindex="-1" role="dialog" aria-labelledby="modalEditYarnMasterLabel" aria-hidden="true" data-bs-backdrop="static" data-backdrop="static">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
         <div class="modal-content shadow-lg border-0">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title font-weight-bold" id="modalEditYarnMasterLabel">
-                    <i class="fa fa-pencil-square-o mr-1"></i> Edit Yarn Product Master Record
+            <div class="modal-header py-3 px-4" style="background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%); color: #fff;">
+                <h5 class="modal-title fw-bold m-0 text-white" id="modalEditYarnMasterLabel">
+                    <i class="fa fa-pencil-square-o me-2"></i>Edit Yarn Product Master Record
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close" onclick="$('#modalEditYarnMaster').modal('hide');"></button>
             </div>
@@ -606,44 +932,44 @@ WHERE YarnPOID = @YarnPOID";
 
                 <!-- Pre-Validation Live Banner -->
                 <div id="validationBanner" class="alert alert-info d-flex align-items-center mb-3 p-3" role="alert">
-                    <i class="fa fa-info-circle fa-2x mr-3 text-info" id="bannerIcon"></i>
+                    <i class="fa fa-info-circle fa-2x me-3 text-info" id="bannerIcon"></i>
                     <div>
                         <strong id="bannerTitle">Usage Validation:</strong>
                         <div id="bannerText" class="small">Verifying whether this record is referenced in the database...</div>
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row g-3">
                     <!-- Company -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <label class="form-label font-weight-bold small text-muted mb-1">Company (Party) <span class="text-danger">*</span></label>
+                    <div class="col-md-6 col-12">
+                        <label class="erp-modal-label">Company (Party) <span class="text-danger">*</span></label>
                         <select id="editCompanyID" class="form-control" required disabled></select>
                     </div>
 
                     <!-- Yarn Material -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <label class="form-label font-weight-bold small text-muted mb-1">Yarn Material <span class="text-danger">*</span></label>
+                    <div class="col-md-6 col-12">
+                        <label class="erp-modal-label">Yarn Material <span class="text-danger">*</span></label>
                         <select id="editYarnMaterialID" class="form-control" required disabled></select>
                     </div>
 
                     <!-- Yarn Color -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <label class="form-label font-weight-bold small text-muted mb-1">Yarn Color <span class="text-danger">*</span></label>
+                    <div class="col-md-6 col-12">
+                        <label class="erp-modal-label">Yarn Color <span class="text-danger">*</span></label>
                         <select id="editYarnColorID" class="form-control" required disabled></select>
                     </div>
 
                     <!-- Company Code -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <label class="form-label font-weight-bold small text-muted mb-1">Company Code <span class="text-danger">*</span></label>
+                    <div class="col-md-6 col-12">
+                        <label class="erp-modal-label">Company Code <span class="text-danger">*</span></label>
                         <input type="text" id="editCompanyCode" class="form-control" placeholder="Enter company code" required />
                     </div>
                 </div>
             </div>
             <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal" data-dismiss="modal" onclick="$('#modalEditYarnMaster').modal('hide');">Cancel</button>
-                <button type="button" class="btn btn-primary px-4" id="btnSubmitUpdate" onclick="submitUpdateRecord()">
-                    <span id="btnUpdateSpinner" class="spinner-border spinner-border-sm mr-1 d-none" role="status"></span>
-                    <i class="fa fa-check mr-1" id="btnUpdateIcon"></i> Save Changes
+                <button type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold bg-white" data-bs-dismiss="modal" data-dismiss="modal" onclick="$('#modalEditYarnMaster').modal('hide');">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm px-4 fw-semibold" id="btnSubmitUpdate" onclick="submitUpdateRecord()">
+                    <span id="btnUpdateSpinner" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
+                    <i class="fa fa-check me-1" id="btnUpdateIcon"></i> Save Changes
                 </button>
             </div>
         </div>
@@ -716,7 +1042,7 @@ WHERE YarnPOID = @YarnPOID";
         // 2. Load Grid Records via WebServiceNikunjTextile
         function loadGridData() {
             $("#btnRefreshIcon").addClass("fa-spin");
-            $("#tblYarnMaster tbody").html("<tr><td colspan='8' class='text-center py-4'><i class='fa fa-spinner fa-spin fa-2x text-primary'></i><br/><span class='text-muted small mt-2 d-inline-block'>Loading records & verifying usage...</span></td></tr>");
+            $("#tblYarnMaster tbody").html("<tr><td colspan='6' class='text-center py-4'><i class='fa fa-spinner fa-spin fa-2x text-primary'></i><br/><span class='text-muted small mt-2 d-inline-block'>Loading records &amp; verifying usage...</span></td></tr>");
             $("#divPaggination").hide();
 
             $.ajax({
@@ -752,12 +1078,12 @@ WHERE YarnPOID = @YarnPOID";
                         updateSummaryCounts();
                         applyFilters();
                     } else {
-                        $("#tblYarnMaster tbody").html("<tr><td colspan='8' class='text-center text-danger py-4'>Failed to load data: " + (res ? res.message : "Unknown error") + "</td></tr>");
+                        $("#tblYarnMaster tbody").html("<tr><td colspan='6' class='text-center text-danger py-4'>Failed to load data: " + (res ? res.message : "Unknown error") + "</td></tr>");
                     }
                 },
                 error: function () {
                     $("#btnRefreshIcon").removeClass("fa-spin");
-                    $("#tblYarnMaster tbody").html("<tr><td colspan='8' class='text-center text-danger py-4'>Server communication error. Please try again.</td></tr>");
+                    $("#tblYarnMaster tbody").html("<tr><td colspan='6' class='text-center text-danger py-4'>Server communication error. Please try again.</td></tr>");
                 }
             });
         }
@@ -813,8 +1139,9 @@ WHERE YarnPOID = @YarnPOID";
         function renderPagedTable() {
             var totalRecords = filteredDataList.length;
             if (totalRecords === 0) {
-                $("#tblYarnMaster tbody").html("<tr><td colspan='8' class='text-center text-muted py-4'>No matching records found.</td></tr>");
+                $("#tblYarnMaster tbody").html("<tr><td colspan='6' class='text-center text-muted py-4'><i class='fa fa-folder-open-o me-2'></i>No matching records found.</td></tr>");
                 $("#divPaggination").hide();
+                $("#lblPageRangeInfo").text("0 records found");
                 return;
             }
 
@@ -826,12 +1153,14 @@ WHERE YarnPOID = @YarnPOID";
             var endIndex = Math.min(startIndex + pageSize, totalRecords);
             var pageItems = filteredDataList.slice(startIndex, endIndex);
 
+            $("#lblPageRangeInfo").text("Showing " + (startIndex + 1) + " to " + endIndex + " of " + totalRecords + " records");
+
             var html = "";
             $.each(pageItems, function (idx, item) {
                 var srNo = startIndex + idx + 1;
                 var statusBadge = item.CanUpdate
-                    ? "<span class='badge-status-editable'><i class='fa fa-check mr-1'></i> Editable</span>"
-                    : "<span class='badge-status-inuse'><i class='fa fa-ban mr-1'></i> In Use</span>";
+                    ? "<span class='badge-status-editable'><i class='fa fa-check me-1'></i> Editable</span>"
+                    : "<span class='badge-status-inuse'><i class='fa fa-ban me-1'></i> In Use</span>";
 
                 var compCodeHtml = (item.CompanyCode && item.CompanyCode.trim() !== "")
                     ? "<span class='company-code-pill'>" + escapeHtml(item.CompanyCode) + "</span>"
@@ -839,22 +1168,18 @@ WHERE YarnPOID = @YarnPOID";
 
                 var actionBtn = "";
                 if (item.CanUpdate) {
-                    actionBtn = "<button type='button' class='btn btn-sm btn-outline-primary' onclick='openEditModal(" + item.YarnPODetailID + ")' title='Edit record'>" +
-                                "<i class='fa fa-pencil mr-1'></i> Edit" +
-                                "</button>";
+                    actionBtn = "<button type='button' class='erp-btn-edit' onclick='openEditModal(" + item.YarnPODetailID + ")' title='Edit record'>" +
+                        "<i class='fa fa-pencil'></i> Edit" +
+                        "</button>";
                 } else {
-                    actionBtn = "<button type='button' class='btn btn-sm btn-outline-secondary' disabled title='Update blocked: Record is in use elsewhere.'>" +
-                                "<i class='fa fa-lock mr-1'></i> Blocked" +
-                                "</button>";
+                    actionBtn = "<button type='button' class='erp-btn-blocked' disabled title='Update blocked: Record is in use elsewhere.'>" +
+                        "<i class='fa fa-lock'></i> Blocked" +
+                        "</button>";
                 }
 
-                // actionBtn += "&nbsp;<button type='button' class='btn btn-sm btn-link text-info p-0 ml-1' onclick='verifyUsageLive(" + item.YarnPODetailID + ")' title='Run live database verification'>" +
-                //              "<i class='fa fa-search'></i>" +
-                //              "</button>";
-
                 html += "<tr>";
-                html += "<td style='text-align: center;' class='font-weight-bold text-muted'>" + srNo + "</td>";
-                html += "<td><strong>" + escapeHtml(item.Company) + "</strong></td>";
+                html += "<td style='text-align: center;' class='fw-bold text-muted'>" + srNo + "</td>";
+                html += "<td><strong class='text-dark'>" + escapeHtml(item.Company) + "</strong></td>";
                 html += "<td>" + escapeHtml(item.YarnMaterial) + "</td>";
                 html += "<td>" + escapeHtml(item.YarnColor) + "</td>";
                 html += "<td style='text-align: center;'>" + compCodeHtml + "</td>";

@@ -117,10 +117,28 @@
     }
 </style>
 
-<div class="content-wrapper receive-page">
+<div class="content-wrapper receive-page erp-page-wrapper">
     <div id="notes"></div>
 
-    <div class="card border-0 shadow-sm">
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-download"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Receive Jobber to Butta Cutting</h4>
+                <p class="erp-hero-subtitle">Record received pieces against butta cutting issue challans</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/JobberToButtaCuttingList.cshtml" class="erp-btn-outline">
+                <i class="fa fa-list"></i> Issue &amp; Receive List
+            </a>
+        </div>
+    </div>
+
+    <div class="card erp-card border-0 shadow-sm">
         <div class="card-body p-2">
 
             <!-- MAIN SECTION HEADER -->
@@ -175,7 +193,7 @@
 
             <!-- ITEMS TABLE -->
             <div class="table-scroll-container">
-                <table id="tblReceiveList" class="table table-bordered table-sm m-0">
+                <table id="tblReceiveList" class="table erp-table table-sm m-0">
                     <thead>
                         <tr>
                             <th style="width:40px;">NO</th>

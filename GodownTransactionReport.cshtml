@@ -159,18 +159,31 @@
     Loading...
 </div>
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <div id="notes"></div>
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-exchange"></i></div>
+            <div>
+                <h1 class="erp-hero-title">Godown Transaction Report</h1>
+                <p class="erp-hero-subtitle">Inward and outward godown box movement report</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <button type="button" id="btnLoadReportTop" class="btn erp-btn-primary" onclick="loadGodownTransactionReport()">
+                <i class="fa fa-refresh me-1"></i> Load Report
+            </button>
+        </div>
+    </div>
+
     <div class="row gutters">
 
         <!-- LEFT SIDE MULTI-FILTER PANEL -->
         <div class="col-xl-3 col-lg-4 col-md-4 col-sm-12 col-12 mb-3">
-            <div class="filter-panel-card">
+            <div class="erp-card p-3 filter-panel-card">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="filter-panel-title">Filters</h5>
-                    <button type="button" id="btnLoadReportTop" class="btn btn-sm btn-outline-primary fw-semibold" onclick="loadGodownTransactionReport()">
-                        Load Report
-                    </button>
                 </div>
 
                 <div class="filter-group">
@@ -288,8 +301,8 @@
                     <div class="tab-content" id="godownReportTabContent">
                         <!-- TAB 1: INWARD -->
                         <div class="tab-pane fade show active" id="pane-inward" role="tabpanel" aria-labelledby="tab-inward-btn">
-                            <div class="report-table-wrap">
-                                <table id="tblInwardReport" class="table table-bordered table-hover report-table mb-0">
+                            <div class="erp-table-container report-table-wrap">
+                                <table id="tblInwardReport" class="table erp-table table-hover report-table mb-0">
                                     <thead>
                                         <tr>
                                             <th>S.NO</th>
@@ -315,8 +328,8 @@
 
                         <!-- TAB 2: OUTWARD -->
                         <div class="tab-pane fade" id="pane-outward" role="tabpanel" aria-labelledby="tab-outward-btn">
-                            <div class="report-table-wrap">
-                                <table id="tblOutwardReport" class="table table-bordered table-hover report-table mb-0">
+                            <div class="erp-table-container report-table-wrap">
+                                <table id="tblOutwardReport" class="table erp-table table-hover report-table mb-0">
                                     <thead>
                                         <tr>
                                             <th>S.NO</th>

@@ -71,17 +71,31 @@
         opacity: 0.65;
     }
 </style>
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <div class="container-fluid">
+        <!-- HERO HEADER -->
+        <div class="erp-hero-header">
+            <div class="erp-hero-title-group">
+                <div class="erp-hero-icon"><i class="fa fa-clock-o"></i></div>
+                <div>
+                    <h1 class="erp-hero-title">Pending PO Report</h1>
+                    <p class="erp-hero-subtitle">Track pending and closed purchase orders across suppliers and godowns</p>
+                </div>
+            </div>
+            <div class="erp-hero-actions">
+                <button type="button" class="btn erp-btn-outline" onclick="ResetFilters()">
+                    <i class="fa fa-refresh me-1"></i> Reset
+                </button>
+            </div>
+        </div>
 
         <div class="row">
 
             <!-- LEFT FILTER PANEL -->
             <div class="col-md-2">
-                <div class="card p-2">
-                    <h5 class="d-flex justify-content-between align-items-center">
+                <div class="erp-card p-3">
+                    <h5 class="d-flex justify-content-between align-items-center mb-3">
                         Filters
-                        <button type="button" class="btn btn-secondary" onclick="ResetFilters()">Reset</button>
                     </h5>
 
                     <div class="field-wrapper">
@@ -124,8 +138,8 @@
 
             </div>
             <div class="col-md-10">
-                <div class="card">
-                    <div class="card-body">
+                <div class="erp-card">
+                    <div class="card-body p-3">
                         <ul class="nav nav-tabs mb-2" id="poTabs">
                             <li class="nav-item">
                                 <a class="nav-link active" href="#" onclick="filterTab('pending', this)">Pending</a>
@@ -134,11 +148,11 @@
                                 <a class="nav-link" href="#" onclick="filterTab('complete', this)">Close</a>
                             </li>
                         </ul>
-                        <div class="table-responsive">
-                            <table id="tblPendingPO" class="table">
+                        <div class="erp-table-container table-responsive">
+                            <table id="tblPendingPO" class="table erp-table table-hover mb-0">
                                 <thead>
-                                    <tr style=" background-color: #1273eb;">
-                                        <th style="color: white !important;">Sr No</th>
+                                    <tr>
+                                        <th>Sr No</th>
                                         <th>PO No</th>
                                         <th>PO Date</th>
                                         <th>Supplier Name</th>

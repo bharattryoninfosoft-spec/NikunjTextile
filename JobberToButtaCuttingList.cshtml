@@ -358,14 +358,30 @@
     }
 </style>
 
-<div class="content-wrapper production-list-page">
+<div class="content-wrapper erp-page-wrapper production-list-page">
     <div id="notes"></div>
 
-    <div class="card border-0">
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-scissors"></i></div>
+            <div>
+                <h1 class="erp-hero-title">Jobber to Butta Cutting List</h1>
+                <p class="erp-hero-subtitle">Issue and receive tracking for Butta Cutting challans</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/JobberToButtaCutting.cshtml" class="btn erp-btn-primary">
+                <i class="fa fa-plus me-1"></i> Butta Cutting Challan
+            </a>
+        </div>
+    </div>
+
+    <div class="erp-card">
         <div class="card-body p-0">
 
             <!-- PAGE HEADER WITH ACTION BUTTON -->
-            <div class="production-list-header">
+            <div class="production-list-header d-none">
                 <span>JOBBER TO BUTTA CUTTING LIST (Issue &amp; Receive Tracking)</span>
                 <div>
                     <a href="~/JobberToButtaCutting.cshtml" class="btn btn-primary btn-sm px-3">
@@ -389,7 +405,7 @@
             </ul>
 
             <!-- FILTERS SECTION (Process Filter Internal To BUTTA CUTTING) -->
-            <div class="production-list-filter">
+            <div class="erp-filter-toolbar production-list-filter">
                 <div class="row g-2 align-items-end">
                     <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
                         <label>Jobber (From)</label>
@@ -432,8 +448,8 @@
             </div>
 
             <!-- MAIN TABLE -->
-            <div class="production-list-table-scroll">
-                <table id="tblChallanList" class="table table-bordered table-hover m-0">
+            <div class="erp-table-container production-list-table-scroll">
+                <table id="tblChallanList" class="table erp-table table-hover m-0">
                     <thead>
                         <tr>
                             <th><input type="checkbox" id="chkSelectAllList" /></th>
@@ -462,7 +478,7 @@
             </div>
 
             <!-- FOOTER WITH TOTAL RECORDS & PAGINATION -->
-            <div class="production-list-footer">
+            <div class="erp-footer-bar production-list-footer">
                 <div class="production-list-total">
                     Total Records: <span id="lblTotalRecords">0</span>
                 </div>
@@ -481,7 +497,7 @@
 <div class="modal fade" id="modalViewChallan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
-            <div class="modal-header bg-primary text-white py-2">
+            <div class="modal-header erp-modal-header py-2">
                 <h6 class="modal-title m-0"><i class="fa fa-eye me-2"></i>Butta Cutting Details - <span id="lblViewTxnNo"></span></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -585,7 +601,7 @@
 <div class="modal fade" id="modalImagePreview" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-md">
         <div class="modal-content">
-            <div class="modal-header bg-primary text-white py-2">
+            <div class="modal-header erp-modal-header py-2">
                 <h6 class="modal-title m-0"><i class="fa fa-picture-o me-2"></i>Colour Matching Image</h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>

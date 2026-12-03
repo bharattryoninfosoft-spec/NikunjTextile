@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 
@@ -18,21 +18,25 @@
             white-space: nowrap;
         }
 
-            #tblItemMaster td:nth-child(4) { /* Address column */
-                white-space: normal;
-                max-width: 250px;
-                word-break: break-word;
-            }
-
-        #tblItemMaster th {
-            background-color: #1f6ed4;
-            color: #fff;
-            font-weight: 500;
+        #tblItemMaster td:nth-child(4) { /* Address column */
+            white-space: normal;
+            max-width: 250px;
+            word-break: break-word;
         }
 
     .dataTables_wrapper .dataTables_filter {
         float: right;
         margin-bottom: 10px;
+        padding: 10px 14px 0 0;
+    }
+
+    .dataTables_wrapper .dataTables_length {
+        padding: 10px 0 0 14px;
+    }
+
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        padding: 10px 14px;
     }
 
     .badge {
@@ -61,25 +65,40 @@
     }
 </style>
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
-    <div class="card-header-lg">
-        <button style="float:right;" id="AddItemMaster" class="btn btn-primary" onclick="openItemModal(0, 'add')">
-            <i class="fa fa-plus"></i> Add Item Master
-        </button>
-        <div class="modal fade" id="itemModal" tabindex="-1">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <input type="hidden" id="ItemId" />
-                    <!-- Header -->
-                    <div class="modal-header bg-primary text-white">
-                        <h5 class="modal-title">Add Item</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
 
-                    <!-- Body -->
-                    <div class="modal-body" style="overflow:auto">
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Item Master</h4>
+                <p class="erp-hero-subtitle">Manage item codes, units, GST slabs, HSN codes, and sale rates</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <button id="AddItemMaster" type="button" class="erp-btn-primary" onclick="openItemModal(0, 'add')">
+                <i class="fa fa-plus"></i> Add Item Master
+            </button>
+        </div>
+    </div>
+
+    <div class="modal fade" id="itemModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                <input type="hidden" id="ItemId" />
+                <!-- Header -->
+                <div class="modal-header erp-modal-header py-3 px-4">
+                    <h5 class="modal-title">Add Item</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <!-- Body -->
+                <div class="modal-body p-4" style="overflow:auto">
                         <input type="hidden" id="ItemId" value="0" />
                         <input type="hidden" id="BarcodeNo" value="" />
                         <div class="row g-3">
@@ -155,57 +174,44 @@
 
                     </div>
 
-                    <!-- Footer -->
-                    <div class="modal-footer">
-                        <button type="button" id="saveBtn" class="btn btn-success px-4" onclick="saveItem()">
-                            <span id="btnText">Save</span>
-                            <span id="btnLoader" class="spinner-border spinner-border-sm d-none" role="status"></span>
-                        </button>
-                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
-                            Close
-                        </button>
-                    </div>
-
+                <!-- Footer -->
+                <div class="modal-footer bg-light py-2 px-4">
+                    <button type="button" id="saveBtn" class="btn btn-primary btn-sm px-4 fw-semibold" onclick="saveItem()">
+                        <span id="btnText">Save</span>
+                        <span id="btnLoader" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold bg-white" data-bs-dismiss="modal">
+                        Close
+                    </button>
                 </div>
+
             </div>
         </div>
     </div>
-    <div style="float:none;clear:both;">
-        <br />
-    </div>
 
-    <!-- Row start -->
-    <div class="row gutters">
-        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Item Master</div>
-                    <br />
-                    <div class="table-responsive">
-                        <table id="tblItemMaster" class="table table-bordered">
-                            <thead>
-                                <tr>
-                                    <th>Item Code</th>
-                                    <th>Item Name</th>
-                                    <th>Unit</th>
-                                    <th>GST</th>
-                                    <th>HSN Code</th>
-                                    <th>Sale Rate</th>
-                                    <th>Status</th>
-                                    <th>Action</th> <!-- NEW -->
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-
-                </div>
-            </div>
-
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+        <div class="erp-filter-toolbar">
+            <h6 class="erp-filter-label"><i class="fa fa-list-ul me-1 text-primary"></i> Item Master List</h6>
+        </div>
+        <div class="erp-table-container table-responsive">
+            <table id="tblItemMaster" class="table erp-table table-hover align-middle m-0">
+                <thead>
+                    <tr>
+                        <th>Item Code</th>
+                        <th>Item Name</th>
+                        <th>Unit</th>
+                        <th>GST</th>
+                        <th>HSN Code</th>
+                        <th>Sale Rate</th>
+                        <th>Status</th>
+                        <th>Action</th> <!-- NEW -->
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
         </div>
     </div>
-    <!-- Row end -->
 
 </div>
 @section Scripts{

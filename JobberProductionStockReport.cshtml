@@ -960,30 +960,26 @@
     }
 </style>
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <div class="container-fluid" id="printArea">
 
         <!-- Top Header & Action Row -->
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap: 8px;">
-            <div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="p-2 rounded-circle text-white d-inline-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #1e40af, #3b82f6); width: 36px; height: 36px;">
-                        <i class="fa fa-cubes"></i>
-                    </span>
-                    <div>
-                        <h4 class="mb-0 font-weight-bold fw-bold text-dark" style="letter-spacing: -0.3px;">Material Quality & Jobber Stock Report</h4>
-                        <small class="text-muted" style="font-size: 0.78rem;">In-House Stock, Issued to Jobber, Accepted by Jobber, Returned by Jobber & Pending Balance</small>
-                    </div>
+        <div class="erp-hero-header">
+            <div class="erp-hero-title-group">
+                <div class="erp-hero-icon"><i class="fa fa-cubes"></i></div>
+                <div>
+                    <h1 class="erp-hero-title">Material Quality &amp; Jobber Stock Report</h1>
+                    <p class="erp-hero-subtitle">In-House Stock, Issued to Jobber, Accepted by Jobber, Returned by Jobber &amp; Pending Balance</p>
                 </div>
             </div>
-            <div class="d-flex align-items-center flex-wrap no-print" style="gap: 6px;">
-                <button type="button" class="btn btn-outline-secondary btn-sm px-3 font-weight-bold" onclick="reloadAllReportData()">
+            <div class="erp-hero-actions no-print">
+                <button type="button" class="btn erp-btn-outline btn-sm px-3 font-weight-bold" onclick="reloadAllReportData()">
                     <i class="fa fa-refresh mr-1 me-1"></i> Refresh
                 </button>
                 <button type="button" class="btn btn-outline-success btn-sm px-3 font-weight-bold" onclick="exportToExcel()">
                     <i class="fa fa-file-excel-o mr-1 me-1"></i> Excel
                 </button>
-                <button type="button" class="btn btn-outline-primary btn-sm px-3 font-weight-bold" onclick="window.print()">
+                <button type="button" class="btn erp-btn-primary btn-sm px-3 font-weight-bold" onclick="window.print()">
                     <i class="fa fa-print mr-1 me-1"></i> Print / PDF
                 </button>
             </div>
@@ -1119,8 +1115,8 @@
 
             <!-- TAB 1: Jobber-Wise Summary Table (Default Active) -->
             <div class="tab-pane fade show active" id="pane-jobber-summary" role="tabpanel">
-                <div class="report-table-scroll shadow-sm">
-                    <table class="table table-hover table-striped mb-0" id="tblJobberSummary" style="width: 100%;">
+                <div class="erp-table-container report-table-scroll shadow-sm">
+                    <table class="table erp-table table-hover table-striped mb-0" id="tblJobberSummary" style="width: 100%;">
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 50px;">#</th>
@@ -1159,8 +1155,8 @@
 
             <!-- TAB 2: Detailed Challan & Transaction List -->
             <div class="tab-pane fade" id="pane-transactions" role="tabpanel">
-                <div class="report-table-scroll shadow-sm">
-                    <table class="table table-hover table-striped mb-0" id="tblTransactions" style="min-width: 1200px;">
+                <div class="erp-table-container report-table-scroll shadow-sm">
+                    <table class="table erp-table table-hover table-striped mb-0" id="tblTransactions" style="min-width: 1200px;">
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 50px;">#</th>

@@ -78,29 +78,39 @@
     }
 </style>
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <div class="container-fluid">
-        <div class="card">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row mb-3 align-items-center">
-                        <div class="col-md-3">
-                            <button id="btnPdf" class="btn btn-outline-danger btn-sm">
-                                <i class="fa fa-file-pdf-o me-1"></i> PDF
-                            </button>
-                            <button id="btnExcel" class="btn btn-outline-success btn-sm">
-                                <i class="fa fa-file-excel-o me-1"></i> Excel
-                            </button>
-                            <button id="btnPrint" class="btn btn-outline-secondary btn-sm">
-                                <i class="fa fa-print me-1"></i> Print
-                            </button>
-                        </div>
+        <!-- HERO HEADER -->
+        <div class="erp-hero-header">
+            <div class="erp-hero-title-group">
+                <div class="erp-hero-icon"><i class="fa fa-map-marker"></i></div>
+                <div>
+                    <h1 class="erp-hero-title">Empty Location Report</h1>
+                    <p class="erp-hero-subtitle">View available empty locations across godowns</p>
+                </div>
+            </div>
+            <div class="erp-hero-actions">
+                <button id="btnPdf" class="btn btn-outline-danger btn-sm">
+                    <i class="fa fa-file-pdf-o me-1"></i> PDF
+                </button>
+                <button id="btnExcel" class="btn btn-outline-success btn-sm">
+                    <i class="fa fa-file-excel-o me-1"></i> Excel
+                </button>
+                <button id="btnPrint" class="btn erp-btn-outline btn-sm">
+                    <i class="fa fa-print me-1"></i> Print
+                </button>
+            </div>
+        </div>
 
-                        <div class="col-md-5">
-                            <div class="input-group">
-                                <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted"></i></span>
+        <div class="erp-card">
+            <div class="card-body p-0">
+                <div class="erp-filter-toolbar">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-6">
+                            <div class="erp-search-box">
+                                <i class="fa fa-search"></i>
                                 <input type="text" id="searchGodown"
-                                       class="form-control border-start-0"
+                                       class="form-control"
                                        placeholder="Search Location / Godown...">
                             </div>
                         </div>
@@ -110,11 +120,12 @@
                             </select>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Table -->
-                    <div class="table-responsive">
-                        <table id="tblPendingGodown" class="table table-bordered table-hover">
-                            <thead class="bg-primary text-white">
+                <!-- Table -->
+                <div class="erp-table-container table-responsive">
+                    <table id="tblPendingGodown" class="table erp-table table-hover mb-0">
+                        <thead>
                                 <tr>
                                     <th style="width:70px; text-align:center;">#</th>
                                     <th>Location</th>
@@ -126,8 +137,8 @@
                         </table>
                     </div>
 
-                    <!-- Pagination Controls -->
-                    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap" id="godownPaginationWrapper">
+                <!-- Pagination Controls -->
+                <div class="erp-footer-bar d-flex justify-content-between align-items-center flex-wrap" id="godownPaginationWrapper">
                         <div id="lblGodownInfo" class="text-muted small mb-2 mb-md-0">
                             Showing 0 to 0 of 0 entries
                         </div>
@@ -144,7 +155,6 @@
                             </nav>
                         </div>
                     </div>
-                </div>
             </div>
         </div>
 

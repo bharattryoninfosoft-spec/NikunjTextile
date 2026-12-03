@@ -186,24 +186,32 @@
     .production-list-pagination button:disabled { opacity: .45; cursor: not-allowed; }
 </style>
 
-<div class="content-wrapper production-list-page">
+<div class="content-wrapper production-list-page erp-page-wrapper">
     <div id="notes"></div>
 
-    <div class="card border-0">
-        <div class="card-body p-0">
-
-            <!-- PAGE HEADER -->
-            <div class="production-list-header">
-                <span>BUTTA CUTTING RECEIVE (Pending Issue Challans)</span>
-                <div>
-                    <a href="~/JobberToButtaCuttingList.cshtml" class="btn btn-outline-primary btn-sm px-3 me-2">
-                        <i class="fa fa-list me-1"></i> Jobber To Butta Cutting List
-                    </a>
-                    <a href="~/ButtaCuttingStockList.cshtml" class="btn btn-success btn-sm px-3">
-                        <i class="fa fa-cubes me-1"></i> Butta Cutting Stock
-                    </a>
-                </div>
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-download"></i>
             </div>
+            <div>
+                <h4 class="erp-hero-title">Butta Cutting Receive</h4>
+                <p class="erp-hero-subtitle">Pending butta cutting issue challans awaiting processor receive</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/JobberToButtaCuttingList.cshtml" class="erp-btn-outline">
+                <i class="fa fa-list"></i> Jobber To Butta Cutting List
+            </a>
+            <a href="~/ButtaCuttingStockList.cshtml" class="erp-btn-primary">
+                <i class="fa fa-cubes"></i> Butta Cutting Stock
+            </a>
+        </div>
+    </div>
+
+    <div class="card erp-card border-0">
+        <div class="card-body p-0">
 
             <!-- FILTERS SECTION (Process Filter Internal To BUTTA CUTTING) -->
             <div class="production-list-filter">
@@ -261,7 +269,7 @@
 
             <!-- MAIN TABLE -->
             <div class="production-list-table-scroll">
-                <table id="tblReceiveList" class="table table-bordered table-hover m-0">
+                <table id="tblReceiveList" class="table erp-table table-hover m-0">
                     <thead>
                         <tr>
                             <th>SR NO</th>

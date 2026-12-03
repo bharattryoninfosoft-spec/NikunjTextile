@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 
@@ -31,21 +31,36 @@
 </style>
 
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
-    <div class="card-header-lg">
-        <button id="AddFinacialYearModel" style="float:right;" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="clearAll()">Add Financial Year</button>
-        <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addNewContactLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="addNewContactLabel">Add Financial Year</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true"></span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
+
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-calendar3"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Financial Year Master</h4>
+                <p class="erp-hero-subtitle">Manage financial years, assessment years, and default year selection</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <button id="AddFinacialYearModel" type="button" class="erp-btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="clearAll()">
+                <i class="fa fa-plus"></i> Add Financial Year
+            </button>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addNewContactLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                <div class="modal-header erp-modal-header py-3 px-4">
+                    <h5 class="modal-title" id="addNewContactLabel">Add Financial Year</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
                         <div id="add-alert" class="alert alert-success" role="alert">
                             Record has been saved Successfully.
                         </div>
@@ -99,78 +114,58 @@
                     </div>
                     <input id="edit-id" type="hidden" />
                     <div id="notess"></div>
-                    <div class="modal-footer">
-                        <button id="savebtn" type="button" class="btn btn-primary" onclick="checkSave()">Save</button>
-                        <button id="cancelbtn" type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                    </div>
+                <div class="modal-footer bg-light py-2 px-4">
+                    <button id="savebtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkSave()">Save</button>
+                    <button id="cancelbtn" type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold bg-white" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
     </div>
-    <div style="float:none;clear:both;">
-        <br />
-    </div>
 
-    <!-- Row start -->
-    <div class="row gutters">
-        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Financial Year</div>
-                    <div class="row align-items-center mb-3">
-                        <!-- BUTTONS -->
-                        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-12">
-
-                            <button class="btn btn-success btn-sm" onclick="exportTableToExcel('copy-print-csv','FinancialYearReport')">
-                                <i class="bi bi-file-earmark-excel-fill"></i> Excel
-                            </button>
-
-                            <button class="btn btn-danger btn-sm" onclick="generatePDF()">
-                                <i class="bi bi-file-earmark-pdf-fill"></i> PDF
-                            </button>
-
-                            <button class="btn btn-primary btn-sm" onclick="printTable()">
-                                <i class="bi bi-printer-fill"></i> Print
-                            </button>
-                        </div>
-                        <!-- SEARCH -->
-                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 mb-2">
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-search"></i>
-                                </span>
-                                <input type="text" id="searchBox" class="form-control" placeholder="Search..." onkeyup="searchTable()" />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="table-responsive">
-                        <table id="copy-print-csv" class="table table-hover table-bordered m-0">
-                            <thead>
-                                <tr>
-                                    <th>Financial Year</th>
-                                    <th>Assessment Year</th>
-                                    <th>Start Date</th>
-                                    <th>End Date</th>
-                                    <th>Is Default</th>
-                                    <th class="no-export">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            </tbody>
-                        </table>
-                    </div>
-
-                </div>
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+        <div class="erp-filter-toolbar">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h6 class="erp-filter-label me-2"><i class="fa fa-list-ul me-1 text-primary"></i> Financial Year List</h6>
+                <button class="btn btn-success btn-sm" onclick="exportTableToExcel('copy-print-csv','FinancialYearReport')">
+                    <i class="bi bi-file-earmark-excel-fill"></i> Excel
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="generatePDF()">
+                    <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="printTable()">
+                    <i class="bi bi-printer-fill"></i> Print
+                </button>
             </div>
+            <div class="erp-search-box">
+                <i class="fa fa-search"></i>
+                <input type="text" id="searchBox" class="form-control" placeholder="Search..." onkeyup="searchTable()" />
+            </div>
+        </div>
 
+        <div class="erp-table-container table-responsive">
+            <table id="copy-print-csv" class="table erp-table table-hover align-middle m-0">
+                <thead>
+                    <tr>
+                        <th>Financial Year</th>
+                        <th>Assessment Year</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Is Default</th>
+                        <th class="no-export">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="erp-footer-bar view-more-styl-class">
+            <button type="button" class="erp-btn-primary view-more-btn-style" id="view-more-btn" onclick="displayData(1)">
+                <i class="fa fa-chevron-down"></i> View More
+            </button>
         </div>
     </div>
-    <div class="view-more-styl-class">
-        <button type="button" class="btn btn-primary view-more-btn-style" id="view-more-btn" onclick="displayData(1)">View More</button>
-        <br /><br /><br />
-    </div>
-    <!-- Row end -->
 
 </div>
 @section Scripts{

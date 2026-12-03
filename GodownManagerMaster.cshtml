@@ -1,26 +1,40 @@
-﻿
+
 @{
     Layout = "/_LayoutPage1.cshtml";
 }
 
 
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="0" />
     <div id="notes"></div>
-    <div class="card-header-lg">
-        <button id="AddPartyModel" style="float:right;" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="AddPartyModel()">Add Godown Manager</button>
-        <br />
-        <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="addNewContactLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="addNewContactLabel">Add Godown Manager</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true"></span>
-                        </button>
-                    </div>
-                    <div class="modal-body" style=" overflow: initial !important; height:500px !important;">
+
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-person-badge"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Godown Manager Master</h4>
+                <p class="erp-hero-subtitle">Manage godown manager profiles, contact numbers, and addresses</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <button id="AddPartyModel" type="button" class="erp-btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="AddPartyModel()">
+                <i class="fa fa-plus"></i> Add Godown Manager
+            </button>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="addNewContactLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                <div class="modal-header erp-modal-header py-3 px-4">
+                    <h5 class="modal-title" id="addNewContactLabel">Add Godown Manager</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4" style="overflow: initial !important; height:500px !important;">
                         <div id="add-alert" class="alert alert-success" role="alert">
                             Record has been saved Successfully.
                         </div>
@@ -205,59 +219,42 @@
                     <input id="edit-id" type="hidden" />
                     <input id="catedit-id" type="hidden" />
                     <div id="notess"></div>
-                    <div class="modal-footer">
-                        <button id="saveViewbtn" type="button" class="btn btn-primary" onclick="checkSaveView()">Save</button>
-                        <button id="savebtn" type="button" class="btn btn-outline-primary" onclick="checkSave()">Save & New</button>
-                        <button id="editbtn" type="button" class="btn btn-primary" onclick="checkEdit()">Update</button>
-                        <button id="cancelbtn" type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                    </div>
+                <div class="modal-footer bg-light py-2 px-4">
+                    <button id="saveViewbtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkSaveView()">Save</button>
+                    <button id="savebtn" type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold bg-white" onclick="checkSave()">Save & New</button>
+                    <button id="editbtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkEdit()">Update</button>
+                    <button id="cancelbtn" type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold bg-white" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
     </div>
-    <div style="float:none;clear:both;">
-        <br />
-    </div>
 
-    <!-- Row start -->
-    <div class="row gutters">
-        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+        <div class="erp-filter-toolbar">
+            <h6 class="erp-filter-label"><i class="fa fa-list-ul me-1 text-primary"></i> Godown Manager List</h6>
+            <div class="erp-search-box">
+                <i class="fa fa-search"></i>
+                <input id="search-GodownManager-name" placeholder="Search Godown Manager / Mobile No..." type="text" class="form-control clear-field detail" onkeyup="functionSearch(this)">
+            </div>
+        </div>
 
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Godown Manager</div>
-                    <br />
-                    <div class="row gutters">
-                        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-8 col-12">
-                        </div>
-
-                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                            <!-- Field wrapper start -->
-                            <div class="field-wrapper">
-                                <input id="search-GodownManager-name" placeholder="Search Godown Manager / Mobile No" type="text" class="form-control clear-field detail" onkeyup="functionSearch(this)">
-                                <div class="field-placeholder">Search Godown Manager / Mobile No  </div>
-                            </div>
-                            <!-- Field wrapper end -->
-                        </div>
-                    </div>
-
-
-                    <div class="table-responsive">
-                        <table id="copy-print-csv" class="table table-hover table-bordered m-0">
-                            <thead>
-                                <tr style=" background-color: #1273eb;">
-                                    <th style="color: white !important;">Sr No</th>
-                                    <th style="color: white !important;">Date</th>
-                                    <th style="color: white !important;">Godown Manager Name</th>
-                                    <th style="color: white !important;">Mobile No</th>
-                                    <th style="color: white !important;">Email</th>
-                                    <th style="color: white !important;">Address</th>
-                                    <th style="color: white !important;">Is Active</th>
-                                    <th style="color: white !important;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            </tbody>
+        <div class="erp-table-container table-responsive">
+            <table id="copy-print-csv" class="table erp-table table-hover align-middle m-0">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Date</th>
+                        <th>Godown Manager Name</th>
+                        <th>Mobile No</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>Is Active</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
                         </table>
                     </div>
 

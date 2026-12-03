@@ -186,27 +186,33 @@
     .production-list-pagination button:disabled { opacity: .45; cursor: not-allowed; }
 </style>
 
-<div class="content-wrapper production-list-page">
+<div class="content-wrapper erp-page-wrapper production-list-page">
     <div id="notes"></div>
 
-    <div class="card border-0">
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-download"></i></div>
+            <div>
+                <h1 class="erp-hero-title" id="lblPageHeaderTitle">Process Receive</h1>
+                <p class="erp-hero-subtitle">Pending issue challans awaiting process receive</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/JobberToProcessList.cshtml" class="btn erp-btn-outline">
+                <i class="fa fa-list me-1"></i> Jobber To Process List
+            </a>
+            <a href="~/ProcessStock.cshtml" class="btn erp-btn-primary">
+                <i class="fa fa-cubes me-1"></i> Process Stock
+            </a>
+        </div>
+    </div>
+
+    <div class="erp-card">
         <div class="card-body p-0">
 
-            <!-- PAGE HEADER -->
-            <div class="production-list-header">
-                <span id="lblPageHeaderTitle">PROCESS RECEIVE (Pending Issue Challans)</span>
-                <div>
-                    <a href="~/JobberToProcessList.cshtml" class="btn btn-outline-primary btn-sm px-3 me-2">
-                        <i class="fa fa-list me-1"></i> Jobber To Process List
-                    </a>
-                    <a href="~/ProcessStock.cshtml" class="btn btn-success btn-sm px-3">
-                        <i class="fa fa-cubes me-1"></i> Process Stock
-                    </a>
-                </div>
-            </div>
-
             <!-- FILTERS SECTION -->
-            <div class="production-list-filter">
+            <div class="erp-filter-toolbar production-list-filter">
                 <div class="row g-2 align-items-end">
                     <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
                         <label>Process</label>
@@ -266,8 +272,8 @@
             </div>
 
             <!-- MAIN TABLE -->
-            <div class="production-list-table-scroll">
-                <table id="tblReceiveList" class="table table-bordered table-hover m-0">
+            <div class="erp-table-container production-list-table-scroll">
+                <table id="tblReceiveList" class="table erp-table table-hover m-0">
                     <thead>
                         <tr>
                             <th>SR NO</th>
@@ -296,7 +302,7 @@
             </div>
 
             <!-- FOOTER WITH TOTAL RECORDS & PAGINATION -->
-            <div class="production-list-footer">
+            <div class="erp-footer-bar production-list-footer">
                 <div class="production-list-total">
                     Total Pending Challans: <span id="lblTotalRecords">0</span>
                 </div>
@@ -311,9 +317,9 @@
 <div class="modal fade" id="mdlReceiveViewDetail" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
-            <div class="modal-header bg-light py-2">
-                <h6 class="modal-title font-weight-bold" id="mdlReceiveDetailTitle">Issue Challan Detail</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header erp-modal-header py-2">
+                <h6 class="modal-title font-weight-bold text-white" id="mdlReceiveDetailTitle">Issue Challan Detail</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
                 <div id="mdlReceiveDetailContent">
@@ -331,9 +337,9 @@
 <div class="modal fade" id="mdlReceiveHistory" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header bg-light py-2">
-                <h6 class="modal-title font-weight-bold">Movement History Log</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header erp-modal-header py-2">
+                <h6 class="modal-title font-weight-bold text-white"><i class="fa fa-history me-2"></i>Movement History Log</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
                 <div id="mdlReceiveHistoryContent">

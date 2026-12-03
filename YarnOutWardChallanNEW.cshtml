@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 
@@ -35,12 +35,29 @@
     }
 </style>
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-box-arrow-up"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Yarn Outward Challan</h4>
+                <p class="erp-hero-subtitle">Allocate godown yarn stock against pending party/jobber requirements</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="YarnOutWardChallanDetails" class="erp-btn-outline">
+                <i class="fa fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
     <div class="row gutters">
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Yarn Outward List</div>
+            <div class="card erp-card">
+                <div class="card-body p-4">
                     <div id="notes"></div>
 
                     <!-- Top Section: Filters (Left) & Pending Table (Right) -->

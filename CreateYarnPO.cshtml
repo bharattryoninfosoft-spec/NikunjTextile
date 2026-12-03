@@ -20,15 +20,15 @@
         .tbl-item-detail thead th {
             font-weight: 600;
             color: #ffffff;
-            background-color: #2573e8;
-            border-bottom: 2px solid #dee2e6 !important;
+            background-color: #1e3a5f;
+            border-bottom: 2px solid #152a45 !important;
         }
 
         .tbl-item-detail thead tr.bg-light th,
         .tbl-item-detail thead tr.bg-light td {
-            background-color: #2573e8 !important;
+            background-color: #1e3a5f !important;
             color: #ffffff;
-            border-bottom: 2px solid #ced4da !important;
+            border-bottom: 2px solid #152a45 !important;
             padding-top: 12px !important;
             padding-bottom: 12px !important;
         }
@@ -47,17 +47,35 @@
     }
 </style>
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
 
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-cart-plus"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Create Yarn Purchase Order</h4>
+                <p class="erp-hero-subtitle">Create a new yarn PO with supplier, billing, godown, and item details</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="YarnPO" class="erp-btn-outline">
+                <i class="fa fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
     <!-- Master Add Modal (Handles Party, Yarn Material & Yarn Color dynamically) -->
     <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="addNewContactLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                <div class="modal-header erp-modal-header py-3 px-4">
                     <h5 class="modal-title" id="addNewContactLabel">Add Party</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <div class="modal-body" id="divModelBody" style="overflow: auto; height:auto !important; min-height:200px !important;">

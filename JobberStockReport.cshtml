@@ -15,12 +15,22 @@
         cursor: not-allowed;
     }
 </style>
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-balance-scale"></i></div>
+            <div>
+                <h1 class="erp-hero-title">Jobber Stock Report</h1>
+                <p class="erp-hero-subtitle">Summary of inward, outward, and stock balance by jobber party</p>
+            </div>
+        </div>
+    </div>
+
     <div class="row gutters">
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Jobber Stock Report</div>
+            <div class="erp-card">
+                <div class="card-body p-3">
 
                     <!-- Top Filter & Controls -->
                     <div class="row gutters align-items-center mt-3 mb-2">
@@ -41,9 +51,9 @@
 
                     <div class="row gutters">
                         <div class="col-12">
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-hover" id="tblJobberStock">
-                                    <thead class="table-primary">
+                            <div class="erp-table-container table-responsive">
+                                <table class="table erp-table table-hover mb-0" id="tblJobberStock">
+                                    <thead>
                                         <tr>
                                             <th style="width: 60px;">#</th>
                                             <th>Jobber Party Name</th>

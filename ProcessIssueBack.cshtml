@@ -145,27 +145,33 @@
     .stat-badge.issueback span { color: #0d6efd; }
 </style>
 
-<div class="content-wrapper production-entry-page">
+<div class="content-wrapper erp-page-wrapper production-entry-page">
     <div id="notes"></div>
 
-    <div class="card border-0">
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-reply"></i></div>
+            <div>
+                <h1 class="erp-hero-title">Process to Jobber Issue Back Entry</h1>
+                <p class="erp-hero-subtitle">Return processed stock items back to the original jobber</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/ProcessIssueBackList.cshtml" class="btn erp-btn-outline">
+                <i class="fa fa-arrow-left me-1"></i> Back to List
+            </a>
+            <button type="button" id="btnSaveIssueBack" class="btn btn-success px-4">
+                <i class="fa fa-save me-1"></i> Save Issue Back
+            </button>
+        </div>
+    </div>
+
+    <div class="erp-card">
         <div class="card-body p-0">
 
-            <!-- PAGE HEADER -->
-            <div class="production-card-header">
-                <span>PROCESS TO JOBBER ISSUE BACK ENTRY</span>
-                <div>
-                    <a href="~/ProcessIssueBackList.cshtml" class="btn btn-outline-secondary btn-sm px-3 me-2">
-                        <i class="fa fa-arrow-left me-1"></i> Back to List
-                    </a>
-                    <button type="button" id="btnSaveIssueBack" class="btn btn-success btn-sm px-4">
-                        <i class="fa fa-save me-1"></i> Save Issue Back
-                    </button>
-                </div>
-            </div>
-
             <!-- FORM HEADER FIELDS -->
-            <div class="production-form-section">
+            <div class="erp-filter-toolbar production-form-section">
                 <div class="row g-2">
                     <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
                         <label>Process <span class="text-danger">*</span></label>
@@ -210,8 +216,8 @@
             </div>
 
             <!-- DETAIL TABLE -->
-            <div class="production-table-scroll">
-                <table id="tblStockIssueBackDetail" class="table table-bordered table-hover m-0">
+            <div class="erp-table-container production-table-scroll">
+                <table id="tblStockIssueBackDetail" class="table erp-table table-hover m-0">
                     <thead>
                         <tr>
                             <th><input type="checkbox" id="chkSelectAllDetail" checked /></th>

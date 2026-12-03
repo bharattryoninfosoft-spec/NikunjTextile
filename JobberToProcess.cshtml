@@ -246,25 +246,29 @@
     }
 </style>
 
-<div class="content-wrapper production-page">
+<div class="content-wrapper erp-page-wrapper production-page">
     <div id="notes"></div>
+
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-cut"></i></div>
+            <div>
+                <h1 class="erp-hero-title" id="lblPageHeader">Jobber to Process (Issue Allotment)</h1>
+                <p class="erp-hero-subtitle">Allot production slips from jobbers to processing units</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/JobberToProcessList.cshtml" class="btn erp-btn-outline">
+                <i class="fa fa-list me-1"></i> Jobber To Process List
+            </a>
+        </div>
+    </div>
 
     <div class="row gutters">
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-            <div class="card">
-                <div class="card-body p-2">
-
-                    <!-- PAGE HEADER WITH BACK BUTTON -->
-                    <div class="form-section-header">
-                        <div>
-                            <i class="fa fa-cut me-1"></i> <span id="lblPageHeader">JOBBER TO PROCESS (ISSUE ALLOTMENT)</span>
-                        </div>
-                        <div>
-                            <a href="~/JobberToProcessList.cshtml" class="btn btn-outline-primary btn-sm px-3">
-                                <i class="fa fa-list me-1"></i> Jobber To Process List
-                            </a>
-                        </div>
-                    </div>
+            <div class="erp-card">
+                <div class="card-body p-3">
 
                     <div class="row gutters mt-2">
                         <!-- LEFT PANEL: FILTERS -->
@@ -329,8 +333,8 @@
                                 <span>ProductionSlip Details</span>
                                 <span class="badge bg-primary font-weight-normal text-white" style="font-size:11px;" id="lblPendingCount">0 Slips Available</span>
                             </div>
-                            <div class="order-table-scroll">
-                                <table id="tblOrderListTable" class="table table-bordered table-sm">
+                            <div class="erp-table-container order-table-scroll">
+                                <table id="tblOrderListTable" class="table erp-table table-sm">
                                     <thead>
                                         <tr>
                                             <th><input type="checkbox" id="chkSelectAll" /></th>
@@ -354,8 +358,8 @@
                             <div class="form-section-header mt-3">
                                 <span>Assing JOBBER TO PROCESS</span>
                             </div>
-                            <div class="production-report-scroll">
-                                <table id="tblProductionReportTable" class="table table-bordered table-sm">
+                            <div class="erp-table-container production-report-scroll">
+                                <table id="tblProductionReportTable" class="table erp-table table-sm">
                                     <thead>
                                         <tr>
                                             <th>SLIP NO</th>
@@ -408,8 +412,8 @@
 <div class="modal fade" id="modalImagePreview" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-md">
         <div class="modal-content">
-            <div class="modal-header bg-primary text-white py-2">
-                <h6 class="modal-title m-0" id="modalImagePreviewLabel"><i class="fa fa-picture-o me-2"></i>Colour Matching Image</h6>
+            <div class="modal-header erp-modal-header py-2">
+                <h6 class="modal-title m-0 text-white" id="modalImagePreviewLabel"><i class="fa fa-picture-o me-2"></i>Colour Matching Image</h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center p-3">

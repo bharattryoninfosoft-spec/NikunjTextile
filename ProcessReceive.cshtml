@@ -146,27 +146,33 @@
     .stat-badge.receive span { color: #198754; }
 </style>
 
-<div class="content-wrapper production-entry-page">
+<div class="content-wrapper erp-page-wrapper production-entry-page">
     <div id="notes"></div>
 
-    <div class="card border-0">
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-arrow-down"></i></div>
+            <div>
+                <h1 class="erp-hero-title">Process Receive Entry</h1>
+                <p class="erp-hero-subtitle">Record received pieces against process issue challans</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/ProcessReceiveList.cshtml" class="btn erp-btn-outline">
+                <i class="fa fa-arrow-left me-1"></i> Back to List
+            </a>
+            <button type="button" id="btnSaveProcessReceive" class="btn btn-success px-4">
+                <i class="fa fa-save me-1"></i> Save Receive Challan
+            </button>
+        </div>
+    </div>
+
+    <div class="erp-card">
         <div class="card-body p-0">
 
-            <!-- PAGE HEADER -->
-            <div class="production-card-header">
-                <span>PROCESS RECEIVE ENTRY</span>
-                <div>
-                    <a href="~/ProcessReceiveList.cshtml" class="btn btn-outline-secondary btn-sm px-3 me-2">
-                        <i class="fa fa-arrow-left me-1"></i> Back to List
-                    </a>
-                    <button type="button" id="btnSaveProcessReceive" class="btn btn-success btn-sm px-4">
-                        <i class="fa fa-save me-1"></i> Save Receive Challan
-                    </button>
-                </div>
-            </div>
-
             <!-- FORM HEADER FIELDS -->
-            <div class="production-form-section">
+            <div class="erp-filter-toolbar production-form-section">
                 <input type="hidden" id="hdnIssueProcessTransactionID" value="0" />
                 <input type="hidden" id="hdnJobberID" value="0" />
                 <input type="hidden" id="hdnProcessID" value="0" />
@@ -210,8 +216,8 @@
             </div>
 
             <!-- DETAIL TABLE -->
-            <div class="production-table-scroll">
-                <table id="tblReceiveDetail" class="table table-bordered table-hover m-0">
+            <div class="erp-table-container production-table-scroll">
+                <table id="tblReceiveDetail" class="table erp-table table-hover m-0">
                     <thead>
                         <tr>
                             <th><input type="checkbox" id="chkSelectAllDetail" checked /></th>

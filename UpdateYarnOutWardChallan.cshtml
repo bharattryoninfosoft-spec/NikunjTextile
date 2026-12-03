@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 <style>
@@ -28,9 +28,27 @@
         display: none !important;
     }
 </style>
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
+
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Update Yarn Outward Challan</h4>
+                <p class="erp-hero-subtitle">Edit yarn outward challan allocations and party details</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="YarnOutWardChallanDetails" class="erp-btn-outline">
+                <i class="fa fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
 
 
     <!-- Row start -->

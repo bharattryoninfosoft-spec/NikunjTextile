@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 
@@ -36,17 +36,34 @@
 </div>
 <!-- Loading wrapper end -->
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
+
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Update Yarn Inward</h4>
+                <p class="erp-hero-subtitle">Modify yarn inward challan details, box weights, and locations</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="YarnInward" class="erp-btn-outline">
+                <i class="fa fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
     <!-- Row start -->
     <div class="row gutters">
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Update Yarn Inward</div>
-                    <br />
+            <div class="card erp-card">
+                <div class="card-body p-4">
                     <!--Images-->
                     <div class="row gutters">
 

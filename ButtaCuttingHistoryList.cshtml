@@ -245,24 +245,32 @@
     }
 </style>
 
-<div class="content-wrapper production-history-page">
+<div class="content-wrapper production-history-page erp-page-wrapper">
     <div id="notes"></div>
 
-    <div class="card border-0">
-        <div class="card-body p-0">
-
-            <!-- PAGE HEADER -->
-            <div class="production-history-header">
-                <span>BUTTA CUTTING HISTORY & MOVEMENT TIMELINE</span>
-                <div>
-                    <a href="~/ButtaCuttingStockList.cshtml" class="btn btn-outline-primary btn-sm px-3 me-2">
-                        <i class="fa fa-cubes me-1"></i> Butta Cutting Stock
-                    </a>
-                    <a href="~/JobberToButtaCuttingList.cshtml" class="btn btn-primary btn-sm px-3">
-                        <i class="fa fa-arrow-right me-1"></i> Issue List
-                    </a>
-                </div>
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-history"></i>
             </div>
+            <div>
+                <h4 class="erp-hero-title">Butta Cutting History</h4>
+                <p class="erp-hero-subtitle">Track butta cutting movement timeline across jobbers and processors</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/ButtaCuttingStockList.cshtml" class="erp-btn-outline">
+                <i class="fa fa-cubes"></i> Butta Cutting Stock
+            </a>
+            <a href="~/JobberToButtaCuttingList.cshtml" class="erp-btn-primary">
+                <i class="fa fa-arrow-right"></i> Issue List
+            </a>
+        </div>
+    </div>
+
+    <div class="card erp-card border-0">
+        <div class="card-body p-0">
 
             <!-- FILTERS SECTION (Process Filter Internal To BUTTA CUTTING) -->
             <div class="production-history-filter">
@@ -326,7 +334,7 @@
 
             <!-- MAIN TABLE -->
             <div class="production-history-table-scroll">
-                <table id="tblProcessHistory" class="table table-bordered table-hover m-0">
+                <table id="tblProcessHistory" class="table erp-table table-hover m-0">
                     <thead>
                         <tr>
                             <th>SR NO</th>

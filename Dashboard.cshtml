@@ -2,18 +2,330 @@
     Layout = "/_LayoutPage1.cshtml";
 }
 
-<div class="content-wrapper">
-    <!-- Print Report Button -->
-    @*<div class="row m-3">
-        <button type="button" class="btn btn-primary" onclick="generateAndOpenPdf();">
-            <i class="fa fa-print"></i> View HelloWorld PDF
-        </button>
+<style>
+    :root {
+        --erp-primary: #1a56db;
+        --erp-primary-hover: #1e429f;
+        --erp-navy: #1e3a5f;
+        --erp-navy-dark: #132843;
+        --erp-border: #e2e8f0;
+        --erp-bg-subtle: #f8fafc;
+        --erp-text-main: #1e293b;
+        --erp-text-muted: #64748b;
+    }
+
+    .erp-page-wrapper {
+        padding: 12px 14px;
+        width: 100%;
+    }
+
+    /* Hero Header Banner */
+    .erp-hero-header {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .erp-hero-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .erp-hero-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+        flex-shrink: 0;
+    }
+
+    .erp-hero-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .erp-hero-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    .erp-hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .erp-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--erp-primary);
+        color: #ffffff !important;
+        border: 1px solid var(--erp-primary);
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+        .erp-btn-primary:hover {
+            background: var(--erp-primary-hover);
+            border-color: var(--erp-primary-hover);
+        }
+
+    .erp-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        color: #334155 !important;
+        border: 1px solid #cbd5e1;
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+        .erp-btn-outline:hover {
+            background: #f1f5f9;
+            color: #0f172a !important;
+            border-color: #94a3b8;
+        }
+
+    /* Quick Access Module Cards */
+    .erp-dash-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 16px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: all 0.18s ease;
+    }
+
+        .erp-dash-card:hover {
+            border-color: #93c5fd;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.07);
+        }
+
+    .erp-dash-card-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .erp-dash-card-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .erp-dash-card-desc {
+        margin: 3px 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    /* Main Card */
+    .erp-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .erp-card-header {
+        padding: 12px 16px;
+        background: var(--erp-bg-subtle);
+        border-bottom: 1px solid var(--erp-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .erp-card-header h6 {
+            margin: 0;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--erp-navy);
+        }
+
+    .erp-card-body {
+        padding: 16px;
+    }
+</style>
+
+<div class="content-wrapper erp-page-wrapper">
+    <div id="notes"></div>
+
+    <!-- ERP Hero Header Banner -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-home"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Dashboard</h4>
+                <p class="erp-hero-subtitle">Welcome to Nikunj Textile ERP — Quick access to orders, designs, yarn, and production</p>
+            </div>
+        </div>
+        <!--<div class="erp-hero-actions">
+            <a href="~/DesignEntry.cshtml" class="erp-btn-outline">
+                <i class="fa fa-th-large"></i> Design Entry
+            </a>
+            <a href="~/listSaleOrderEntry.cshtml" class="erp-btn-primary">
+                <i class="fa fa-shopping-cart"></i> Sale Orders
+            </a>-->
+            @* Print Report Button (Uncomment when needed)
+                <button type="button" class="erp-btn-outline" onclick="generateAndOpenPdf();">
+                    <i class="fa fa-print"></i> View HelloWorld PDF
+                </button>
+            *@
+        <!--</div>-->
+    </div>
+
+    <!-- Quick Navigation Grid -->
+    @*<div class="row g-3 mb-3">
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+            <a href="~/DesignEntry.cshtml" class="erp-dash-card">
+                <div class="erp-dash-card-icon" style="background: #eef2ff; color: #4f46e5;">
+                    <i class="fa fa-th-large"></i>
+                </div>
+                <div>
+                    <h6 class="erp-dash-card-title">Design Catalog</h6>
+                    <p class="erp-dash-card-desc">Designs, warp/weft specs &amp; pricing</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+            <a href="~/ColorMatching.cshtml" class="erp-dash-card">
+                <div class="erp-dash-card-icon" style="background: #fce7f3; color: #db2777;">
+                    <i class="fa fa-paint-brush"></i>
+                </div>
+                <div>
+                    <h6 class="erp-dash-card-title">Color Matching</h6>
+                    <p class="erp-dash-card-desc">Shade combinations &amp; validation</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+            <a href="~/listSaleOrderEntry.cshtml" class="erp-dash-card">
+                <div class="erp-dash-card-icon" style="background: #e0f2fe; color: #0284c7;">
+                    <i class="fa fa-shopping-cart"></i>
+                </div>
+                <div>
+                    <h6 class="erp-dash-card-title">Sale Order Entry</h6>
+                    <p class="erp-dash-card-desc">Customer orders &amp; item schedules</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+            <a href="~/ProductionOrderList.cshtml" class="erp-dash-card">
+                <div class="erp-dash-card-icon" style="background: #fef9c3; color: #ca8a04;">
+                    <i class="fa fa-cogs"></i>
+                </div>
+                <div>
+                    <h6 class="erp-dash-card-title">Production Orders</h6>
+                    <p class="erp-dash-card-desc">Loom slips &amp; machine allocation</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+            <a href="~/YarnPO.cshtml" class="erp-dash-card">
+                <div class="erp-dash-card-icon" style="background: #dcfce7; color: #16a34a;">
+                    <i class="fa fa-file-text-o"></i>
+                </div>
+                <div>
+                    <h6 class="erp-dash-card-title">Yarn Purchase &amp; Inward</h6>
+                    <p class="erp-dash-card-desc">Yarn POs, requirements &amp; receipts</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+            <a href="~/JobberReceiveList.cshtml" class="erp-dash-card">
+                <div class="erp-dash-card-icon" style="background: #f3e8ff; color: #7c3aed;">
+                    <i class="fa fa-exchange"></i>
+                </div>
+                <div>
+                    <h6 class="erp-dash-card-title">Jobber &amp; Process</h6>
+                    <p class="erp-dash-card-desc">Issue back, receive &amp; process stock</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+            <a href="~/ButtaCuttingReceiveList.cshtml" class="erp-dash-card">
+                <div class="erp-dash-card-icon" style="background: #ffe4e6; color: #e11d48;">
+                    <i class="fa fa-scissors"></i>
+                </div>
+                <div>
+                    <h6 class="erp-dash-card-title">Butta Cutting</h6>
+                    <p class="erp-dash-card-desc">Receive, jobber issue &amp; close stock</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+            <a href="~/CustomReport.cshtml" class="erp-dash-card">
+                <div class="erp-dash-card-icon" style="background: #f1f5f9; color: #334155;">
+                    <i class="fa fa-bar-chart"></i>
+                </div>
+                <div>
+                    <h6 class="erp-dash-card-title">Stock &amp; MIS Reports</h6>
+                    <p class="erp-dash-card-desc">Yarn stock, pending PO &amp; godown logs</p>
+                </div>
+            </a>
+        </div>
     </div>*@
 </div>
 
 @section Scripts{
     <script>
         $(document).ready(function () {
+            //$('body').addClass('fullscreen');
             $('.active, .show, .current-page').removeClass('active show current-page');
             $("#home-tab").addClass("active");
             $("#tab-home").addClass("show active");
@@ -21,6 +333,24 @@
             //getDefaultCompany();
             FunctionIsLogin();
         });
+
+        function FunctionIsLogin() {
+            $.ajax({
+                type: "POST",
+                url: '/WebServiceNikunjTextile.asmx/checkLoginStatus',
+                data: "{ 'userName':'0' }",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data, status) {
+                    if (data.d == "false") {
+                        window.location.replace("/Index");
+                    }
+                },
+                error: function (request, status, error) {
+                    console.log(error);
+                }
+            });
+        }
 
         // Function to call the report export web method
         function generateAndOpenPdf() {
@@ -44,7 +374,5 @@
                 }
             });
         }
-
-        // ... Existing FunctionIsLogin, getDefaultCompany, logout functions stay unchanged ...
     </script>
 }

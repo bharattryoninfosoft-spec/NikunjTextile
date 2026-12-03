@@ -394,22 +394,30 @@
     }
 </style>
 
-<div class="content-wrapper">
-    <div class="production-page production-list-page">
-        <div class="card production-list-card">
-
-            <div class="production-list-header">
-                <span class="production-list-title">
-                    <i class="fa fa-list-alt text-primary"></i> Production Order List
-                </span>
-                <button type="button"
-                        id="btnAddProductionSlip"
-                        class="btn btn-primary"
-                        style="height: 30px; padding: 0 12px; font-size: 12px; font-weight: 600;"
-                        onclick="window.location.href='/ProductionSleep'">
-                    <i class="fa fa-plus me-1"></i> Add Jobber Allotted
-                </button>
+<div class="content-wrapper erp-page-wrapper">
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-list-alt"></i>
             </div>
+            <div>
+                <h4 class="erp-hero-title">Production Order List</h4>
+                <p class="erp-hero-subtitle">Track production orders, allotted quantities, and print production slips</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <button type="button"
+                    id="btnAddProductionSlip"
+                    class="erp-btn-primary"
+                    onclick="window.location.href='/ProductionSleep'">
+                <i class="fa fa-plus"></i> Add Jobber Allotted
+            </button>
+        </div>
+    </div>
+
+    <div class="production-page production-list-page">
+        <div class="card erp-card production-list-card">
 
             <div class="card-body p-3">
                 <div class="production-list-filter">
@@ -497,8 +505,8 @@
                     <div id="productionListError" class="production-list-error"></div>
                 </div>
 
-                <div class="production-list-table-scroll">
-                    <table id="tblProductionOrderList">
+                <div class="production-list-table-scroll erp-table-container">
+                    <table id="tblProductionOrderList" class="table erp-table align-middle m-0">
                         <thead>
                             <tr>
                                 <th><input id="selectAllPO" type="checkbox" /></th>

@@ -142,18 +142,24 @@
 </style>
 
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <div class="container-fluid">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <!-- TITLE + LOADER -->
-                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-                    <h4 class="m-0 d-flex align-items-center gap-2 fw-semibold text-dark">
-                        <i class="bi bi-patch-check-fill text-success fs-4"></i>
-                        Color Matching Validation Report
-                    </h4>
-                    <div id="headerLoader" class="loader d-none"></div>
+        <!-- HERO HEADER -->
+        <div class="erp-hero-header">
+            <div class="erp-hero-title-group">
+                <div class="erp-hero-icon"><i class="bi bi-patch-check-fill"></i></div>
+                <div>
+                    <h1 class="erp-hero-title">Color Matching Validation Report</h1>
+                    <p class="erp-hero-subtitle">Review validated and pending color matching records</p>
                 </div>
+            </div>
+            <div class="erp-hero-actions">
+                <div id="headerLoader" class="loader d-none"></div>
+            </div>
+        </div>
+
+        <div class="erp-card">
+            <div class="card-body">
                 <!-- TABS + SEARCH -->
                 <div class="d-flex flex-wrap justify-content-between align-items-center">
                     <!-- TABS -->

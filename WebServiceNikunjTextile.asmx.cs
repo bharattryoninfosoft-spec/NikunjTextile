@@ -2123,7 +2123,7 @@ END";
                                     Convert.ToDateTime(rdr["UserAccountDateAndTime"]);
 
                                 condition.UserAccountDateAndTimes =
-                                    condition.UserAccountDateAndTime.ToString("dd-MM-yyyy");
+                                    condition.UserAccountDateAndTime.ToString("dd/MM/yyyy");
                             }
 
                             condition.CompanyName =
@@ -2258,7 +2258,7 @@ END";
                                     Convert.ToDateTime(rdr["UserAccountDateAndTime"]);
 
                                 condition.UserAccountDateAndTimes =
-                                    condition.UserAccountDateAndTime.ToString("dd-MM-yyyy");
+                                    condition.UserAccountDateAndTime.ToString("dd/MM/yyyy");
                             }
 
                             condition.CompanyID =
@@ -3161,7 +3161,7 @@ END";
                             condition.dates =
                                 rdr["date"] == DBNull.Value
                                     ? ""
-                                    : Convert.ToDateTime(rdr["date"]).ToString("dd-MM-yyyy");
+                                    : Convert.ToDateTime(rdr["date"]).ToString("dd/MM/yyyy");
 
                             condition.CompanyName =
                                 rdr["CompanyName"] == DBNull.Value
@@ -3249,7 +3249,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                             condition.GSTSLABId = Convert.ToInt32(rdr["GSTSLABId"]);
                             condition.CompanyId = Convert.ToInt32(rdr["CompanyId"]);
                             condition.date = Convert.ToDateTime(rdr["date"]);
-                            condition.dates = Convert.ToDateTime(rdr["date"]).ToString("dd-MM-yyyy");
+                            condition.dates = Convert.ToDateTime(rdr["date"]).ToString("dd/MM/yyyy");
                             condition.GSTSLABName = rdr["GSTSLABName"] != null ? rdr["GSTSLABName"].ToString() : "";
                             condition.IGST = Convert.ToDecimal(rdr["IGST"]);
                             condition.CESS = Convert.ToDecimal(rdr["CESS"]);
@@ -3869,7 +3869,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                             condition.DateandTimes =
                                 rdr["DateandTime"] == DBNull.Value
                                     ? ""
-                                    : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd-MM-yyyy");
+                                    : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd/MM/yyyy");
 
                             condition.YarnQuality =
                                 rdr["YarnQuality"] == DBNull.Value
@@ -5047,7 +5047,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     rdr["DateandTime"] == DBNull.Value
                                         ? ""
                                         : Convert.ToDateTime(rdr["DateandTime"])
-                                            .ToString("dd-MM-yyyy");
+                                            .ToString("dd/MM/yyyy");
 
                                 condition.YarnColor =
                                     rdr["YarnColor"] == DBNull.Value
@@ -6407,7 +6407,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                             condition.DateandTimes = rdr["DateandTime"] == DBNull.Value
                                 ? ""
-                                : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd-MM-yyyy");
+                                : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd/MM/yyyy");
 
                             condition.WeftColor = rdr["WeftColor"] == DBNull.Value
                                 ? ""
@@ -7240,7 +7240,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         //                condition.IsActive = Convert.ToInt32(rdr["IsActive"].ToString());
         //                condition.Position = Convert.ToInt32(rdr["Position"].ToString());
         //                condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
         //                condition.DesignerCode = rdr["DesignerCode"].ToString().ToUpper();
         //                condition.DesignerName = rdr["DesignerName"].ToString().ToUpper();
         //                condition.Address = rdr["Address"].ToString().ToUpper();
@@ -7345,7 +7345,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                 condition.DateandTimes = rdr["DateandTime"] == DBNull.Value
                                     ? ""
-                                    : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd-MM-yyyy");
+                                    : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd/MM/yyyy");
 
                                 condition.DesignerCode = rdr["DesignerCode"] == DBNull.Value
                                     ? ""
@@ -7759,8 +7759,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                             if (designerCodeChanged)
                             {
-                                using (SqlCommand cmdCheck = new SqlCommand(@"
-                            SELECT TOP 1
+                                using (SqlCommand cmdCheck = new SqlCommand(@" SELECT TOP 1
                                 DesignerID,
                                 DesignerCode,
                                 DesignNo
@@ -8967,7 +8966,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 condition.IsActive = Convert.ToInt32(rdr["IsActive"]);
                                 condition.Position = Convert.ToInt32(rdr["Position"]);
                                 condition.DateandTime = rdr["DateandTime"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(rdr["DateandTime"]);
-                                condition.DateandTimes = rdr["DateandTime"] == DBNull.Value ? "" : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd-MM-yyyy");
+                                condition.DateandTimes = rdr["DateandTime"] == DBNull.Value ? "" : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd/MM/yyyy");
                                 condition.Sketcher = rdr["Sketcher"] == DBNull.Value ? "" : rdr["Sketcher"].ToString().ToUpper();
                                 listUser.Add(condition);
                             }
@@ -10042,7 +10041,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         //                condition.IsActive = Convert.ToInt32(rdr["IsActive"].ToString());
         //                condition.Position = Convert.ToInt32(rdr["Position"].ToString());
         //                condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
         //                condition.WarpQuality = rdr["WarpQuality"].ToString();
         //                listUser.Add(condition);
         //            }
@@ -10143,7 +10142,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     Convert.ToDateTime(rdr["DateandTime"]);
 
                                 condition.DateandTimes =
-                                    condition.DateandTime.ToString("dd-MM-yyyy");
+                                    condition.DateandTime.ToString("dd/MM/yyyy");
 
                                 condition.WarpQuality =
                                     rdr["WarpQuality"].ToString().ToUpper();
@@ -11169,7 +11168,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         //                condition.IsActive = Convert.ToInt32(rdr["IsActive"].ToString());
         //                condition.Position = Convert.ToInt32(rdr["Position"].ToString());
         //                condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
         //                condition.Type = rdr["Type"].ToString();
         //                listUser.Add(condition);
         //            }
@@ -11266,7 +11265,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                         Convert.ToDateTime(rdr["DateandTime"]);
 
                                     condition.DateandTimes =
-                                        condition.DateandTime.ToString("dd-MM-yyyy");
+                                        condition.DateandTime.ToString("dd/MM/yyyy");
                                 }
 
                                 condition.Type = rdr["Type"] == DBNull.Value
@@ -12415,7 +12414,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         //                condition.GodownID = Convert.ToInt32(rdr["GodownID"].ToString());
         //                condition.IsActive = Convert.ToInt32(rdr["IsActive"].ToString());
         //                condition.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"].ToString());
-        //                condition.DateAndTimes = Convert.ToDateTime(rdr["DateAndTime"].ToString()).ToString("dd-MM-yyyy");
+        //                condition.DateAndTimes = Convert.ToDateTime(rdr["DateAndTime"].ToString()).ToString("dd/MM/yyyy");
         //                condition.GodownTitle = rdr["GodownTitle"].ToString();
         //                condition.GodownAddress = rdr["GodownAddress"].ToString();
         //                //condition.Location = rdr["Location"].ToString();
@@ -12546,7 +12545,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                             condition.IsActive = Convert.ToInt32(rdr["IsActive"]);
 
                             condition.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"]);
-                            condition.DateAndTimes = condition.DateAndTime.ToString("dd-MM-yyyy");
+                            condition.DateAndTimes = condition.DateAndTime.ToString("dd/MM/yyyy");
 
                             condition.GodownTitle = Convert.ToString(rdr["GodownTitle"]);
                             condition.GodownAddress = Convert.ToString(rdr["GodownAddress"]);
@@ -12924,6 +12923,45 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 }
                             }
 
+                            // 2b. Dependency check: prevent update if Godown is linked with existing transactions.
+                            int linkedCount = 0;
+                            using (SqlCommand cmd = new SqlCommand(@"
+                        SELECT
+                            (SELECT COUNT(1) FROM dbo.YarnPOMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
+                            (SELECT COUNT(1) FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
+                            (SELECT COUNT(1) FROM dbo.YarnOutwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
+                            (SELECT COUNT(1) FROM dbo.JobberInwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
+                            (SELECT COUNT(1) FROM dbo.JobberOutwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID);",
+                                con, transaction))
+                            {
+                                cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = myDetails.GodownID;
+                                linkedCount = Convert.ToInt32(cmd.ExecuteScalar());
+                            }
+
+                            if (linkedCount > 0)
+                            {
+                                string errorMessage =
+                                    "This Godown cannot be updated because it is linked with existing Yarn Purchase Order or Yarn Interchange records.";
+
+                                transaction.Rollback();
+
+                                try
+                                {
+                                    AuditLogHelper.LogError(
+                                        "Godown Master",
+                                        "EditGodownMaster",
+                                        new InvalidOperationException(errorMessage),
+                                        "GodownID: " + myDetails.GodownID
+                                    );
+                                }
+                                catch { }
+
+                                comman.Code = 409;
+                                comman.Message = errorMessage;
+                                WriteGodownResponse(comman);
+                                return;
+                            }
+
                             // 3. Delete selected locations after dependency checking.
                             string deleteLocationArray = (myDetails.DeleteGodownArray ?? "").Trim();
 
@@ -13238,7 +13276,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                 js.Serialize(comman)
             );
         }
-        [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void DeleteGodownMaster()
         {
@@ -13328,36 +13365,27 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 return;
                             }
 
-                            // 2. Dependency check: YarnPOMaster.
-                            int yarnPOCount;
+                            // 2. Combined Dependency Check across all 6 master tables.
+                            int dependencyCount;
 
                             using (SqlCommand cmd = new SqlCommand(@"
-                        SELECT COUNT(1)
-                        FROM dbo.YarnPOMaster WITH (UPDLOCK, HOLDLOCK)
-                        WHERE GodownID = @GodownID",
+                        SELECT
+                            (SELECT COUNT(1) FROM dbo.YarnPOMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
+                            (SELECT COUNT(1) FROM dbo.YarnInwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
+                            (SELECT COUNT(1) FROM dbo.YarnOutwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
+                            (SELECT COUNT(1) FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
+                            (SELECT COUNT(1) FROM dbo.JobberInwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
+                            (SELECT COUNT(1) FROM dbo.JobberOutwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID)",
                                 con, transaction))
                             {
                                 cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = godownId;
-                                yarnPOCount = Convert.ToInt32(cmd.ExecuteScalar());
+                                dependencyCount = Convert.ToInt32(cmd.ExecuteScalar());
                             }
 
-                            // 3. Dependency check: YarnInterchangeMaster.
-                            int interchangeCount;
-
-                            using (SqlCommand cmd = new SqlCommand(@"
-                        SELECT COUNT(1)
-                        FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK)
-                        WHERE GodownID = @GodownID",
-                                con, transaction))
-                            {
-                                cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = godownId;
-                                interchangeCount = Convert.ToInt32(cmd.ExecuteScalar());
-                            }
-
-                            if (yarnPOCount > 0 || interchangeCount > 0)
+                            if (dependencyCount > 0)
                             {
                                 string errorMessage =
-                                    "This Godown cannot be deleted because it is linked with existing Yarn Purchase Order or Yarn Interchange records.";
+                                    "This Godown cannot be deleted because it is linked with existing PO, Inward, Outward, Interchange, or Jobber records.";
 
                                 transaction.Rollback();
 
@@ -13378,7 +13406,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 return;
                             }
 
-                            // 4. Check all child locations before deleting.
+                            // 3. Check all child locations before deleting.
                             List<int> locationIds = new List<int>();
 
                             using (SqlCommand cmd = new SqlCommand(@"
@@ -13398,32 +13426,19 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                             foreach (int locationId in locationIds)
                             {
-                                int inwardCount;
-                                int locationInterchangeCount;
+                                int locationDependencyCount;
 
-                                // YarnInwardDetail dependency.
                                 using (SqlCommand cmd = new SqlCommand(@"
-                            SELECT COUNT(1)
-                            FROM dbo.YarnInwardDetail WITH (UPDLOCK, HOLDLOCK)
-                            WHERE GodownLocationID = @LocationID",
+                            SELECT
+                                (SELECT COUNT(1) FROM dbo.YarnInwardDetail WITH (UPDLOCK, HOLDLOCK) WHERE GodownLocationID = @LocationID) +
+                                (SELECT COUNT(1) FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownLocationID = @LocationID)",
                                     con, transaction))
                                 {
                                     cmd.Parameters.Add("@LocationID", SqlDbType.Int).Value = locationId;
-                                    inwardCount = Convert.ToInt32(cmd.ExecuteScalar());
+                                    locationDependencyCount = Convert.ToInt32(cmd.ExecuteScalar());
                                 }
 
-                                // YarnInterchangeMaster location dependency.
-                                using (SqlCommand cmd = new SqlCommand(@"
-                            SELECT COUNT(1)
-                            FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK)
-                            WHERE GodownLocationID = @LocationID",
-                                    con, transaction))
-                                {
-                                    cmd.Parameters.Add("@LocationID", SqlDbType.Int).Value = locationId;
-                                    locationInterchangeCount = Convert.ToInt32(cmd.ExecuteScalar());
-                                }
-
-                                if (inwardCount > 0 || locationInterchangeCount > 0)
+                                if (locationDependencyCount > 0)
                                 {
                                     string errorMessage =
                                         "Godown cannot be deleted because Location ID " +
@@ -13451,7 +13466,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 }
                             }
 
-                            // 5. Delete child locations.
+                            // 4. Delete child locations.
                             using (SqlCommand cmd = new SqlCommand(@"
                         DELETE FROM dbo.GodownLocationMaster
                         WHERE GodownID = @GodownID",
@@ -13461,7 +13476,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 cmd.ExecuteNonQuery();
                             }
 
-                            // 6. Delete Godown master.
+                            // 5. Delete Godown master.
                             using (SqlCommand cmd = new SqlCommand(@"
                         DELETE FROM dbo.GodownMaster
                         WHERE GodownID = @GodownID
@@ -13475,7 +13490,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     throw new Exception("Godown record could not be deleted.");
                             }
 
-                            // 7. Transactional audit log.
+                            // 6. Transactional audit log.
                             AuditLogHelper.Log(
                                 module: "Godown Master",
                                 action: "DELETE",
@@ -14126,7 +14141,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     Convert.ToDateTime(rdr["DateAndTime"]);
 
                                 condition.DateAndTimes =
-                                    condition.DateAndTime.ToString("dd-MM-yyyy");
+                                    condition.DateAndTime.ToString("dd/MM/yyyy");
 
                                 condition.LocationTitle =
                                     rdr["LocationTitle"] == DBNull.Value
@@ -14879,7 +14894,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         //                condition.IsActive = Convert.ToInt32(rdr["IsActive"].ToString());
         //                condition.Position = Convert.ToInt32(rdr["Position"].ToString());
         //                condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
         //                condition.DesignSpecification = rdr["DesignSpecification"].ToString().ToUpper();
         //                listUser.Add(condition);
         //            }
@@ -14986,7 +15001,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                         Convert.ToDateTime(rdr["DateAndTime"]);
 
                                     condition.DateandTimes =
-                                        condition.DateandTime.ToString("dd-MM-yyyy");
+                                        condition.DateandTime.ToString("dd/MM/yyyy");
                                 }
 
                                 condition.DesignSpecification =
@@ -16175,7 +16190,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         //                condition.IsActive = Convert.ToInt32(rdr["IsActive"].ToString());
         //                condition.Position = Convert.ToInt32(rdr["Position"].ToString());
         //                condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
         //                condition.ColorGroup = rdr["ColorGroup"].ToString();
         //                listUser.Add(condition);
         //            }
@@ -16266,7 +16281,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 Convert.ToDateTime(rdr["DateandTime"]);
 
                             condition.DateandTimes =
-                                condition.DateandTime.ToString("dd-MM-yyyy");
+                                condition.DateandTime.ToString("dd/MM/yyyy");
 
                             condition.ColorGroup =
                                 rdr["ColorGroup"].ToString().ToUpper();
@@ -17307,7 +17322,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     Convert.ToDateTime(rdr["DateandTime"]);
 
                                 condition.DateandTimes =
-                                    condition.DateandTime.ToString("dd-MM-yyyy");
+                                    condition.DateandTime.ToString("dd/MM/yyyy");
                             }
 
                             condition.Material =
@@ -18174,7 +18189,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         //                condition.IsActive = Convert.ToInt32(rdr["IsActive"].ToString());
         //                condition.Position = Convert.ToInt32(rdr["Position"].ToString());
         //                condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
         //                condition.DesignCategory = rdr["DesignCategory"].ToString();
         //                listUser.Add(condition);
         //            }
@@ -18248,7 +18263,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                             if (rdr["DateandTime"] != DBNull.Value)
                             {
                                 item.DateandTime = Convert.ToDateTime(rdr["DateandTime"]);
-                                item.DateandTimes = item.DateandTime.ToString("dd-MM-yyyy");
+                                item.DateandTimes = item.DateandTime.ToString("dd/MM/yyyy");
                             }
 
                             item.DesignCategory = rdr["DesignCategory"] == DBNull.Value
@@ -19249,7 +19264,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         //                condition.IsActive = Convert.ToInt32(rdr["IsActive"].ToString());
         //                condition.Position = Convert.ToInt32(rdr["Position"].ToString());
         //                condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+        //                condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
         //                condition.YarnMaterial = rdr["YarnMaterial"].ToString();
         //                condition.Denier = rdr["Denier"].ToString();
         //                condition.UnitId = Convert.ToInt32(rdr["UnitId"].ToString());
@@ -19330,7 +19345,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                             if (rdr["DateandTime"] != DBNull.Value)
                             {
                                 item.DateandTime = Convert.ToDateTime(rdr["DateandTime"]);
-                                item.DateandTimes = item.DateandTime.ToString("dd-MM-yyyy");
+                                item.DateandTimes = item.DateandTime.ToString("dd/MM/yyyy");
                             }
 
                             item.YarnMaterial = Convert.ToString(rdr["YarnMaterial"]);
@@ -20278,8 +20293,8 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 condition.FinancialYearID = Convert.ToInt32(rdr["FinancialYearID"]);
                                 condition.FinancialYear = rdr["FinancialYear"].ToString();
                                 condition.AssessmentYear = rdr["AssessmentYear"].ToString();
-                                condition.StartDates = Convert.ToDateTime(rdr["StartDate"]).ToString("dd-MM-yyyy");
-                                condition.EndDates = Convert.ToDateTime(rdr["EndDate"]).ToString("dd-MM-yyyy");
+                                condition.StartDates = Convert.ToDateTime(rdr["StartDate"]).ToString("dd/MM/yyyy");
+                                condition.EndDates = Convert.ToDateTime(rdr["EndDate"]).ToString("dd/MM/yyyy");
                                 condition.IsDefaultCss = rdr["IsDefaultCss"].ToString();
                                 condition.IsDefaults = rdr["IsDefaults"].ToString();
 
@@ -20986,13 +21001,13 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         DesignEntryForm condition = new DesignEntryForm();
                         condition.DesignEntryFormID = Convert.ToInt32(rdr["DesignEntryFormID"].ToString());
                         condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
                         condition.PhotoOfDesign = rdr["PhotoOfDesign"].ToString();
                         condition.PhotoOfSketch = rdr["PhotoOfSketch"].ToString();
                         condition.WarpQualityID = Convert.ToInt32(rdr["WarpQualityID"].ToString());
                         condition.WarpQuality = rdr["WarpQuality"].ToString().ToUpper();
                         condition.DesignDate = Convert.ToDateTime(rdr["DesignDate"].ToString());
-                        condition.DesignDates = Convert.ToDateTime(rdr["DesignDate"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DesignDates = Convert.ToDateTime(rdr["DesignDate"].ToString()).ToString("dd/MM/yyyy");
                         condition.DesignerID = Convert.ToInt32(rdr["DesignerID"].ToString());
                         condition.DesignerCode = rdr["DesignerCode"].ToString().ToUpper();
                         condition.DesignerName = rdr["DesignerName"].ToString().ToUpper();
@@ -21176,7 +21191,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                     item.DesignEntryFormID = Convert.ToInt32(rdr["DesignEntryFormID"]);
                                     item.DateandTime = Convert.ToDateTime(rdr["DateandTime"]);
-                                    item.DateandTimes = Convert.ToDateTime(rdr["DateandTime"]).ToString("dd-MM-yyyy");
+                                    item.DateandTimes = Convert.ToDateTime(rdr["DateandTime"]).ToString("dd/MM/yyyy");
                                     item.DesignDate = Convert.ToDateTime(rdr["DesignDate"]);
                                     item.DesignDates = Convert.ToDateTime(rdr["DesignDate"]).ToString("yyyy-MM-dd");
                                     item.PhotoOfDesign = Convert.ToString(rdr["PhotoOfDesign"]).ToUpper();
@@ -21344,7 +21359,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                     item.DesignEntryFormID = Convert.ToInt32(rdr["DesignEntryFormID"]);
                                     item.DateandTime = Convert.ToDateTime(rdr["DateandTime"]);
-                                    item.DateandTimes = Convert.ToDateTime(rdr["DateandTime"]).ToString("dd-MM-yyyy");
+                                    item.DateandTimes = Convert.ToDateTime(rdr["DateandTime"]).ToString("dd/MM/yyyy");
                                     item.DesignDate = Convert.ToDateTime(rdr["DesignDate"]);
                                     item.DesignDates = Convert.ToDateTime(rdr["DesignDate"]).ToString("yyyy-MM-dd");
                                     item.PhotoOfDesign = Convert.ToString(rdr["PhotoOfDesign"]);
@@ -22864,7 +22879,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         DesignColorMatchingForm condition = new DesignColorMatchingForm();
                         condition.DesignColorMatchingFormID = Convert.ToInt32(rdr["DesignColorMatchingFormID"].ToString());
                         condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
                         condition.PhotoOfDesign = rdr["PhotoOfDesign"].ToString();
                         condition.DesignerID = Convert.ToInt32(rdr["DesignerID"].ToString());
                         condition.DesignerCode = rdr["DesignerCode"].ToString().ToUpper();
@@ -23020,7 +23035,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         DesignColorMatchingForm DEntryForm = new DesignColorMatchingForm();
                         DEntryForm.DesignColorMatchingFormID = Convert.ToInt32(rdr["DesignColorMatchingFormID"].ToString());
                         DEntryForm.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-                        DEntryForm.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+                        DEntryForm.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
                         DEntryForm.DesignEntryFormID = Convert.ToInt32(rdr["DesignEntryFormID"].ToString());
                         DEntryForm.TotalWarp = Convert.ToInt32(rdr["TotalWarp"].ToString());
                         DEntryForm.TotalWeft = Convert.ToInt32(rdr["TotalWeft"].ToString());
@@ -23258,7 +23273,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 {
                                     DesignColorMatchingFormID = Convert.ToInt32(rdr["DesignColorMatchingFormID"]),
                                     DateandTime = rdr["DateandTime"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(rdr["DateandTime"]),
-                                    DateandTimes = rdr["DateandTime"] == DBNull.Value ? "" : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd-MM-yyyy"),
+                                    DateandTimes = rdr["DateandTime"] == DBNull.Value ? "" : Convert.ToDateTime(rdr["DateandTime"]).ToString("dd/MM/yyyy"),
                                     DesignEntryFormID = Convert.ToInt32(rdr["DesignEntryFormID"]),
                                     TotalWarp = GetInt(rdr, "TotalWarp"),
                                     TotalWeft = GetInt(rdr, "TotalWeft"),
@@ -24910,7 +24925,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                         condition.PartyId = Convert.ToInt32(rdr["PartyId"]);
                         condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"]);
-                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"]).ToString("dd-MM-yyyy");
+                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"]).ToString("dd/MM/yyyy");
 
                         condition.PartyName = rdr["PartyName"].ToString().ToUpper();
                         condition.MobileNo = rdr["MobileNo"].ToString().ToUpper();
@@ -25705,7 +25720,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         GodownManager condition = new GodownManager();
                         condition.GodownManagerID = Convert.ToInt32(rdr["GodownManagerID"].ToString());
                         condition.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"].ToString());
-                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
                         condition.GodownManagerName = rdr["GodownManagerName"].ToString().ToUpper();
                         condition.MobileNo = rdr["MobileNo"].ToString().ToUpper();
                         condition.AlterMobileNo = rdr["AlterMobileNo"].ToString().ToUpper();
@@ -26983,7 +26998,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         condition.IsActive = Convert.ToInt32(rdr["IsActive"].ToString());
                         condition.Position = Convert.ToInt32(rdr["Position"].ToString());
                         condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
-                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
                         condition.YarnColor = rdr["YarnColor"].ToString().ToUpper();
                         condition.YarnColorCode = rdr["YarnColorCode"].ToString().ToUpper();
                         listUser.Add(condition);
@@ -27366,13 +27381,13 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         if (rdr["DateandTime"] != DBNull.Value)
                         {
                             condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"]);
-                            condition.DateandTimes = condition.DateandTime.ToString("dd-MM-yyyy");
+                            condition.DateandTimes = condition.DateandTime.ToString("dd/MM/yyyy");
                         }
 
                         if (rdr["RequirementDate"] != DBNull.Value)
                         {
                             condition.RequirementDate = Convert.ToDateTime(rdr["RequirementDate"]);
-                            condition.RequirementDates = condition.RequirementDate.ToString("dd-MM-yyyy");
+                            condition.RequirementDates = condition.RequirementDate.ToString("dd/MM/yyyy");
                         }
 
                         condition.RequirementNo = Convert.ToInt32(rdr["RequirementNo"]);
@@ -27932,7 +27947,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                 master.DateandTimes =
                                     master.DateandTime
-                                    .ToString("dd-MM-yyyy");
+                                    .ToString("dd/MM/yyyy");
 
 
                                 master.RequirementDates =
@@ -29042,8 +29057,8 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         condition.YarnPOID = Convert.ToInt32(rdr["YarnPOID"].ToString());
                         condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
                         condition.PODate = Convert.ToDateTime(rdr["PODate"].ToString());
-                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
-                        condition.PODates = Convert.ToDateTime(rdr["PODate"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
+                        condition.PODates = Convert.ToDateTime(rdr["PODate"].ToString()).ToString("dd/MM/yyyy");
                         condition.PONo = Convert.ToInt32(rdr["PONo"].ToString());
                         condition.SupplierPartyID = Convert.ToInt32(rdr["SupplierPartyID"].ToString());
                         condition.SupplierPartyName = rdr["SupplierPartyName"].ToString().ToUpper();
@@ -29288,7 +29303,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         condition.YarnPOID = Convert.ToInt32(rdr["YarnPOID"].ToString());
                         condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
                         condition.PODate = Convert.ToDateTime(rdr["PODate"].ToString());
-                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
                         condition.PODates = Convert.ToDateTime(rdr["PODate"].ToString()).ToString("dd/MM/yyyy");
                         condition.PONo = Convert.ToInt32(rdr["PONo"].ToString());
 
@@ -30105,7 +30120,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 if (rdr["DateandTime"] != DBNull.Value)
                                 {
                                     item.DateandTime = Convert.ToDateTime(rdr["DateandTime"]);
-                                    item.DateandTimes = item.DateandTime.ToString("dd-MM-yyyy");
+                                    item.DateandTimes = item.DateandTime.ToString("dd/MM/yyyy");
                                 }
 
                                 if (rdr["PODate"] != DBNull.Value)
@@ -30341,7 +30356,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                         }
                     }
 
-                    challanNo = GetNextChallanNo(partyId);
+                    challanNo = GetNextChallanNo(loggedInPartyId > 0 ? loggedInPartyId : partyId);
 
                     string query = "";
 
@@ -30472,7 +30487,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
     -- =========================================
     SELECT *
     FROM GodownMaster WITH (NOLOCK)
-    WHERE PartyId = @PartyId
+    WHERE PartyId = @GodownPartyId
     ORDER BY GodownTitle;
 ";
                     }
@@ -30629,17 +30644,18 @@ WHERE GS.GSTSLABId = @GSTSLABId";
     -- =========================================
     SELECT *
     FROM GodownMaster WITH (NOLOCK)
-    WHERE PartyId = @PartyId
-       OR ISNULL(PartyId, 0) = 0
+    WHERE PartyId = @GodownPartyId
     ORDER BY GodownTitle;
 ";
                     }
 
+                    int godownPartyId = loggedInPartyId > 0 ? loggedInPartyId : partyId;
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.CommandTimeout = 120;
                         cmd.Parameters.AddWithValue("@OutwardListNo", OutwardListNo);
                         cmd.Parameters.AddWithValue("@PartyId", partyId);
+                        cmd.Parameters.AddWithValue("@GodownPartyId", godownPartyId);
                         SqlDataAdapter da = new SqlDataAdapter(cmd);
                         da.Fill(ds);
                     }
@@ -30750,23 +30766,28 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                 WHERE PartyId = @PartyId;
             END;
 
-            SELECT
-                ISNULL(@Prefix, 'JOB') +
-                RIGHT(
-                    '00' + CAST(
-                        ISNULL(
-                            MAX(
-                                TRY_CAST(
-                                    REPLACE(ChallanNo, ISNULL(@Prefix, 'JOB'), '')
-                                    AS INT
-                                )
-                            ), 0
-                        ) + 1 AS VARCHAR(20)
-                    ), 2
-                ) AS ChallanNo
+            DECLARE @NextNum INT = 1;
+            SELECT @NextNum = ISNULL(
+                MAX(
+                    CASE
+                        WHEN ISNULL(@Prefix, '') = '' THEN TRY_CAST(JobberId AS INT)
+                        ELSE TRY_CAST(SUBSTRING(JobberId, LEN(@Prefix) + 1, LEN(JobberId)) AS INT)
+                    END
+                ), 0) + 1
             FROM JobberInwardMaster
             WHERE PartyId = @PartyId
-              AND ChallanNo LIKE ISNULL(@Prefix, 'JOB') + '%';
+              AND JobberId LIKE ISNULL(@Prefix, 'JOB') + '%'
+              AND (
+                  (ISNULL(@Prefix, '') = '' AND TRY_CAST(JobberId AS INT) IS NOT NULL)
+                  OR (ISNULL(@Prefix, '') <> '' AND TRY_CAST(SUBSTRING(JobberId, LEN(@Prefix) + 1, LEN(JobberId)) AS INT) IS NOT NULL)
+              );
+
+            SELECT
+                ISNULL(@Prefix, 'JOB') +
+                CASE
+                    WHEN @NextNum < 10 THEN '0' + CAST(@NextNum AS VARCHAR(20))
+                    ELSE CAST(@NextNum AS VARCHAR(20))
+                END AS ChallanNo;
         ";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
@@ -30844,7 +30865,17 @@ JobberInwardBoxStats AS
     INNER JOIN JobberOutwardMaster J WITH (NOLOCK)
         ON J.JobberOutwardID = JIM.JobWorkOutwardId
         AND J.PartyId = JIM.PartyId
-        AND CAST(J.OutwardListNo AS VARCHAR(50)) = CAST(JIM.ChallanNo AS VARCHAR(50))
+        AND (
+            CAST(J.OutwardListNo AS VARCHAR(50)) = CAST(JIM.ChallanNo AS VARCHAR(50))
+            OR (
+                NULLIF(LTRIM(RTRIM(JIM.ChallanNo)), '') IS NULL
+                AND NOT EXISTS (
+                    SELECT 1 FROM YarnOutwardMaster YCheck WITH (NOLOCK)
+                    WHERE YCheck.YarnOutwardID = JIM.JobWorkOutwardId
+                      AND YCheck.PartyId = JIM.PartyId
+                )
+            )
+        )
     GROUP BY JIM.JobWorkOutwardId, JIM.PartyId
 ),
 CombinedPending AS
@@ -30977,10 +31008,10 @@ CombinedPending AS
 
         STRING_AGG(ISNULL(YMM.YarnMaterial, ''), ', ') AS YarnMaterial,
         STRING_AGG(ISNULL(YCM.YarnColor, ''), ', ') AS YarnColor,
-        STRING_AGG(CAST(ISNULL(JOD.NoOfBox, 0) AS VARCHAR(20)), ', ') AS NetWeight,
+        STRING_AGG(CAST(ISNULL(JOD.NetWeight, 0) AS VARCHAR(20)), ', ') AS NetWeight,
 
         SUM(ISNULL(JOD.NoOfBox, 0)) AS TotalBox,
-        SUM(ISNULL(JOD.NoOfBox, 0)) AS TotalWeight,
+        SUM(ISNULL(JOD.NetWeight, 0)) AS TotalWeight,
 
         CASE
             WHEN SUM(ISNULL(JOD.NoOfBox, 0)) - ISNULL(JIBS.ReceivedBox, 0) < 0
@@ -31122,9 +31153,10 @@ SELECT
 
     CAST(
         COALESCE(
-            CAST(YOM.OutwardListNo AS VARCHAR(50)),
-            CAST(JOM.OutwardListNo AS VARCHAR(50)),
-            JIM.ChallanNo
+            NULLIF(CAST(JOM.OutwardListNo AS VARCHAR(50)), ''),
+            NULLIF(CAST(YOM.OutwardListNo AS VARCHAR(50)), ''),
+            NULLIF(JIM.ChallanNo, ''),
+            ''
         ) AS VARCHAR(50)
     ) AS ChallanNo,
 
@@ -31166,7 +31198,17 @@ LEFT JOIN OutwardTotals OT
 LEFT JOIN JobberOutwardMaster JOM WITH (NOLOCK)
     ON JOM.JobberOutwardID = JIM.JobWorkOutwardId
     AND JOM.PartyId = JIM.PartyId
-    AND CAST(JOM.OutwardListNo AS VARCHAR(50)) = CAST(JIM.ChallanNo AS VARCHAR(50))
+    AND (
+        CAST(JOM.OutwardListNo AS VARCHAR(50)) = CAST(JIM.ChallanNo AS VARCHAR(50))
+        OR (
+            NULLIF(LTRIM(RTRIM(JIM.ChallanNo)), '') IS NULL
+            AND NOT EXISTS (
+                SELECT 1 FROM YarnOutwardMaster YCheck WITH (NOLOCK)
+                WHERE YCheck.YarnOutwardID = JIM.JobWorkOutwardId
+                  AND YCheck.PartyId = JIM.PartyId
+            )
+        )
+    )
 
 LEFT JOIN UserAccountMaster SenderU WITH (NOLOCK)
     ON SenderU.UserAccountID = JOM.UserAccountID
@@ -31253,22 +31295,64 @@ ORDER BY AssignDateSort ASC";
 
                 #region Weight Calculation
 
-                using (SqlCommand cmdWeight = new SqlCommand(@"
-            SELECT ISNULL(TotalWeight,0)  FROM YarnOutwardScanMaster WHERE YarnOutwardID = @YarnOutwardID", con, tran))
+                bool isJobberOutward = false;
+                using (SqlCommand cmdCheckSource = new SqlCommand(@"
+            SELECT CASE WHEN EXISTS (
+                SELECT 1 FROM JobberOutwardMaster WITH (NOLOCK)
+                WHERE JobberOutwardID = @OutwardID
+                  AND PartyId = @PartyId
+                  AND CAST(OutwardListNo AS VARCHAR(50)) = @ChallanNo
+            ) THEN 1 ELSE 0 END", con, tran))
                 {
-                    cmdWeight.Parameters.AddWithValue("@YarnOutwardID", obj.JobWorkOutwardId);
-                    object result = cmdWeight.ExecuteScalar();
-                    if (result != null) totalWeight = Convert.ToDecimal(result);
+                    cmdCheckSource.Parameters.AddWithValue("@OutwardID", obj.JobWorkOutwardId);
+                    cmdCheckSource.Parameters.AddWithValue("@PartyId", obj.PartyId);
+                    cmdCheckSource.Parameters.AddWithValue("@ChallanNo", obj.ChallanNo ?? "");
+                    isJobberOutward = Convert.ToInt32(cmdCheckSource.ExecuteScalar()) == 1;
                 }
 
-                using (SqlCommand cmdReceived = new SqlCommand(@"
-            SELECT ISNULL(SUM(JID.NetWeight),0)  FROM JobberInwardDetail JID
-            INNER JOIN JobberInwardMaster JIM ON JIM.JobberInwardId = JID.JobberInwardId
-            WHERE JIM.JobWorkOutwardId = @YarnOutwardID", con, tran))
+                if (isJobberOutward)
                 {
-                    cmdReceived.Parameters.AddWithValue("@YarnOutwardID", obj.JobWorkOutwardId);
-                    object received = cmdReceived.ExecuteScalar();
-                    if (received != null) alreadyReceivedWeight = Convert.ToDecimal(received);
+                    using (SqlCommand cmdWeight = new SqlCommand(@"
+                SELECT ISNULL(SUM(NetWeight), 0) FROM JobberOutwardDetail WHERE JobberOutwardID = @JobberOutwardID", con, tran))
+                    {
+                        cmdWeight.Parameters.AddWithValue("@JobberOutwardID", obj.JobWorkOutwardId);
+                        object result = cmdWeight.ExecuteScalar();
+                        if (result != null && result != DBNull.Value) totalWeight = Convert.ToDecimal(result);
+                    }
+
+                    using (SqlCommand cmdReceived = new SqlCommand(@"
+                SELECT ISNULL(SUM(JID.NetWeight), 0) FROM JobberInwardDetail JID
+                INNER JOIN JobberInwardMaster JIM ON JIM.JobberInwardId = JID.JobberInwardId
+                WHERE JIM.JobWorkOutwardId = @JobberOutwardID
+                  AND JIM.PartyId = @PartyId
+                  AND CAST(JIM.ChallanNo AS VARCHAR(50)) = @ChallanNo", con, tran))
+                    {
+                        cmdReceived.Parameters.AddWithValue("@JobberOutwardID", obj.JobWorkOutwardId);
+                        cmdReceived.Parameters.AddWithValue("@PartyId", obj.PartyId);
+                        cmdReceived.Parameters.AddWithValue("@ChallanNo", obj.ChallanNo ?? "");
+                        object received = cmdReceived.ExecuteScalar();
+                        if (received != null && received != DBNull.Value) alreadyReceivedWeight = Convert.ToDecimal(received);
+                    }
+                }
+                else
+                {
+                    using (SqlCommand cmdWeight = new SqlCommand(@"
+                SELECT ISNULL(TotalWeight,0)  FROM YarnOutwardScanMaster WHERE YarnOutwardID = @YarnOutwardID", con, tran))
+                    {
+                        cmdWeight.Parameters.AddWithValue("@YarnOutwardID", obj.JobWorkOutwardId);
+                        object result = cmdWeight.ExecuteScalar();
+                        if (result != null && result != DBNull.Value) totalWeight = Convert.ToDecimal(result);
+                    }
+
+                    using (SqlCommand cmdReceived = new SqlCommand(@"
+                SELECT ISNULL(SUM(JID.NetWeight),0)  FROM JobberInwardDetail JID
+                INNER JOIN JobberInwardMaster JIM ON JIM.JobberInwardId = JID.JobberInwardId
+                WHERE JIM.JobWorkOutwardId = @YarnOutwardID", con, tran))
+                    {
+                        cmdReceived.Parameters.AddWithValue("@YarnOutwardID", obj.JobWorkOutwardId);
+                        object received = cmdReceived.ExecuteScalar();
+                        if (received != null && received != DBNull.Value) alreadyReceivedWeight = Convert.ToDecimal(received);
+                    }
                 }
 
                 currentWeight = obj.Detail.Sum(x => Convert.ToDecimal(x.NetWeight));
@@ -31280,38 +31364,47 @@ ORDER BY AssignDateSort ASC";
 
                 #region Generate Auto ChallanNo
 
-                // NOTE: Replace 'PartyMaster' with the actual name of the table shown in your screenshot.
-                string challanSql = @"
-            DECLARE @Prefix NVARCHAR(50);
-            
-            -- 1. Get the prefix for this specific Party
-            SELECT @Prefix = ISNULL(PartyPrefix, 'CH') FROM PartyMaster WHERE PartyId = @PartyId;
+                string jobberChallanSql = @"
+            DECLARE @Prefix NVARCHAR(50) = 'JOB';
+            DECLARE @IsJobber BIT = 0;
 
-            -- 2. Find the last generated ChallanNo for this prefix using UPDLOCK for thread safety
-            DECLARE @MaxChallan NVARCHAR(50);
-            SELECT TOP 1 @MaxChallan = ChallanNo 
-            FROM JobberInwardMaster WITH (UPDLOCK) 
-            WHERE ChallanNo LIKE @Prefix + '%' 
-            ORDER BY CAST(SUBSTRING(ChallanNo, LEN(@Prefix) + 1, LEN(ChallanNo)) AS INT) DESC;
+            IF EXISTS (SELECT 1 FROM PartyMaster WHERE PartyId = @PartyId AND ISNULL(SundryParty, 0) = 3)
+                SET @IsJobber = 1;
+            ELSE IF NOT EXISTS (SELECT 1 FROM PartyMaster WHERE PartyId = @PartyId)
+                SET @IsJobber = 1;
 
-            -- 3. Increment and pad with zeros
-            IF @MaxChallan IS NULL
-            BEGIN
-                SELECT @Prefix + '01';
-            END
+            IF @IsJobber = 1
+                SELECT @Prefix = ISNULL(Prefix, 'JOB') FROM JobberMaster WHERE Id = @PartyId;
             ELSE
-            BEGIN
-                DECLARE @NextNum INT = CAST(SUBSTRING(@MaxChallan, LEN(@Prefix) + 1, LEN(@MaxChallan)) AS INT) + 1;
-                SELECT @Prefix + FORMAT(@NextNum, '00'); -- Ensures output is '01', '02', '10', etc.
-            END
+                SELECT @Prefix = ISNULL(PartyPrefix, 'JOB') FROM PartyMaster WHERE PartyId = @PartyId;
+
+            DECLARE @NextJobberNum INT = 1;
+            SELECT @NextJobberNum = ISNULL(
+                MAX(
+                    CASE
+                        WHEN ISNULL(@Prefix, '') = '' THEN TRY_CAST(JobberId AS INT)
+                        ELSE TRY_CAST(SUBSTRING(JobberId, LEN(@Prefix) + 1, LEN(JobberId)) AS INT)
+                    END
+                ), 0) + 1
+            FROM JobberInwardMaster WITH (UPDLOCK)
+            WHERE PartyId = @PartyId
+              AND JobberId LIKE ISNULL(@Prefix, 'JOB') + '%'
+              AND (
+                  (ISNULL(@Prefix, '') = '' AND TRY_CAST(JobberId AS INT) IS NOT NULL)
+                  OR (ISNULL(@Prefix, '') <> '' AND TRY_CAST(SUBSTRING(JobberId, LEN(@Prefix) + 1, LEN(JobberId)) AS INT) IS NOT NULL)
+              );
+
+            SELECT ISNULL(@Prefix, 'JOB') +
+                CASE
+                    WHEN @NextJobberNum < 10 THEN '0' + CAST(@NextJobberNum AS VARCHAR(20))
+                    ELSE CAST(@NextJobberNum AS VARCHAR(20))
+                END;
         ";
 
-                using (SqlCommand cmdChallan = new SqlCommand(challanSql, con, tran))
+                using (SqlCommand cmdJobberChallan = new SqlCommand(jobberChallanSql, con, tran))
                 {
-                    cmdChallan.Parameters.AddWithValue("@PartyId", obj.PartyId);
-
-                    // Override the ChallanNo from the model with our newly generated one
-                    obj.ChallanNo = Convert.ToString(cmdChallan.ExecuteScalar());
+                    cmdJobberChallan.Parameters.AddWithValue("@PartyId", obj.PartyId);
+                    obj.JobberId = Convert.ToString(cmdJobberChallan.ExecuteScalar());
                 }
 
                 #endregion
@@ -32506,8 +32599,8 @@ ORDER BY
                         condition.YarnPODetailID = Convert.ToInt32(rdr["YarnPODetailID"].ToString());
                         //condition.DateandTime = Convert.ToDateTime(rdr["DateandTime"].ToString());
                         condition.PODate = Convert.ToDateTime(rdr["PODate"].ToString());
-                        //condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
-                        condition.PODates = Convert.ToDateTime(rdr["PODate"].ToString()).ToString("dd-MM-yyyy");
+                        //condition.DateandTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
+                        condition.PODates = Convert.ToDateTime(rdr["PODate"].ToString()).ToString("dd/MM/yyyy");
                         condition.PONo = Convert.ToInt32(rdr["PONo"].ToString());
                         //condition.SupplierPartyID = Convert.ToInt32(rdr["SupplierPartyID"].ToString());
                         condition.SupplierPartyName = rdr["SupplierPartyName"].ToString().ToUpper();
@@ -33094,9 +33187,9 @@ ORDER BY
                         condition.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"].ToString());
                         condition.YarnInwardDate = Convert.ToDateTime(rdr["YarnInwardDate"].ToString());
                         condition.ChallanDate = Convert.ToDateTime(rdr["ChallanDate"].ToString());
-                        condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
-                        condition.YarnInwardDates = Convert.ToDateTime(rdr["YarnInwardDate"].ToString()).ToString("dd-MM-yyyy");
-                        condition.ChallanDates = Convert.ToDateTime(rdr["ChallanDate"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
+                        condition.YarnInwardDates = Convert.ToDateTime(rdr["YarnInwardDate"].ToString()).ToString("dd/MM/yyyy");
+                        condition.ChallanDates = Convert.ToDateTime(rdr["ChallanDate"].ToString()).ToString("dd/MM/yyyy");
                         condition.ChallanNo = Convert.ToInt32(rdr["ChallanNo"].ToString());
                         condition.PartyChallanNo = rdr["PartyChallanNo"].ToString().ToUpper();
                         condition.YarnPOID = Convert.ToInt32(rdr["YarnPOID"].ToString());
@@ -33465,9 +33558,9 @@ ORDER BY
                         condition.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"].ToString());
                         condition.YarnInwardDate = Convert.ToDateTime(rdr["YarnInwardDate"].ToString());
                         condition.ChallanDate = Convert.ToDateTime(rdr["ChallanDate"].ToString());
-                        condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
-                        condition.YarnInwardDates = Convert.ToDateTime(rdr["YarnInwardDate"].ToString()).ToString("dd-MM-yyyy");
-                        condition.ChallanDates = Convert.ToDateTime(rdr["ChallanDate"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
+                        condition.YarnInwardDates = Convert.ToDateTime(rdr["YarnInwardDate"].ToString()).ToString("dd/MM/yyyy");
+                        condition.ChallanDates = Convert.ToDateTime(rdr["ChallanDate"].ToString()).ToString("dd/MM/yyyy");
                         condition.ChallanNo = Convert.ToInt32(rdr["ChallanNo"].ToString());
                         condition.PartyChallanNo = rdr["PartyChallanNo"].ToString().ToUpper();
                         condition.YarnPOID = Convert.ToInt32(rdr["YarnPOID"].ToString());
@@ -33506,7 +33599,7 @@ ORDER BY
                                 YarnInwardDetail YarnPOD = new YarnInwardDetail();
                                 YarnPOD.YarnInwardDetailID = Convert.ToInt32(rdr1["YarnInwardDetailID"]);
                                 //YarnPOD.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"].ToString());
-                                //YarnPOD.DateAndTimes = Convert.ToDateTime(rdr["DateAndTime"].ToString()).ToString("dd-MM-yyyy");
+                                //YarnPOD.DateAndTimes = Convert.ToDateTime(rdr["DateAndTime"].ToString()).ToString("dd/MM/yyyy");
                                 YarnPOD.BoxNo = rdr1["BoxNo"].ToString().ToUpper();
                                 YarnPOD.BarcodeNo = rdr1["BarcodeNo"].ToString().ToUpper();
                                 YarnPOD.NetWeight = Convert.ToDecimal(rdr1["NetWeight"]);
@@ -39211,8 +39304,8 @@ WHERE Q.Stock > 0;";
                         condition.YarnOutwardID = Convert.ToInt32(rdr["YarnOutwardID"].ToString());
                         condition.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"].ToString());
                         condition.OutwardListDate = Convert.ToDateTime(rdr["OutwardListDate"].ToString());
-                        condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
-                        condition.OutwardListDates = Convert.ToDateTime(rdr["OutwardListDate"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
+                        condition.OutwardListDates = Convert.ToDateTime(rdr["OutwardListDate"].ToString()).ToString("dd/MM/yyyy");
                         condition.OutwardListNo = rdr["OutwardListNo"].ToString();
                         condition.GodownManagerUserAccountId = Convert.ToInt32(rdr["GodownManagerUserAccountId"].ToString());
                         condition.PartyName = rdr["PartyName"]?.ToString().ToUpper() ?? "";
@@ -39497,7 +39590,7 @@ LEFT JOIN GodownMaster GM ON GM.GodownID = GLM.GodownID
                                     YarnOutwardDetail YarnPOD = new YarnOutwardDetail();
                                     YarnPOD.YarnOutwardDetailID = Convert.ToInt32(rdr1["YarnOutwardDetailID"]);
                                     YarnPOD.DateAndTime = Convert.ToDateTime(rdr1["DateAndTime"].ToString());
-                                    YarnPOD.DateAndTimes = Convert.ToDateTime(rdr1["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+                                    YarnPOD.DateAndTimes = Convert.ToDateTime(rdr1["DateandTime"].ToString()).ToString("dd/MM/yyyy");
                                     YarnPOD.BillToPartyID = Convert.ToInt32(rdr1["YarnCompanyID"].ToString());
                                     YarnPOD.GodownLocationID = Convert.ToInt32(rdr1["GodownLocationID"].ToString());
                                     YarnPOD.YarnMaterialID = Convert.ToInt32(rdr1["YarnMaterialID"].ToString());
@@ -40263,7 +40356,7 @@ LEFT JOIN GodownMaster GM ON GM.GodownID = GLM.GodownID
                             try { scanColIdx = rdr.GetOrdinal("YarnOutwardScanID"); } catch { }
                             condition.YarnOutwardScanID = (scanColIdx != -1 && rdr[scanColIdx] != DBNull.Value) ? Convert.ToInt32(rdr[scanColIdx]) : 0;
                             condition.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"].ToString());
-                            condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+                            condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
                             condition.OutwardListNo = rdr["OutwardListNo"].ToString();
                             condition.ChallanNo = rdr["ChallanNo"] == DBNull.Value ? 0 : (int.TryParse(rdr["ChallanNo"].ToString(), out int cNo) ? cNo : 0);
                             condition.PartyName = rdr["PartyName"].ToString().ToUpper();
@@ -40400,7 +40493,7 @@ ORDER BY A.row_num ASC";
                             try { scanColIdx = rdr.GetOrdinal("YarnOutwardScanID"); } catch { }
                             condition.YarnOutwardScanID = (scanColIdx != -1 && rdr[scanColIdx] != DBNull.Value) ? Convert.ToInt32(rdr[scanColIdx]) : 0;
                             condition.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"].ToString());
-                            condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
+                            condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
                             condition.OutwardListNo = rdr["OutwardListNo"].ToString();
                             condition.ChallanNo = rdr["ChallanNo"] == DBNull.Value ? 0 : (int.TryParse(rdr["ChallanNo"].ToString(), out int cNo) ? cNo : 0);
                             condition.PartyName = rdr["PartyName"].ToString().ToUpper();
@@ -45379,6 +45472,7 @@ ORDER BY
                 SM.SubMenu_OrderNo,
                 SM.Controller,
                 SM.Action,
+                ISNULL(SM.FormColor, '') AS FormColor,
                 CASE 
                     WHEN UAM.UserRole = 'Admin'
                          AND SM.SubMenu_Name = 'User Permission'
@@ -45432,6 +45526,7 @@ ORDER BY
                             SubMenu_Icon = sub["SubMenu_Icon"].ToString(),
                             Controller = sub["Controller"].ToString(),
                             Action = sub["Action"].ToString(),
+                            FormColor = sub["FormColor"] == DBNull.Value ? "" : sub["FormColor"].ToString().Trim(),
                             View = Convert.ToBoolean(sub["View"]),
                             Add = Convert.ToBoolean(sub["Add"]),
                             Edit = Convert.ToBoolean(sub["Edit"]),
@@ -58807,7 +58902,7 @@ WHERE M.YarnPODetailIDCompanyCode = @ID", con))
                                 : DateTime.Now;
 
                             obj.DateandTimes =
-                                obj.DateandTime.ToString("dd-MM-yyyy");
+                                obj.DateandTime.ToString("dd/MM/yyyy");
 
                             obj.PODates =
                                 obj.PODate.ToString("dd/MM/yyyy");
@@ -59736,7 +59831,7 @@ WHERE M.YarnPODetailIDCompanyCode = @ID", con))
                         if (rdr["PODate"] != DBNull.Value)
                         {
                             condition.PODate = Convert.ToDateTime(rdr["PODate"]);
-                            condition.PODates = condition.PODate.ToString("dd-MM-yyyy");
+                            condition.PODates = condition.PODate.ToString("dd/MM/yyyy");
                         }
                         else
                         {
@@ -62497,36 +62592,69 @@ FROM Filtered
             if (string.IsNullOrWhiteSpace(rawUrl))
                 return rawUrl;
 
-            // Fix accidental single slash "http:/" if present
-            string normalizedUrl = rawUrl.Trim();
+            // Fix accidental single slash "http:/" or surrounding quotes if present
+            string normalizedUrl = rawUrl.Trim().Trim('"', '\'');
             if (normalizedUrl.StartsWith("http:/", StringComparison.OrdinalIgnoreCase) &&
                 !normalizedUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
             {
                 normalizedUrl = "http://" + normalizedUrl.Substring("http:/".Length);
             }
 
-            string pathPart = normalizedUrl.Split('?')[0];
+            string pathPart = normalizedUrl.Split('?')[0].Trim();
             bool isFullHttpUrl = pathPart.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                                  pathPart.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 
             string virtualPath;
             string urlPrefix;
+            string physicalSourcePath;
 
             if (isFullHttpUrl)
             {
-                Uri uri = new Uri(pathPart);
-                virtualPath = uri.AbsolutePath; // e.g. "/GeneratedPDF/ProductionSlip_Merged_...pdf"
+                Uri uri;
+                if (!Uri.TryCreate(pathPart, UriKind.Absolute, out uri))
+                    return rawUrl;
+
+                virtualPath = Uri.UnescapeDataString(uri.AbsolutePath); // e.g. "/GeneratedPDF/ProductionSlip_Merged_...pdf"
                 urlPrefix = uri.GetLeftPart(UriPartial.Authority); // e.g. "http://localhost:50500"
+            }
+            else if (pathPart.Length >= 2 && pathPart[1] == ':' && !pathPart.StartsWith("~") && !pathPart.StartsWith("/"))
+            {
+                // Physical Windows path passed directly (e.g. "E:\...\GeneratedPDF\file.pdf")
+                physicalSourcePath = pathPart;
+                string appRoot = Server.MapPath("~/");
+                if (!physicalSourcePath.StartsWith(appRoot, StringComparison.OrdinalIgnoreCase))
+                    return rawUrl;
+
+                virtualPath = "/" + physicalSourcePath.Substring(appRoot.Length).Replace('\\', '/').TrimStart('/');
+                urlPrefix = "";
+                goto HavePhysicalPath;
             }
             else
             {
-                virtualPath = pathPart.StartsWith("~") || pathPart.StartsWith("/")
-                    ? pathPart
-                    : "~/" + pathPart;
+                string cleanRel = pathPart.Replace('\\', '/');
+                virtualPath = cleanRel.StartsWith("~") || cleanRel.StartsWith("/")
+                    ? cleanRel
+                    : "~/" + cleanRel;
                 urlPrefix = "";
             }
 
-            string physicalSourcePath = Server.MapPath(virtualPath);
+            if (string.IsNullOrWhiteSpace(virtualPath) ||
+                virtualPath.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0 ||
+                virtualPath.IndexOf(':') >= 0)
+            {
+                return rawUrl;
+            }
+
+            try
+            {
+                physicalSourcePath = Server.MapPath(virtualPath);
+            }
+            catch
+            {
+                return rawUrl;
+            }
+
+        HavePhysicalPath:
             if (!System.IO.File.Exists(physicalSourcePath))
                 return rawUrl;
 
@@ -63415,7 +63543,14 @@ FROM NumericNos;";
             string userFilter = "";
             if (!IsAdminUser())
             {
-                userFilter = " AND UAM.UserAccountId = " + Context.Request.Cookies["UserIDs"].Value.Split('=')[1];
+                int loggedInUserId = 0;
+                if (Context.Request.Cookies["UserIDs"] != null && !string.IsNullOrEmpty(Context.Request.Cookies["UserIDs"].Value))
+                {
+                    string rawUid = Context.Request.Cookies["UserIDs"].Value;
+                    int.TryParse(rawUid.Contains("=") ? rawUid.Split('=')[1] : rawUid, out loggedInUserId);
+                }
+                int loggedInPartyId = GetPartyId();
+                userFilter = " AND (YOM.UserAccountId = " + loggedInUserId + " OR YOM.PartyId = " + loggedInPartyId + ") ";
             }
 
             string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
@@ -63502,7 +63637,14 @@ FROM NumericNos;";
             string userFilter = "";
             if (!IsAdminUser())
             {
-                userFilter = " AND YOM.UserAccountId = " + Context.Request.Cookies["UserIDs"].Value.Split('=')[1] + " ";
+                int loggedInUserId = 0;
+                if (Context.Request.Cookies["UserIDs"] != null && !string.IsNullOrEmpty(Context.Request.Cookies["UserIDs"].Value))
+                {
+                    string rawUid = Context.Request.Cookies["UserIDs"].Value;
+                    int.TryParse(rawUid.Contains("=") ? rawUid.Split('=')[1] : rawUid, out loggedInUserId);
+                }
+                int loggedInPartyId = GetPartyId();
+                userFilter = " AND (YOM.UserAccountId = " + loggedInUserId + " OR YOM.PartyId = " + loggedInPartyId + ") ";
             }
 
             string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
@@ -63544,8 +63686,8 @@ FROM NumericNos;";
                         condition.YarnOutwardID = Convert.ToInt32(rdr["JobberOutwardID"].ToString());
                         condition.DateAndTime = Convert.ToDateTime(rdr["DateAndTime"].ToString());
                         condition.OutwardListDate = Convert.ToDateTime(rdr["OutwardListDate"].ToString());
-                        condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd-MM-yyyy");
-                        condition.OutwardListDates = Convert.ToDateTime(rdr["OutwardListDate"].ToString()).ToString("dd-MM-yyyy");
+                        condition.DateAndTimes = Convert.ToDateTime(rdr["DateandTime"].ToString()).ToString("dd/MM/yyyy");
+                        condition.OutwardListDates = Convert.ToDateTime(rdr["OutwardListDate"].ToString()).ToString("dd/MM/yyyy");
                         condition.OutwardListNo = rdr["OutwardListNo"].ToString();
                         //condition.GodownManagerUserAccountId = Convert.ToInt32(rdr["GodownManagerUserAccountId"].ToString());
                         condition.PartyName = rdr["PartyName"].ToString().ToUpper();
@@ -63784,7 +63926,7 @@ FROM NumericNos;";
             JID.BarcodeNo,
             JID.BoxNo,
             JID.NetWeight,
-            YCM.YarnColorCode
+            COALESCE(NULLIF(YPD.CompanyCode, ''), YCM.YarnColorCode, '') AS YarnColorCode
         FROM JobberInwardMaster JIM
         INNER JOIN JobberInwardDetail JID ON JID.JobberInwardID = JIM.JobberInwardID
         LEFT JOIN YarnInwardDetail YID ON YID.BarcodeNo = JID.BarcodeNo
@@ -63792,6 +63934,14 @@ FROM NumericNos;";
         LEFT JOIN YarnMaterialMaster YMM ON YMM.YarnMaterialID = YIM.YarnMaterialID
         INNER JOIN YarnColorMaster YCM ON YCM.YarnColorID = YIM.YarnColorID
         INNER JOIN YarnPOMaster YPM ON YPM.YarnPOID = YIM.YarnPOID
+        OUTER APPLY (
+            SELECT TOP 1 YPD.CompanyCode
+            FROM YarnPODetails YPD
+            WHERE YPD.YarnPOID = YPM.YarnPOID
+              AND YPD.YarnMaterialID = YIM.YarnMaterialID
+              AND YPD.YarnColorID = YIM.YarnColorID
+            ORDER BY YPD.YarnPODetailID DESC
+        ) YPD
         INNER JOIN PartyMaster PM ON PM.PartyId = YPM.CompanyPartyID
         INNER JOIN PartyMaster PM1 ON PM1.PartyId = YPM.BillToPartyID
         WHERE JIM.PartyId = @PartyId
@@ -64576,10 +64726,10 @@ FROM NumericNos;";
                   JIM.JobWorkOutwardId,
 
                   -- Jobber Challan No
-                  ISNULL(NULLIF(JIM.JobberId, ''), ISNULL(YOM.OutwardListNo, '')) AS JobberChallanNo,
+                  ISNULL(NULLIF(JIM.JobberId, ''), COALESCE(CAST(JOM.OutwardListNo AS VARCHAR(50)), CAST(YOM.OutwardListNo AS VARCHAR(50)), '')) AS JobberChallanNo,
 
                   -- Received Challan No
-                  ISNULL(NULLIF(JIM.ChallanNo, ''), ISNULL(CAST(YOM.OutwardListNo AS VARCHAR(50)), '')) AS ReceivedChallanNo,
+                  COALESCE(NULLIF(JIM.ChallanNo, ''), NULLIF(CAST(JOM.OutwardListNo AS VARCHAR(50)), ''), NULLIF(CAST(YOM.OutwardListNo AS VARCHAR(50)), ''), '') AS ReceivedChallanNo,
 
                   JIM.TotalWeight,
                   JIM.PendingWeight,
@@ -64591,10 +64741,16 @@ FROM NumericNos;";
                   JIM.IsComplete,
 
                   -- Sender Name
-                  ISNULL(OutwardGM.GodownTitle, '') AS SenderName,
+                  CASE
+                      WHEN JOM.JobberOutwardID IS NOT NULL
+                          THEN COALESCE(SenderPM.PartyName, SenderJM.PartyName, SenderCM.CompanyName, SenderU.UserAccountName, '')
+                      ELSE ISNULL(OutwardGM.GodownTitle, '')
+                  END AS SenderName,
 
                   -- Sender Address
                   CASE
+                      WHEN JOM.JobberOutwardID IS NOT NULL
+                          THEN COALESCE(SenderJM.BillingAddress, SenderPM.ShippingAddress, SenderPM.BillingAddress, '')
                       WHEN YOM.SundryPartyID = 3
                           THEN ISNULL(JM.BillingAddress, ISNULL(OutwardGM.GodownAddress, ''))
                       WHEN ISNULL(PM.ShippingAddress, '') = ''
@@ -64603,40 +64759,63 @@ FROM NumericNos;";
                   END AS SenderAddress,
 
                   CASE
+                      WHEN JOM.JobberOutwardID IS NOT NULL
+                          THEN COALESCE(SenderJM.MobileNumber, SenderPM.MobileNo, SenderU.UserAccountMobileNo, '')
                       WHEN YOM.SundryPartyID = 3
                           THEN ISNULL(JM.MobileNumber, '')
                       ELSE ISNULL(PM.MobileNo, '')
                   END AS SenderMobile,
 
                   -- Receiver Name
-                  CASE
-                      WHEN YOM.SundryPartyID = 3
-                          THEN ISNULL(JM.PartyName, '')
-                      ELSE ISNULL(PM.PartyName, '')
-                  END AS ReceivedName,
+                  COALESCE(JM.PartyName, PM.PartyName, '') AS ReceivedName,
 
                   -- Receiver Mobile
-                  CASE
-                      WHEN YOM.SundryPartyID = 3
-                          THEN ISNULL(JM.MobileNumber, '')
-                      ELSE ISNULL(PM.MobileNo, '')
-                  END AS ReceivedMobile,
+                  COALESCE(JM.MobileNumber, PM.MobileNo, '') AS ReceivedMobile,
 
                   -- Destination Godown
                   ISNULL(InwardGM.GodownTitle, '') AS GodownName
 
               FROM JobberInwardMaster JIM
 
+              LEFT JOIN JobberOutwardMaster JOM
+                  ON JOM.JobberOutwardID = JIM.JobWorkOutwardId
+                 AND JOM.PartyId = JIM.PartyId
+                 AND (
+                     CAST(JOM.OutwardListNo AS VARCHAR(50)) = CAST(JIM.ChallanNo AS VARCHAR(50))
+                     OR (
+                         NULLIF(LTRIM(RTRIM(JIM.ChallanNo)), '') IS NULL
+                         AND NOT EXISTS (
+                             SELECT 1 FROM YarnOutwardMaster YCheck WITH (NOLOCK)
+                             WHERE YCheck.YarnOutwardID = JIM.JobWorkOutwardId
+                               AND YCheck.PartyId = JIM.PartyId
+                         )
+                     )
+                 )
+
+              LEFT JOIN UserAccountMaster SenderU
+                  ON SenderU.UserAccountID = JOM.UserAccountID
+
+              LEFT JOIN PartyMaster SenderPM
+                  ON SenderPM.PartyId = SenderU.PartyId
+
+              LEFT JOIN JobberMaster SenderJM
+                  ON SenderJM.Id = SenderU.PartyId
+
+              LEFT JOIN CompanyMaster SenderCM
+                  ON SenderCM.CompanyId = COALESCE(SenderU.CompanyId, JOM.CompanyId)
+
               LEFT JOIN YarnOutwardMaster YOM
                   ON YOM.YarnOutwardID = JIM.JobWorkOutwardId
+                 AND YOM.PartyId = JIM.PartyId
+                 AND JOM.JobberOutwardID IS NULL
 
               LEFT JOIN PartyMaster PM
                   ON PM.PartyId = JIM.PartyId
                  AND ISNULL(YOM.SundryPartyID, 0) <> 3
+                 AND JOM.JobberOutwardID IS NULL
 
               LEFT JOIN JobberMaster JM
                   ON JM.Id = JIM.PartyId
-                 AND YOM.SundryPartyID = 3
 
               LEFT JOIN CompanyMaster CM
                   ON CM.CompanyId = JIM.CompanyId
@@ -65080,8 +65259,26 @@ FROM NumericNos;";
                     VALUES 
                     (GETDATE(), @JobberOutwardID, @BillToPartyID, @YarnMaterialID, @YarnColorID, @NoOfBox, @UserAccountId, @NetWeight, @BarcodeNo, @BoxNo, @CompanyPartyId, @YarnPOID, @DetailsJson);";
 
+                        var usedBarcodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        long fallbackSeq = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                         foreach (var item in masterData.Details)
                         {
+                            string barcode = (item.BarcodeNo ?? "").Trim();
+                            string boxNo = (item.BoxNo ?? "").Trim();
+                            if (string.IsNullOrEmpty(barcode) || !usedBarcodes.Add(barcode))
+                            {
+                                do
+                                {
+                                    fallbackSeq++;
+                                    barcode = fallbackSeq.ToString();
+                                } while (!usedBarcodes.Add(barcode));
+                                boxNo = "BX" + barcode;
+                            }
+                            else if (string.IsNullOrEmpty(boxNo))
+                            {
+                                boxNo = "BX" + barcode;
+                            }
+
                             using (SqlCommand cmdDetail = new SqlCommand(insertDetailQuery, conn, transaction))
                             {
                                 cmdDetail.Parameters.AddWithValue("@JobberOutwardID", generatedMasterId);
@@ -65091,8 +65288,8 @@ FROM NumericNos;";
                                 cmdDetail.Parameters.AddWithValue("@NoOfBox", item.NoOfBox > 0 ? item.NoOfBox : 1);
                                 cmdDetail.Parameters.AddWithValue("@UserAccountId", userAccountId);
                                 cmdDetail.Parameters.AddWithValue("@NetWeight", item.NetWeight);
-                                cmdDetail.Parameters.AddWithValue("@BarcodeNo", item.BarcodeNo ?? "");
-                                cmdDetail.Parameters.AddWithValue("@BoxNo", item.BoxNo ?? "");
+                                cmdDetail.Parameters.AddWithValue("@BarcodeNo", barcode);
+                                cmdDetail.Parameters.AddWithValue("@BoxNo", boxNo);
                                 cmdDetail.Parameters.AddWithValue("@CompanyPartyId", item.CompanyPartyId);
                                 cmdDetail.Parameters.AddWithValue("@YarnPOID", item.YarnPOID);
                                 cmdDetail.Parameters.AddWithValue("@DetailsJson", (object)item.DetailsJson ?? DBNull.Value);
@@ -66009,8 +66206,8 @@ FROM NumericNos;";
             doc.Open();
             iTextSharp.text.pdf.PdfContentByte cb = writer.DirectContent;
 
-            float gapBetweenSlips = 16f; // Dono slips ke beech clean gap (~0.22 inch)
-            float bottomSafeMargin = 18f;
+            float gapBetweenSlips = 10f; // Dono slips ke beech clean gap
+            float bottomSafeMargin = 8f;
 
             int i = 1;
             while (i <= totalSlips)
@@ -66073,8 +66270,8 @@ FROM NumericNos;";
             iTextSharp.text.pdf.PdfDictionary resources = reader.GetPageN(pageNum).GetAsDict(iTextSharp.text.pdf.PdfName.RESOURCES);
             processor.ProcessContent(contentBytes, resources);
 
-            // TextMarginFinder text ka bottom Y deta hai; Remark/Barcode box ke bottom border ke liye 32pt extra buffer
-            float bottomY = strategy.GetLly() - 32f;
+            // TextMarginFinder text ka bottom Y deta hai; Remark/Barcode box ke bottom border ke liye 18pt extra buffer
+            float bottomY = strategy.GetLly() - 18f;
             return Math.Max(0f, bottomY);
         }
         catch
@@ -66093,8 +66290,8 @@ FROM NumericNos;";
             iTextSharp.text.pdf.PdfDictionary resources = reader.GetPageN(pageNum).GetAsDict(iTextSharp.text.pdf.PdfName.RESOURCES);
             processor.ProcessContent(contentBytes, resources);
 
-            // Top outer border ("WEAVELANE" text ke upar) ke liye 18pt buffer
-            float topY = strategy.GetUry() + 18f;
+            // Top outer border ("WEAVELANE" text ke upar) ke liye 12pt buffer
+            float topY = strategy.GetUry() + 12f;
             return Math.Min(pageHeight, topY);
         }
         catch

@@ -1,25 +1,39 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
-    <div class="card-header-lg">
-        <button id="AddFinacialYearModel" style="float:right;" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="clearAll()">Add Designer</button>
 
-        <!-- Modal Start -->
-        <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addNewContactLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="addNewContactLabel">Add Designer</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true"></span>
-                        </button>
-                    </div>
-                    <div class="modal-body" style="overflow: auto;">
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-brush"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Designer Master</h4>
+                <p class="erp-hero-subtitle">Manage designer codes, bank details, documents, and active status</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <button id="AddFinacialYearModel" type="button" class="erp-btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="clearAll()">
+                <i class="fa fa-plus"></i> Add Designer
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Start -->
+    <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addNewContactLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                <div class="modal-header erp-modal-header py-3 px-4">
+                    <h5 class="modal-title" id="addNewContactLabel">Add Designer</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4" style="overflow: auto;">
                         <div id="add-alert" class="alert alert-success d-none" role="alert">
                             Record has been saved Successfully.
                         </div>
@@ -115,70 +129,47 @@
                     </div>
                     <input id="edit-id" type="hidden" />
                     <div id="notess"></div>
-                    <div class="modal-footer">
-                        <button id="saveViewbtn" type="button" class="btn btn-primary" onclick="checkSaveView()">Save</button>
-                        <button id="savebtn" type="button" class="btn btn-outline-primary" onclick="checkSave()">Save & New</button>
-                        <button id="editbtn" type="button" class="btn btn-primary" onclick="checkEdit()">Update</button>
-                        <button id="cancelbtn" type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                    </div>
+                <div class="modal-footer bg-light py-2 px-4">
+                    <button id="saveViewbtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkSaveView()">Save</button>
+                    <button id="savebtn" type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold bg-white" onclick="checkSave()">Save & New</button>
+                    <button id="editbtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkEdit()">Update</button>
+                    <button id="cancelbtn" type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold bg-white" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
-        <!-- Modal End -->
     </div>
+    <!-- Modal End -->
 
-    <div style="float:none;clear:both;">
-        <br />
-    </div>
-
-    <!-- Table Row start -->
-    <div class="row gutters">
-        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Designer</div>
-                    <br />
-                    <div class="row gutters mb-3">
-                        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-8 col-12">
-                        </div>
-
-                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                            <!-- Field wrapper start -->
-                            <div class="field-wrapper">
-                                <input id="search-Designer" placeholder="Search Designer." type="text" class="form-control clear-field detail" onkeyup="functionSearch()">
-                                <div class="field-placeholder">Search Designer</div>
-                            </div>
-                            <!-- Field wrapper end -->
-                        </div>
-                    </div>
-
-                    <!-- Pure HTML Bootstrap Table -->
-                    <div class="table-responsive">
-                        <table id="tblDesigner" class="table table-hover table-bordered m-0">
-                            <thead>
-                                <tr style="background-color: #1273eb; color: white;">
-                                    <th style="color:white; width: 60px; text-align: center;">Sr No</th>
-                                    <th style="color:white; width: 110px;">Designer <br /> Code</th>
-                                    <th style="color:white;">Designer <br /> Name</th>
-                                    <th style="color:white;">Address</th>
-                                    <th style="color:white;">Bank <br />Name</th>
-                                    <th style="color:white;">Ac No</th>
-                                    <th style="color:white; width: 120px;">IFSC Code</th>
-                                    <th style="color:white; width: 90px; text-align: center;">Document</th>
-                                    <th style="color:white; width: 90px; text-align: center;">Is Active</th>
-                                    <th style="color:white; width: 100px; text-align: center;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- Rows dynamic bind via jQuery AJAX -->
-                            </tbody>
-                        </table>
-                    </div>
-
-                </div>
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+        <div class="erp-filter-toolbar">
+            <h6 class="erp-filter-label"><i class="fa fa-list-ul me-1 text-primary"></i> Designer List</h6>
+            <div class="erp-search-box">
+                <i class="fa fa-search"></i>
+                <input id="search-Designer" placeholder="Search Designer..." type="text" class="form-control clear-field detail" onkeyup="functionSearch()">
             </div>
+        </div>
 
+        <div class="erp-table-container table-responsive">
+            <table id="tblDesigner" class="table erp-table table-hover align-middle m-0">
+                <thead>
+                    <tr>
+                        <th style="width: 60px; text-align: center;">Sr No</th>
+                        <th style="width: 110px;">Designer Code</th>
+                        <th>Designer Name</th>
+                        <th>Address</th>
+                        <th>Bank Name</th>
+                        <th>Ac No</th>
+                        <th style="width: 120px;">IFSC Code</th>
+                        <th style="width: 90px; text-align: center;">Document</th>
+                        <th style="width: 90px; text-align: center;">Is Active</th>
+                        <th style="width: 100px; text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rows dynamic bind via jQuery AJAX -->
+                </tbody>
+            </table>
         </div>
     </div>
 

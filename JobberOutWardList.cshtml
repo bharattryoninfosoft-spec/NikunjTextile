@@ -8,21 +8,35 @@
     }
 </style>
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
-    <div class="card-header-lg">
 
-        <a href="~/CreateJobberOutWard.cshtml" id="ADDYarnOutWardChallannew" style="float:right;" class="btn btn-primary">Add Jobber Outward List</a>
-        <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="addNewContactLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="addNewContactLabel"> </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true"></span>
-                        </button>
-                    </div>
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Jobber Outward List</h4>
+                <p class="erp-hero-subtitle">Manage jobber yarn outward challans and party allocations</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/CreateJobberOutWard.cshtml" id="ADDYarnOutWardChallannew" class="erp-btn-primary">
+                <i class="fa fa-plus"></i> Add Jobber Outward List
+            </a>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="addNewContactLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                <div class="modal-header erp-modal-header py-3 px-4">
+                    <h5 class="modal-title" id="addNewContactLabel"> </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
                     <div class="modal-body" style=" overflow: initial !important; height:500px !important;">
 
 
@@ -155,59 +169,42 @@
             </div>
         </div>
 
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+        <div class="erp-filter-toolbar">
+            <h6 class="erp-filter-label"><i class="fa fa-list-ul me-1 text-primary"></i> Jobber Outward List</h6>
+            <div class="erp-search-box">
+                <i class="fa fa-search"></i>
+                <input id="SearchRequirementNo" placeholder="Search Outward List No. / Sundry Creditors / Godown Manager..." type="text" class="form-control clear-field detail" onkeyup="functionSearch()">
+            </div>
+        </div>
+
+        <div class="erp-table-container table-responsive">
+            <!-- Changed ID from copy-print-csv to plainHtmlTable to bypass any global auto-datatables scripts -->
+            <table id="plainHtmlTable" class="table erp-table table-hover align-middle m-0">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Action</th>
+                        <th>Outward List No</th>
+                        <th>Outward Date</th>
+                        <th>Sundry Party</th>
+                        <th>Party Mobile No</th>
+                        <th>Godown Manager</th>
+                        <th>Godown Manager Contact No</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="erp-footer-bar">
+            <nav aria-label="Page navigation example">
+                <ul class="pagination justify-content-center m-0" id="divPaggination"></ul>
+            </nav>
+        </div>
     </div>
-    <div style="float:none;clear:both;">
-        <br />
-    </div>
-
-    <!-- Row start -->
-    <div class="row gutters">
-        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Jobber Outward List</div>
-                    <br />
-
-                    <div class="row gutters">
-
-                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12">
-                        </div>
-
-                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12">
-                            <!-- Field wrapper start -->
-                            <div class="field-wrapper">
-                                <input id="SearchRequirementNo" placeholder="Search Outward List No. / Sundry Creditors / Godown Manager." type="text" class="form-control clear-field detail" onkeyup="functionSearch()">
-                                <div class="field-placeholder">Search Outward List No. / Sundry Creditors / Godown Manager </div>
-                            </div>
-                            <!-- Field wrapper end -->
-                        </div>
-
-                    </div>
-
-                    <div class="table-responsive">
-                        <!-- Changed ID from copy-print-csv to plainHtmlTable to bypass any global auto-datatables scripts -->
-                        <table id="plainHtmlTable" class="table table-hover table-bordered m-0">
-                            <thead>
-                                <tr style="background-color: #1273eb;">
-                                    <th style="color: white !important;">Sr No</th>
-                                    <th style="color: white !important;">Action</th>
-                                    <th style="color: white !important;">Outward <br /> List No</th>
-                                    <th style="color: white !important;">Outward <br /> Date</th>
-                                    <th style="color: white !important;">Sundry <br /> Party</th>
-                                    <th style="color: white !important;">Party <br /> Mobile No </th>
-                                    <th style="color: white !important;">Godown Manager </th>
-                                    <th style="color: white !important;">Godown Manager <br /> Contact No</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <br />
-
-                    <nav aria-label="Page navigation example">
                         <ul class="pagination justify-content-center" id="divPaggination">
                         </ul>
                     </nav>

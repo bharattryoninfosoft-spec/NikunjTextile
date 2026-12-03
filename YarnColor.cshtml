@@ -1,169 +1,399 @@
 ﻿@{
     Layout = "/_LayoutPage1.cshtml";
 }
+
 <style>
-    /* Hide Export Buttons */
+    :root {
+        --erp-primary: #1a56db;
+        --erp-primary-hover: #1e429f;
+        --erp-navy: #1e3a5f;
+        --erp-navy-dark: #132843;
+        --erp-border: #e2e8f0;
+        --erp-bg-subtle: #f8fafc;
+        --erp-text-main: #1e293b;
+        --erp-text-muted: #64748b;
+    }
+
+    /* Hide DataTables default controls if initialized */
     .dt-buttons,
-    .dataTables_wrapper .dt-buttons {
-        display: none !important;
-    }
-
-    /* Hide Search Box */
-    .dataTables_filter {
-        display: none !important;
-    }
-
-    /* Hide "Showing x to y of z entries" */
-    .dataTables_info {
-        display: none !important;
-    }
-
-    /* Hide Pagination */
-    .dataTables_paginate {
-        display: none !important;
-    }
-
-    /* Hide "Show Entries" Dropdown */
+    .dataTables_wrapper .dt-buttons,
+    .dataTables_filter,
+    .dataTables_info,
+    .dataTables_paginate,
     .dataTables_length {
         display: none !important;
     }
+
+    .erp-page-wrapper {
+        padding: 12px 14px;
+        width: 100%;
+    }
+
+    /* Hero Header Banner */
+    .erp-hero-header {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .erp-hero-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .erp-hero-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+        flex-shrink: 0;
+    }
+
+    .erp-hero-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .erp-hero-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    .erp-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--erp-primary);
+        color: #ffffff !important;
+        border: 1px solid var(--erp-primary);
+        padding: 8px 15px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+        .erp-btn-primary:hover {
+            background: var(--erp-primary-hover);
+            border-color: var(--erp-primary-hover);
+        }
+
+    /* Main Card */
+    .erp-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    /* Filter Toolbar */
+    .erp-filter-toolbar {
+        padding: 12px 16px;
+        background: var(--erp-bg-subtle);
+        border-bottom: 1px solid var(--erp-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .erp-filter-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--erp-navy);
+        margin: 0;
+    }
+
+    .erp-search-box {
+        position: relative;
+        width: 100%;
+        max-width: 320px;
+    }
+
+        .erp-search-box i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .erp-search-box input {
+            padding-left: 32px !important;
+            height: 35px !important;
+            font-size: 12.5px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+            background: #ffffff;
+            box-shadow: none !important;
+        }
+
+            .erp-search-box input:focus {
+                border-color: var(--erp-primary) !important;
+                box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12) !important;
+            }
+
+    /* Table Styling */
+    .erp-table-container {
+        width: 100%;
+        overflow-x: auto;
+        background: #ffffff;
+    }
+
+    #copy-print-csv {
+        width: 100% !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        margin: 0 !important;
+        font-size: 12.5px !important;
+    }
+
+        #copy-print-csv thead th {
+            background: #1e3a5f !important;
+            color: #ffffff !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+            padding: 10px 12px !important;
+            border-bottom: 1px solid #132843 !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+            white-space: nowrap;
+        }
+
+        #copy-print-csv tbody td {
+            padding: 9px 12px !important;
+            vertical-align: middle !important;
+            color: var(--erp-text-main);
+            border-bottom: 1px solid #e2e8f0 !important;
+            border-right: 1px solid #f1f5f9 !important;
+        }
+
+        #copy-print-csv tbody tr:nth-child(even) td {
+            background: #fafbfc;
+        }
+
+        #copy-print-csv tbody tr:hover td {
+            background: #eff6ff !important;
+        }
+
+    /* Action Buttons inside Table */
+    .erp-action-btn-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .erp-btn-action {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+
+        .erp-btn-action.YarnColorEdit {
+            color: #0284c7;
+        }
+
+            .erp-btn-action.YarnColorEdit:hover {
+                background: #e0f2fe;
+                border-color: #7dd3fc;
+            }
+
+        .erp-btn-action.YarnColorDelete {
+            color: #dc2626;
+        }
+
+            .erp-btn-action.YarnColorDelete:hover {
+                background: #fee2e2;
+                border-color: #fca5a5;
+            }
+
+    /* Footer / View More Bar */
+    .erp-footer-bar {
+        padding: 12px 16px;
+        background: #ffffff;
+        border-top: 1px solid var(--erp-border);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Modal Form Styling */
+    .erp-modal-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #334155;
+        text-transform: uppercase;
+        letter-spacing: 0.25px;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    .erp-color-preview-strip {
+        padding: 12px 14px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background-color: #ffffff;
+        transition: background-color 0.2s ease;
+    }
 </style>
+
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
-    <div class="card-header-lg">
-        <button id="AddFinacialYearModel" style="float:right;" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="clearAll()">Add Yarn Color</button>
-        <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addNewContactLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="addNewContactLabel">Add Yarn Color</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true"></span>
-                        </button>
+
+    <!-- ERP Hero Header Banner -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-palette"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Yarn Color Master</h4>
+                <p class="erp-hero-subtitle">Manage yarn shade names, hex color codes, and active status</p>
+            </div>
+        </div>
+        <div>
+            <button id="AddFinacialYearModel" type="button" class="erp-btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="clearAll()">
+                <i class="fa fa-plus"></i> Add Yarn Color
+            </button>
+        </div>
+    </div>
+
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+        <!-- Toolbar & Search -->
+        <div class="erp-filter-toolbar">
+            <h6 class="erp-filter-label"><i class="fa fa-list-ul me-1 text-primary"></i> Yarn Color List</h6>
+            <div class="erp-search-box">
+                <i class="fa fa-search"></i>
+                <input id="search-Yarn-Color" placeholder="Search Yarn Color..." type="text" class="form-control clear-field detail" onkeyup="functionSearch()">
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="erp-table-container">
+            <table id="copy-print-csv" class="table align-middle m-0">
+                <thead>
+                    <tr>
+                        <th style="width: 70px; text-align: center;">Sr No</th>
+                        <th>Yarn Color</th>
+                        <th style="width: 220px;">Color Code</th>
+                        <th style="width: 130px; text-align: center;">Is Active</th>
+                        <th style="width: 120px; text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- View More Footer -->
+        <div class="erp-footer-bar view-more-styl-class">
+            <button type="button" class="erp-btn-primary view-more-btn-style" id="view-more-btn" onclick="displayData(1)">
+                <i class="fa fa-chevron-down"></i> View More
+            </button>
+        </div>
+    </div>
+
+    <!-- Add / Edit Yarn Color Modal -->
+    <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addNewContactLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                <div class="modal-header py-3 px-4" style="background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%); color: #fff;">
+                    <h5 class="modal-title fw-bold m-0 text-white" id="addNewContactLabel">Add Yarn Color</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div id="add-alert" class="alert alert-success" role="alert" style="display:none;">
+                        Record has been saved Successfully.
                     </div>
-                    <div class="modal-body" id="divModelBody">
-                        <div id="add-alert" class="alert alert-success" role="alert">
-                            Record has been saved Successfully.
-                        </div>
-                        <br />
 
-                        <div class="row gutters">
-                            <div class="col-xl-12 col-lg-12 col-md-8 col-sm-8 col-12">
-                                <div class="row gutters">
-                                    <div class="col-5">
-                                        <!-- Field wrapper start -->
-                                        <div class="field-wrapper">
-                                            <input type="text" id="YarnColor" name="YarnColor" class="form-control clear-field" onfocusout="validate(this)">
-                                            <div class="field-placeholder">Yarn Color<sup style="color:red;">*</sup></div>
-                                            <div class="YarnColor-valid-feedback valid-feedback">Looks good!</div>
-                                            <div class="YarnColor-invalid-feedback invalid-feedback">Please Mention Yarn Color</div>
-                                        </div>
-                                        <!-- Field wrapper end -->
-                                    </div>
+                    <div id="divModelBody" class="erp-color-preview-strip">
+                        <div class="row g-3 align-items-start">
+                            <div class="col-md-5 col-sm-12">
+                                <label for="YarnColor" class="erp-modal-label">Yarn Color <span class="text-danger">*</span></label>
+                                <input type="text" id="YarnColor" name="YarnColor" class="form-control clear-field" placeholder="e.g. Royal Blue" onfocusout="validate(this)">
+                                <div class="YarnColor-valid-feedback valid-feedback">Looks good!</div>
+                                <div class="YarnColor-invalid-feedback invalid-feedback">Please Mention Yarn Color</div>
+                            </div>
 
-                                    <div class="col-3">
-                                        <!-- Field wrapper start -->
-                                        <div class="field-wrapper">
-                                            <div class="input-group">
-                                                <span class="input-group-text">#</span>
-                                                <input type="text" id="YarnColorCode" name="YarnColorCode" class="form-control clear-field" onfocusout="validate(this)" onkeyup="changeYarnColor(this)">
-                                            </div>
-                                            <div class="field-placeholder">Yarn Color Code<sup style="color:red;">*</sup></div>
-                                            <div class="YarnColor-valid-feedback valid-feedback">Looks good!</div>
-                                            <div class="YarnColor-invalid-feedback invalid-feedback">Please Mention Yarn Color Code</div>
-                                        </div>
-                                        <!-- Field wrapper end -->
-                                    </div>
+                            <div class="col-md-4 col-sm-12">
+                                <label for="YarnColorCode" class="erp-modal-label">Yarn Color Code <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light fw-bold">#</span>
+                                    <input type="text" id="YarnColorCode" name="YarnColorCode" class="form-control clear-field" placeholder="e.g. 1A56DB" onfocusout="validate(this)" onkeyup="changeYarnColor(this)">
+                                </div>
+                                <div class="YarnColorCode-valid-feedback valid-feedback">Looks good!</div>
+                                <div class="YarnColorCode-invalid-feedback invalid-feedback">Please Mention Yarn Color Code</div>
+                            </div>
 
-                                    <div class="col-2">
-                                        <!-- Field wrapper start -->
-                                        <div class="field-wrapper">
-                                            <div class="form-check form-check-inline">
-                                                <br />
-                                                <input id="IsActive" class="form-check-input" type="checkbox" value="1" checked>
-                                                <label class="form-check-label" for="IsActive-default" style="background-color: white; border-radius: 10px; padding: 3px;">Is Active</label>
-
-                                            </div>
-                                        </div>
-                                        <!-- Field wrapper end -->
-                                    </div>
+                            <div class="col-md-3 col-sm-12">
+                                <label class="erp-modal-label">Status</label>
+                                <div class="form-check form-switch mt-2 bg-white px-3 py-1 rounded border d-inline-flex align-items-center gap-2">
+                                    <input id="IsActive" class="form-check-input m-0" type="checkbox" value="1" checked>
+                                    <label class="form-check-label fw-semibold" for="IsActive" style="font-size: 12.5px;">Is Active</label>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <input id="edit-id" type="hidden" />
-                    <div id="notess"></div>
-                    <div class="modal-footer">
-                        <button id="saveViewbtn" type="button" class="btn btn-primary" onclick="checkSaveView()">Save</button>
-                        <button id="savebtn" type="button" class="btn btn-outline-primary" onclick="checkSave()">Save & New</button>
-                        <button id="editbtn" type="button" class="btn btn-primary" onclick="checkEdit()">Update</button>
-                        <button id="cancelbtn" type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                    </div>
+                    <div id="notess" class="mt-2"></div>
+                </div>
+
+                <div class="modal-footer py-2 px-4 bg-light">
+                    <button id="saveViewbtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkSaveView()">
+                        <i class="fa fa-check me-1"></i> Save
+                    </button>
+                    <button id="savebtn" type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold bg-white" onclick="checkSave()">
+                        <i class="fa fa-plus-circle me-1"></i> Save &amp; New
+                    </button>
+                    <button id="editbtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkEdit()">
+                        <i class="fa fa-save me-1"></i> Update
+                    </button>
+                    <button id="cancelbtn" type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold bg-white" data-bs-dismiss="modal">
+                        Close
+                    </button>
                 </div>
             </div>
         </div>
     </div>
-    <div style="float:none;clear:both;">
-        <br />
-    </div>
-
-    <!-- Row start -->
-    <div class="row gutters">
-        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Yarn Color</div>
-                    <br />
-                    <div class="row gutters">
-
-
-                        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-8 col-12">
-                        </div>
-
-
-                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                            <!-- Field wrapper start -->
-                            <div class="field-wrapper">
-                                <input id="search-Yarn-Color" placeholder="Search Yarn Color." type="text" class="form-control clear-field detail" onkeyup="functionSearch()">
-                                <div class="field-placeholder">Search Yarn Color.</div>
-                            </div>
-                            <!-- Field wrapper end -->
-                        </div>
-
-                    </div>
-
-                    <div class="table-responsive">
-                        <table id="copy-print-csv" class="table table-hover table-bordered m-0">
-                            <thead>
-                                <tr style="background-color: #1273eb;">
-                                    <th style="color:white;">Sr No</th>
-                                    <th style="color:white;">Yarn Color</th>
-                                    <th style="color:white;">Color Code</th>
-                                    <th style="color:white;">Is Active</th>
-                                    <!--<th>Position</th>-->
-                                    <th style="color:white;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            </tbody>
-                        </table>
-                    </div>
-
-                </div>
-            </div>
-
-        </div>
-    </div>
-    <div class="view-more-styl-class">
-        <button type="button" class="btn btn-primary view-more-btn-style" id="view-more-btn" onclick="displayData(1)">View More</button>
-        <br /><br /><br />
-    </div>
-    <!-- Row end -->
-
 </div>
+
 @section Scripts{
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
@@ -183,6 +413,7 @@
         });
 
         $(document).ready(function () {
+            $('body').addClass('fullscreen');
             FunctionIsLogin();
             displayData(0);
         });
@@ -269,13 +500,19 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
-                    console.log(response);
-
                     if (rowStart == 0) {
                         $("#copy-print-csv tbody").empty();
                     }
                     var tableBody = $("#copy-print-csv tbody");
                     var temp = "";
+
+                    if (!response.listYarnColorMaster || response.listYarnColorMaster.length === 0) {
+                        if (rowStart == 0) {
+                            tableBody.html("<tr><td colspan='5' class='text-center py-4 text-muted'><i class='fa fa-folder-open-o me-2'></i>No yarn colors found.</td></tr>");
+                        }
+                        $("#view-more-btn").hide();
+                        return;
+                    }
 
                     if (response.listYarnColorMaster.length < 10) {
                         $("#view-more-btn").hide();
@@ -285,23 +522,23 @@
 
                     var SrNo = rowStart + 1;
                     for (var i = 0; i < response.listYarnColorMaster.length; i++) {
-                        var Top = i - 1;
-                        var Previous = i + 1;
+                        var item = response.listYarnColorMaster[i];
+                        var hexCode = (item.YarnColorCode || "").replace(/^#/, '');
 
                         temp += "<tr>";
-                        temp += "<td>" + SrNo++ + "</td>";
-                        temp += "<td>" + response.listYarnColorMaster[i].YarnColor + "</td>";
-                        temp += "<td><span style='background-color: #" + response.listYarnColorMaster[i].YarnColorCode + "; border-radius: 2px; font-weight: 600; padding: 0.25rem 1.5rem; line-height: 100%; vertical-align: middle; margin-right: 5px;'></span> #" + response.listYarnColorMaster[i].YarnColorCode + "</td>";
+                        temp += "<td class='text-center text-muted fw-bold'>" + (SrNo++) + "</td>";
+                        temp += "<td class='fw-semibold'>" + item.YarnColor + "</td>";
+                        temp += "<td><span style='display:inline-block; width:28px; height:18px; background-color: #" + hexCode + "; border: 1px solid #cbd5e1; border-radius: 4px; vertical-align: middle; margin-right: 8px;'></span><span class='font-monospace fw-semibold'>#" + hexCode + "</span></td>";
 
-                        if (response.listYarnColorMaster[i].IsActive == "1") {
-                            temp += "<td><span class='badge bg-success'>Active</span></td>";
+                        if (item.IsActive == "1") {
+                            temp += "<td class='text-center'><span class='badge bg-success'>Active</span></td>";
                         } else {
-                            temp += "<td><span class='badge bg-danger'>Inactive</span></td>";
+                            temp += "<td class='text-center'><span class='badge bg-danger'>Inactive</span></td>";
                         }
 
-                        temp += "<td><div class='actions'>";
-                        temp += "<a href='javascript:void(0);' class='YarnColorEdit' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + response.listYarnColorMaster[i].YarnColorID + ")'><i class='icon-edit1 text-info'></i></a>";
-                        temp += "<a href='javascript:void(0);' class='YarnColorDelete' data-toggle='tooltip' data-placement='top' title='' data-original-title='Delete' onclick='functionYarnDelete(" + response.listYarnColorMaster[i].YarnColorID + ")'><i class='icon-x-circle text-danger'></i></a>";
+                        temp += "<td class='text-center'><div class='erp-action-btn-group'>";
+                        temp += "<a href='javascript:void(0);' class='erp-btn-action YarnColorEdit' title='Edit' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + item.YarnColorID + ")'><i class='fa fa-pencil'></i></a>";
+                        temp += "<a href='javascript:void(0);' class='erp-btn-action YarnColorDelete' title='Delete' onclick='functionYarnDelete(" + item.YarnColorID + ")'><i class='fa fa-trash'></i></a>";
                         temp += "</div></td>";
                         temp += "</tr>";
                     }
@@ -322,9 +559,9 @@
 
         function changeYarnColor(abc) {
             if (abc.value == "") {
-                $("#divModelBody").css("background-color", "white");
+                $("#divModelBody").css("background-color", "#ffffff");
             } else {
-                var colorCode = "#" + abc.value;
+                var colorCode = "#" + abc.value.replace(/^#/, '');
                 $("#divModelBody").css("background-color", colorCode);
             }
         }
@@ -377,6 +614,7 @@
 
         function clearAll() {
             getDefaultCompany();
+            $("#saveViewbtn").show();
             $("#savebtn").show();
             $("#editbtn").hide();
             $("#addNewContactLabel").html("Add Yarn Color");
@@ -384,7 +622,8 @@
 
             $("#YarnColor").val('');
             $("#YarnColorCode").val('');
-            $("#divModelBody").css("background-color", "white");
+            $("#IsActive").prop('checked', true);
+            $("#divModelBody").css("background-color", "#ffffff");
 
             $(".company-invalid-feedback").hide();
             $(".clear-field").removeClass("is-valid is-invalid");
@@ -559,7 +798,6 @@
             }
         }
 
-
         function showRecords(id) {
             clearAll();
 
@@ -574,9 +812,7 @@
                 url: '/WebServiceNikunjTextile.asmx/getYarnColorMasterById',
                 data: { id: id },
                 dataType: 'json',
-
                 success: function (response) {
-
                     if (response.Code == 200 &&
                         response.listYarnColorMaster &&
                         response.listYarnColorMaster.length > 0) {
@@ -588,12 +824,10 @@
 
                         var colorCode = data.YarnColorCode
                             ? "#" + data.YarnColorCode.replace(/^#/, '')
-                            : "transparent";
+                            : "#ffffff";
 
                         $("#divModelBody").css("background-color", colorCode);
-
                         $("#IsActive").prop('checked', data.IsActive == 1);
-
                     } else {
                         Toast.fire({
                             icon: 'error',
@@ -601,7 +835,6 @@
                         });
                     }
                 },
-
                 error: function (request, status, error) {
                     Toast.fire({
                         icon: 'error',
@@ -610,8 +843,6 @@
                 }
             });
         }
-
-
 
         function functionYarnDelete(id) {
             Swal.fire({
@@ -659,7 +890,6 @@
                 }
             });
         }
-
 
         function onPostUp(QueueNo) {
             var down = $("#PostUp_" + QueueNo + "").val();
@@ -753,4 +983,3 @@
         }
     </script>
 }
-

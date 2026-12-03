@@ -25,7 +25,7 @@
         padding: 0 14px !important;
         font-size: 0.8rem !important;
         font-weight: 600 !important;
-        display: inline-flex !important;
+        display: inline-flex;
         align-items: center !important;
         justify-content: center !important;
         line-height: 1 !important;
@@ -266,30 +266,33 @@
 </style>
 
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
 
-    <!-- Card Header Top Action Bar -->
-    @*<div class="card-header-lg clearfix mb-3">
-            <button id="AddJobProductionOrder" style="float:right;" class="btn btn-primary" onclick="window.location.href='/ProductionSleep'">
-                <i class="fa fa-plus me-1"></i> Add Production Order
-            </button>
-        </div>*@
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-cogs"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Job Production Order List</h4>
+                <p class="erp-hero-subtitle">Manage pending, allotted, and completed production slips and machine assignments</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <span class="badge bg-light text-primary border px-3 py-2 fs-7 fw-semibold">
+                Total Records: <span id="lblTotalCount" class="fw-bold">0</span>
+            </span>
+        </div>
+    </div>
 
     <!-- Main Row -->
     <div class="row gutters">
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-            <div class="card production-list-card">
+            <div class="card erp-card production-list-card">
                 <div class="card-body p-3">
-
-                    <!-- Section Header -->
-                    <div class="form-section-header d-flex justify-content-between align-items-center">
-                        <span><i class="fa fa-list-alt me-2"></i>Job Production Order List</span>
-                        <span class="badge bg-light text-primary border px-2 py-1 fs-7 fw-semibold">
-                            Total Records: <span id="lblTotalCount" class="fw-bold">0</span>
-                        </span>
-                    </div>
 
                     <!-- Filter Controls Section using Project Field-Wrapper -->
                     <div class="row gutters g-2 mb-3">
@@ -363,7 +366,7 @@
                                     <button type="button" id="btnReset" class="btn btn-secondary filter-btn flex-fill">
                                         <i class="fa fa-refresh me-1"></i> Reset
                                     </button>
-                                    <button type="button" id="btnGeneratePDF" class="btn btn-danger filter-btn flex-fill" style="display:none;">
+                                    <button type="button" id="btnGeneratePDF" class="btn btn-danger filter-btn flex-fill d-none" style="display:none;">
                                         <span id="btnText"><i class="fa fa-file-pdf-o me-1"></i> PDF</span>
                                         <span id="btnLoader" style="display:none;"><i class="fa fa-spinner fa-spin"></i></span>
                                     </button>
@@ -396,8 +399,8 @@
                     </div>
 
                     <!-- Production Slip List Table Container -->
-                    <div class="production-list-table-container">
-                        <table id="tblJobProductionOrderList" class="table table-bordered align-middle mb-0">
+                    <div class="production-list-table-container erp-table-container">
+                        <table id="tblJobProductionOrderList" class="table erp-table align-middle mb-0">
                             <thead id="tblJobProductionOrderListHead">
                                 <tr>
                                     <th class="text-center" style="width: 38px;"><input id="selectAllSlip" type="checkbox" /></th>
@@ -526,15 +529,15 @@
 
             if (currentTab === 'pending') {
                 $("#tab-pending-btn").addClass("active btn-warning text-dark").removeClass("btn-outline-secondary");
-                $("#btnGeneratePDF").hide();
+                $("#btnGeneratePDF").addClass("d-none").hide();
                 $("#btnBulkSave").show();
             } else if (currentTab === 'allotted') {
                 $("#tab-allotted-btn").addClass("active btn-info text-white").removeClass("btn-outline-secondary");
-                $("#btnGeneratePDF").show();
+                $("#btnGeneratePDF").removeClass("d-none").show();
                 $("#btnBulkSave").hide();
             } else if (currentTab === 'completed') {
                 $("#tab-completed-btn").addClass("active btn-success text-white").removeClass("btn-outline-secondary");
-                $("#btnGeneratePDF").show();
+                $("#btnGeneratePDF").removeClass("d-none").show();
                 $("#btnBulkSave").hide();
             }
             loadProductionOrderSlips(true);

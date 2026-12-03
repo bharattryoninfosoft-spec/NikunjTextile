@@ -181,27 +181,33 @@
     .production-list-pagination button:disabled { opacity: .45; cursor: not-allowed; }
 </style>
 
-<div class="content-wrapper production-list-page">
+<div class="content-wrapper erp-page-wrapper production-list-page">
     <div id="notes"></div>
 
-    <div class="card border-0">
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-share-square-o"></i></div>
+            <div>
+                <h1 class="erp-hero-title">Butta Cutting to Jobber (Issue Back) List</h1>
+                <p class="erp-hero-subtitle">Track Butta Cutting issue-back challans returned to jobbers</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/ButtaCuttingStockList.cshtml" class="btn erp-btn-outline">
+                <i class="fa fa-cubes me-1"></i> Butta Cutting Stock
+            </a>
+            <a href="~/ProcessIssueBack.cshtml?process=BUTTA_CUTTING" class="btn erp-btn-primary">
+                <i class="fa fa-plus me-1"></i> New Issue Back
+            </a>
+        </div>
+    </div>
+
+    <div class="erp-card">
         <div class="card-body p-0">
 
-            <!-- PAGE HEADER WITH ACTION BUTTON -->
-            <div class="production-list-header">
-                <span>BUTTA CUTTING TO JOBBER (ISSUE BACK) LIST</span>
-                <div>
-                    <a href="~/ButtaCuttingStockList.cshtml" class="btn btn-outline-primary btn-sm px-3 me-2">
-                        <i class="fa fa-cubes me-1"></i> Butta Cutting Stock
-                    </a>
-                    <a href="~/ProcessIssueBack.cshtml?process=BUTTA_CUTTING" class="btn btn-success btn-sm px-3">
-                        <i class="fa fa-plus me-1"></i> New Issue Back
-                    </a>
-                </div>
-            </div>
-
             <!-- FILTERS SECTION (Process Filter Internal To BUTTA CUTTING) -->
-            <div class="production-list-filter">
+            <div class="erp-filter-toolbar production-list-filter">
                 <div class="row g-2 align-items-end">
                     <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
                         <label>Processor (From)</label>
@@ -255,8 +261,8 @@
             </div>
 
             <!-- MAIN TABLE -->
-            <div class="production-list-table-scroll">
-                <table id="tblIssueBackList" class="table table-bordered table-hover m-0">
+            <div class="erp-table-container production-list-table-scroll">
+                <table id="tblIssueBackList" class="table erp-table table-hover m-0">
                     <thead>
                         <tr>
                             <th>SR NO</th>
@@ -283,7 +289,7 @@
             </div>
 
             <!-- FOOTER WITH TOTAL RECORDS & PAGINATION -->
-            <div class="production-list-footer">
+            <div class="erp-footer-bar production-list-footer">
                 <div class="production-list-total">
                     Total Issue Back Challans: <span id="lblTotalRecords">0</span>
                 </div>

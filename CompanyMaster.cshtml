@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "/_LayoutPage1.cshtml";
 }
 <style>
@@ -34,24 +34,32 @@
 </style>
 
 <!-- Content wrapper start -->
-<div class="content-wrapper">
-    <!-- Row start from here-->
-    <div class="row">
-        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-            <!-- Card start -->
-            <div class="card">
-                <div class="card-body">
-                    <div class="custom-tabs-container">
-                        <ul class="nav nav-tabs" id="myTab" role="tablist">
-                            <li class="nav-item" role="presentation">
-                                <a class="nav-link active" onclick="getDefaultCompany()" id="first-tab" data-bs-toggle="tab" href="#first" role="tab" aria-controls="first" aria-selected="true">Default Company</a>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <a class="nav-link" id="second-tab" data-bs-toggle="tab" href="#second" role="tab" aria-controls="second" aria-selected="false">Company List</a>
-                            </li>
-                        </ul>
-                        <div class="form-section-header">Company Master</div>
-                        <div class="tab-content" id="myTabContent">
+<div class="content-wrapper erp-page-wrapper">
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-buildings"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Company Master</h4>
+                <p class="erp-hero-subtitle">Manage default company profile, branding, and company directory</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main ERP Card -->
+    <div class="erp-card p-3">
+        <div class="custom-tabs-container">
+            <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link active fw-semibold" onclick="getDefaultCompany()" id="first-tab" data-bs-toggle="tab" href="#first" role="tab" aria-controls="first" aria-selected="true">Default Company</a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link fw-semibold" id="second-tab" data-bs-toggle="tab" href="#second" role="tab" aria-controls="second" aria-selected="false">Company List</a>
+                </li>
+            </ul>
+            <div class="tab-content" id="myTabContent">
                             <div class="tab-pane fade show active" id="first" role="tabpanel">
                                 <div id="add-alert-default" class="alert alert-success" role="alert">
                                     Record has been updated Successfully.
@@ -222,15 +230,17 @@
                             <div class="tab-pane fade" id="second" role="tabpanel">
                                 <input type="hidden" id="rowStartCount" value="" />
                                 <div class="card-header-lg">
-                                    <button id="AddCompayModel" style="float:right; margin-top:-20px;" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="clearAll()">Add Company</button>
+                                    <div class="d-flex justify-content-end mb-3">
+                                        <button id="AddCompayModel" type="button" class="erp-btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="clearAll()">
+                                            <i class="fa fa-plus"></i> Add Company
+                                        </button>
+                                    </div>
                                     <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addNewContactLabel" aria-hidden="true">
-                                        <div class="modal-dialog modal-lg" role="document">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
+                                        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                                            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                                                <div class="modal-header erp-modal-header py-3 px-4">
                                                     <h5 class="modal-title" id="addNewContactLabel">Add Company</h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                                                        <span aria-hidden="true"></span>
-                                                    </button>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                                 </div>
                                                 <div class="modal-body" style="overflow:auto;">
                                                     <div id="add-alert" class="alert alert-success" role="alert">
@@ -380,33 +390,26 @@
                                 <div style="float:none;clear:both;">
                                     <br />
                                 </div>
-                                <div class="row gutters">
-                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                        <div class="card">
-                                            <div class="card-body">
-                                                <div class="table-responsive">
-                                                    <table id="copy-print-csv" class="table table-hover table-bordered m-0">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>Company Name</th>
-                                                                <th>Mobile No</th>
-                                                                <th>Email</th>
-                                                                <th>State</th>
-                                                                <th>Is Default</th>
-                                                                <th>Actions</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div class="erp-table-container table-responsive border rounded-2">
+                                    <table id="copy-print-csv" class="table erp-table table-hover align-middle m-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Company Name</th>
+                                                <th>Mobile No</th>
+                                                <th>Email</th>
+                                                <th>State</th>
+                                                <th>Is Default</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
                                 </div>
-                                <div class="view-more-styl-class">
-                                    <button type="button" class="btn btn-primary view-more-btn-style" id="view-more-btn" onclick="displayData(1)">View More</button>
-                                    <br /><br /><br />
+                                <div class="erp-footer-bar view-more-styl-class">
+                                    <button type="button" class="erp-btn-primary view-more-btn-style" id="view-more-btn" onclick="displayData(1)">
+                                        <i class="fa fa-chevron-down"></i> View More
+                                    </button>
                                 </div>
                             </div>
                         </div>

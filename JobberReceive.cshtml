@@ -144,24 +144,32 @@
     .stat-badge.receive span { color: #198754; }
 </style>
 
-<div class="content-wrapper production-entry-page">
+<div class="content-wrapper production-entry-page erp-page-wrapper">
     <div id="notes"></div>
 
-    <div class="card border-0">
-        <div class="card-body p-0">
-
-            <!-- PAGE HEADER -->
-            <div class="production-card-header">
-                <span>JOBBER RECEIVE ENTRY (From Issue Back Challan)</span>
-                <div>
-                    <a href="~/JobberReceiveList.cshtml" class="btn btn-outline-secondary btn-sm px-3 me-2">
-                        <i class="fa fa-arrow-left me-1"></i> Back to List
-                    </a>
-                    <button type="button" id="btnSaveJobberReceive" class="btn btn-success btn-sm px-4">
-                        <i class="fa fa-save me-1"></i> Save Jobber Receive
-                    </button>
-                </div>
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-download"></i>
             </div>
+            <div>
+                <h4 class="erp-hero-title">Jobber Receive Entry</h4>
+                <p class="erp-hero-subtitle">Receive processed pieces back from Issue Back challan</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/JobberReceiveList.cshtml" class="erp-btn-outline">
+                <i class="fa fa-arrow-left"></i> Back to List
+            </a>
+            <button type="button" id="btnSaveJobberReceive" class="erp-btn-primary">
+                <i class="fa fa-save"></i> Save Jobber Receive
+            </button>
+        </div>
+    </div>
+
+    <div class="card erp-card border-0">
+        <div class="card-body p-0">
 
             <!-- FORM HEADER FIELDS -->
             <div class="production-form-section">

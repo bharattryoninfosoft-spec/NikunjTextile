@@ -68,20 +68,31 @@
 </style>
 
 <!-- Content wrapper start -->
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
-    <div class="card-header-lg d-flex justify-content-end mb-3">
-        <a href="/createJobberInward" id="createJobberInward" class="btn btn-primary">
-            <i class="fa fa-plus me-1"></i> Add JobberInward
-        </a>
+
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-box-arrow-in-right"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Jobber Yarn Inward</h4>
+                <p class="erp-hero-subtitle">Track pending &amp; accepted jobber yarn inward challans and box counts</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="/createJobberInward" id="createJobberInward" class="erp-btn-primary">
+                <i class="fa fa-plus"></i> Add JobberInward
+            </a>
+        </div>
     </div>
 
     <!-- Row start -->
-    <div class="card jobber-inward-card">
+    <div class="card erp-card jobber-inward-card">
         <div class="card-body p-4">
-
-            <div class="jobber-inward-header">Jobber Inward List</div>
 
             <!-- Tabs & Search Bar -->
             <div class="row align-items-center justify-content-between mb-3 g-2">
@@ -115,8 +126,8 @@
             <div class="tab-content mt-3">
                 <!-- Tab Pane -->
                 <div class="tab-pane fade show active" id="pending" role="tabpanel">
-                    <div class="table-responsive">
-                        <table id="tblJobberInward" class="table table-bordered table-striped table-hover align-middle mb-0">
+                    <div class="erp-table-container table-responsive">
+                        <table id="tblJobberInward" class="table erp-table table-hover align-middle mb-0">
                             <thead>
                                 <tr id="tblJobberInwardHeader">
                                     <th>Source <br />Type</th>
@@ -158,14 +169,12 @@
                     <div class="modal-content">
 
                         <!-- Header -->
-                        <div class="modal-header">
+                        <div class="modal-header erp-modal-header py-3 px-4">
 
                             <h5 class="modal-title">
                                 View Jobber Inward
                             </h5>
-                            <button type="button" class="close btnCloseJobberInward" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                            <button type="button" class="btn-close btn-close-white btnCloseJobberInward" data-dismiss="modal" aria-label="Close"></button>
 
                         </div>
 

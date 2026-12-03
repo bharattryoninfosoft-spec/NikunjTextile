@@ -1,4 +1,4 @@
-﻿@{
+@{
     // Server-Side Authentication Guard: Prevent direct access to any page without login
     var userCookie = Request.Cookies["UserIDs"];
     bool isAuthenticated = false;
@@ -23,6 +23,64 @@
     {
         Response.Redirect("/Index");
         return;
+    }
+
+    string displayUserName = Request.Cookies["UserName"]?["UserName"] ?? Request.Cookies["UserName"]?.Value ?? "";
+    string displayCompanyName = Request.Cookies["CompanyName"]?["CompanyName"] ?? Request.Cookies["CompanyName"]?.Value ?? "";
+    string userAvatarUrl = "/img/user.svg";
+
+    string rawUid = userCookie?["UserIDs"] ?? userCookie?.Value ?? "";
+    if (rawUid.StartsWith("UserIDs=", StringComparison.OrdinalIgnoreCase))
+    {
+        rawUid = rawUid.Substring("UserIDs=".Length);
+    }
+    int loggedInUserId = 0;
+    if (int.TryParse(rawUid.Trim(), out loggedInUserId) && loggedInUserId > 0)
+    {
+        try
+        {
+            string cs = System.Configuration.ConfigurationManager.ConnectionStrings["sqlconnstr"]?.ConnectionString;
+            if (!string.IsNullOrEmpty(cs))
+            {
+                using (var con = new System.Data.SqlClient.SqlConnection(cs))
+                {
+                    using (var cmd = new System.Data.SqlClient.SqlCommand(@"
+                        SELECT TOP 1
+                            UA.UserAccountName,
+                            UA.UserAccountProfile,
+                            CM.CompanyName
+                        FROM dbo.UserAccountMaster UA
+                        LEFT JOIN dbo.CompanyMaster CM ON UA.CompanyId = CM.CompanyId
+                        WHERE UA.UserAccountId = @UserId;", con))
+                    {
+                        cmd.Parameters.Add("@UserId", System.Data.SqlDbType.Int).Value = loggedInUserId;
+                        con.Open();
+                        using (var rdr = cmd.ExecuteReader())
+                        {
+                            if (rdr.Read())
+                            {
+                                string dbName = rdr["UserAccountName"] == DBNull.Value ? "" : Convert.ToString(rdr["UserAccountName"]).Trim();
+                                string dbCompany = rdr["CompanyName"] == DBNull.Value ? "" : Convert.ToString(rdr["CompanyName"]).Trim();
+                                string dbProfile = rdr["UserAccountProfile"] == DBNull.Value ? "" : Convert.ToString(rdr["UserAccountProfile"]).Trim();
+
+                                if (!string.IsNullOrEmpty(dbName)) { displayUserName = dbName; }
+                                if (!string.IsNullOrEmpty(dbCompany)) { displayCompanyName = dbCompany; }
+                                if (!string.IsNullOrEmpty(dbProfile))
+                                {
+                                    userAvatarUrl = dbProfile.StartsWith("http", StringComparison.OrdinalIgnoreCase) || dbProfile.StartsWith("/")
+                                        ? dbProfile
+                                        : "/" + dbProfile.TrimStart('~', '/');
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to cookie values and default avatar
+        }
     }
 }
 <!DOCTYPE html>
@@ -76,6 +134,565 @@
         .swal-container .select2-container {
             display: none !important;
         }
+
+        /* ========================================================
+           STANDARDIZED ERP DESIGN SYSTEM (SHARED BASE)
+           Navy (#1E3A5F / #152A45) | Royal Blue (#1A56DB / #2563EB)
+           ======================================================== */
+        :root {
+            --erp-primary: #1a56db;
+            --erp-primary-hover: #1e429f;
+            --erp-blue: #2563eb;
+            --erp-blue-hover: #1d4ed8;
+            --erp-navy: #1e3a5f;
+            --erp-navy-dark: #152a45;
+            --erp-border: #e2e8f0;
+            --erp-bg-subtle: #f8fafc;
+            --erp-bg: #f5f7fa;
+            --erp-text-main: #1e293b;
+            --erp-text-muted: #64748b;
+        }
+
+        .erp-page-wrapper {
+            padding: 12px 14px;
+            width: 100%;
+        }
+
+        .erp-hero-header {
+            background: #ffffff;
+            border: 1px solid var(--erp-border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+
+        .erp-hero-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .erp-hero-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+            flex-shrink: 0;
+        }
+
+        .erp-hero-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+
+        .erp-hero-subtitle {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: var(--erp-text-muted);
+        }
+
+        .erp-hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .erp-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--erp-primary) !important;
+            color: #ffffff !important;
+            border: 1px solid var(--erp-primary) !important;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none !important;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .erp-btn-primary:hover {
+            background: var(--erp-primary-hover) !important;
+            border-color: var(--erp-primary-hover) !important;
+            color: #ffffff !important;
+        }
+
+        .erp-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            color: #334155 !important;
+            border: 1px solid #cbd5e1;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none !important;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .erp-btn-outline:hover {
+            background: #f1f5f9;
+            color: #0f172a !important;
+            border-color: #94a3b8;
+        }
+
+        .erp-card {
+            background: #ffffff;
+            border: 1px solid var(--erp-border);
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .erp-filter-toolbar {
+            padding: 12px 16px;
+            background: var(--erp-bg-subtle);
+            border-bottom: 1px solid var(--erp-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .erp-filter-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--erp-navy);
+            margin: 0;
+        }
+
+        .erp-search-box {
+            position: relative;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .erp-search-box i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .erp-search-box input {
+            padding-left: 32px !important;
+            height: 36px !important;
+            font-size: 12.5px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+            background: #ffffff;
+            box-shadow: none !important;
+        }
+
+        .erp-search-box input:focus {
+            border-color: var(--erp-primary) !important;
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12) !important;
+        }
+
+        .erp-table-container {
+            width: 100%;
+            overflow-x: auto;
+            background: #ffffff;
+        }
+
+        table.erp-table {
+            width: 100% !important;
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+            margin: 0 !important;
+            font-size: 12.5px !important;
+        }
+
+        table.erp-table thead th,
+        table.erp-table thead tr th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #1e3a5f !important;
+            background-color: #1e3a5f !important;
+            color: #ffffff !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+            padding: 10px 12px !important;
+            border-bottom: 1px solid #132843 !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+            white-space: nowrap;
+            vertical-align: middle !important;
+        }
+
+        table.erp-table tbody td {
+            padding: 9px 12px !important;
+            vertical-align: middle !important;
+            color: var(--erp-text-main);
+            border-bottom: 1px solid #e2e8f0 !important;
+            border-right: 1px solid #f1f5f9 !important;
+        }
+
+        table.erp-table tbody tr:nth-child(even) td {
+            background: #fafbfc;
+        }
+
+        table.erp-table tbody tr:hover td {
+            background: #eff6ff !important;
+        }
+
+        .erp-action-btn-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .erp-btn-action {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            text-decoration: none !important;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            font-size: 13px;
+            margin: 0 2px;
+        }
+
+        /* Standardized Edit, View, Delete Action Buttons Across All Tables */
+        table.erp-table tbody td > i.fa-pencil,
+        table.erp-table tbody td > i.fa-edit,
+        table.erp-table tbody td > i.fa-pencil-square-o,
+        table.erp-table tbody td > i.bi-pencil,
+        table.erp-table tbody td > i.bi-pencil-square,
+        table.erp-table tbody td > i.EditBtn,
+        table.erp-table tbody td a.erp-btn-edit,
+        table.erp-table tbody td button.erp-btn-edit,
+        table.erp-table tbody td a.EditBtn,
+        table.erp-table tbody td button.EditBtn,
+        table.erp-table tbody td a:has(> i.fa-pencil:only-child),
+        table.erp-table tbody td a:has(> i.fa-edit:only-child),
+        table.erp-table tbody td a:has(> i.fa-pencil-square-o:only-child),
+        table.erp-table tbody td a:has(> i.bi-pencil:only-child),
+        table.erp-table tbody td a:has(> i.bi-pencil-square:only-child),
+        table.erp-table tbody td button:has(> i.fa-pencil:only-child),
+        table.erp-table tbody td button:has(> i.fa-edit:only-child),
+        table.erp-table tbody td button:has(> i.fa-pencil-square-o:only-child),
+        table.erp-table tbody td button:has(> i.bi-pencil:only-child),
+        table.erp-table tbody td button:has(> i.bi-pencil-square:only-child) {
+            width: 30px !important;
+            height: 30px !important;
+            min-width: 30px !important;
+            padding: 0 !important;
+            margin: 0 2px !important;
+            border-radius: 6px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #eff6ff !important;
+            background-color: #eff6ff !important;
+            color: #2563eb !important;
+            border: 1px solid #bfdbfe !important;
+            font-size: 13px !important;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            vertical-align: middle;
+        }
+
+        table.erp-table tbody td > i.fa-pencil:hover,
+        table.erp-table tbody td > i.fa-edit:hover,
+        table.erp-table tbody td > i.fa-pencil-square-o:hover,
+        table.erp-table tbody td > i.bi-pencil:hover,
+        table.erp-table tbody td > i.bi-pencil-square:hover,
+        table.erp-table tbody td > i.EditBtn:hover,
+        table.erp-table tbody td a.erp-btn-edit:hover,
+        table.erp-table tbody td button.erp-btn-edit:hover,
+        table.erp-table tbody td a.EditBtn:hover,
+        table.erp-table tbody td button.EditBtn:hover,
+        table.erp-table tbody td a:has(> i.fa-pencil:only-child):hover,
+        table.erp-table tbody td a:has(> i.fa-edit:only-child):hover,
+        table.erp-table tbody td a:has(> i.fa-pencil-square-o:only-child):hover,
+        table.erp-table tbody td a:has(> i.bi-pencil:only-child):hover,
+        table.erp-table tbody td a:has(> i.bi-pencil-square:only-child):hover,
+        table.erp-table tbody td button:has(> i.fa-pencil:only-child):hover,
+        table.erp-table tbody td button:has(> i.fa-edit:only-child):hover,
+        table.erp-table tbody td button:has(> i.fa-pencil-square-o:only-child):hover,
+        table.erp-table tbody td button:has(> i.bi-pencil:only-child):hover,
+        table.erp-table tbody td button:has(> i.bi-pencil-square:only-child):hover {
+            background: #2563eb !important;
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+            border-color: #2563eb !important;
+        }
+
+        table.erp-table tbody td > i.fa-eye,
+        table.erp-table tbody td > i.bi-eye,
+        table.erp-table tbody td > i.ViewBtn,
+        table.erp-table tbody td a.erp-btn-view,
+        table.erp-table tbody td button.erp-btn-view,
+        table.erp-table tbody td a.ViewBtn,
+        table.erp-table tbody td button.ViewBtn,
+        table.erp-table tbody td a:has(> i.fa-eye:only-child),
+        table.erp-table tbody td a:has(> i.bi-eye:only-child),
+        table.erp-table tbody td button:has(> i.fa-eye:only-child),
+        table.erp-table tbody td button:has(> i.bi-eye:only-child) {
+            width: 30px !important;
+            height: 30px !important;
+            min-width: 30px !important;
+            padding: 0 !important;
+            margin: 0 2px !important;
+            border-radius: 6px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #ecfdf5 !important;
+            background-color: #ecfdf5 !important;
+            color: #059669 !important;
+            border: 1px solid #a7f3d0 !important;
+            font-size: 13px !important;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            vertical-align: middle;
+        }
+
+        table.erp-table tbody td > i.fa-eye:hover,
+        table.erp-table tbody td > i.bi-eye:hover,
+        table.erp-table tbody td > i.ViewBtn:hover,
+        table.erp-table tbody td a.erp-btn-view:hover,
+        table.erp-table tbody td button.erp-btn-view:hover,
+        table.erp-table tbody td a.ViewBtn:hover,
+        table.erp-table tbody td button.ViewBtn:hover,
+        table.erp-table tbody td a:has(> i.fa-eye:only-child):hover,
+        table.erp-table tbody td a:has(> i.bi-eye:only-child):hover,
+        table.erp-table tbody td button:has(> i.fa-eye:only-child):hover,
+        table.erp-table tbody td button:has(> i.bi-eye:only-child):hover {
+            background: #059669 !important;
+            background-color: #059669 !important;
+            color: #ffffff !important;
+            border-color: #059669 !important;
+        }
+
+        table.erp-table tbody td > i.fa-trash,
+        table.erp-table tbody td > i.fa-trash-o,
+        table.erp-table tbody td > i.bi-trash,
+        table.erp-table tbody td > i.DeleteBtn,
+        table.erp-table tbody td a.erp-btn-delete,
+        table.erp-table tbody td button.erp-btn-delete,
+        table.erp-table tbody td a.DeleteBtn,
+        table.erp-table tbody td button.DeleteBtn,
+        table.erp-table tbody td a:has(> i.fa-trash:only-child),
+        table.erp-table tbody td a:has(> i.fa-trash-o:only-child),
+        table.erp-table tbody td a:has(> i.bi-trash:only-child),
+        table.erp-table tbody td button:has(> i.fa-trash:only-child),
+        table.erp-table tbody td button:has(> i.fa-trash-o:only-child),
+        table.erp-table tbody td button:has(> i.bi-trash:only-child) {
+            width: 30px !important;
+            height: 30px !important;
+            min-width: 30px !important;
+            padding: 0 !important;
+            margin: 0 2px !important;
+            border-radius: 6px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #fef2f2 !important;
+            background-color: #fef2f2 !important;
+            color: #dc2626 !important;
+            border: 1px solid #fecaca !important;
+            font-size: 13px !important;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            vertical-align: middle;
+        }
+
+        table.erp-table tbody td > i.fa-trash:hover,
+        table.erp-table tbody td > i.fa-trash-o:hover,
+        table.erp-table tbody td > i.bi-trash:hover,
+        table.erp-table tbody td > i.DeleteBtn:hover,
+        table.erp-table tbody td a.erp-btn-delete:hover,
+        table.erp-table tbody td button.erp-btn-delete:hover,
+        table.erp-table tbody td a.DeleteBtn:hover,
+        table.erp-table tbody td button.DeleteBtn:hover,
+        table.erp-table tbody td a:has(> i.fa-trash:only-child):hover,
+        table.erp-table tbody td a:has(> i.fa-trash-o:only-child):hover,
+        table.erp-table tbody td a:has(> i.bi-trash:only-child):hover,
+        table.erp-table tbody td button:has(> i.fa-trash:only-child):hover,
+        table.erp-table tbody td button:has(> i.fa-trash-o:only-child):hover,
+        table.erp-table tbody td button:has(> i.bi-trash:only-child):hover {
+            background: #dc2626 !important;
+            background-color: #dc2626 !important;
+            color: #ffffff !important;
+            border-color: #dc2626 !important;
+        }
+
+        table.erp-table tbody td a i,
+        table.erp-table tbody td button i {
+            color: inherit !important;
+        }
+
+        .erp-footer-bar {
+            padding: 12px 16px;
+            background: #ffffff;
+            border-top: 1px solid var(--erp-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .erp-modal-header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #152a45 100%) !important;
+            color: #ffffff !important;
+            border-bottom: none !important;
+        }
+
+        .erp-modal-header .modal-title {
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+
+        .erp-modal-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .erp-field-input {
+            height: 36px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
+        }
+
+        .erp-field-input:focus {
+            border-color: var(--erp-primary);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
+        }
+
+        /* Sidebar Menu & Submenu Proper Scroll / Display */
+        .sidebar-wrapper .sidebar-tabs #dynamicMenuTabs {
+            flex-wrap: nowrap !important;
+            overflow: visible !important;
+            padding-top: 64px;
+            padding-bottom: 0.75rem;
+            gap: 2px;
+        }
+
+        .sidebar-wrapper .sidebar-tabs #dynamicMenuTabs a.nav-link {
+            flex-shrink: 0;
+            justify-content: center;
+            align-items: center;
+            min-width: 46px;
+            min-height: 42px;
+            padding: 10px;
+        }
+
+        .sidebar-wrapper .sidebar-tabs #dynamicMenuTabs a.nav-link .nav-link-text {
+            white-space: nowrap;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 9999;
+        }
+
+        .sidebar-wrapper .sidebar-tabs #dynamicMenuContent {
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-wrapper .sidebar-tabs #dynamicMenuContent > .tab-pane.active {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .sidebar-wrapper .sidebar-tabs #dynamicMenuContent .sidebarMenuScroll {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: thin;
+            padding-bottom: 16px;
+        }
+
+        /* Header Logged-In User & Company Display */
+        .erp-user-trigger {
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 8px !important;
+            text-decoration: none;
+        }
+
+        .erp-user-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1.2;
+            text-align: right;
+            max-width: 220px;
+        }
+
+        .erp-user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+        }
+
+        .erp-user-company {
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+        }
+
+        @@media (max-width: 575.98px) {
+            .erp-user-meta {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body style="overflow:hidden;">
@@ -85,10 +702,6 @@
             <div class="sidebar-tabs">
                 <!-- LEFT TAB -->
                 <div class="nav" role="tablist" aria-orientation="vertical" id="dynamicMenuTabs">
-                    <!-- LOGO -->
-                    <a href="#" class="logo">
-                        <img src="img/logo.svg" alt="Tryon InfoSoft">
-                    </a>
                 </div>
                 <!-- RIGHT CONTENT -->
                 <div class="tab-content" id="dynamicMenuContent">
@@ -112,9 +725,16 @@
                     <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-3">
                         <ul class="header-actions">
                             <li class="dropdown">
-                                <a href="#" id="userSettings" class="user-settings" data-bs-toggle="dropdown">
+                                <a href="#" id="userSettings" class="user-settings erp-user-trigger" data-bs-toggle="dropdown">
+                                    <div class="erp-user-meta">
+                                        <span class="erp-user-name">@(string.IsNullOrWhiteSpace(displayUserName) ? "User" : displayUserName)</span>
+                                        @if (!string.IsNullOrWhiteSpace(displayCompanyName))
+                                        {
+                                            <span class="erp-user-company">@displayCompanyName</span>
+                                        }
+                                    </div>
                                     <span class="avatar">
-                                        <img src="img/user.svg" alt="User Avatar">
+                                        <img src="@userAvatarUrl" alt="@(string.IsNullOrWhiteSpace(displayUserName) ? "User Avatar" : displayUserName)" onerror="this.onerror=null;this.src='/img/user.svg';" style="width:40px;height:40px;object-fit:cover;border-radius:50%;">
                                         <span class="status bg-success"></span>
                                     </span>
                                 </a>
@@ -178,13 +798,7 @@
     <script>
         $(function () {
             FunctionIsLogin();
-            var page = window.location.pathname.toLowerCase();
-            if (page.includes("saleorder")) {
-                $("body").addClass("fullscreen");
-            }
-            else if (page.includes("dashboard")) {
-                $("body").addClass("sidebar-mini");
-            }
+            $('body').addClass('fullscreen');
         });
 
         $(window).on("popstate pageshow", function () {
@@ -310,6 +924,13 @@
                 }
             }, 200);
         });
+        function applyPageFormColor(formColor) {
+            var color = (formColor || "").toString().trim();
+            if (!color) return;
+            document.documentElement.style.setProperty('--erp-bg', color);
+            $("body, .main-container, .content-wrapper-scroll, .content-wrapper, .sidebar-wrapper, .sidebar-wrapper .sidebar-tabs #dynamicMenuTabs, .sidebar-wrapper .sidebar-tabs #dynamicMenuContent").css("background-color", color);
+        }
+
         window.highlightCurrentMenu = function () {
             var rawPath = (window.location.pathname || "").toLowerCase().replace(/\.cshtml$/i, "").replace(/\/$/, "");
             if (!rawPath || rawPath === "/") rawPath = "/dashboard";
@@ -392,6 +1013,7 @@
                     }
 
                     document.title = $(this).text().trim() + " - Nikunj Textile";
+                    applyPageFormColor($(this).attr("data-form-color"));
                     return false; // Break $.each loop
                 }
             });
@@ -419,6 +1041,7 @@
                         }
 
                         document.title = $(this).text().trim() + " - Nikunj Textile";
+                        applyPageFormColor($(this).attr("data-form-color"));
                         return false;
                     }
                 });
@@ -467,7 +1090,7 @@
                                 console.log("Permission Set :", sub);
                                 setCookie("PagePermission", JSON.stringify(sub), 1);
                             }
-                            submenuHtml += `<li> <a href="${url}" id="submenu_${sub.SubMenu_Id}">
+                            submenuHtml += `<li> <a href="${url}" id="submenu_${sub.SubMenu_Id}" data-form-color="${sub.FormColor || ''}">
                                                                                                                                                                                                   <i class="bi ${sub.SubMenu_Icon} me-2"></i> ${sub.SubMenu_Name} </a> </li>`;
                         });
                         // RIGHT SIDE SUBMENU

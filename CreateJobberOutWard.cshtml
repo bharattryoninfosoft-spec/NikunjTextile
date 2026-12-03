@@ -2,17 +2,35 @@
     Layout = "/_LayoutPage1.cshtml";
 }
 
-<div class="content-wrapper">
+<div class="content-wrapper erp-page-wrapper">
     <input type="hidden" id="rowStartCount" value="" />
     <div id="notes"></div>
+
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-box-arrow-up"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Create Jobber Outward</h4>
+                <p class="erp-hero-subtitle">Issue yarn boxes from jobber stock to another party or godown</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="JobberOutWardList" class="erp-btn-outline">
+                <i class="fa fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
     <!-- Row start -->
     <div class="row gutters">
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 
             <!-- Modal end -->
-            <div class="card">
-                <div class="card-body">
-                    <div class="form-section-header">Jobber Outward</div>
+            <div class="card erp-card">
+                <div class="card-body p-4">
                     <!--Weft Data -->
                     <div class="row gutters">
                         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
@@ -678,10 +696,11 @@
             }
 
             var itemsList = [];
-            $("#tableJobberOutward tr").each(function () {
+            var baseMs = jQuery.now();
+            $("#tableJobberOutward tr").each(function (idx) {
                 var row = $(this);
                 var materialId = parseInt(row.find(".clsYarnMaterialID").text().trim()) || 0;
-                var milliseconds = jQuery.now();
+                var uniqueCode = String(baseMs + idx);
                 if (materialId > 0) {
                     itemsList.push({
                         CompanyPartyId: parseInt(row.find(".clsCompanyPartyId").text().trim()) || 0,
@@ -691,8 +710,8 @@
                         YarnPOID: parseInt(row.find(".clsYarnPOID").text().trim()) || 0,
                         NoOfBox: 1,
                         NetWeight: parseFloat(row.find(".clsNetWeight").text().trim()) || 0,
-                        BarcodeNo: milliseconds,
-                        BoxNo: "BX" + milliseconds,
+                        BarcodeNo: uniqueCode,
+                        BoxNo: "BX" + uniqueCode,
                         // THIS LINE MUST ACCURATELY PULL THE JSON STRING FROM THE ROW'S HIDDEN FIELD:
                         DetailsJson: row.find(".hdnDetails").val() || "[]"
                     });

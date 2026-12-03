@@ -245,27 +245,33 @@
     }
 </style>
 
-<div class="content-wrapper production-history-page">
+<div class="content-wrapper erp-page-wrapper production-history-page">
     <div id="notes"></div>
 
-    <div class="card border-0">
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="fa fa-history"></i></div>
+            <div>
+                <h1 class="erp-hero-title" id="lblPageHeaderTitle">Process Management History</h1>
+                <p class="erp-hero-subtitle">Timeline tracking across process issue, receive, and issue-back</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/ProcessStock.cshtml" class="btn erp-btn-outline">
+                <i class="fa fa-cubes me-1"></i> Process Stock
+            </a>
+            <a href="~/JobberToProcessList.cshtml" class="btn erp-btn-primary">
+                <i class="fa fa-arrow-right me-1"></i> Issue List
+            </a>
+        </div>
+    </div>
+
+    <div class="erp-card">
         <div class="card-body p-0">
 
-            <!-- PAGE HEADER -->
-            <div class="production-history-header">
-                <span id="lblPageHeaderTitle">PROCESS MANAGEMENT HISTORY & TIMELINE TRACKING</span>
-                <div>
-                    <a href="~/ProcessStock.cshtml" class="btn btn-outline-primary btn-sm px-3 me-2">
-                        <i class="fa fa-cubes me-1"></i> Process Stock
-                    </a>
-                    <a href="~/JobberToProcessList.cshtml" class="btn btn-primary btn-sm px-3">
-                        <i class="fa fa-arrow-right me-1"></i> Issue List
-                    </a>
-                </div>
-            </div>
-
             <!-- FILTERS SECTION -->
-            <div class="production-history-filter">
+            <div class="erp-filter-toolbar production-history-filter">
                 <div class="row g-2 align-items-end">
                     <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
                         <label>Process</label>
@@ -331,8 +337,8 @@
             </div>
 
             <!-- MAIN TABLE -->
-            <div class="production-history-table-scroll">
-                <table id="tblProcessHistory" class="table table-bordered table-hover m-0">
+            <div class="erp-table-container production-history-table-scroll">
+                <table id="tblProcessHistory" class="table erp-table table-hover m-0">
                     <thead>
                         <tr>
                             <th>SR NO</th>
@@ -363,7 +369,7 @@
             </div>
 
             <!-- FOOTER WITH TOTAL RECORDS & PAGINATION -->
-            <div class="production-history-footer">
+            <div class="erp-footer-bar production-history-footer">
                 <div class="font-weight-bold">
                     Total History Entries: <span id="lblTotalRecords">0</span>
                 </div>
@@ -378,9 +384,9 @@
 <div class="modal fade" id="mdlSlipTimelineHistory" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
-            <div class="modal-header bg-light py-2">
-                <h6 class="modal-title font-weight-bold" id="mdlTimelineTitle">Slip Movement Timeline & Live Stock Breakdown</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header erp-modal-header py-2">
+                <h6 class="modal-title font-weight-bold text-white" id="mdlTimelineTitle">Slip Movement Timeline & Live Stock Breakdown</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
                 <div id="mdlTimelineContent">
