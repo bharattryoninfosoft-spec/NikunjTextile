@@ -722,6 +722,10 @@
             removeIcon: '<i class="icon-close"></i>'
         });
         function showToast(type, msg) {
+            const validIcons = ['success', 'error', 'warning', 'info', 'question'];
+            if (!validIcons.includes(type) && validIcons.includes(msg)) {
+                [type, msg] = [msg, type];
+            }
             Swal.fire({
                 toast: true,
                 position: 'top-end',
@@ -1727,6 +1731,7 @@
             $("#upload-PhotoOfSketch-default-preview").html("Photo Of Sketch.");
             $("#upload-PhotoOfSketch-default").val("");
             $("#txttempPhotoOfSketch").val("");
+            $("#txtPhotoOfSketch").val("");
         }
         function functionDesignEntryForm(DesignEntryFormID) {
 
@@ -2512,7 +2517,11 @@
 
                         // File inputs ko bhi disable rakhein (kyunki Clear buttons allowed hain, direct file upload nahi)
                         if ($el.attr("type") === "file") {
-                            $el.prop("disabled", true);
+                            if (id === "upload-PhotoOfDesign-default" || id === "upload-PhotoOfSketch-default") {
+                                $el.prop("disabled", false);
+                            } else {
+                                $el.prop("disabled", true);
+                            }
                             return;
                         }
 

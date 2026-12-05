@@ -1173,9 +1173,7 @@
 
         function showEditRecords(id) {
             var editBtn = $("#editBtn_" + id);
-            setActionLoading("edit_" + id, "Edit #" + id, true);
-            editBtn.addClass("action-disabled");
-
+            setActionLoading("edit_" + id, "Edit #" + id, true);  
             $.ajax({
                 type: "GET",
                 url: '/WebServiceNikunjTextile.asmx/getEncryptID?id=' + id,
@@ -1317,7 +1315,6 @@
                 }
             });
         }
-
         function openQuickUpdateModal(designId, designNo, catId, saleRate, hsnCode) {
             $("#quickDesignID").val(designId);
             $("#quickModalDesignNo").text(designNo || "");
@@ -1326,7 +1323,6 @@
             $("#quickHSNCode").val(hsnCode || "");
             $("#quickUpdateModal").modal("show");
         }
-
         function submitQuickUpdate() {
             var designId = $("#quickDesignID").val();
             var catId = $("#quickDesignCategory").val();

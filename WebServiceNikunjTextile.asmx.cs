@@ -276,7 +276,6 @@ namespace NikunjTextile
             return sBuilder.ToString().ToUpper();
         }
         #endregion
-
         #region User Login & Security (Index.cshtml / UserAccount.cshtml)
         [WebMethod]
         [System.Web.Script.Services.ScriptMethod]
@@ -942,7 +941,6 @@ namespace NikunjTextile
             return jsSerializer.Serialize(parentRow);
         }
         #endregion
-
         #region Company Master (CompanyMaster.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -2056,7 +2054,6 @@ END";
             return jsSerializer.Serialize(parentRow);
         }
         #endregion
-
         #region User Master (UserAccount.cshtml)
         // View User Master
         // View User Master
@@ -3103,7 +3100,6 @@ END";
             context.Response.Write(js.Serialize(comman));
         }
         #endregion
-
         #region GST Slab Master (GstSlabMaster.cshtml)
         // View GST Slab
         [WebMethod]
@@ -3577,7 +3573,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
         }
         #endregion
-
         #region Yarn Quality Master (YarnQuality.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -4665,7 +4660,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
             WriteYarnQualityResponse(comman);
         }
-
         private void WriteYarnQualityResponse(YarnQualityMasterResponse responseObj)
         {
             JavaScriptSerializer js = new JavaScriptSerializer();
@@ -4673,7 +4667,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(responseObj));
         }
         #endregion
-
         #region Yarn Color Master (YarnColor.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -4924,7 +4917,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
             WriteJsonResponse(comman);
         }
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void getYarnColorMaster()
@@ -5082,8 +5074,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
             Context.Response.Write(js.Serialize(response));
         }
-
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void getYarnColorMasterById(string id)
@@ -5213,8 +5203,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
             Context.Response.Write(js.Serialize(response));
         }
-
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void EditYarnColorMaster()
@@ -5611,8 +5599,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
             WriteJsonResponse(comman);
         }
-
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void DeleteYarnColorMaster()
@@ -5815,7 +5801,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                 comman.Code = 400;
                                 comman.Message =
-                                    "This Yarn Color cannot be deleted because  it is currently in use. " +                                    
+                                    "This Yarn Color cannot be deleted because  it is currently in use. " +
                                     ". Please remove or change these references first.";
 
                                 WriteJsonResponse(comman);
@@ -5908,7 +5894,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
             WriteJsonResponse(comman);
         }
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void UpdateTbl_YarnColorQueue()
@@ -6136,7 +6121,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(responseObj));
         }
         #endregion
-
         #region Weft Color Master (WeftColor.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -6945,7 +6929,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(responseObj));
         }
         #endregion
-
         #region Designer Master (Designer.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -8117,7 +8100,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                 // 2. Validate Designer ID
                 if (!int.TryParse(
-                    HttpContext.Current.Request.Params["DesignerID"],out designerID) || designerID <= 0)
+                    HttpContext.Current.Request.Params["DesignerID"], out designerID) || designerID <= 0)
                 {
                     comman.Code = 400;
                     comman.Message = "Invalid Designer ID. Please select a valid Designer.";
@@ -8618,7 +8601,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(response));
         }
         #endregion
-
         #region Sketcher Master (Sketcher.cshtml)
 
         [WebMethod]
@@ -9914,7 +9896,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(comman));
         }
         #endregion
-
         #region Warp Quality Master (WarpQuality.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -10853,7 +10834,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
         }
         #endregion
-
         #region Type Master (TypeMaster.cshtml)
 
         [WebMethod]
@@ -12017,7 +11997,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(response));
         }
         #endregion
-
         #region Godown Master (GodownMaster.cshtml)
 
         [WebMethod]
@@ -13068,7 +13047,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 cmd.Parameters.Add("@GodownTitle", SqlDbType.NVarChar, 200).Value = godownTitle;
                                 cmd.Parameters.Add("@GodownAddress", SqlDbType.NVarChar, 1000).Value = godownAddress;
                                 cmd.Parameters.Add("@IsActive", SqlDbType.TinyInt).Value = (byte)myDetails.IsActive;
-                                cmd.Parameters.Add("@IsDefault", SqlDbType.TinyInt).Value = (byte)myDetails.IsDefault;                    
+                                cmd.Parameters.Add("@IsDefault", SqlDbType.TinyInt).Value = (byte)myDetails.IsDefault;
                                 cmd.Parameters.Add("@UserAccountId", SqlDbType.BigInt).Value = userAccountId;
                                 cmd.Parameters.Add("@GSTIN", SqlDbType.NVarChar, 50).Value = gstin;
                                 cmd.Parameters.Add("@PartyId", SqlDbType.BigInt).Value = partyId;
@@ -13865,7 +13844,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         }
 
         #endregion
-
         #region Location Master (LocationMaster.cshtml)
 
         [WebMethod]
@@ -14567,7 +14545,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         }
 
         #endregion
-
         #region Design Specification Master (DesignSpecification.cshtml)
 
 
@@ -15408,7 +15385,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                                                 comman.Code = 409;
                                                                 comman.Message =
-                                                                    "Design Specification cannot be changed because it is already used in Design Entry Weft Data. " +                                                     
+                                                                    "Design Specification cannot be changed because it is already used in Design Entry Weft Data. " +
                                                                     ". Please use a new Design Specification instead.";
 
                                                             }
@@ -15881,7 +15858,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         }
 
         #endregion
-
         #region Color Group Master (ColorGroup.cshtml)
 
 
@@ -15899,7 +15875,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             string colorGroup = null;
             int userAccountId = 0;
             int companyId = 0;
-      
+
             try
             {
                 var request = HttpContext.Current?.Request;
@@ -16019,7 +15995,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                             // Generate next Position: Same Company
                             int position;
-                            
+
                             string positionQuery = @"
                         SELECT ISNULL(MAX(Position), 0) + 1
                         FROM ColorGroupMaster WITH (UPDLOCK, HOLDLOCK)
@@ -17070,7 +17046,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         }
 
         #endregion
-
         #region Material Master (MaterialMaster.cshtml)
 
         [WebMethod]
@@ -17904,7 +17879,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         }
 
         #endregion
-
         #region Design Category Master (DesignCategory.cshtml)
 
 
@@ -18943,7 +18917,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
         }
         #endregion
-
         #region Yarn Material Master (YarnMaterialMaster.cshtml)
 
 
@@ -20057,7 +20030,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(comman));
         }
         #endregion
-
         #region Financial Year Master (FinancialYear.cshtml)
         [WebMethod]
         [System.Web.Script.Services.ScriptMethod]
@@ -20517,7 +20489,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(comman));
         }
         #endregion
-
         #region Design Entry Form (CreateDesignEntry.cshtml / DesignEntry.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -21776,7 +21747,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                 string companyCookie = request.Cookies["CompanyID"]?.Value.Split('=')[1];
                 string financialYearCookie = request.Cookies["FinacialYearDefaultID"]?.Value.Split('=')[1];
 
-                int userId, companyId, financialYearId;       
+                int userId, companyId, financialYearId;
 
                 if (!int.TryParse(userCookie, out userId) ||
                     !int.TryParse(companyCookie, out companyId) ||
@@ -22139,7 +22110,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(comman));
         }
         #endregion
-
         #region Create Design Color Matching (CreateDesignColorMatching.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -23970,7 +23940,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             ;
         }
         #endregion
-
         #region Design Color Matching Validation (ColorMatchingValidationForm.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -24419,10 +24388,9 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             return;
         }
         #endregion
-
         #region Party Master (PartyMaster.cshtml)
         [WebMethod]
-        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]      
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void insertPartyMaster()
         {
             TimeZoneInfo India_Standard_Time = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
@@ -25486,7 +25454,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             }
         }
         #endregion
-
         #region Godown Manager Master (GodownManagerMaster.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -26019,7 +25986,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
         }
         #endregion
-
         #region Yarn Requirement Master (CreateYarnRequirement.cshtml / YarnRequirement.cshtml)
         [WebMethod]
         public List<string> GetAutoYarnCompanyName(string term)
@@ -28462,7 +28428,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(comman));
         }
         #endregion
-
         #region Yarn PO Master (CreateYarnPO.cshtml / YarnPO.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -29902,7 +29867,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             Context.Response.Write(js.Serialize(comman));
         }
         #endregion
-
         #region Yarn Inward Master (CreateYarnInward.cshtml / YarnInward.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -33937,7 +33901,6 @@ ORDER BY
 
 
         #endregion
-
         #region Yarn Interchange (YarnInterChange.cshtml)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -35893,7 +35856,6 @@ ORDER BY T1.YarnInwardDetailID DESC;";
             }
         }
         #endregion
-
         #region Yarn OUt Ward
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -41035,7 +40997,7 @@ ORDER BY A.row_num ASC";
             }
         }
         [WebMethod]
-        [ScriptMethod(ResponseFormat = ResponseFormat.Json)] 
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void UpdateYarnOutwardScan()
 
         {
@@ -41245,7 +41207,7 @@ ORDER BY
         {
             string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
 
-          UpdateBoxWeightResponse response = new   UpdateBoxWeightResponse();
+            UpdateBoxWeightResponse response = new UpdateBoxWeightResponse();
             JavaScriptSerializer js = new JavaScriptSerializer();
 
             try
@@ -42095,7 +42057,7 @@ ORDER BY
                 SqlCommand cmd = new SqlCommand("SELECT DISTINCT GLM.GodownLocationID, GLM.LocationTitle FROM YarnInwardMaster YIM " +
                     "INNER JOIN YarnInwardDetail YID    ON YID.YarnInwardID = YIM.YarnInwardID " +
                     "INNER JOIN GodownLocationMaster GLM  ON GLM.GodownLocationID =  ISNULL(NULLIF(YID.YarnInterchangeID, 0), YID.GodownLocationID) " +
-                    "WHERE ISNULL(YID.IsScanStutas, 0) <> 1    AND ISNULL(YID.BoxNo, '') <> ''    AND NOT EXISTS ( SELECT 1 FROM YARNOUTWARDScanMasterDetails YOSD "+
+                    "WHERE ISNULL(YID.IsScanStutas, 0) <> 1    AND ISNULL(YID.BoxNo, '') <> ''    AND NOT EXISTS ( SELECT 1 FROM YARNOUTWARDScanMasterDetails YOSD " +
                     "WHERE YOSD.YarnInwardDetailID = YID.YarnInwardDetailID    )ORDER BY GLM.LocationTitle;", con);
 
                 SqlDataAdapter da = new SqlDataAdapter(cmd);
@@ -42143,15 +42105,15 @@ ORDER BY
         }
         [WebMethod]
         public string GetYarnColorCode()
-            {
-                Context.Response.Clear();
-                Context.Response.ContentType = "application/json";
+        {
+            Context.Response.Clear();
+            Context.Response.ContentType = "application/json";
 
-                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+            string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
 
-                DataTable dt = new DataTable();
+            DataTable dt = new DataTable();
 
-                string query = @"
+            string query = @"
             SELECT DISTINCT
                 COALESCE(
                     NULLIF(YPD.CompanyCode, ''),
@@ -42197,21 +42159,21 @@ ORDER BY
             ORDER BY YarnColorCode;
         ";
 
-                using (SqlConnection con = new SqlConnection(cs))
+            using (SqlConnection con = new SqlConnection(cs))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, con))
                 {
-                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                     {
-                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
-                        {
-                            da.Fill(dt);
-                        }
+                        da.Fill(dt);
                     }
                 }
-
-                var data = DataTableToList(dt);
-
-                return new JavaScriptSerializer().Serialize(data);
             }
+
+            var data = DataTableToList(dt);
+
+            return new JavaScriptSerializer().Serialize(data);
+        }
         [WebMethod]
         public string GetBoxNo()
         {
@@ -42357,7 +42319,6 @@ ORDER BY
             return JsonConvert.SerializeObject(list);
         }
         #endregion
-
         #region Broker Master
         [WebMethod]
         public string GetBrokerList()
@@ -42868,7 +42829,6 @@ ORDER BY
             }
         }
         #endregion
-
         #region  Transport Master
         [WebMethod]
         public List<TransportMaster> GetTransportList()
@@ -45421,7 +45381,7 @@ ORDER BY
             var data = DataTableToList(dt);
             return new JavaScriptSerializer().Serialize(data);
         }
-            [WebMethod]
+        [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object GetDynamicMenu()
         {
@@ -45893,8 +45853,6 @@ ORDER BY
             return result;
         }
         #endregion
-
-
         #region Jobber Master
         // 1. GET ALL JOBBERS (List View)
         [WebMethod]
@@ -46293,7 +46251,6 @@ ORDER BY
             }
         }
         #endregion
-
         #region ProductionSleep
         [WebMethod]
         public List<JobberMasterClass> GetJobberMaster()
@@ -47506,7 +47463,7 @@ ORDER BY CompanyId;";
                         if (!currentUserAccountId.HasValue)
                         {
                             tran.Rollback();
-                            result.Message ="UserAccountId could not be found from UserIDs cookie.";
+                            result.Message = "UserAccountId could not be found from UserIDs cookie.";
                             return result;
                         }
 
@@ -48274,7 +48231,7 @@ WHERE ProductionOrderDetailID = @ProductionOrderDetailID
                         }
 
                         // COMMIT MASTER + DETAILS TOGETHER
-                        tran.Commit();               
+                        tran.Commit();
 
                         result.Success = true;
                         result.ProductionOrderID = productionOrderID;
@@ -50169,7 +50126,6 @@ ORDER BY
             }
         }
         #endregion
-
         #region ProductionOrderSubDetail WebMethods
         private void EnsureProductionOrderSubDetailTableExists(SqlConnection con, SqlTransaction tran = null)
         {
@@ -50953,283 +50909,283 @@ ORDER BY
             }
         }
 
-        //private void EnsureProcessManagementModuleSetup(SqlConnection con)
-        //{
-        //    string sql = @"
-        //    IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessMaster')
-        //    BEGIN
-        //        CREATE TABLE ProcessMaster (
-        //            ProcessID INT IDENTITY(1,1) PRIMARY KEY,
-        //            ProcessName NVARCHAR(100) NOT NULL,
-        //            ProcessCode NVARCHAR(50) NOT NULL UNIQUE,
-        //            IsActive BIT DEFAULT 1,
-        //            CreatedDate DATETIME DEFAULT GETDATE()
-        //        );
-        //        INSERT INTO ProcessMaster (ProcessName, ProcessCode) VALUES 
-        //        ('BUTTA CUTTING', 'BUTTA'),
-        //        ('BORDER CUTTING', 'BORDER_CUTTING'),
-        //        ('DECO', 'DECO'),
-        //        ('EMBROIDERY', 'EMBROIDERY'),
-        //        ('PRINTING', 'PRINTING');
-        //    END
-        //    ELSE
-        //    BEGIN
-        //        IF NOT EXISTS (SELECT * FROM ProcessMaster WHERE ProcessName LIKE '%BUTTA%' OR ProcessCode LIKE '%BUTTA%')
-        //        BEGIN
-        //            INSERT INTO ProcessMaster (ProcessName, ProcessCode) VALUES ('BUTTA CUTTING', 'BUTTA');
-        //        END
-        //    END
+        private void EnsureProcessManagementModuleSetup(SqlConnection con)
+        {
+            string sql = @"
+            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessMaster')
+            BEGIN
+                CREATE TABLE ProcessMaster (
+                    ProcessID INT IDENTITY(1,1) PRIMARY KEY,
+                    ProcessName NVARCHAR(100) NOT NULL,
+                    ProcessCode NVARCHAR(50) NOT NULL UNIQUE,
+                    IsActive BIT DEFAULT 1,
+                    CreatedDate DATETIME DEFAULT GETDATE()
+                );
+                INSERT INTO ProcessMaster (ProcessName, ProcessCode) VALUES 
+                ('BUTTA CUTTING', 'BUTTA'),
+                ('BORDER CUTTING', 'BORDER_CUTTING'),
+                ('DECO', 'DECO'),
+                ('EMBROIDERY', 'EMBROIDERY'),
+                ('PRINTING', 'PRINTING');
+            END
+            ELSE
+            BEGIN
+                IF NOT EXISTS (SELECT * FROM ProcessMaster WHERE ProcessName LIKE '%BUTTA%' OR ProcessCode LIKE '%BUTTA%')
+                BEGIN
+                    INSERT INTO ProcessMaster (ProcessName, ProcessCode) VALUES ('BUTTA CUTTING', 'BUTTA');
+                END
+            END
 
-        //    IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessTransactionMaster')
-        //    BEGIN
-        //        CREATE TABLE ProcessTransactionMaster (
-        //            ProcessTransactionID BIGINT IDENTITY(1,1) PRIMARY KEY,
-        //            ProcessTransactionNo NVARCHAR(50) NULL,
-        //            ProcessID INT NULL,
-        //            TransactionType NVARCHAR(50) NULL,
-        //            TransactionDate DATETIME NULL,
-        //            FromPartyID INT NULL,
-        //            FromPartyName NVARCHAR(150) NULL,
-        //            ToPartyID INT NULL,
-        //            ToPartyName NVARCHAR(150) NULL,
-        //            ReferenceTransactionID BIGINT NULL,
-        //            Remark NVARCHAR(500) NULL,
-        //            CompanyId INT NULL,
-        //            CreatedByUserID INT NULL,
-        //            CreatedDateTime DATETIME DEFAULT GETDATE(),
-        //            UpdatedByUserID INT NULL,
-        //            UpdatedDateTime DATETIME NULL,
-        //            IsActive BIT DEFAULT 1
-        //        );
-        //    END
-        //    ELSE
-        //    BEGIN
-        //        IF EXISTS (SELECT * FROM sys.check_constraints WHERE name = 'CK_ProcessTransactionMaster_Type')
-        //        BEGIN
-        //            ALTER TABLE ProcessTransactionMaster DROP CONSTRAINT CK_ProcessTransactionMaster_Type;
-        //        END
-        //    END
+            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessTransactionMaster')
+            BEGIN
+                CREATE TABLE ProcessTransactionMaster (
+                    ProcessTransactionID BIGINT IDENTITY(1,1) PRIMARY KEY,
+                    ProcessTransactionNo NVARCHAR(50) NULL,
+                    ProcessID INT NULL,
+                    TransactionType NVARCHAR(50) NULL,
+                    TransactionDate DATETIME NULL,
+                    FromPartyID INT NULL,
+                    FromPartyName NVARCHAR(150) NULL,
+                    ToPartyID INT NULL,
+                    ToPartyName NVARCHAR(150) NULL,
+                    ReferenceTransactionID BIGINT NULL,
+                    Remark NVARCHAR(500) NULL,
+                    CompanyId INT NULL,
+                    CreatedByUserID INT NULL,
+                    CreatedDateTime DATETIME DEFAULT GETDATE(),
+                    UpdatedByUserID INT NULL,
+                    UpdatedDateTime DATETIME NULL,
+                    IsActive BIT DEFAULT 1
+                );
+            END
+            ELSE
+            BEGIN
+                IF EXISTS (SELECT * FROM sys.check_constraints WHERE name = 'CK_ProcessTransactionMaster_Type')
+                BEGIN
+                    ALTER TABLE ProcessTransactionMaster DROP CONSTRAINT CK_ProcessTransactionMaster_Type;
+                END
+            END
 
-        //    IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessTransactionDetail')
-        //    BEGIN
-        //        CREATE TABLE ProcessTransactionDetail (
-        //            ProcessTransactionDetailID BIGINT IDENTITY(1,1) PRIMARY KEY,
-        //            ProcessTransactionID BIGINT NULL,
-        //            ProductionOrderID INT NULL,
-        //            ProductionOrderDetailID INT NULL,
-        //            ProductionOrderSubDetailID INT NULL,
-        //            SaleOrderID INT NULL,
-        //            SaleOrderDetailID INT NULL,
-        //            SaleOrderSubDetailID INT NULL,
-        //            SlipNo NVARCHAR(50) NULL,
-        //            Barcode BIGINT NULL,
-        //            DesignNo NVARCHAR(100) NULL,
-        //            ColourMatchingID INT NULL,
-        //            ColourMatchingName NVARCHAR(150) NULL,
-        //            MachineNumber INT NULL,
-        //            PCS DECIMAL(18,2) NULL,
-        //            IssuePCS DECIMAL(18,2) NULL,
-        //            ReceivePCS DECIMAL(18,2) NULL,
-        //            PendingPCS DECIMAL(18,2) NULL,
-        //            ShortPCS DECIMAL(18,2) NULL,
-        //            Remark NVARCHAR(500) NULL,
-        //            CompanyId INT NULL,
-        //            CreatedByUserID INT NULL,
-        //            CreatedDateTime DATETIME DEFAULT GETDATE(),
-        //            UpdatedByUserID INT NULL,
-        //            UpdatedDateTime DATETIME NULL,
-        //            IsActive BIT DEFAULT 1
-        //        );
-        //    END
-        //    ELSE
-        //    BEGIN
-        //        IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('ProcessTransactionDetail') AND name = 'ShortPCS')
-        //        BEGIN
-        //            ALTER TABLE ProcessTransactionDetail ADD ShortPCS DECIMAL(18,2) NULL;
-        //        END
-        //    END
+            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessTransactionDetail')
+            BEGIN
+                CREATE TABLE ProcessTransactionDetail (
+                    ProcessTransactionDetailID BIGINT IDENTITY(1,1) PRIMARY KEY,
+                    ProcessTransactionID BIGINT NULL,
+                    ProductionOrderID INT NULL,
+                    ProductionOrderDetailID INT NULL,
+                    ProductionOrderSubDetailID INT NULL,
+                    SaleOrderID INT NULL,
+                    SaleOrderDetailID INT NULL,
+                    SaleOrderSubDetailID INT NULL,
+                    SlipNo NVARCHAR(50) NULL,
+                    Barcode BIGINT NULL,
+                    DesignNo NVARCHAR(100) NULL,
+                    ColourMatchingID INT NULL,
+                    ColourMatchingName NVARCHAR(150) NULL,
+                    MachineNumber INT NULL,
+                    PCS DECIMAL(18,2) NULL,
+                    IssuePCS DECIMAL(18,2) NULL,
+                    ReceivePCS DECIMAL(18,2) NULL,
+                    PendingPCS DECIMAL(18,2) NULL,
+                    ShortPCS DECIMAL(18,2) NULL,
+                    Remark NVARCHAR(500) NULL,
+                    CompanyId INT NULL,
+                    CreatedByUserID INT NULL,
+                    CreatedDateTime DATETIME DEFAULT GETDATE(),
+                    UpdatedByUserID INT NULL,
+                    UpdatedDateTime DATETIME NULL,
+                    IsActive BIT DEFAULT 1
+                );
+            END
+            ELSE
+            BEGIN
+                IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('ProcessTransactionDetail') AND name = 'ShortPCS')
+                BEGIN
+                    ALTER TABLE ProcessTransactionDetail ADD ShortPCS DECIMAL(18,2) NULL;
+                END
+            END
 
-        //    IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessTransactionHistory')
-        //    BEGIN
-        //        CREATE TABLE ProcessTransactionHistory (
-        //            ProcessHistoryID BIGINT IDENTITY(1,1) PRIMARY KEY,
-        //            ProcessTransactionDetailID BIGINT NULL,
-        //            ProductionOrderID INT NULL,
-        //            ProductionOrderDetailID INT NULL,
-        //            ProductionOrderSubDetailID INT NULL,
-        //            ProcessID INT NULL,
-        //            TransactionType NVARCHAR(50) NULL,
-        //            TransactionDate DATETIME NULL,
-        //            Qty DECIMAL(18,2) NULL,
-        //            ShortQty DECIMAL(18,2) NULL,
-        //            MachineNumber INT NULL,
-        //            SlipNo NVARCHAR(50) NULL,
-        //            Barcode BIGINT NULL,
-        //            JobberID INT NULL,
-        //            JobberName NVARCHAR(150) NULL,
-        //            FromPartyID INT NULL,
-        //            FromPartyName NVARCHAR(150) NULL,
-        //            ToPartyID INT NULL,
-        //            ToPartyName NVARCHAR(150) NULL,
-        //            ReferenceTransactionID BIGINT NULL,
-        //            Remark NVARCHAR(500) NULL,
-        //            CompanyId INT NULL,
-        //            CreatedByUserID INT NULL,
-        //            CreatedDateTime DATETIME DEFAULT GETDATE()
-        //        );
-        //    END
-        //    ELSE
-        //    BEGIN
-        //        IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('ProcessTransactionHistory') AND name = 'FromPartyID')
-        //        BEGIN
-        //            ALTER TABLE ProcessTransactionHistory ADD FromPartyID INT NULL, FromPartyName NVARCHAR(150) NULL, ToPartyID INT NULL, ToPartyName NVARCHAR(150) NULL, ReferenceTransactionID BIGINT NULL, ShortQty DECIMAL(18,2) NULL;
-        //        END
-        //    END
+            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessTransactionHistory')
+            BEGIN
+                CREATE TABLE ProcessTransactionHistory (
+                    ProcessHistoryID BIGINT IDENTITY(1,1) PRIMARY KEY,
+                    ProcessTransactionDetailID BIGINT NULL,
+                    ProductionOrderID INT NULL,
+                    ProductionOrderDetailID INT NULL,
+                    ProductionOrderSubDetailID INT NULL,
+                    ProcessID INT NULL,
+                    TransactionType NVARCHAR(50) NULL,
+                    TransactionDate DATETIME NULL,
+                    Qty DECIMAL(18,2) NULL,
+                    ShortQty DECIMAL(18,2) NULL,
+                    MachineNumber INT NULL,
+                    SlipNo NVARCHAR(50) NULL,
+                    Barcode BIGINT NULL,
+                    JobberID INT NULL,
+                    JobberName NVARCHAR(150) NULL,
+                    FromPartyID INT NULL,
+                    FromPartyName NVARCHAR(150) NULL,
+                    ToPartyID INT NULL,
+                    ToPartyName NVARCHAR(150) NULL,
+                    ReferenceTransactionID BIGINT NULL,
+                    Remark NVARCHAR(500) NULL,
+                    CompanyId INT NULL,
+                    CreatedByUserID INT NULL,
+                    CreatedDateTime DATETIME DEFAULT GETDATE()
+                );
+            END
+            ELSE
+            BEGIN
+                IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('ProcessTransactionHistory') AND name = 'FromPartyID')
+                BEGIN
+                    ALTER TABLE ProcessTransactionHistory ADD FromPartyID INT NULL, FromPartyName NVARCHAR(150) NULL, ToPartyID INT NULL, ToPartyName NVARCHAR(150) NULL, ReferenceTransactionID BIGINT NULL, ShortQty DECIMAL(18,2) NULL;
+                END
+            END
 
-        //    -- PRODUCTION MENU UPDATE (Menu_Id for Production)
-        //    IF EXISTS (SELECT * FROM sys.tables WHERE name = 'MenuMaster') AND EXISTS (SELECT * FROM sys.tables WHERE name = 'SubMenuMaster')
-        //    BEGIN
-        //        DECLARE @ProdMenuId INT;
-        //        SELECT TOP 1 @ProdMenuId = Menu_Id FROM MenuMaster WHERE Menu_Name LIKE '%Production%';
+            -- PRODUCTION MENU UPDATE (Menu_Id for Production)
+            IF EXISTS (SELECT * FROM sys.tables WHERE name = 'MenuMaster') AND EXISTS (SELECT * FROM sys.tables WHERE name = 'SubMenuMaster')
+            BEGIN
+                DECLARE @ProdMenuId INT;
+                SELECT TOP 1 @ProdMenuId = Menu_Id FROM MenuMaster WHERE Menu_Name LIKE '%Production%';
 
-        //        IF @ProdMenuId IS NOT NULL AND @ProdMenuId > 0
-        //        BEGIN
-        //            -- Update existing Production Order List OrderNo = 1
-        //            UPDATE SubMenuMaster SET SubMenu_OrderNo = 1 WHERE Menu_Id = @ProdMenuId AND (SubMenu_Name LIKE '%Production Order%' OR SubMenu_Name LIKE '%List%');
+                IF @ProdMenuId IS NOT NULL AND @ProdMenuId > 0
+                BEGIN
+                    -- Update existing Production Order List OrderNo = 1
+                    UPDATE SubMenuMaster SET SubMenu_OrderNo = 1 WHERE Menu_Id = @ProdMenuId AND (SubMenu_Name LIKE '%Production Order%' OR SubMenu_Name LIKE '%List%');
 
-        //            -- Update existing Slip Alloted for Machine OrderNo = 2
-        //            UPDATE SubMenuMaster SET SubMenu_OrderNo = 2 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name LIKE '%Slip%';
+                    -- Update existing Slip Alloted for Machine OrderNo = 2
+                    UPDATE SubMenuMaster SET SubMenu_OrderNo = 2 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name LIKE '%Slip%';
 
-        //            -- 1. Jobber To Butta Cutting
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber To Butta Cutting')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Jobber To Butta Cutting', 'bi-scissors', 3, 'JobberToButtaCuttingList', 'JobberToButtaCuttingList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'JobberToButtaCuttingList', Action = 'JobberToButtaCuttingList', SubMenu_OrderNo = 3 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber To Butta Cutting';
+                    -- 1. Jobber To Butta Cutting
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber To Butta Cutting')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Jobber To Butta Cutting', 'bi-scissors', 3, 'JobberToButtaCuttingList', 'JobberToButtaCuttingList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'JobberToButtaCuttingList', Action = 'JobberToButtaCuttingList', SubMenu_OrderNo = 3 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber To Butta Cutting';
 
-        //            -- 2. Butta Cutting Receive
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting Receive')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Butta Cutting Receive', 'bi-box-arrow-in-down', 4, 'ButtaCuttingReceiveList', 'ButtaCuttingReceiveList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'ButtaCuttingReceiveList', Action = 'ButtaCuttingReceiveList', SubMenu_OrderNo = 4 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting Receive';
+                    -- 2. Butta Cutting Receive
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting Receive')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Butta Cutting Receive', 'bi-box-arrow-in-down', 4, 'ButtaCuttingReceiveList', 'ButtaCuttingReceiveList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'ButtaCuttingReceiveList', Action = 'ButtaCuttingReceiveList', SubMenu_OrderNo = 4 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting Receive';
 
-        //            -- 3. Butta Cutting Stock
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting Stock')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Butta Cutting Stock', 'bi-layers', 5, 'ButtaCuttingStockList', 'ButtaCuttingStockList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'ButtaCuttingStockList', Action = 'ButtaCuttingStockList', SubMenu_OrderNo = 5 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting Stock';
+                    -- 3. Butta Cutting Stock
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting Stock')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Butta Cutting Stock', 'bi-layers', 5, 'ButtaCuttingStockList', 'ButtaCuttingStockList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'ButtaCuttingStockList', Action = 'ButtaCuttingStockList', SubMenu_OrderNo = 5 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting Stock';
 
-        //            -- 4. Butta Cutting To Jobber
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting To Jobber')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Butta Cutting To Jobber', 'bi-box-arrow-up-right', 6, 'ButtaCuttingToJobberList', 'ButtaCuttingToJobberList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'ButtaCuttingToJobberList', Action = 'ButtaCuttingToJobberList', SubMenu_OrderNo = 6 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting To Jobber';
+                    -- 4. Butta Cutting To Jobber
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting To Jobber')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Butta Cutting To Jobber', 'bi-box-arrow-up-right', 6, 'ButtaCuttingToJobberList', 'ButtaCuttingToJobberList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'ButtaCuttingToJobberList', Action = 'ButtaCuttingToJobberList', SubMenu_OrderNo = 6 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting To Jobber';
 
-        //            -- 5. Jobber Receive (Butta Cutting)
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber Receive (Butta Cutting)')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Jobber Receive (Butta Cutting)', 'bi-box-arrow-in-right', 7, 'ButtaCuttingJobberReceiveList', 'ButtaCuttingJobberReceiveList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'ButtaCuttingJobberReceiveList', Action = 'ButtaCuttingJobberReceiveList', SubMenu_OrderNo = 7 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber Receive (Butta Cutting)';
+                    -- 5. Jobber Receive (Butta Cutting)
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber Receive (Butta Cutting)')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Jobber Receive (Butta Cutting)', 'bi-box-arrow-in-right', 7, 'ButtaCuttingJobberReceiveList', 'ButtaCuttingJobberReceiveList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'ButtaCuttingJobberReceiveList', Action = 'ButtaCuttingJobberReceiveList', SubMenu_OrderNo = 7 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber Receive (Butta Cutting)';
 
-        //            -- 6. Butta Cutting History
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting History')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Butta Cutting History', 'bi-clock-history', 8, 'ButtaCuttingHistoryList', 'ButtaCuttingHistoryList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'ButtaCuttingHistoryList', Action = 'ButtaCuttingHistoryList', SubMenu_OrderNo = 8 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting History';
+                    -- 6. Butta Cutting History
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting History')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Butta Cutting History', 'bi-clock-history', 8, 'ButtaCuttingHistoryList', 'ButtaCuttingHistoryList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'ButtaCuttingHistoryList', Action = 'ButtaCuttingHistoryList', SubMenu_OrderNo = 8 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Butta Cutting History';
 
-        //            -- 7. Jobber To Process (Generic)
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber To Process')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Jobber To Process', 'bi-gear-wide-connected', 9, 'JobberToProcessList', 'JobberToProcessList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'JobberToProcessList', Action = 'JobberToProcessList', SubMenu_OrderNo = 9 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber To Process';
+                    -- 7. Jobber To Process (Generic)
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber To Process')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Jobber To Process', 'bi-gear-wide-connected', 9, 'JobberToProcessList', 'JobberToProcessList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'JobberToProcessList', Action = 'JobberToProcessList', SubMenu_OrderNo = 9 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber To Process';
 
-        //            -- 8. Process Receive (Generic)
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process Receive')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Process Receive', 'bi-download', 10, 'ProcessReceiveList', 'ProcessReceiveList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'ProcessReceiveList', Action = 'ProcessReceiveList', SubMenu_OrderNo = 10 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process Receive';
+                    -- 8. Process Receive (Generic)
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process Receive')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Process Receive', 'bi-download', 10, 'ProcessReceiveList', 'ProcessReceiveList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'ProcessReceiveList', Action = 'ProcessReceiveList', SubMenu_OrderNo = 10 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process Receive';
 
-        //            -- 9. Process Stock (Generic)
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process Stock')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Process Stock', 'bi-hdd-stack', 11, 'ProcessStock', 'ProcessStock');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'ProcessStock', Action = 'ProcessStock', SubMenu_OrderNo = 11 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process Stock';
+                    -- 9. Process Stock (Generic)
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process Stock')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Process Stock', 'bi-hdd-stack', 11, 'ProcessStock', 'ProcessStock');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'ProcessStock', Action = 'ProcessStock', SubMenu_OrderNo = 11 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process Stock';
 
-        //            -- 10. Process To Jobber Issue (Generic)
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process To Jobber Issue')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Process To Jobber Issue', 'bi-upload', 12, 'ProcessIssueBackList', 'ProcessIssueBackList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'ProcessIssueBackList', Action = 'ProcessIssueBackList', SubMenu_OrderNo = 12 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process To Jobber Issue';
+                    -- 10. Process To Jobber Issue (Generic)
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process To Jobber Issue')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Process To Jobber Issue', 'bi-upload', 12, 'ProcessIssueBackList', 'ProcessIssueBackList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'ProcessIssueBackList', Action = 'ProcessIssueBackList', SubMenu_OrderNo = 12 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process To Jobber Issue';
 
-        //            -- 11. Jobber Receive (Generic)
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber Receive')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Jobber Receive', 'bi-box-arrow-in-down-right', 13, 'JobberReceiveList', 'JobberReceiveList');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'JobberReceiveList', Action = 'JobberReceiveList', SubMenu_OrderNo = 13 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber Receive';
+                    -- 11. Jobber Receive (Generic)
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber Receive')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Jobber Receive', 'bi-box-arrow-in-down-right', 13, 'JobberReceiveList', 'JobberReceiveList');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'JobberReceiveList', Action = 'JobberReceiveList', SubMenu_OrderNo = 13 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Jobber Receive';
 
-        //            -- 12. Process History (Generic)
-        //            IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process History')
-        //                INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
-        //                VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Process History', 'bi-journal-text', 14, 'ProcessManagementHistory', 'ProcessManagementHistory');
-        //            ELSE
-        //                UPDATE SubMenuMaster SET Controller = 'ProcessManagementHistory', Action = 'ProcessManagementHistory', SubMenu_OrderNo = 14 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process History';
+                    -- 12. Process History (Generic)
+                    IF NOT EXISTS (SELECT 1 FROM SubMenuMaster WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process History')
+                        INSERT INTO SubMenuMaster (SubMenu_Id, Menu_Id, SubMenu_Name, SubMenu_Icon, SubMenu_OrderNo, Controller, Action)
+                        VALUES ((SELECT ISNULL(MAX(SubMenu_Id), 0) + 1 FROM SubMenuMaster), @ProdMenuId, 'Process History', 'bi-journal-text', 14, 'ProcessManagementHistory', 'ProcessManagementHistory');
+                    ELSE
+                        UPDATE SubMenuMaster SET Controller = 'ProcessManagementHistory', Action = 'ProcessManagementHistory', SubMenu_OrderNo = 14 WHERE Menu_Id = @ProdMenuId AND SubMenu_Name = 'Process History';
 
-        //            -- Grant View, Add, Edit, Delete permissions to all user accounts
-        //            IF EXISTS (SELECT * FROM sys.tables WHERE name = 'UserMenuPermission') AND EXISTS (SELECT * FROM sys.tables WHERE name = 'UserAccountMaster')
-        //            BEGIN
-        //                INSERT INTO UserMenuPermission (User_Id, Menu_Id, SubMenu_Id, [View], [Add], [Edit], [Delete])
-        //                SELECT 
-        //                    UAM.UserAccountId,
-        //                    SM.Menu_Id,
-        //                    SM.SubMenu_Id,
-        //                    1, 1, 1, 1
-        //                FROM UserAccountMaster UAM
-        //                CROSS JOIN SubMenuMaster SM
-        //                WHERE SM.Menu_Id = @ProdMenuId
-        //                  AND NOT EXISTS (
-        //                      SELECT 1 FROM UserMenuPermission UMP 
-        //                      WHERE UMP.User_Id = UAM.UserAccountId 
-        //                        AND UMP.Menu_Id = SM.Menu_Id 
-        //                        AND UMP.SubMenu_Id = SM.SubMenu_Id
-        //                  );
+                    -- Grant View, Add, Edit, Delete permissions to all user accounts
+                    IF EXISTS (SELECT * FROM sys.tables WHERE name = 'UserMenuPermission') AND EXISTS (SELECT * FROM sys.tables WHERE name = 'UserAccountMaster')
+                    BEGIN
+                        INSERT INTO UserMenuPermission (User_Id, Menu_Id, SubMenu_Id, [View], [Add], [Edit], [Delete])
+                        SELECT 
+                            UAM.UserAccountId,
+                            SM.Menu_Id,
+                            SM.SubMenu_Id,
+                            1, 1, 1, 1
+                        FROM UserAccountMaster UAM
+                        CROSS JOIN SubMenuMaster SM
+                        WHERE SM.Menu_Id = @ProdMenuId
+                          AND NOT EXISTS (
+                              SELECT 1 FROM UserMenuPermission UMP 
+                              WHERE UMP.User_Id = UAM.UserAccountId 
+                                AND UMP.Menu_Id = SM.Menu_Id 
+                                AND UMP.SubMenu_Id = SM.SubMenu_Id
+                          );
 
-        //                UPDATE UMP
-        //                SET UMP.[View] = 1, UMP.[Add] = 1, UMP.[Edit] = 1, UMP.[Delete] = 1
-        //                FROM UserMenuPermission UMP
-        //                INNER JOIN SubMenuMaster SM ON UMP.SubMenu_Id = SM.SubMenu_Id
-        //                WHERE SM.Menu_Id = @ProdMenuId;
-        //            END
-        //        END
-        //    END
+                        UPDATE UMP
+                        SET UMP.[View] = 1, UMP.[Add] = 1, UMP.[Edit] = 1, UMP.[Delete] = 1
+                        FROM UserMenuPermission UMP
+                        INNER JOIN SubMenuMaster SM ON UMP.SubMenu_Id = SM.SubMenu_Id
+                        WHERE SM.Menu_Id = @ProdMenuId;
+                    END
+                END
+            END
 
-        //    -- Automatic Migration Repair for Butta Cutting ProcessID
-        //    IF EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessMaster')
-        //    BEGIN
-        //        DECLARE @ButtaID INT;
-        //        SELECT TOP 1 @ButtaID = ProcessID FROM ProcessMaster WHERE ProcessName LIKE '%BUTTA%' OR ProcessCode = 'BUTTA_CUTTING';
-        //        IF @ButtaID IS NOT NULL AND @ButtaID > 0
-        //        BEGIN
-        //            UPDATE ProcessTransactionMaster SET ProcessID = @ButtaID WHERE (ProcessTransactionNo LIKE 'BC%' OR Remark LIKE '%BUTTA%') AND (ProcessID IS NULL OR ProcessID = 2 OR ProcessID = 0);
-        //            UPDATE ProcessTransactionHistory SET ProcessID = @ButtaID WHERE (SlipNo LIKE 'BC%' OR Remark LIKE '%BUTTA%') AND (ProcessID IS NULL OR ProcessID = 2 OR ProcessID = 0);
-        //        END
-        //    END
-        //    ";
+            -- Automatic Migration Repair for Butta Cutting ProcessID
+            IF EXISTS (SELECT * FROM sys.tables WHERE name = 'ProcessMaster')
+            BEGIN
+                DECLARE @ButtaID INT;
+                SELECT TOP 1 @ButtaID = ProcessID FROM ProcessMaster WHERE ProcessName LIKE '%BUTTA%' OR ProcessCode = 'BUTTA_CUTTING';
+                IF @ButtaID IS NOT NULL AND @ButtaID > 0
+                BEGIN
+                    UPDATE ProcessTransactionMaster SET ProcessID = @ButtaID WHERE (ProcessTransactionNo LIKE 'BC%' OR Remark LIKE '%BUTTA%') AND (ProcessID IS NULL OR ProcessID = 2 OR ProcessID = 0);
+                    UPDATE ProcessTransactionHistory SET ProcessID = @ButtaID WHERE (SlipNo LIKE 'BC%' OR Remark LIKE '%BUTTA%') AND (ProcessID IS NULL OR ProcessID = 2 OR ProcessID = 0);
+                END
+            END
+            ";
 
-        //    using (SqlCommand cmd = new SqlCommand(sql, con))
-        //    {
-        //        cmd.ExecuteNonQuery();
-        //    }
-        //}
+            using (SqlCommand cmd = new SqlCommand(sql, con))
+            {
+                cmd.ExecuteNonQuery();
+            }
+        }
 
         private int GetButtaCuttingProcessID(SqlConnection con)
         {
@@ -51410,6 +51366,7 @@ ORDER BY
             {
                 string connectionString = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
                 var listJobbers = new List<object>();
+                var listProcessors = new List<object>();
                 var listDesigns = new List<object>();
                 var listSlips = new List<object>();
                 var listMachines = new List<object>();
@@ -51425,11 +51382,11 @@ ORDER BY
                     string sqlJ = @"
                         SELECT Id AS JobberID, PartyName AS JobberName
                         FROM JobberMaster
-                        WHERE LTRIM(RTRIM(ISNULL(JobberType, ''))) = 'Weaving'";              
+                        WHERE LTRIM(RTRIM(ISNULL(JobberType, ''))) = 'Weaving'";
                     sqlJ += " ORDER BY PartyName";
                     using (SqlCommand cmd = new SqlCommand(sqlJ, con))
                     {
-                         using (SqlDataReader dr = cmd.ExecuteReader())
+                        using (SqlDataReader dr = cmd.ExecuteReader())
                         {
                             while (dr.Read())
                             {
@@ -51437,6 +51394,31 @@ ORDER BY
                                 {
                                     JobberID = Convert.ToInt64(dr["JobberID"]),
                                     JobberName = dr["JobberName"].ToString().Trim()
+                                });
+                            }
+                        }
+                    }
+
+                    // 1b. Processors from JobberMaster (JobberType = 'Processing Only')
+                    string sqlP = @"
+                        SELECT Id AS ProcessorID, PartyName AS ProcessorName
+                        FROM JobberMaster
+                        WHERE LTRIM(RTRIM(ISNULL(JobberType, ''))) = 'Processing Only'
+                        ORDER BY PartyName";
+                    using (SqlCommand cmdP = new SqlCommand(sqlP, con))
+                    {
+                        using (SqlDataReader drP = cmdP.ExecuteReader())
+                        {
+                            while (drP.Read())
+                            {
+                                long pId = Convert.ToInt64(drP["ProcessorID"]);
+                                string pName = drP["ProcessorName"].ToString().Trim();
+                                listProcessors.Add(new
+                                {
+                                    ProcessorID = pId,
+                                    ProcessorName = pName,
+                                    JobberID = pId,
+                                    JobberName = pName
                                 });
                             }
                         }
@@ -51528,7 +51510,7 @@ ORDER BY
                             }
                         }
                     }
-                }          
+                }
 
                 if (listMachines.Count == 0)
                 {
@@ -51538,23 +51520,17 @@ ORDER BY
                     }
                 }
 
-                return new { Status = true, Jobbers = listJobbers, Designs = listDesigns, Slips = listSlips, Machines = listMachines };
+                return new { Status = true, Jobbers = listJobbers, Processors = listProcessors, Designs = listDesigns, Slips = listSlips, Machines = listMachines };
             }
             catch (Exception ex)
             {
                 var fallbackJobbers = new List<object>
                 {
-                    new { JobberID = 3L, JobberName = "NIKUNJ TEXTILES" },
-                    new { JobberID = 8L, JobberName = "MADHUHAR TEXTILES" },
-                    new { JobberID = 9L, JobberName = "NILKANTH FABRICS" },
-                    new { JobberID = 10L, JobberName = "SHREEJI TEX" },
-                    new { JobberID = 11L, JobberName = "WEAVELANE" },
-                    new { JobberID = 12L, JobberName = "ANSHUL ENTERPRISE" },
-                    new { JobberID = 13L, JobberName = "NIKUNJ TEXTILES (LIFEBOND - 2 PANA)" }
+
                 };
                 var fallbackDesigns = new List<object>
                 {
-                    new { DesignNo = "PC0 - 415" }, new { DesignNo = "PC0 - 420" }, new { DesignNo = "PC0 - 488" }, new { DesignNo = "PC0 - 308" }
+
                 };
                 var fallbackMachines = new List<object>();
                 for (int i = 1; i <= 12; i++) fallbackMachines.Add(new { MachineNumber = i });
@@ -52139,10 +52115,6 @@ ORDER BY
                     //EnsureProcessManagementModuleSetup(con);
 
                     var secContext = GetLoggedInUserSecurityContext(con);
-                    if (secContext.IsJobber && secContext.LoggedInJobberID > 0)
-                    {
-                        jobberID = secContext.LoggedInJobberID;
-                    }
 
                     int buttaProcID = GetButtaCuttingProcessID(con);
                     if (buttaProcID <= 0) buttaProcID = 1;
@@ -52164,26 +52136,41 @@ ORDER BY
 
                     long fromPartyID = 0;
                     string fromPartyName = " ";
-                    try
+                    if (secContext.IsJobber && secContext.LoggedInJobberID > 0)
                     {
-                        using (SqlCommand cmdFP = new SqlCommand("SELECT TOP 1 Id PartyId, PartyName FROM JobberMaster WHERE CompanyId = @CompanyId ORDER BY PartyId ASC", con))
+                        fromPartyID = secContext.LoggedInJobberID;
+                        using (SqlCommand cmdFP = new SqlCommand("SELECT PartyName FROM JobberMaster WHERE Id = @JID", con))
                         {
-                            cmdFP.Parameters.AddWithValue("@CompanyId", secContext.CompanyId);
-                            cmdFP.Parameters.AddWithValue("@CompanyId", secContext.CompanyId);
-                            using (SqlDataReader drFP = cmdFP.ExecuteReader())
+                            cmdFP.Parameters.AddWithValue("@JID", fromPartyID);
+                            object fpVal = cmdFP.ExecuteScalar();
+                            if (fpVal != null && fpVal != DBNull.Value && !string.IsNullOrEmpty(fpVal.ToString()))
                             {
-                                if (drFP.Read())
+                                fromPartyName = fpVal.ToString().Trim();
+                            }
+                        }
+                    }
+                    else
+                    {
+                        try
+                        {
+                            using (SqlCommand cmdFP = new SqlCommand("SELECT TOP 1 Id AS PartyId, PartyName FROM JobberMaster WHERE CompanyId = @CompanyId ORDER BY Id ASC", con))
+                            {
+                                cmdFP.Parameters.AddWithValue("@CompanyId", secContext.CompanyId);
+                                using (SqlDataReader drFP = cmdFP.ExecuteReader())
                                 {
-                                    fromPartyID = Convert.ToInt64(drFP["PartyId"]);
-                                    if (drFP["PartyName"] != DBNull.Value && !string.IsNullOrEmpty(drFP["PartyName"].ToString()))
+                                    if (drFP.Read())
                                     {
-                                        fromPartyName = drFP["PartyName"].ToString().Trim();
+                                        fromPartyID = Convert.ToInt64(drFP["PartyId"]);
+                                        if (drFP["PartyName"] != DBNull.Value && !string.IsNullOrEmpty(drFP["PartyName"].ToString()))
+                                        {
+                                            fromPartyName = drFP["PartyName"].ToString().Trim();
+                                        }
                                     }
                                 }
                             }
                         }
+                        catch { }
                     }
-                    catch { }
 
                     DateTime dateTxn = string.IsNullOrEmpty(challanDate) ? DateTime.Now : DateTime.Parse(challanDate);
 
@@ -52530,10 +52517,7 @@ ORDER BY
                     //EnsureProcessManagementModuleSetup(con);
 
                     var secContext = GetLoggedInUserSecurityContext(con);
-                    if (secContext.IsJobber && secContext.LoggedInJobberID > 0)
-                    {
-                        jobberID = secContext.LoggedInJobberID;
-                    }
+                    long loggedInPartyId = (secContext.IsJobber && secContext.LoggedInJobberID > 0) ? secContext.LoggedInJobberID : 0;
 
                     string sql = @"
                     SELECT 
@@ -52847,10 +52831,7 @@ ORDER BY
                     //EnsureProcessManagementModuleSetup(con);
 
                     var secContext = GetLoggedInUserSecurityContext(con);
-                    if (secContext.IsJobber && secContext.LoggedInJobberID > 0)
-                    {
-                        jobberID = secContext.LoggedInJobberID;
-                    }
+                    long loggedInPartyId = (secContext.IsJobber && secContext.LoggedInJobberID > 0) ? secContext.LoggedInJobberID : 0;
 
                     using (SqlTransaction tran = con.BeginTransaction())
                     {
@@ -53490,7 +53471,6 @@ ORDER BY
             }
         }
         #endregion
-
         #region GENERIC PROCESS MANAGEMENT (JOBBER -> PROCESS -> JOBBER)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -53553,7 +53533,7 @@ ORDER BY
                             while (dr.Read())
                             {
                                 long jId = Convert.ToInt64(dr["JobberID"]);
-                                string jName = dr["JobberName"].ToString().Trim();
+                                string jName = dr["JobberName"].ToString();
                                 listJobbers.Add(new { JobberID = jId, JobberName = jName });
                             }
                         }
@@ -53573,7 +53553,7 @@ ORDER BY
                             while (dr.Read())
                             {
                                 long jId = Convert.ToInt64(dr["JobberID"]);
-                                string jName = dr["JobberName"].ToString().Trim();
+                                string jName = dr["JobberName"].ToString();
                                 listProcessors.Add(new { ProcessorID = jId, ProcessorName = jName, JobberID = jId, JobberName = jName });
                             }
                         }
@@ -53624,11 +53604,11 @@ ORDER BY
                     if (hasPOSD_Barcode && hasPOD_Barcode)
                     {
                         barcodeQuery = @"
-                        SELECT DISTINCT Barcode FROM (
-                            SELECT ISNULL(Barcode, '') AS Barcode FROM ProductionOrderDetail WHERE Barcode IS NOT NULL AND Barcode <> ''
-                            UNION
-                            SELECT ISNULL(Barcode, '') AS Barcode FROM ProductionOrderSubDetail WHERE Barcode IS NOT NULL AND Barcode <> ''
-                        ) b ORDER BY Barcode";
+                                SELECT DISTINCT Barcode FROM (
+                                    SELECT ISNULL(Barcode, '') AS Barcode FROM ProductionOrderDetail WHERE Barcode IS NOT NULL AND Barcode <> ''
+                                    UNION
+                                    SELECT ISNULL(Barcode, '') AS Barcode FROM ProductionOrderSubDetail WHERE Barcode IS NOT NULL AND Barcode <> ''
+                                ) b ORDER BY Barcode";
                     }
                     else if (hasPOD_Barcode)
                     {
@@ -53662,7 +53642,7 @@ ORDER BY
                     listProcesses.Add(new { ProcessID = 3, ProcessName = "DECO", ProcessCode = "DECO" });
                     listProcesses.Add(new { ProcessID = 4, ProcessName = "EMBROIDERY", ProcessCode = "EMBROIDERY" });
                     listProcesses.Add(new { ProcessID = 5, ProcessName = "PRINTING", ProcessCode = "PRINTING" });
-                }             
+                }
 
                 return new
                 {
@@ -54777,7 +54757,6 @@ ORDER BY
                 return new { Status = false, Message = ex.Message };
             }
         }
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object UpdateJobberToProcess(long processTransactionID, long jobberID, string jobType, string challanDate, List<ProcessItemInput> items, int processID = 0, long processorID = 0, string remark = "")
@@ -55059,7 +55038,6 @@ ORDER BY
                 return new { Status = false, Message = "Error updating challan: " + ex.Message };
             }
         }
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object DeleteJobberToProcess(long processTransactionID)
@@ -55190,7 +55168,6 @@ ORDER BY
             }
         }
         #endregion
-
         #region PHASE 4: PROCESS RECEIVE & PROCESS STOCK
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -55255,7 +55232,7 @@ ORDER BY
                     ORDER BY PTM.ProcessTransactionID DESC";
 
                     using (SqlCommand cmd = new SqlCommand(sql, con))
-                    {
+                    {                      
                         if (jobberID > 0) cmd.Parameters.AddWithValue("@JobberID", jobberID);
                         if (processID > 0) cmd.Parameters.AddWithValue("@ProcessID", processID);
                         if (processorID > 0) cmd.Parameters.AddWithValue("@ProcessorID", processorID);
@@ -55766,7 +55743,7 @@ ORDER BY
 
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
-        public object GetProcessStock(int processID, long processorID, long jobberID, string soNumber,string slipNo, string designNo, int machineNumber,string fromDate,string toDate)
+        public object GetProcessStock(int processID, long processorID, long jobberID, string soNumber, string slipNo, string designNo, int machineNumber, string fromDate, string toDate)
         {
             try
             {
@@ -55952,7 +55929,7 @@ ORDER BY
         #region PHASE 5: PROCESS TO JOBBER ISSUE BACK
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
-        public object GetProcessStockForIssueBack(int processID, long processorID,long jobberID,string soNumber,string slipNo, string designNo,int machineNumber,string searchBarcode,string fromDate, string toDate)
+        public object GetProcessStockForIssueBack(int processID, long processorID, long jobberID, string soNumber, string slipNo, string designNo, int machineNumber, string searchBarcode, string fromDate, string toDate)
         {
             try
             {
@@ -57285,7 +57262,7 @@ ORDER BY
 
                     using (SqlCommand cmd = new SqlCommand(sql, con))
                     {
-                        if (jobberID > 0) cmd.Parameters.AddWithValue("@JobberID", jobberID);
+                       if (jobberID > 0) cmd.Parameters.AddWithValue("@JobberID", jobberID);
                         if (processID > 0) cmd.Parameters.AddWithValue("@ProcessID", processID);
                         if (processorID > 0) cmd.Parameters.AddWithValue("@ProcessorID", processorID);
                         if (!string.IsNullOrEmpty(searchNo)) cmd.Parameters.AddWithValue("@SearchNo", searchNo);
@@ -57736,7 +57713,7 @@ ORDER BY
 
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
-        public object GetJobberReceiveList(string fromDate,string toDate,long jobberID,int processID,long processorID,string searchNo,string soNumber,string slipNo,string designNo,int machineNo)
+        public object GetJobberReceiveList(string fromDate, string toDate, long jobberID, int processID, long processorID, string searchNo, string soNumber, string slipNo, string designNo, int machineNo)
         {
             try
             {
@@ -57778,6 +57755,7 @@ ORDER BY
                       AND (PTM.ProcessTransactionNo LIKE '%JR%' OR PTM.Remark LIKE '%JOBBER RECEIVE%' OR EXISTS (SELECT 1 FROM ProcessTransactionMaster PTM_REF WHERE PTM_REF.ProcessTransactionID = PTM.ReferenceTransactionID AND PTM_REF.TransactionType = 'ISSUE' AND PTM_REF.ReferenceTransactionID > 0))
                       AND ISNULL(PTM.IsActive, 1) = 1";
 
+                
                     if (jobberID > 0) sql += " AND PTM.ToPartyID = @JobberID";
                     if (processID > 0) sql += " AND PTM.ProcessID = @ProcessID";
                     if (processorID > 0) sql += " AND PTM.FromPartyID = @ProcessorID";
@@ -57794,6 +57772,7 @@ ORDER BY
 
                     using (SqlCommand cmd = new SqlCommand(sql, con))
                     {
+                
                         if (jobberID > 0) cmd.Parameters.AddWithValue("@JobberID", jobberID);
                         if (processID > 0) cmd.Parameters.AddWithValue("@ProcessID", processID);
                         if (processorID > 0) cmd.Parameters.AddWithValue("@ProcessorID", processorID);
@@ -62586,7 +62565,6 @@ FROM Filtered
 
             return result;
         }
-
         private string BuildTwoUpPdfUrl(string rawUrl)
         {
             if (string.IsNullOrWhiteSpace(rawUrl))
@@ -62675,7 +62653,127 @@ FROM Filtered
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object YarnOutwardScanReport(List<long> yarnOutwardID)
         {
-            return GenerateCrystalPdfReportCommon(yarnOutwardID,"~/Reports/YarnOutwardScanReport.rpt","YarnOutwardScan","@YarnOutwardID",FetchYarnOutwardScanDataSet);
+            return GenerateCrystalPdfReportCommon(yarnOutwardID, "~/Reports/YarnOutwardScanReport.rpt", "YarnOutwardScan", "@YarnOutwardID", FetchYarnOutwardScanDataSet);
+        }
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public object JobberToButtaCuttingIssueReport(List<long> processTransactionID)
+        {
+            return GenerateCrystalPdfReportCommon(
+                processTransactionID,
+                "~/Reports/JobberToButtaCuttingIssue.rpt",
+                "JobberToButtaCuttingIssue",
+                "@ProcessTransactionID",
+                FetchJobberToButtaCuttingIssueDataSet
+            );
+        }
+        private DataSet FetchJobberToButtaCuttingIssueDataSet(SqlConnection con, long id)
+        {
+            DataSet ds = new DataSet();
+            try
+            {
+                using (SqlCommand setIso = new SqlCommand("SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;", con))
+                {
+                    setIso.CommandTimeout = 30;
+                    setIso.ExecuteNonQuery();
+                }
+            }
+            catch { }
+
+            DataTable dtSp = new DataTable("SPR_GetJobberToButtaCuttingIssueReport");
+            using (SqlCommand cmd = new SqlCommand("SPR_GetJobberToButtaCuttingIssueReport", con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandTimeout = 180;
+                cmd.Parameters.Add("@ProcessTransactionID", SqlDbType.BigInt).Value = id;
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    da.Fill(dtSp);
+                }
+            }
+
+            ds.Tables.Add(dtSp);
+            DataTable dtSpCopy = dtSp.Copy();
+            dtSpCopy.TableName = "SPR_GetJobberToButtaCuttingIssueReport;1";
+            ds.Tables.Add(dtSpCopy);
+
+            // Compatibility table for RPT currently bound to SPR_GetYarnOutwardScanReport;1
+            DataTable dtCompat = new DataTable("SPR_GetYarnOutwardScanReport");
+            dtCompat.Columns.Add("CompanyId", typeof(int));
+            dtCompat.Columns.Add("CompanyName", typeof(string));
+            dtCompat.Columns.Add("CompanyAddress", typeof(string));
+            dtCompat.Columns.Add("CompanyGSTIN", typeof(string));
+            dtCompat.Columns.Add("CompanyMobile", typeof(string));
+            dtCompat.Columns.Add("YarnOutwardScanID", typeof(int));
+            dtCompat.Columns.Add("YarnOutwardID", typeof(int));
+            dtCompat.Columns.Add("ChallanNo", typeof(string));
+            dtCompat.Columns.Add("ChallanDate", typeof(string));
+            dtCompat.Columns.Add("ChallanDateTime", typeof(DateTime));
+            dtCompat.Columns.Add("PartyId", typeof(int));
+            dtCompat.Columns.Add("PartyName", typeof(string));
+            dtCompat.Columns.Add("Address", typeof(string));
+            dtCompat.Columns.Add("PartyGSTIN", typeof(string));
+            dtCompat.Columns.Add("PartyMobile", typeof(string));
+            dtCompat.Columns.Add("GodownLocationID", typeof(int));
+            dtCompat.Columns.Add("Location", typeof(string));
+            dtCompat.Columns.Add("SrNo", typeof(long));
+            dtCompat.Columns.Add("YarnOutwardScanDetailID", typeof(int));
+            dtCompat.Columns.Add("YarnCompanyId", typeof(int));
+            dtCompat.Columns.Add("YarnCompany", typeof(string));
+            dtCompat.Columns.Add("YarnMaterialID", typeof(string));
+            dtCompat.Columns.Add("YarnMaterial", typeof(string));
+            dtCompat.Columns.Add("YarnColorID", typeof(string));
+            dtCompat.Columns.Add("Color", typeof(string));
+            dtCompat.Columns.Add("ColorCode", typeof(string));
+            dtCompat.Columns.Add("BoxNo", typeof(string));
+            dtCompat.Columns.Add("BarcodeNo", typeof(string));
+            dtCompat.Columns.Add("NetWeight", typeof(decimal));
+            dtCompat.Columns.Add("TotalBoxes", typeof(int));
+            dtCompat.Columns.Add("TotalNetWeight", typeof(decimal));
+
+            foreach (DataRow r in dtSp.Rows)
+            {
+                DataRow nr = dtCompat.NewRow();
+                nr["CompanyId"] = r["CompanyId"] != DBNull.Value ? Convert.ToInt32(r["CompanyId"]) : 0;
+                nr["CompanyName"] = Convert.ToString(r["CompanyName"]);
+                nr["CompanyAddress"] = Convert.ToString(r["CompanyAddress"]);
+                nr["CompanyGSTIN"] = Convert.ToString(r["CompanyGSTIN"]);
+                nr["CompanyMobile"] = Convert.ToString(r["CompanyMobile"]);
+                nr["YarnOutwardScanID"] = 0;
+                nr["YarnOutwardID"] = Convert.ToInt32(r["ProcessTransactionID"]);
+                nr["ChallanNo"] = Convert.ToString(r["ChallanNo"]);
+                nr["ChallanDate"] = Convert.ToString(r["ChallanDate"]);
+                nr["ChallanDateTime"] = r["ChallanDateTime"] != DBNull.Value ? Convert.ToDateTime(r["ChallanDateTime"]) : DateTime.Now;
+                nr["PartyId"] = r["PartyId"] != DBNull.Value ? Convert.ToInt32(r["PartyId"]) : 0;
+                nr["PartyName"] = Convert.ToString(r["PartyName"]);
+                nr["Address"] = Convert.ToString(r["Address"]);
+                nr["PartyGSTIN"] = Convert.ToString(r["PartyGSTIN"]);
+                nr["PartyMobile"] = Convert.ToString(r["PartyMobile"]);
+                nr["GodownLocationID"] = 0;
+                nr["Location"] = Convert.ToString(r["ProcessName"]);
+                nr["SrNo"] = r["SrNo"] != DBNull.Value ? Convert.ToInt64(r["SrNo"]) : 0L;
+                nr["YarnOutwardScanDetailID"] = r["ProcessTransactionDetailID"] != DBNull.Value ? Convert.ToInt32(r["ProcessTransactionDetailID"]) : 0;
+                nr["YarnCompanyId"] = r["FromPartyID"] != DBNull.Value ? Convert.ToInt32(r["FromPartyID"]) : 0;
+                nr["YarnCompany"] = Convert.ToString(r["SlipNo"]);
+                nr["YarnMaterialID"] = "";
+                nr["YarnMaterial"] = Convert.ToString(r["DesignNo"]);
+                nr["YarnColorID"] = "";
+                nr["Color"] = Convert.ToString(r["ColourMatchingName"]);
+                nr["ColorCode"] = Convert.ToString(r["MachineNumber"]);
+                nr["BoxNo"] = Convert.ToString(r["FromPartyName"]);
+                nr["BarcodeNo"] = Convert.ToString(r["JobType"]);
+                nr["NetWeight"] = r["IssuePCS"] != DBNull.Value ? Convert.ToDecimal(r["IssuePCS"]) : 0m;
+                nr["TotalBoxes"] = r["TotalSlips"] != DBNull.Value ? Convert.ToInt32(r["TotalSlips"]) : 0;
+                nr["TotalNetWeight"] = r["TotalIssuePCS"] != DBNull.Value ? Convert.ToDecimal(r["TotalIssuePCS"]) : 0m;
+                dtCompat.Rows.Add(nr);
+            }
+
+            ds.Tables.Add(dtCompat);
+            DataTable dtCompatCopy = dtCompat.Copy();
+            dtCompatCopy.TableName = "SPR_GetYarnOutwardScanReport;1";
+            ds.Tables.Add(dtCompatCopy);
+
+            return ds;
         }
         private DataSet FetchYarnOutwardScanDataSet(SqlConnection con, long id)
         {
@@ -62785,7 +62883,6 @@ FROM Filtered
                 catch { }
             }
         }
-
         [WebMethod]
         public object AllPartyData()
         {
@@ -63038,7 +63135,7 @@ FROM Filtered
             js.MaxJsonLength = Int32.MaxValue;
             Context.Response.Write(js.Serialize(response));
             return;
-        }   
+        }
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void getUpdateJobberOutwardSiftMaster()
@@ -64940,7 +65037,6 @@ FROM NumericNos;";
                 });
             }
         }
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public string GetJobberOutwardView(string JobberOutwardID)
@@ -65188,7 +65284,7 @@ FROM NumericNos;";
                                 if (reader.Read())
                                 {
                                     partyPrefix = reader.IsDBNull(0) ? "" : reader.GetString(0);
-                                    PartyId = reader.IsDBNull(1) ? 0 : Convert.ToInt32(reader.GetValue(1));                            
+                                    PartyId = reader.IsDBNull(1) ? 0 : Convert.ToInt32(reader.GetValue(1));
                                 }
                             }
                         }
@@ -65970,7 +66066,7 @@ FROM NumericNos;";
         }
         #region Validation form
 
-         [WebMethod]
+        [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object CheckDesignColorMatchingDetails(long id)
         {
@@ -66070,7 +66166,7 @@ FROM NumericNos;";
         }
 
         #endregion
-        #region
+        #region GodownTransactionReport
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void getGodownTransactionReport()
@@ -66183,124 +66279,124 @@ FROM NumericNos;";
             return string.Empty;
         }
         #endregion
-    public static void ConvertPdfToTwoUpPerPage(string sourcePdfPath, string targetPdfPath)
-    {
-        iTextSharp.text.pdf.PdfReader reader = null;
-        iTextSharp.text.Document doc = null;
-        iTextSharp.text.pdf.PdfWriter writer = null;
-        FileStream fs = null;
-
-        try
+        public static void ConvertPdfToTwoUpPerPage(string sourcePdfPath, string targetPdfPath)
         {
-            reader = new iTextSharp.text.pdf.PdfReader(sourcePdfPath);
-            int totalSlips = reader.NumberOfPages;
+            iTextSharp.text.pdf.PdfReader reader = null;
+            iTextSharp.text.Document doc = null;
+            iTextSharp.text.pdf.PdfWriter writer = null;
+            FileStream fs = null;
 
-            iTextSharp.text.Rectangle firstPageSize = reader.GetPageSizeWithRotation(1);
-            float pageWidth = firstPageSize.Width > 0 ? firstPageSize.Width : iTextSharp.text.PageSize.A4.Width;
-            float pageHeight = firstPageSize.Height > 0 ? firstPageSize.Height : iTextSharp.text.PageSize.A4.Height;
-
-            doc = new iTextSharp.text.Document(new iTextSharp.text.Rectangle(pageWidth, pageHeight), 0, 0, 0, 0);
-            fs = new FileStream(targetPdfPath, FileMode.Create, FileAccess.Write);
-            writer = iTextSharp.text.pdf.PdfWriter.GetInstance(doc, fs);
-
-            doc.Open();
-            iTextSharp.text.pdf.PdfContentByte cb = writer.DirectContent;
-
-            float gapBetweenSlips = 10f; // Dono slips ke beech clean gap
-            float bottomSafeMargin = 8f;
-
-            int i = 1;
-            while (i <= totalSlips)
+            try
             {
-                doc.NewPage();
+                reader = new iTextSharp.text.pdf.PdfReader(sourcePdfPath);
+                int totalSlips = reader.NumberOfPages;
 
-                // 1. Pehli slip ko original top position par draw karein
-                iTextSharp.text.pdf.PdfImportedPage topSlip = writer.GetImportedPage(reader, i);
-                float topOrigHeight = topSlip.Height;
-                cb.AddTemplate(topSlip, 1f, 0f, 0f, 1f, 0f, pageHeight - topOrigHeight);
+                iTextSharp.text.Rectangle firstPageSize = reader.GetPageSizeWithRotation(1);
+                float pageWidth = firstPageSize.Width > 0 ? firstPageSize.Width : iTextSharp.text.PageSize.A4.Width;
+                float pageHeight = firstPageSize.Height > 0 ? firstPageSize.Height : iTextSharp.text.PageSize.A4.Height;
 
-                // Pehli slip ka actual content bottom (Remark/Barcode tak) measure karein
-                float topContentBottomY = GetActualContentBottomY(reader, i, topOrigHeight);
-                // PDF coordinate system mein top se kitni height li:
-                float topUsedHeight = topOrigHeight - topContentBottomY;
+                doc = new iTextSharp.text.Document(new iTextSharp.text.Rectangle(pageWidth, pageHeight), 0, 0, 0, 0);
+                fs = new FileStream(targetPdfPath, FileMode.Create, FileAccess.Write);
+                writer = iTextSharp.text.pdf.PdfWriter.GetInstance(doc, fs);
 
-                // 2. Check karein kya next slip (i + 1) bachi hui jagah mein bina kate fit ho sakti hai
-                if (i + 1 <= totalSlips)
+                doc.Open();
+                iTextSharp.text.pdf.PdfContentByte cb = writer.DirectContent;
+
+                float gapBetweenSlips = 10f; // Dono slips ke beech clean gap
+                float bottomSafeMargin = 8f;
+
+                int i = 1;
+                while (i <= totalSlips)
                 {
-                    iTextSharp.text.pdf.PdfImportedPage nextSlip = writer.GetImportedPage(reader, i + 1);
-                    float nextOrigHeight = nextSlip.Height;
-                    float nextContentTopY = GetActualContentTopY(reader, i + 1, nextOrigHeight);
-                    float nextContentBottomY = GetActualContentBottomY(reader, i + 1, nextOrigHeight);
-                    float nextActualContentHeight = nextContentTopY - nextContentBottomY;
+                    doc.NewPage();
 
-                    float availableHeight = pageHeight - topUsedHeight - gapBetweenSlips - bottomSafeMargin;
+                    // 1. Pehli slip ko original top position par draw karein
+                    iTextSharp.text.pdf.PdfImportedPage topSlip = writer.GetImportedPage(reader, i);
+                    float topOrigHeight = topSlip.Height;
+                    cb.AddTemplate(topSlip, 1f, 0f, 0f, 1f, 0f, pageHeight - topOrigHeight);
 
-                    if (nextActualContentHeight <= availableHeight)
+                    // Pehli slip ka actual content bottom (Remark/Barcode tak) measure karein
+                    float topContentBottomY = GetActualContentBottomY(reader, i, topOrigHeight);
+                    // PDF coordinate system mein top se kitni height li:
+                    float topUsedHeight = topOrigHeight - topContentBottomY;
+
+                    // 2. Check karein kya next slip (i + 1) bachi hui jagah mein bina kate fit ho sakti hai
+                    if (i + 1 <= totalSlips)
                     {
-                        // Fit ho rahi hai -> usi page par top slip ke niche clean gap ke saath draw karein
-                        float targetTopYForSecondSlip = pageHeight - topUsedHeight - gapBetweenSlips;
-                        float offsetY = targetTopYForSecondSlip - nextContentTopY;
+                        iTextSharp.text.pdf.PdfImportedPage nextSlip = writer.GetImportedPage(reader, i + 1);
+                        float nextOrigHeight = nextSlip.Height;
+                        float nextContentTopY = GetActualContentTopY(reader, i + 1, nextOrigHeight);
+                        float nextContentBottomY = GetActualContentBottomY(reader, i + 1, nextOrigHeight);
+                        float nextActualContentHeight = nextContentTopY - nextContentBottomY;
 
-                        cb.AddTemplate(nextSlip, 1f, 0f, 0f, 1f, 0f, offsetY);
-                        i += 2; // Dono slips is page par aa gayin
-                        continue;
+                        float availableHeight = pageHeight - topUsedHeight - gapBetweenSlips - bottomSafeMargin;
+
+                        if (nextActualContentHeight <= availableHeight)
+                        {
+                            // Fit ho rahi hai -> usi page par top slip ke niche clean gap ke saath draw karein
+                            float targetTopYForSecondSlip = pageHeight - topUsedHeight - gapBetweenSlips;
+                            float offsetY = targetTopYForSecondSlip - nextContentTopY;
+
+                            cb.AddTemplate(nextSlip, 1f, 0f, 0f, 1f, 0f, offsetY);
+                            i += 2; // Dono slips is page par aa gayin
+                            continue;
+                        }
                     }
-                }
 
-                // Agar next slip badi hai aur cut hone ka chance hai, to sirf 1 slip is page par rakhein
-                i += 1;
+                    // Agar next slip badi hai aur cut hone ka chance hai, to sirf 1 slip is page par rakhein
+                    i += 1;
+                }
+            }
+            finally
+            {
+                if (doc != null && doc.IsOpen()) doc.Close();
+                if (writer != null) writer.Close();
+                if (fs != null) fs.Dispose();
+                if (reader != null) reader.Close();
             }
         }
-        finally
+
+        private static float GetActualContentBottomY(iTextSharp.text.pdf.PdfReader reader, int pageNum, float pageHeight)
         {
-            if (doc != null && doc.IsOpen()) doc.Close();
-            if (writer != null) writer.Close();
-            if (fs != null) fs.Dispose();
-            if (reader != null) reader.Close();
+            try
+            {
+                var strategy = new iTextSharp.text.pdf.parser.TextMarginFinder();
+                var processor = new iTextSharp.text.pdf.parser.PdfContentStreamProcessor(strategy);
+                byte[] contentBytes = reader.GetPageContent(pageNum);
+                iTextSharp.text.pdf.PdfDictionary resources = reader.GetPageN(pageNum).GetAsDict(iTextSharp.text.pdf.PdfName.RESOURCES);
+                processor.ProcessContent(contentBytes, resources);
+
+                // TextMarginFinder text ka bottom Y deta hai; Remark/Barcode box ke bottom border ke liye 18pt extra buffer
+                float bottomY = strategy.GetLly() - 18f;
+                return Math.Max(0f, bottomY);
+            }
+            catch
+            {
+                return pageHeight * 0.45f;
+            }
         }
+
+        private static float GetActualContentTopY(iTextSharp.text.pdf.PdfReader reader, int pageNum, float pageHeight)
+        {
+            try
+            {
+                var strategy = new iTextSharp.text.pdf.parser.TextMarginFinder();
+                var processor = new iTextSharp.text.pdf.parser.PdfContentStreamProcessor(strategy);
+                byte[] contentBytes = reader.GetPageContent(pageNum);
+                iTextSharp.text.pdf.PdfDictionary resources = reader.GetPageN(pageNum).GetAsDict(iTextSharp.text.pdf.PdfName.RESOURCES);
+                processor.ProcessContent(contentBytes, resources);
+
+                // Top outer border ("WEAVELANE" text ke upar) ke liye 12pt buffer
+                float topY = strategy.GetUry() + 12f;
+                return Math.Min(pageHeight, topY);
+            }
+            catch
+            {
+                return pageHeight;
+            }
+        }
+
+
     }
-
-    private static float GetActualContentBottomY(iTextSharp.text.pdf.PdfReader reader, int pageNum, float pageHeight)
-    {
-        try
-        {
-            var strategy = new iTextSharp.text.pdf.parser.TextMarginFinder();
-            var processor = new iTextSharp.text.pdf.parser.PdfContentStreamProcessor(strategy);
-            byte[] contentBytes = reader.GetPageContent(pageNum);
-            iTextSharp.text.pdf.PdfDictionary resources = reader.GetPageN(pageNum).GetAsDict(iTextSharp.text.pdf.PdfName.RESOURCES);
-            processor.ProcessContent(contentBytes, resources);
-
-            // TextMarginFinder text ka bottom Y deta hai; Remark/Barcode box ke bottom border ke liye 18pt extra buffer
-            float bottomY = strategy.GetLly() - 18f;
-            return Math.Max(0f, bottomY);
-        }
-        catch
-        {
-            return pageHeight * 0.45f;
-        }
-    }
-
-    private static float GetActualContentTopY(iTextSharp.text.pdf.PdfReader reader, int pageNum, float pageHeight)
-    {
-        try
-        {
-            var strategy = new iTextSharp.text.pdf.parser.TextMarginFinder();
-            var processor = new iTextSharp.text.pdf.parser.PdfContentStreamProcessor(strategy);
-            byte[] contentBytes = reader.GetPageContent(pageNum);
-            iTextSharp.text.pdf.PdfDictionary resources = reader.GetPageN(pageNum).GetAsDict(iTextSharp.text.pdf.PdfName.RESOURCES);
-            processor.ProcessContent(contentBytes, resources);
-
-            // Top outer border ("WEAVELANE" text ke upar) ke liye 12pt buffer
-            float topY = strategy.GetUry() + 12f;
-            return Math.Min(pageHeight, topY);
-        }
-        catch
-        {
-            return pageHeight;
-        }
-    }
-   
-
-}
 }
 
