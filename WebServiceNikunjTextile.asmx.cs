@@ -66719,6 +66719,56 @@ FROM NumericNos;";
         }
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public object CheckProductionOrderByDesignNo(string designNo, string designerCode = "")
+        {
+            Dictionary<string, object> result = new Dictionary<string, object>();
+
+            try
+            {
+                string cleanDesignNo = (designNo ?? "").Trim();
+                string cleanDesignerCode = (designerCode ?? "").Trim();
+
+                string combinedWithSpace = string.IsNullOrEmpty(cleanDesignerCode)
+                    ? cleanDesignNo
+                    : cleanDesignerCode + " - " + cleanDesignNo;
+
+                string combinedNoSpace = string.IsNullOrEmpty(cleanDesignerCode)
+                    ? cleanDesignNo
+                    : cleanDesignerCode + "-" + cleanDesignNo;
+
+                using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString))
+                {
+                    string query = @"
+                SELECT CASE WHEN EXISTS (SELECT 1 FROM ProductionOrderDetail WHERE LTRIM(RTRIM(CAST(DesignNo AS NVARCHAR(100)))) IN (
+                        @DesignNo,@CombinedWithSpace,@CombinedNoSpace )
+                ) THEN 1 ELSE 0 END";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.Add("@DesignNo", SqlDbType.NVarChar, 100).Value = cleanDesignNo;
+                        cmd.Parameters.Add("@CombinedWithSpace", SqlDbType.NVarChar, 100).Value = combinedWithSpace;
+                        cmd.Parameters.Add("@CombinedNoSpace", SqlDbType.NVarChar, 100).Value = combinedNoSpace;
+
+                        con.Open();
+                        bool existsInProductionOrder = Convert.ToInt32(cmd.ExecuteScalar()) == 1;
+                        result.Add("Code", 200);
+                        result.Add("ExistsInProductionOrder", existsInProductionOrder);
+                        result.Add("CanEditDesign", !existsInProductionOrder);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                result.Add("Code", 500);
+                result.Add("ExistsInProductionOrder", true);
+                result.Add("CanEditDesign", false);
+                result.Add("Message", ex.Message);
+            }
+
+            return result;
+        }
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object GetProductionOrderSubDetailDetailIDs(long productionOrderID)
         {
             try

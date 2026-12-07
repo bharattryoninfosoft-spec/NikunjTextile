@@ -1752,27 +1752,16 @@
 
                     //alert(response.listDesignEntryForm.length);
                     var userTable = $('#TblUser');
-
-
                     for (var i = 0; i < response.listDesignEntryForm.length; i++) {
-
-
-
-
                         $("#upload-PhotoOfDesign-default-preview").html("<img src='" + response.listDesignEntryForm[i].PhotoOfDesign + "' style='width:100%;margin-top:-54px;'>");
                         if (response.listDesignEntryForm[i].PhotoOfSketch != "") {
                             $("#upload-PhotoOfSketch-default-preview").html("<img src='" + response.listDesignEntryForm[i].PhotoOfSketch + "' style='width:100%;margin-top:-54px;'>");
                         }
-
                         $("#txtPhotoOfSketch").val(response.listDesignEntryForm[i].PhotoOfSketch);
-
-
                         $("#DesignEntryFormID").val(response.listDesignEntryForm[i].DesignEntryFormID);
                         $("#txttempPhotoOfDesign").val(response.listDesignEntryForm[i].PhotoOfDesign);
                         $("#txttempPhotoOfSketch").val(response.listDesignEntryForm[i].PhotoOfSketch);
-
                         $("#warnquality").val(response.listDesignEntryForm[i].WarpQualityID);
-
                         var fullDate = new Date(response.listDesignEntryForm[i].DesignDates);
                         //alert(fullDate);
                         //var ist = fullDate.toLocaleString();
@@ -2170,9 +2159,11 @@
 
                         $("#divWeftData").html(tempWeftData);
                         $("#txtWeftData").val(txtWeftData);
-                        checkDesignColorMatchingPermission(response.listDesignEntryForm[i].DesignEntryFormID)
-
-
+                        checkDesignColorMatchingPermission(response.listDesignEntryForm[i].DesignEntryFormID);
+                        checkProductionOrderLock(
+                            response.listDesignEntryForm[i].DesignNo,
+                            response.listDesignEntryForm[i].DesignerCode
+                        );
                     }
 
 
@@ -2460,11 +2451,84 @@
 
         }
 
-        function checkDesignColorMatchingPermission(DesignEntryFormID) {
+        function applyUpdateFieldRestrictions(allowYarnMaterial) {
+            // Default true when no ProductionOrderDetail record exists; set false if locked
+            var canEditYarnMaterial = (allowYarnMaterial !== false);
+
+            // Allowed controls that remain ENABLED:
+            // - Warp Pattern (#warnquality)
+            // - Pick On Loom (#PickOnLoom)
+            // - Remark (#Remark)
+            // - Sketcher (#Sketcher)
+            // - Sale Rate (#SaleRate)
+            // - HSN Code (#HSNCode)
+            // - Design Category (#DesignCategory)
+            // - Type (#type)
+            // - Yarn Material (#yarnquality1..N, #yarnMaterial1..N) when allowed
+            // - Clear Photo Of Design & Clear Photo Of Sketch buttons
+            // - Back & Update Design Form buttons (#savebtn / .modal-footer)
+
+            var allowedIds = [
+                "warnquality",
+                "PickOnLoom",
+                "Remark",
+                "Sketcher",
+                "SaleRate",
+                "HSNCode",
+                "DesignCategory",
+                "type"
+            ];
+
+            $(".card").find("input, select, textarea, button").each(function () {
+                var $el = $(this);
+                var id = $el.attr("id") || "";
+                var onclickAttr = ($el.attr("onclick") || "").toString();
+
+                // Keep file inputs disabled (Clear buttons are allowed)
+                if ($el.attr("type") === "file") {
+                    $el.prop("disabled", true);
+                    return;
+                }
+
+                // Allow Warp & Weft Yarn Material selects when record is not locked in ProductionOrderDetail
+                if (canEditYarnMaterial && (/^yarnquality\d+$/i.test(id) || /^yarnMaterial\d+$/i.test(id))) {
+                    $el.prop("disabled", false);
+                    return;
+                }
+
+                // Keep allowed form fields enabled
+                if (allowedIds.indexOf(id) !== -1) {
+                    $el.prop("disabled", false);
+                    return;
+                }
+
+                // Keep clear buttons and footer action buttons enabled
+                if (
+                    onclickAttr.indexOf("clearPhotoOfDesignDefault()") !== -1 ||
+                    onclickAttr.indexOf("clearPhotoOfSketchDefault()") !== -1 ||
+                    id === "savebtn" ||
+                    $el.closest(".modal-footer").length > 0
+                ) {
+                    $el.prop("disabled", false);
+                    return;
+                }
+
+                // Disable all other inputs, selects, textareas, and buttons
+                $el.prop("disabled", true);
+            });
+
+            // Block clicks on dynamic Warp/Weft delete icons
+            $("#divWarpData, #divWeftData").find("i[onclick*='deleteWarpData'], i[onclick*='deleteWeftData']")
+                .css({ "pointer-events": "none", "opacity": "0.4" });
+        }
+
+        function checkDesignColorMatchingPermission(id) {
+            if (!id) return;
+
             $.ajax({
                 type: "POST",
                 url: '/WebServiceNikunjTextile.asmx/CheckDesignColorMatchingDetails',
-                data: JSON.stringify({ id: DesignEntryFormID }),
+                data: JSON.stringify({ id: id }),
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 success: function (response) {
@@ -2477,7 +2541,8 @@
                     if (data && (data.Code == 200 || data.Code == "200")) {
                         canEdit = (data.CanEditDelete === true || data.CanEditDelete === "true" || data.CanEditDelete === 1 || data.CanEditDelete === "1");
                     }
-                    if (canEdit == false) {
+
+                    if (!canEdit) {
                         applyUpdateFieldRestrictions();
                     }
                 },
@@ -2486,71 +2551,48 @@
                     console.log(request.responseText);
                 }
             });
-}
-                function applyUpdateFieldRestrictions() {
-                    // Allowed controls jo DISABLE NAHI honge:
-                    // - Warp Pattern (#warnquality)
-                    // - Pick On Loom (#PickOnLoom)
-                    // - Remark (#Remark)
-                    // - Sketcher (#Sketcher)
-                    // - Sale Rate (#SaleRate)
-                    // - HSN Code (#HSNCode)
-                    // - Design Category (#DesignCategory)
-                    // - Clear Photo Of Design & Clear Photo Of Sketch buttons
-                    // - Back & Update Design Form buttons (taaki user form back/update kar sake)
+        }
 
-                    var allowedIds = [
-                        "warnquality",
-                        "PickOnLoom",
-                        "Remark",
-                        "Sketcher",
-                        "SaleRate",
-                        "HSNCode",
-                        "DesignCategory"
-                    ];
+        function setProductionOrderFieldsLocked(locked) {
+            debugger;
+            if (locked) {
+                applyUpdateFieldRestrictions(false); // pass false so Yarn Material is ALSO locked when ProductionOrder exists
+            } else {
+                $(".card").find("input, select, textarea, button").prop("disabled", false);
+                $("#divWarpData, #divWeftData").find("i[onclick*='deleteWarpData'], i[onclick*='deleteWeftData']")
+                    .css({ "pointer-events": "auto", "opacity": "1" });
+            }
+        }
 
-                    // Card ke andar sabhi inputs, selects, textareas aur buttons disable karein
-                    $(".card").find("input, select, textarea, button").each(function() {
-                        var $el = $(this);
-                        var id = $el.attr("id") || "";
-                        var onclickAttr = ($el.attr("onclick") || "").toString();
+        function checkProductionOrderLock(designNo, designerCode) {
+            if (!designNo) return;
 
-                        // File inputs ko bhi disable rakhein (kyunki Clear buttons allowed hain, direct file upload nahi)
-                        if ($el.attr("type") === "file") {
-                            if (id === "upload-PhotoOfDesign-default" || id === "upload-PhotoOfSketch-default") {
-                                $el.prop("disabled", false);
-                            } else {
-                                $el.prop("disabled", true);
-                            }
-                            return;
-                        }
+            $.ajax({
+                type: "POST",
+                url: '/WebServiceNikunjTextile.asmx/CheckProductionOrderByDesignNo',
+                data: JSON.stringify({
+                    designNo: String(designNo),
+                    designerCode: String(designerCode || "")
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    var data = response.d ? response.d : response;
+                    if (typeof data === "string") {
+                        try { data = JSON.parse(data); } catch (e) { }
+                    }
 
-                        // Allowed form fields ko enable rakhein
-                        if (allowedIds.indexOf(id) !== -1) {
-                            $el.prop("disabled", false);
-                            return;
-                        }
-
-                        // Allowed clear buttons aur footer action buttons ko enable rakhein
-                        if (
-                            onclickAttr.indexOf("clearPhotoOfDesignDefault()") !== -1 ||
-                            onclickAttr.indexOf("clearPhotoOfSketchDefault()") !== -1 ||
-                            id === "savebtn" ||
-                            $el.closest(".modal-footer").length > 0
-                        ) {
-                            $el.prop("disabled", false);
-                            return;
-                        }
-
-                        // Baaki sabhi fields aur buttons (ADD WARP DATA, ADD WEFT DATA, delete icons, warp/weft inputs/selects, etc.) disable karein
-                        $el.prop("disabled", true);
-                    });
-
-                    // Delete icons (<i> tags) ke click ko block karein
-                    $("#divWarpData, #divWeftData").find("i[onclick*='deleteWarpData'], i[onclick*='deleteWeftData']")
-                                .css({ "pointer-events": "none", "opacity": "0.4" });
-                        }
-
+                    if (data && (data.Code == 200 || data.Code == "200")) {
+                        var isLocked = (data.ExistsInProductionOrder === true || data.ExistsInProductionOrder === 1 || data.ExistsInProductionOrder === "1");
+                        setProductionOrderFieldsLocked(isLocked);
+                    }
+                },
+                error: function (request, status, error) {
+                    console.log("Unable to check ProductionOrderDetail for DesignNo: " + designNo);
+                    console.log(request.responseText);
+                }
+            });
+        }
     </script>
 
 }
