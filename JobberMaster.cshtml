@@ -254,6 +254,41 @@
                                                 <div class="field-placeholder">Billing Address</div>
                                             </div>
                                         </div>
+
+                                        <div class="col-12">
+                                            <div class="form-section-header fw-bold mt-1">Jobber Type</div>
+                                            <hr class="my-2" />
+                                        </div>
+
+                                        <div class="col-12 mb-3">
+                                            <div class="d-flex align-items-center gap-4">
+
+                                                <div class="form-check">
+                                                    <input class="form-check-input"
+                                                           type="radio"
+                                                           name="JobberType"
+                                                           id="rdoIn"
+                                                           value="In"
+                                                           checked>
+                                                    <label class="form-check-label fw-bold" for="rdoIn">
+                                                        In Side
+                                                    </label>
+                                                </div>
+
+                                                <div class="form-check">
+                                                    <input class="form-check-input"
+                                                           type="radio"
+                                                           name="JobberType"
+                                                           id="rdoOut"
+                                                           value="Out">
+                                                    <label class="form-check-label fw-bold" for="rdoOut">
+                                                        Out Side
+                                                    </label>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
                                     </div>
                                 </div>
 
@@ -270,6 +305,7 @@
                                                     <th>PANA REPEAT</th>
                                                     <th>PANA WIDTH</th>
                                                     <th>NO OF MACHINES</th>
+                                                    <th>FEEDER</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -279,6 +315,7 @@
                                                     <td><input id="txtPanaRepeat" type="number" step="1" class="form-control" value="0" /></td>
                                                     <td><input id="txtPanaWidth" type="number" step="1" class="form-control" value="0" /></td>
                                                     <td><input id="txtNoOfMachines" type="number" step="1" class="form-control" value="0" /></td>
+                                                    <td><input id="txtFeeder" type="number" step="1" class="form-control" value="0" /></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -613,6 +650,7 @@
             var formData = {
                 Id: $("#hfJobberID").val() || 0,
                 JobberType: jobberType,
+                JobberSide: $("input[name='JobberType']:checked").val() || "In", // <-- In Side / Out Side
                 PartyName: name,
                 MobileNumber: phone,
                 AlternateNumber: $("#txtAlternateNumber").val(),
@@ -633,7 +671,8 @@
                 Rpm: parseInt($("#txtRPM").val()) || 0,
                 PanaRepeat: parseInt($("#txtPanaRepeat").val()) || 0,
                 PanaWidth: parseInt($("#txtPanaWidth").val()) || 0,
-                NoOfMachines: parseInt($("#txtNoOfMachines").val()) || 0
+                NoOfMachines: parseInt($("#txtNoOfMachines").val()) || 0,
+                Feeder: parseInt($("#txtFeeder").val()) || 0 // <-- Feeder value
             };
 
             $.ajax({
@@ -688,13 +727,14 @@
                     $("#txtPincode").val(jobber.Pincode || "");
                     $("#txtCity").val(jobber.City || "");
 
-                    // Set Place of Supply dropdown based on matching text or code
+                    // Set Place of Supply dropdown
                     if (jobber.PlaceOfSupply) {
                         $("#ddlPlaceOfSupply").val(jobber.PlaceOfSupply);
                     } else {
                         $("#ddlPlaceOfSupply").val("0");
                     }
 
+                    // Bank & Address Details
                     $("#txtBankHolderName").val(jobber.BankHolderName || "");
                     $("#txtBankAcNo").val(jobber.BankAcNo || "");
                     $("#txtBankIFSC").val(jobber.BankIfsc || "");
@@ -702,22 +742,28 @@
                     $("#txtBankBranch").val(jobber.BankBranch || "");
                     $("#txtBillingAddress").val(jobber.BillingAddress || "");
 
+                    // In Side / Out Side Radio Button
+                    var sideVal = jobber.JobberSide || "In";
+                    $("input[name='JobberType'][value='" + sideVal + "']").prop("checked", true);
+
+                    // Machine Details
                     $("#txtMachineType").val(jobber.MachineType || "");
                     $("#txtRPM").val(jobber.Rpm || 0);
                     $("#txtPanaRepeat").val(jobber.PanaRepeat || 0);
                     $("#txtPanaWidth").val(jobber.PanaWidth || 0);
                     $("#txtNoOfMachines").val(jobber.NoOfMachines || 0);
+                    $("#txtFeeder").val(jobber.Feeder || 0);
 
                     toggleMachineSection();
 
                     if (mode === "view") {
                         $("#JobberModal input, #JobberModal textarea").prop("readonly", true);
-                        $("#JobberModal select").prop("disabled", true);
+                        $("#JobberModal select, #JobberModal input[type='radio']").prop("disabled", true);
                         $("#btnSave, #btnSaveAndNew, #editbtn").hide();
                         $("#addNewContactLabel").html("Jobber Master Details");
                     } else {
                         $("#JobberModal input, #JobberModal textarea").prop("readonly", false);
-                        $("#JobberModal select").prop("disabled", false);
+                        $("#JobberModal select, #JobberModal input[type='radio']").prop("disabled", false);
                         $("#btnSave, #btnSaveAndNew").hide();
                         $("#editbtn").show();
                         $("#addNewContactLabel").html("Edit Jobber Master");

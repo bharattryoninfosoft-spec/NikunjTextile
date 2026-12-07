@@ -21,84 +21,12 @@
         align-items: center;
     }
 
-    .production-list-tabs {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        background: #f4f8fd;
-        border-left: 1px solid #c9cfd6;
-        border-right: 1px solid #c9cfd6;
-        border-bottom: 1px solid #c9cfd6;
-        padding: 6px 12px 0;
-    }
-
-        .production-list-tabs .nav-link {
-            border: 1px solid transparent;
-            border-bottom: 0;
-            border-radius: 3px 3px 0 0;
-            padding: 6px 16px;
-            font-size: 12px;
-            font-weight: 700;
-            color: #495057;
-            background: #e9eff6;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.15s ease;
-        }
-
-            .production-list-tabs .nav-link:hover {
-                color: #164f87;
-                background: #dde8f5;
-            }
-
-            .production-list-tabs .nav-link.active {
-                color: #164f87;
-                background: #fff;
-                border-color: #c9cfd6;
-                position: relative;
-                top: 1px;
-            }
-
-        .production-list-tabs .tab-badge {
-            font-size: 10px;
-            padding: 1px 6px;
-            border-radius: 10px;
-            background: #d8e5f3;
-            color: #164f87;
-        }
-
-        .production-list-tabs .nav-link.active .tab-badge {
-            background: #164f87;
-            color: #fff;
-        }
-
     .production-list-filter {
         border: 1px solid #c9cfd6;
         border-top: 0;
         background: #fff;
         padding: 10px 12px;
     }
-        .production-list-filter .filter-btn-group {
-            display: inline-flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 6px;
-            flex-wrap: nowrap;
-        }
-
-        .production-list-filter .filter-icon-btn {
-            width: 34px !important;
-            min-width: 34px !important;
-            height: 31px !important;
-            padding: 0 !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 2px;
-            font-size: 13px;
-        }
 
         .production-list-filter label {
             display: block;
@@ -138,7 +66,7 @@
 
     #tblChallanList {
         width: 100% !important;
-        min-width: 1380px;
+        min-width: 1360px;
         table-layout: fixed !important;
         border-collapse: collapse !important;
         margin: 0 !important;
@@ -170,45 +98,45 @@
             border: 1px solid #aeb9c6 !important;
         }
 
-        /* Column Widths */
+        /* 12 Column Widths Properly Aligned (Checkbox in last column) */
         #tblChallanList th:nth-child(1), #tblChallanList td:nth-child(1) {
-            width: 38px !important;
-            text-align: center !important;
-        }
-
-        #tblChallanList th:nth-child(2), #tblChallanList td:nth-child(2) {
             width: 50px !important;
             text-align: center !important;
         }
 
-        #tblChallanList th:nth-child(3), #tblChallanList td:nth-child(3) {
-            width: 120px !important;
+        #tblChallanList th:nth-child(2), #tblChallanList td:nth-child(2) {
+            width: 115px !important;
             text-align: center !important;
         }
 
-        #tblChallanList th:nth-child(4), #tblChallanList td:nth-child(4) {
+        #tblChallanList th:nth-child(3), #tblChallanList td:nth-child(3) {
             width: 95px !important;
             text-align: center !important;
         }
 
+        #tblChallanList th:nth-child(4), #tblChallanList td:nth-child(4) {
+            width: 165px !important;
+            text-align: left !important;
+        }
+
         #tblChallanList th:nth-child(5), #tblChallanList td:nth-child(5) {
-            width: 100px !important;
-            text-align: center !important;
+            width: 165px !important;
+            text-align: left !important;
         }
 
         #tblChallanList th:nth-child(6), #tblChallanList td:nth-child(6) {
-            width: 160px !important;
+            width: 185px !important;
             text-align: left !important;
         }
 
         #tblChallanList th:nth-child(7), #tblChallanList td:nth-child(7) {
-            width: 160px !important;
-            text-align: left !important;
+            width: 95px !important;
+            text-align: right !important;
         }
 
         #tblChallanList th:nth-child(8), #tblChallanList td:nth-child(8) {
-            width: 175px !important;
-            text-align: left !important;
+            width: 105px !important;
+            text-align: right !important;
         }
 
         #tblChallanList th:nth-child(9), #tblChallanList td:nth-child(9) {
@@ -217,22 +145,18 @@
         }
 
         #tblChallanList th:nth-child(10), #tblChallanList td:nth-child(10) {
-            width: 105px !important;
-            text-align: right !important;
-        }
-
-        #tblChallanList th:nth-child(11), #tblChallanList td:nth-child(11) {
-            width: 100px !important;
-            text-align: right !important;
-        }
-
-        #tblChallanList th:nth-child(12), #tblChallanList td:nth-child(12) {
             width: 110px !important;
             text-align: center !important;
         }
 
-        #tblChallanList th:nth-child(13), #tblChallanList td:nth-child(13) {
-            width: 130px !important;
+        #tblChallanList th:nth-child(11), #tblChallanList td:nth-child(11) {
+            width: 135px !important;
+            text-align: center !important;
+            overflow: visible !important;
+        }
+
+        #tblChallanList th:nth-child(12), #tblChallanList td:nth-child(12) {
+            width: 38px !important;
             text-align: center !important;
         }
 
@@ -356,64 +280,124 @@
         border: 1px solid #0d6efd;
         cursor: pointer;
     }
+
+    /* =========================================================
+       PROPER MODAL & HEADER CLOSE BUTTON STYLING
+       ========================================================= */
+    .erp-modal .modal-content {
+        border: 0 !important;
+        border-radius: 8px !important;
+        overflow: hidden !important;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25) !important;
+    }
+
+    .erp-modal .modal-header {
+        background: linear-gradient(135deg, #164f87 0%, #1e3a5f 100%) !important;
+        color: #ffffff !important;
+        padding: 11px 16px !important;
+        border-bottom: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+    }
+
+    .erp-modal.dark-header .modal-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+    }
+
+    .erp-modal .modal-title {
+        color: #ffffff !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+    }
+
+    .erp-modal .modal-close-btn {
+        background: rgba(255, 255, 255, 0.15) !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        color: #ffffff !important;
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 4px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 16px !important;
+        line-height: 1 !important;
+        padding: 0 !important;
+        cursor: pointer;
+        opacity: 1 !important;
+        transition: background 0.15s ease;
+    }
+
+        .erp-modal .modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.28) !important;
+            color: #ffffff !important;
+        }
+
+    .erp-modal .modal-body {
+        background: #ffffff !important;
+        padding: 16px !important;
+    }
+
+    .erp-modal .modal-footer {
+        position: static !important;
+        background: #f8fafc !important;
+        border-top: 1px solid #e2e8f0 !important;
+        padding: 10px 16px !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    #tblViewChallanItems thead th {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: #e4eef9 !important;
+        color: #1e293b !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+    }
+
+    #tblViewChallanItems tbody td {
+        font-size: 12px !important;
+        vertical-align: middle !important;
+    }
+
+    #tblViewChallanItems tfoot td {
+        background: #f1f5f9 !important;
+        font-size: 12px !important;
+    }
 </style>
 
-<div class="content-wrapper erp-page-wrapper production-list-page">
+<div class="content-wrapper production-list-page">
     <div id="notes"></div>
 
-    <!-- HERO HEADER -->
-    <div class="erp-hero-header">
-        <div class="erp-hero-title-group">
-            <div class="erp-hero-icon"><i class="fa fa-scissors"></i></div>
-            <div>
-                <h1 class="erp-hero-title">Jobber to Butta Cutting List</h1>
-                <p class="erp-hero-subtitle">Issue and receive tracking for Butta Cutting challans</p>
-            </div>
-        </div>
-        <div class="erp-hero-actions">
-            <a href="~/JobberToButtaCutting.cshtml" class="btn erp-btn-primary">
-                <i class="fa fa-plus me-1"></i> Butta Cutting Challan
-            </a>
-        </div>
-    </div>
-
-    <div class="erp-card">
+    <div class="card border-0">
         <div class="card-body p-0">
 
             <!-- PAGE HEADER WITH ACTION BUTTON -->
-            <div class="production-list-header d-none">
-                <span>JOBBER TO BUTTA CUTTING LIST (Issue &amp; Receive Tracking)</span>
+            <div class="production-list-header">
+                <span>Butta Cutting Issue List </span>
                 <div>
                     <a href="~/JobberToButtaCutting.cshtml" class="btn btn-primary btn-sm px-3">
-                        <i class="fa fa-plus me-1"></i> Butta Cutting Challan
+                        <i class="fa fa-plus me-1"></i> Butta Cutting Issue
                     </a>
                 </div>
             </div>
 
-            <!-- TWO TABS: ISSUE AND RECEIVE -->
-            <ul class="nav production-list-tabs" id="challanTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button type="button" class="nav-link active" id="tabIssue" data-tab="ISSUE" role="tab" aria-selected="true">
-                        <i class="fa fa-upload"></i> Issue <span class="tab-badge" id="tabCountIssue">0</span>
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button type="button" class="nav-link" id="tabReceive" data-tab="RECEIVE" role="tab" aria-selected="false">
-                        <i class="fa fa-download"></i> Receive <span class="tab-badge" id="tabCountReceive">0</span>
-                    </button>
-                </li>
-            </ul>
-
-            <!-- FILTERS SECTION (Process Filter Internal To BUTTA CUTTING) -->
-            <div class="erp-filter-toolbar production-list-filter">
+            <!-- FILTERS SECTION (With STATUS Filter) -->
+            <div class="production-list-filter">
                 <div class="row g-2 align-items-end">
-                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
                         <label>Jobber (From)</label>
                         <select id="listFilterJobber" class="form-control">
                             <option value="">-- ALL JOBBERS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
                         <label>Processor (To)</label>
                         <select id="listFilterProcessor" class="form-control">
                             <option value="">-- ALL PROCESSORS --</option>
@@ -423,40 +407,45 @@
                         <label>Transaction / Slip No</label>
                         <input type="text" id="listSearchNo" class="form-control" placeholder="Search No / Slip..." />
                     </div>
-                    <div class="col-xl-1 col-lg-1 col-md-3 col-sm-6">
+                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
+                        <label>Status</label>
+                        <select id="listFilterStatus" class="form-control">
+                            <option value="">-- ALL --</option>
+                            <option value="ISSUED">ISSUED</option>
+                            <option value="PARTIALLY RECEIVED">PARTIAL</option>
+                            <option value="RECEIVED">RECEIVED</option>
+                        </select>
+                    </div>
+                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
                         <label>From Date</label>
                         <input type="date" id="listFromDate" class="form-control" />
                     </div>
-                    <div class="col-xl-1 col-lg-1 col-md-3 col-sm-6">
+                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
                         <label>To Date</label>
                         <input type="date" id="listToDate" class="form-control" />
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <div class="filter-btn-group">
-                            <button type="button" id="btnSearchList" class="btn btn-primary filter-icon-btn" title="Search" aria-label="Search" data-bs-toggle="tooltip" data-bs-placement="top">
-                                <i class="fa fa-search"></i>
-                            </button>
-                            <button type="button" id="btnResetList" class="btn btn-outline-secondary filter-icon-btn" title="Reset" aria-label="Reset" data-bs-toggle="tooltip" data-bs-placement="top">
-                                <i class="fa fa-refresh"></i>
-                            </button>
-                            <button type="button" id="btnPrintList" class="btn btn-danger filter-icon-btn" title="Print" aria-label="Print" data-bs-toggle="tooltip" data-bs-placement="top">
-                                <i class="fa fa-print"></i>
-                            </button>
-                        </div>
+                    <div class="col-xl-3 col-lg-12 col-md-6 col-sm-6">
+                        <button type="button" id="btnSearchList" class="btn btn-primary me-1">
+                            <i class="fa fa-search me-1"></i> Search
+                        </button>
+                        <button type="button" id="btnResetList" class="btn btn-outline-secondary me-1">
+                            <i class="fa fa-refresh me-1"></i> Reset
+                        </button>
+                        <button type="button" id="btnPrintList" class="btn btn-danger">
+                            <i class="fa fa-print me-1"></i> Print
+                        </button>
                     </div>
                 </div>
             </div>
 
             <!-- MAIN TABLE -->
-            <div class="erp-table-container production-list-table-scroll">
-                <table id="tblChallanList" class="table erp-table table-hover m-0">
+            <div class="production-list-table-scroll">
+                <table id="tblChallanList" class="table table-bordered table-hover m-0">
                     <thead>
                         <tr>
-                            <th><input type="checkbox" id="chkSelectAllList" /></th>
                             <th>SR NO</th>
                             <th>TRANSACTION NO</th>
                             <th>DATE</th>
-                            <th>PROCESS</th>
                             <th>JOBBER (FROM)</th>
                             <th>PROCESSOR (TO)</th>
                             <th>JOB TYPE</th>
@@ -465,11 +454,12 @@
                             <th>PENDING PCS</th>
                             <th>STATUS</th>
                             <th>ACTION</th>
+                            <th><input type="checkbox" id="chkSelectAllList" /></th>
                         </tr>
                     </thead>
                     <tbody id="tblChallanListBody">
                         <tr>
-                            <td colspan="13" class="text-center text-muted py-4">
+                            <td colspan="12" class="text-center text-muted py-4">
                                 <i class="fa fa-spinner fa-spin me-1"></i> Loading transaction records...
                             </td>
                         </tr>
@@ -478,7 +468,7 @@
             </div>
 
             <!-- FOOTER WITH TOTAL RECORDS & PAGINATION -->
-            <div class="erp-footer-bar production-list-footer">
+            <div class="production-list-footer">
                 <div class="production-list-total">
                     Total Records: <span id="lblTotalRecords">0</span>
                 </div>
@@ -493,15 +483,17 @@
     </div>
 </div>
 
-<!-- VIEW MODAL -->
-<div class="modal fade" id="modalViewChallan" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
+<!-- VIEW MODAL (PROPER LAYOUT, NO PRINT BUTTON) -->
+<div class="modal fade erp-modal" id="modalViewChallan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header erp-modal-header py-2">
-                <h6 class="modal-title m-0"><i class="fa fa-eye me-2"></i>Butta Cutting Details - <span id="lblViewTxnNo"></span></h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header">
+                <h6 class="modal-title"><i class="fa fa-eye me-2"></i>Butta Cutting Issue Details - <span id="lblViewTxnNo"></span></h6>
+                <button type="button" class="modal-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fa fa-times"></i>
+                </button>
             </div>
-            <div class="modal-body p-3">
+            <div class="modal-body">
                 <div class="row g-2 mb-3 bg-light p-2 border rounded m-0">
                     <div class="col-md-2">
                         <small class="text-muted text-uppercase d-block font-weight-bold" style="font-size:10px;">Challan No</small>
@@ -525,87 +517,99 @@
                     </div>
                 </div>
 
-                <div class="table-responsive border mb-2" style="max-height: 380px;">
+                <div class="table-responsive border rounded" style="max-height: 380px;">
                     <table class="table table-bordered table-sm m-0" id="tblViewChallanItems">
-                        <thead class="bg-light">
+                        <thead>
                             <tr>
-                                <th class="text-center" style="width:45px;">SR NO</th>
-                                <th class="text-center" style="width:115px;">SLIP NO</th>
+                                <th class="text-center" style="width:50px;">SR NO</th>
+                                <th class="text-center" style="width:110px;">SLIP NO</th>
                                 <th class="text-center" style="width:85px;">MACHINE NO</th>
                                 <th class="text-center" style="width:100px;">DESIGN NO</th>
                                 <th>COLOUR MATCHING</th>
                                 <th class="text-center" style="width:90px;">ISSUED PCS</th>
+                                <th class="text-center" style="width:70px;" hidden>CUT</th>
+                                <th class="text-center" style="width:85px;">MTR</th>
                                 <th class="text-center" style="width:100px;">RECEIVED PCS</th>
-                                <th class="text-center" style="width:90px;">SHORT PCS</th>
+                                <th class="text-center" style="width:85px;">SHORT PCS</th>
+                                <th class="text-center" style="width:90px;">EXCESS PCS</th>
                             </tr>
                         </thead>
                         <tbody id="tblViewChallanBody"></tbody>
-                        <tfoot class="bg-light font-weight-bold">
+                        <tfoot>
                             <tr>
                                 <td colspan="5" class="text-end font-weight-bold">TOTAL</td>
                                 <td id="lblViewTotalIssuePcs" class="text-center font-weight-bold">0</td>
+                                <td class="text-center" hidden>-</td>
+                                <td id="lblViewTotalMtr" class="text-center font-weight-bold text-success">0.00</td>
                                 <td id="lblViewTotalReceivePcs" class="text-center font-weight-bold text-primary">0</td>
                                 <td id="lblViewTotalShortPcs" class="text-center font-weight-bold text-danger">0</td>
+                                <td id="lblViewTotalExcessPcs" class="text-center font-weight-bold text-info">0</td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
             </div>
-            <div class="modal-footer py-2">
-                <button type="button" class="btn btn-danger btn-sm" onclick="window.print();"><i class="fa fa-print me-1"></i> Print</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
 </div>
 
 <!-- HISTORY MODAL -->
-<div class="modal fade" id="modalHistoryLog" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
+<div class="modal fade erp-modal dark-header" id="modalHistoryLog" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header bg-dark text-white py-2">
-                <h6 class="modal-title m-0"><i class="fa fa-history me-2"></i>Process Transaction Movement History</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header">
+                <h6 class="modal-title"><i class="fa fa-history me-2"></i>Process Transaction Movement History</h6>
+                <button type="button" class="modal-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fa fa-times"></i>
+                </button>
             </div>
-            <div class="modal-body p-3">
-                <div class="table-responsive border" style="max-height: 400px;">
+            <div class="modal-body">
+                <div class="table-responsive border rounded" style="max-height: 400px;">
                     <table class="table table-bordered table-sm table-striped m-0">
                         <thead class="bg-light">
                             <tr>
-                                <th class="text-center">DATE &amp; TIME</th>
-                                <th class="text-center">PROCESS</th>
+                                <th class="text-center">DATE & TIME</th>
+                                <th class="text-center" hidden>PROCESS</th>
                                 <th class="text-center">TYPE</th>
                                 <th>FROM PARTY</th>
                                 <th>TO PARTY</th>
                                 <th class="text-center">SLIP NO</th>
                                 <th class="text-center">MACHINE</th>
                                 <th class="text-end">QTY</th>
+                                <th class="text-end" hidden>CUT</th>
+                                <th class="text-end">MTR</th>
                                 <th class="text-end">SHORT</th>
+                                <th class="text-end">EXCESS</th>
                                 <th>REMARK</th>
                             </tr>
                         </thead>
                         <tbody id="tblHistoryLogBody">
-                            <tr><td colspan="10" class="text-center text-muted py-3">Loading history...</td></tr>
+                            <tr><td colspan="13" class="text-center text-muted py-3">Loading history...</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <div class="modal-footer py-2">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Modal: Image Preview -->
-<div class="modal fade" id="modalImagePreview" tabindex="-1" aria-hidden="true">
+<div class="modal fade erp-modal" id="modalImagePreview" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-md">
         <div class="modal-content">
-            <div class="modal-header erp-modal-header py-2">
-                <h6 class="modal-title m-0"><i class="fa fa-picture-o me-2"></i>Colour Matching Image</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header">
+                <h6 class="modal-title"><i class="fa fa-picture-o me-2"></i>Colour Matching Image</h6>
+                <button type="button" class="modal-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fa fa-times"></i>
+                </button>
             </div>
-            <div class="modal-body text-center p-3">
+            <div class="modal-body text-center">
                 <img id="imgPreviewTarget" src="" class="img-fluid rounded border shadow-sm" style="max-height: 450px;" alt="Colour Matching Image" />
                 <div id="imgPreviewCaption" class="mt-2 text-dark font-weight-bold" style="font-size:13px;"></div>
             </div>
@@ -620,19 +624,25 @@
             return parseInt(urlParams.get('processID')) || 0;
         }
 
+        function handleCmThumbError(imgEl) {
+            if (!imgEl) return;
+            var fallback = document.createElement('span');
+            fallback.className = 'badge bg-light text-muted border me-2';
+            fallback.style.fontSize = '10px';
+            fallback.style.padding = '3px 5px';
+            fallback.innerHTML = '<i class="fa fa-picture-o"></i>';
+            if (imgEl.parentNode) {
+                imgEl.parentNode.replaceChild(fallback, imgEl);
+            }
+        }
+
         $(document).ready(function () {
             $('body').addClass('fullscreen');
             var buttaCuttingProcessID = getUrlProcessID();
-            var activeTab = 'ISSUE';
-            var allChallanRecords = [];
-            var todayStr = new Date().toISOString().split('T')[0];
+            var cachedChallanList = [];
 
             loadFilterDropdowns();
-            if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
-                [].slice.call(document.querySelectorAll('.filter-icon-btn[data-bs-toggle="tooltip"]')).forEach(function (el) {
-                    new bootstrap.Tooltip(el);
-                });
-            }
+
             function showNotification(msg, isError) {
                 if (typeof toastr !== 'undefined') {
                     if (isError) toastr.error(msg);
@@ -642,34 +652,73 @@
                 }
             }
 
-            function isReceiveRecord(item) {
-                var txnType = (item.TransactionType || '').toString().toUpperCase().trim();
-                var statusText = (item.StatusText || '').toString().toUpperCase().trim();
-                return txnType === 'RECEIVE' || statusText === 'RECEIVED';
-            }
-
-            function updateTabCounts(records) {
-                var issueCount = 0;
-                var receiveCount = 0;
-                $.each(records || [], function (idx, item) {
-                    if (isReceiveRecord(item)) receiveCount++;
-                    else issueCount++;
+            function loadFilterDropdowns() {
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/GetGenericProcessFilterDropdowns",
+                    data: '{}',
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        var data = res.d || res;
+                        if (data) {
+                            var qPid = getUrlProcessID();
+                            if (qPid > 0) {
+                                buttaCuttingProcessID = qPid;
+                            } else if (data.Processes && data.Processes.length > 0) {
+                                var bProc = data.Processes.find(function (p) {
+                                    return (p.ProcessCode === "BUTTA_CUTTING") || (p.ProcessName && p.ProcessName.toUpperCase().indexOf("BUTTA") !== -1);
+                                });
+                                if (bProc) { buttaCuttingProcessID = bProc.ProcessID; }
+                            }
+                            if (data.Jobbers && data.Jobbers.length > 0) {
+                                var $jobber = $('#listFilterJobber').empty();
+                                if (data.Jobbers.length > 1) {
+                                    $jobber.append('<option value="">-- ALL JOBBERS --</option>');
+                                }
+                                $.each(data.Jobbers, function (i, j) {
+                                    $jobber.append('<option value="' + j.JobberID + '">' + j.JobberName + '</option>');
+                                });
+                                if (data.Jobbers.length === 1) {
+                                    $jobber.val(data.Jobbers[0].JobberID).prop('disabled', true);
+                                }
+                            }
+                            if (data.Processors && data.Processors.length > 0) {
+                                var $processor = $('#listFilterProcessor').empty().append('<option value="">-- ALL PROCESSORS --</option>');
+                                $.each(data.Processors, function (i, p) {
+                                    $processor.append('<option value="' + p.JobberID + '">' + p.JobberName + '</option>');
+                                });
+                            }
+                        }
+                        fetchChallanList();
+                    },
+                    error: function () {
+                        fetchChallanList();
+                    }
                 });
-                $('#tabCountIssue').text(issueCount);
-                $('#tabCountReceive').text(receiveCount);
             }
 
-            function renderChallanTable() {
+            function renderChallanTable(list) {
                 var $tbody = $('#tblChallanListBody').empty();
-                var filtered = (allChallanRecords || []).filter(function (item) {
-                    return activeTab === 'RECEIVE' ? isReceiveRecord(item) : !isReceiveRecord(item);
-                });
+                $('#chkSelectAllList').prop('checked', false);
 
-                if (filtered.length > 0) {
+                var statusFilter = ($('#listFilterStatus').val() || "").toUpperCase().trim();
+                var filteredList = [];
+
+                if (Array.isArray(list)) {
+                    $.each(list, function (idx, item) {
+                        var st = (item.StatusText || "ISSUED").toUpperCase().trim();
+                        if (!statusFilter || st === statusFilter) {
+                            filteredList.push(item);
+                        }
+                    });
+                }
+
+                if (filteredList.length > 0) {
                     var count = 0;
-                    $.each(filtered, function (idx, item) {
+                    $.each(filteredList, function (idx, item) {
                         count++;
-                        var statusText = item.StatusText || (isReceiveRecord(item) ? "RECEIVED" : "ISSUED");
+                        var statusText = (item.StatusText || "ISSUED").toUpperCase().trim();
                         var statusBadge = '';
 
                         if (statusText === 'RECEIVED') {
@@ -681,11 +730,9 @@
                         }
 
                         var tr = '<tr>' +
-                            '<td class="text-center"><input type="checkbox" class="chkRowList" /></td>' +
                             '<td class="text-center">' + count + '</td>' +
                             '<td class="text-center"><span class="po-number">' + item.ProcessTransactionNo + '</span></td>' +
                             '<td class="text-center">' + item.TransactionDate + '</td>' +
-                            '<td class="text-center font-weight-bold text-primary">' + (item.ProcessName || 'BUTTA CUTTING') + '</td>' +
                             '<td><strong>' + (item.JobberName || '-') + '</strong></td>' +
                             '<td><strong>' + (item.ProcessorName || '-') + '</strong></td>' +
                             '<td class="text-center">' + (item.JobType || '-') + '</td>' +
@@ -696,9 +743,10 @@
                             '<td class="text-center">' +
                             '<button type="button" class="po-action btnViewChallan" data-id="' + item.ProcessTransactionID + '" title="View Details"><i class="fa fa-eye"></i></button>' +
                             '<button type="button" class="po-action btnViewHistory" data-id="' + item.ProcessTransactionID + '" title="Movement History"><i class="fa fa-history"></i></button>' +
-                            '<a href="JobberToButtaCutting.cshtml?id=' + item.ProcessTransactionID + '" class="po-action" title="Edit"><i class="fa fa-pencil"></i></a>' +
+                            '<a href="JobberToButtaCutting.cshtml?id=' + item.ProcessTransactionID + '" class="po-action" title="Edit Issue"><i class="fa fa-pencil"></i></a>' +
                             '<button type="button" class="po-action delete btnDeleteChallan" data-id="' + item.ProcessTransactionID + '" title="Delete"><i class="fa fa-trash"></i></button>' +
                             '</td>' +
+                            '<td class="text-center"><input type="checkbox" class="chkRowList" data-id="' + item.ProcessTransactionID + '" /></td>' +
                             '</tr>';
                         $tbody.append(tr);
                     });
@@ -706,83 +754,8 @@
                     $('#lblTotalRecords').text(count);
                 } else {
                     $('#lblTotalRecords').text(0);
-                    var emptyLabel = activeTab === 'RECEIVE' ? 'Receive' : 'Issue';
-                    $tbody.append('<tr><td colspan="13" class="text-center text-muted py-4">No Butta Cutting ' + emptyLabel + ' records found matching criteria.</td></tr>');
+                    $tbody.append('<tr><td colspan="12" class="text-center text-muted py-4">No Butta Cutting issue records found matching criteria.</td></tr>');
                 }
-            }
-
-            // TAB CLICK HANDLER (ISSUE / RECEIVE)
-            $('#challanTabs .nav-link').on('click', function () {
-                var selectedTab = $(this).data('tab');
-                if (!selectedTab || selectedTab === activeTab) return;
-
-                activeTab = selectedTab;
-                $('#challanTabs .nav-link').removeClass('active').attr('aria-selected', 'false');
-                $(this).addClass('active').attr('aria-selected', 'true');
-                $('#chkSelectAllList').prop('checked', false);
-
-                renderChallanTable();
-            });
-
-            function loadFilterDropdowns() {
-                $.ajax({
-                    type: "POST",
-                    url: "WebServiceNikunjTextile.asmx/GetGenericProcessFilterDropdowns",
-                    data: '{}',
-                    contentType: "application/json; charset=utf-8",
-                    dataType: "json",
-                    success: function (res) {
-                        var data = (res && res.d !== undefined) ? res.d : res;
-                        if (typeof data === "string") {
-                            data = JSON.parse(data);
-                        }
-
-                        if (data) {
-                            var qPid = getUrlProcessID();
-                            if (qPid > 0) {
-                                buttaCuttingProcessID = qPid;
-                            } else if (data.Processes && data.Processes.length > 0) {
-                                var bProc = data.Processes.find(function (p) {
-                                    return (p.ProcessCode === "BUTTA_CUTTING") || (p.ProcessName && p.ProcessName.toUpperCase().indexOf("BUTTA") !== -1);
-                                });
-                                if (bProc) { buttaCuttingProcessID = bProc.ProcessID; }
-                            }
-
-                            var $jobber = $('#listFilterJobber').empty();
-                            if (data.Jobbers && data.Jobbers.length > 0) {
-                                if (data.Jobbers.length > 1) {
-                                    $jobber.append('<option value="">-- ALL JOBBERS --</option>');
-                                }
-                                $.each(data.Jobbers, function (i, j) {
-                                    $jobber.append($('<option>', { value: j.JobberID, text: j.JobberName }));
-                                });
-                                if (data.Jobbers.length === 1) {
-                                    $jobber.val(data.Jobbers[0].JobberID).prop('disabled', true);
-                                } else {
-                                    $jobber.prop('disabled', false);
-                                }
-                            } else {
-                                $jobber.append('<option value="">-- ALL JOBBERS --</option>');
-                            }
-
-                            var $processor = $('#listFilterProcessor').empty().append('<option value="">-- ALL PROCESSORS --</option>');
-                            if (data.Processors && data.Processors.length > 0) {
-                                $.each(data.Processors, function (i, p) {
-                                    var pId = (p.ProcessorID !== undefined) ? p.ProcessorID : p.JobberID;
-                                    var pName = (p.ProcessorName !== undefined) ? p.ProcessorName : p.JobberName;
-                                    $processor.append($('<option>', { value: pId, text: pName }));
-                                });
-                            }
-
-                            if ($jobber.data('select2')) $jobber.trigger('change.select2');
-                            if ($processor.data('select2')) $processor.trigger('change.select2');
-                        }
-                        fetchChallanList();
-                    },
-                    error: function () {
-                        fetchChallanList();
-                    }
-                });
             }
 
             function fetchChallanList() {
@@ -790,12 +763,13 @@
                     fromDate: $('#listFromDate').val() || "",
                     toDate: $('#listToDate').val() || "",
                     jobberID: parseInt($('#listFilterJobber').val()) || 0,
-                    processID: buttaCuttingProcessID, // Strictly locked to BUTTA CUTTING
+                    processID: buttaCuttingProcessID,
                     processorID: parseInt($('#listFilterProcessor').val()) || 0,
                     searchNo: $('#listSearchNo').val() || ""
                 };
 
-                $('#tblChallanListBody').empty().append('<tr><td colspan="13" class="text-center py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading Butta Cutting records...</td></tr>');
+                var $tbody = $('#tblChallanListBody').empty().append('<tr><td colspan="12" class="text-center py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading Butta Cutting issue records...</td></tr>');
+                $('#chkSelectAllList').prop('checked', false);
 
                 $.ajax({
                     type: "POST",
@@ -805,26 +779,43 @@
                     dataType: "json",
                     success: function (res) {
                         var list = res.d || res;
-                        allChallanRecords = Array.isArray(list) ? list : [];
-                        updateTabCounts(allChallanRecords);
-                        renderChallanTable();
+                        cachedChallanList = Array.isArray(list) ? list : [];
+                        renderChallanTable(cachedChallanList);
                     },
                     error: function () {
-                        allChallanRecords = [];
-                        updateTabCounts([]);
+                        cachedChallanList = [];
                         $('#lblTotalRecords').text(0);
-                        $('#tblChallanListBody').html('<tr><td colspan="13" class="text-center text-danger py-4">Error fetching Butta Cutting records.</td></tr>');
+                        $tbody.html('<tr><td colspan="12" class="text-center text-danger py-4">Error fetching Butta Cutting issue records.</td></tr>');
                     }
                 });
             }
+
+            // INSTANT STATUS FILTER CHANGE
+            $('#listFilterStatus').on('change', function () {
+                renderChallanTable(cachedChallanList);
+            });
+
+            // SELECT ALL / ROW CHECKBOX HANDLERS
+            $('#chkSelectAllList').on('change', function () {
+                $('.chkRowList').prop('checked', $(this).is(':checked'));
+            });
+
+            $(document).on('change', '.chkRowList', function () {
+                var total = $('.chkRowList').length;
+                var checked = $('.chkRowList:checked').length;
+                $('#chkSelectAllList').prop('checked', total > 0 && total === checked);
+            });
 
             $('#btnSearchList').click(function () { fetchChallanList(); });
             $('#btnResetList').click(function () {
                 $('#listFromDate').val('');
                 $('#listToDate').val('');
-                $('#listFilterJobber').val('');
+                if (!$('#listFilterJobber').prop('disabled')) {
+                    $('#listFilterJobber').val('');
+                }
                 $('#listFilterProcessor').val('');
                 $('#listSearchNo').val('');
+                $('#listFilterStatus').val('');
                 fetchChallanList();
             });
 
@@ -851,16 +842,21 @@
                             $('#lblViewChallanDate').text(r.Master.TransactionDateStr || r.Master.TransactionDate || '-');
 
                             var $tbody = $('#tblViewChallanBody').empty();
-                            var totIssue = 0, totRec = 0, totShort = 0;
+                            var totIssue = 0, totMtr = 0, totRec = 0, totShort = 0, totExcess = 0;
 
                             $.each(r.Details, function (i, d) {
                                 var issuePcs = parseFloat(d.IssuePCS || d.PCS || 0);
+                                var cutVal = parseFloat(d.Cut || d.DesignCut || 0);
+                                var mtrVal = parseFloat(d.Mtr || (issuePcs * cutVal) || 0);
                                 var recPcs = parseFloat(d.ReceivePCS || 0);
                                 var shortPcs = parseFloat(d.ShortPCS || 0);
+                                var excessPcs = parseFloat(d.ExcessPCS || 0);
 
                                 totIssue += issuePcs;
+                                totMtr += mtrVal;
                                 totRec += recPcs;
                                 totShort += shortPcs;
+                                totExcess += excessPcs;
 
                                 var tr = '<tr>' +
                                     '<td class="text-center">' + (i + 1) + '</td>' +
@@ -869,15 +865,20 @@
                                     '<td class="text-center font-weight-bold">' + d.DesignNo + '</td>' +
                                     '<td>' + getColourMatchingHtml(d) + '</td>' +
                                     '<td class="text-center font-weight-bold">' + issuePcs + '</td>' +
+                                    '<td class="text-center" hidden>' + cutVal.toFixed(2) + '</td>' +
+                                    '<td class="text-center font-weight-bold text-success">' + mtrVal.toFixed(2) + '</td>' +
                                     '<td class="text-center font-weight-bold text-primary">' + recPcs + '</td>' +
                                     '<td class="text-center font-weight-bold text-danger">' + shortPcs + '</td>' +
+                                    '<td class="text-center font-weight-bold text-info">' + excessPcs + '</td>' +
                                     '</tr>';
                                 $tbody.append(tr);
                             });
 
                             $('#lblViewTotalIssuePcs').text(totIssue);
+                            $('#lblViewTotalMtr').text(totMtr.toFixed(2));
                             $('#lblViewTotalReceivePcs').text(totRec);
                             $('#lblViewTotalShortPcs').text(totShort);
+                            $('#lblViewTotalExcessPcs').text(totExcess);
 
                             if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
                                 var mEl = document.getElementById('modalViewChallan');
@@ -896,61 +897,52 @@
             // HISTORY MODAL HANDLER
             $(document).on('click', '.btnViewHistory', function () {
                 var id = $(this).data('id');
-                var $tbody = $('#tblHistoryLogBody').empty().append('<tr><td colspan="10" class="text-center py-3"><i class="fa fa-spinner fa-spin me-1"></i> Loading movement history...</td></tr>');
+                var $tbody = $('#tblHistoryLogBody').empty().append('<tr><td colspan="13" class="text-center py-3"><i class="fa fa-spinner fa-spin me-1"></i> Loading movement history...</td></tr>');
+
+                if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                    var mEl = document.getElementById('modalHistoryLog');
+                    var m = bootstrap.Modal.getInstance(mEl) || new bootstrap.Modal(mEl);
+                    m.show();
+                } else {
+                    $('#modalHistoryLog').modal('show');
+                }
 
                 $.ajax({
                     type: "POST",
-                    url: "WebServiceNikunjTextile.asmx/GetJobberToProcessDetail",
-                    data: JSON.stringify({ processTransactionID: id }),
+                    url: "WebServiceNikunjTextile.asmx/GetProcessTransactionHistoryLog",
+                    data: JSON.stringify({ slipNo: "", productionOrderDetailID: 0, processTransactionID: id }),
                     contentType: "application/json; charset=utf-8",
                     dataType: "json",
-                    success: function (res) {
-                        var r = res.d || res;
-                        if (r && r.Status && r.Details && r.Details.length > 0) {
-                            var firstSlip = r.Details[0].SlipNo || "";
-                            var podId = r.Details[0].ProductionOrderDetailID || 0;
-
-                            $.ajax({
-                                type: "POST",
-                                url: "WebServiceNikunjTextile.asmx/GetProcessTransactionHistoryLog",
-                                data: JSON.stringify({ slipNo: firstSlip, productionOrderDetailID: podId }),
-                                contentType: "application/json; charset=utf-8",
-                                dataType: "json",
-                                success: function (hRes) {
-                                    var hData = hRes.d || hRes;
-                                    $tbody.empty();
-                                    if (hData && hData.Status && Array.isArray(hData.History) && hData.History.length > 0) {
-                                        $.each(hData.History, function (i, h) {
-                                            var tr = '<tr>' +
-                                                '<td class="text-center">' + (h.DateStr || '-') + '</td>' +
-                                                '<td class="text-center font-weight-bold text-primary">' + (h.ProcessName || 'BUTTA CUTTING') + '</td>' +
-                                                '<td class="text-center"><span class="badge bg-secondary">' + (h.TransactionType || 'ISSUE') + '</span></td>' +
-                                                '<td>' + (h.FromPartyName || '-') + '</td>' +
-                                                '<td>' + (h.ToPartyName || '-') + '</td>' +
-                                                '<td class="text-center font-weight-bold">' + (h.SlipNo || '-') + '</td>' +
-                                                '<td class="text-center">' + (h.MachineNumber || 1) + '</td>' +
-                                                '<td class="text-end font-weight-bold text-primary">' + (h.Qty || 0) + '</td>' +
-                                                '<td class="text-end font-weight-bold text-danger">' + (h.ShortQty || 0) + '</td>' +
-                                                '<td>' + (h.Remark || '-') + '</td>' +
-                                                '</tr>';
-                                            $tbody.append(tr);
-                                        });
-                                    } else {
-                                        $tbody.html('<tr><td colspan="10" class="text-center text-muted py-3">No history logs recorded yet.</td></tr>');
-                                    }
-                                }
+                    success: function (hRes) {
+                        var hData = hRes.d || hRes;
+                        $tbody.empty();
+                        if (hData && hData.Status && Array.isArray(hData.History) && hData.History.length > 0) {
+                            $.each(hData.History, function (i, h) {
+                                var cutVal = parseFloat(h.Cut || 0);
+                                var mtrVal = parseFloat(h.Mtr || 0);
+                                var tr = '<tr>' +
+                                    '<td class="text-center">' + (h.DateStr || '-') + '</td>' +
+                                    '<td class="text-center font-weight-bold text-primary" hidden>' + (h.ProcessName || 'BUTTA CUTTING') + '</td>' +
+                                    '<td class="text-center"><span class="badge bg-secondary">' + (h.TransactionType || 'ISSUE') + '</span></td>' +
+                                    '<td>' + (h.FromPartyName || '-') + '</td>' +
+                                    '<td>' + (h.ToPartyName || '-') + '</td>' +
+                                    '<td class="text-center font-weight-bold">' + (h.SlipNo || '-') + '</td>' +
+                                    '<td class="text-center">' + (h.MachineNumber || 1) + '</td>' +
+                                    '<td class="text-end font-weight-bold text-primary">' + (h.Qty || 0) + '</td>' +
+                                    '<td class="text-end" hidden>' + cutVal.toFixed(2) + '</td>' +
+                                    '<td class="text-end font-weight-bold text-success">' + mtrVal.toFixed(2) + '</td>' +
+                                    '<td class="text-end font-weight-bold text-danger">' + (h.ShortQty || 0) + '</td>' +
+                                    '<td class="text-end font-weight-bold text-info">' + (h.ExcessQty || 0) + '</td>' +
+                                    '<td>' + (h.Remark || '-') + '</td>' +
+                                    '</tr>';
+                                $tbody.append(tr);
                             });
                         } else {
-                            $tbody.html('<tr><td colspan="10" class="text-center text-muted py-3">No details found.</td></tr>');
+                            $tbody.html('<tr><td colspan="13" class="text-center text-muted py-3">No history logs recorded yet.</td></tr>');
                         }
-
-                        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-                            var mEl = document.getElementById('modalHistoryLog');
-                            var m = bootstrap.Modal.getInstance(mEl) || new bootstrap.Modal(mEl);
-                            m.show();
-                        } else {
-                            $('#modalHistoryLog').modal('show');
-                        }
+                    },
+                    error: function () {
+                        $tbody.html('<tr><td colspan="13" class="text-center text-danger py-3">Error loading movement history.</td></tr>');
                     }
                 });
             });
@@ -958,7 +950,7 @@
             // DELETE HANDLER
             $(document).on('click', '.btnDeleteChallan', function () {
                 var id = $(this).data('id');
-                if (!confirm('Are you sure you want to delete this challan? This will restore the available Jobber stock.')) return;
+                if (!confirm('Are you sure you want to delete this issue challan? This will restore the available Jobber stock.')) return;
 
                 $.ajax({
                     type: "POST",
@@ -996,7 +988,7 @@
 
                 var imgHtml = '';
                 if (imgSrc) {
-                    imgHtml = '<img src="' + safeImgSrc + '" class="cm-thumb-img me-2" data-img="' + safeImgSrc + '" data-design="' + safeDesignNo + '" data-cm="' + safeCmText + '" title="Click to enlarge image" />';
+                    imgHtml = '<img src="' + safeImgSrc + '" class="cm-thumb-img me-2" data-img="' + safeImgSrc + '" data-design="' + safeDesignNo + '" data-cm="' + safeCmText + '" title="Click to enlarge image" onerror="handleCmThumbError(this)" />';
                 } else {
                     imgHtml = '<span class="badge bg-light text-muted border me-2" style="font-size:10px; padding:3px 5px;"><i class="fa fa-picture-o"></i></span>';
                 }

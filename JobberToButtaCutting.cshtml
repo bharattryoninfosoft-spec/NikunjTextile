@@ -7,6 +7,26 @@
     .production-page {
         width: 100%;
     }
+        /* =========================================================
+       RIGHT PANEL (CHALLAN LIST TABLE)
+       ========================================================= */
+        .production-page .erp-challan-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 10px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+            .production-page .erp-challan-card > .form-section-header {
+                margin: 0 !important;
+                border-radius: 9px 9px 0 0 !important;
+            }
 
     .form-section-header {
         font-size: 13px !important;
@@ -14,7 +34,7 @@
         padding: 9px 14px !important;
         margin-bottom: 0 !important;
         background: #1e3a5f !important;
-        border-radius: 8px 8px 0 0 !important;
+        border-radius: 9px 9px 0 0 !important;
         color: #ffffff !important;
         display: flex;
         justify-content: space-between;
@@ -151,16 +171,17 @@
 
     .order-table-scroll {
         width: 100%;
-        height: calc(100vh - 320px);
-        min-height: 340px;
-        max-height: 460px;
+        flex: 1 1 auto;
+        height: calc(100vh - 385px);
+        min-height: 280px;
+        max-height: 390px;
         overflow: auto;
         background: #ffffff;
     }
 
     #tblOrderListTable {
         width: 100% !important;
-        min-width: 1050px;
+        min-width: 960px;
         table-layout: fixed !important;
         border-collapse: separate !important;
         border-spacing: 0 !important;
@@ -204,52 +225,52 @@
 
         /* COLUMN WIDTHS FOR ORDER LIST TABLE */
         #tblOrderListTable th:nth-child(1), #tblOrderListTable td:nth-child(1) {
-            width: 38px !important;
+            width: 36px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(2), #tblOrderListTable td:nth-child(2) {
-            width: 104px !important;
+            width: 96px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(3), #tblOrderListTable td:nth-child(3) {
-            width: 88px !important;
+            width: 82px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(4), #tblOrderListTable td:nth-child(4) {
-            width: 96px !important;
+            width: 92px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(5), #tblOrderListTable td:nth-child(5) {
-            width: 215px !important;
+            width: 195px !important;
             text-align: left !important;
         }
 
         #tblOrderListTable th:nth-child(6), #tblOrderListTable td:nth-child(6) {
-            width: 82px !important;
+            width: 78px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(7), #tblOrderListTable td:nth-child(7) {
-            width: 96px !important;
+            width: 90px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(8), #tblOrderListTable td:nth-child(8) {
-            width: 86px !important;
+            width: 84px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(9), #tblOrderListTable td:nth-child(9) {
-            width: 82px !important;
+            width: 80px !important;
             text-align: center !important;
         }
 
         #tblOrderListTable th:nth-child(10), #tblOrderListTable td:nth-child(10) {
-            width: 88px !important;
+            width: 84px !important;
             text-align: center !important;
         }
 
@@ -300,23 +321,26 @@
        RIGHT PANEL (CHALLAN LIST TABLE)
        ========================================================= */
     .erp-challan-card {
-        background: #ffffff;
+        background: #ffffff !important;
         border: 1px solid #e2e8f0;
         border-radius: 10px;
+        padding: 0 !important;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         overflow: hidden;
         display: flex;
         flex-direction: column;
+        height: 100%;
     }
 
     .production-report-wrap {
         width: 100%;
-        height: calc(100vh - 320px);
-        min-height: 340px;
-        max-height: 460px;
+        flex: 1 1 auto;
+        min-height: 280px;
         display: flex;
         flex-direction: column;
         background: #fff;
+        border: 0;
+        overflow: hidden;
     }
 
     .production-report-scroll {
@@ -326,7 +350,7 @@
 
     #tblProductionReportTable {
         width: 100% !important;
-        min-width: 520px;
+        min-width: 640px;
         border-collapse: separate !important;
         border-spacing: 0 !important;
         margin: 0 !important;
@@ -365,10 +389,12 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
         background: #fff7ed;
         border-top: 1px solid #fed7aa;
         padding: 8px 12px;
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: 700;
         color: #7c2d12;
     }
@@ -408,21 +434,17 @@
     <div id="notes"></div>
 
     <!-- ERP Hero Header -->
-    <div class="erp-hero-header">
+    <div class="erp-hero-header mb-2">
         <div class="erp-hero-title-group">
             <div class="erp-hero-icon">
                 <i class="fa fa-cut"></i>
             </div>
             <div>
-                <h4 class="erp-hero-title" id="lblPageHeader">Weavelane for Jobber to Butta Cutting</h4>
+                <h4 class="erp-hero-title" id="lblPageHeader">Butta Cutting Issue Challan</h4>
                 <p class="erp-hero-subtitle">Issue production pieces from weaving jobber to butta cutting processor</p>
             </div>
         </div>
-        <div class="erp-hero-actions">
-            <a href="~/JobberToButtaCuttingList.cshtml" class="erp-btn-outline">
-                <i class="fa fa-list"></i> Jobber Outward List
-            </a>
-        </div>
+   
     </div>
 
     <!-- TOP ROW: ISSUE DETAILS -->
@@ -461,7 +483,7 @@
     </div>
 
     <!-- BOTTOM SPLIT ROW: ORDER LIST (LEFT) & CHALLAN LIST (RIGHT) -->
-    <div class="row g-2">
+    <div class="row g-2 align-items-stretch">
         <!-- LEFT: ORDER LIST -->
         <div class="col-xl-7 col-lg-7 col-md-12 col-sm-12 col-12">
             <div class="erp-slip-card">
@@ -524,7 +546,8 @@
         <div class="col-xl-5 col-lg-5 col-md-12 col-sm-12 col-12">
             <div class="erp-challan-card">
                 <div class="form-section-header">
-                    <span><i class="fa fa-file-text-o me-1"></i> Challan List</span>                   
+                    <span><i class="fa fa-file-text-o me-1"></i> Challan List</span>
+                    <span class="badge bg-light text-primary fw-bold" id="lblChallanRowBadge" style="font-size:11px;">0 Slips</span>
                 </div>
                 <div class="production-report-wrap">
                     <div class="production-report-scroll">
@@ -532,37 +555,50 @@
                             <thead>
                                 <tr>
                                     <th>SLIP NO</th>
-                                    <th>MACHINE NO</th>
+                                    <th hidden>MACHINE NO</th>
                                     <th>DESIGN NO</th>
                                     <th>COLOUR MATCHING ID</th>
                                     <th>ISSUE PCS</th>
+                                    <th hidden>CUT</th>
+                                    <th>MTR</th>
                                 </tr>
                             </thead>
                             <tbody id="tblProductionReportBody">
-                                <tr><td colspan="5" class="text-center text-muted py-4">No items added for production yet.</td></tr>
+                                <tr><td colspan="7" class="text-center text-muted py-4">No items added for production yet.</td></tr>
                             </tbody>
                         </table>
                     </div>
-                    <div class="challan-total-bar">
-                        <span>TOTAL ISSUE PCS</span>
-                        <span id="lblTotalPcs" class="text-primary" style="font-size:14px;">0</span>
+                    <div class="challan-total-bar ">
+                        <span>TOTAL ROWS: <strong id="lblChallanTotalRows" class="text-dark" style="font-size:13.5px;">0</strong></span>
+                        <span>TOTAL ISSUE PCS: <strong id="lblTotalPcs" class="text-primary" style="font-size:13.5px;">0</strong></span>
+                        <span>TOTAL MTR: <strong id="lblTotalMtr" class="text-success" style="font-size:13.5px;">0.00</strong></span>
                     </div>
                 </div>
             </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-12 d-flex justify-content-end align-items-center gap-2">
 
-            <div class="row mt-2">
-                <div class="col-12 text-end">
-                    <a href="~/JobberToButtaCuttingList.cshtml" class="btn btn-outline-secondary btn-sm px-3 me-2 bg-white" id="btnBack">
-                        Back
-                    </a>
-                    <button type="button" class="btn btn-primary btn-sm px-4 fw-semibold" id="btnAddForProduction">
-                        <i class="fa fa-save me-1"></i> <span id="lblSubmitBtnText">Save</span>
-                    </button>
-                </div>
+                <a href="~/JobberToButtaCuttingList.cshtml"
+                   class="erp-btn-outline"
+                   id="btnBack"
+                   style="background:#fff !important;
+                  color:#334155 !important;
+                  border:1px solid #cbd5e1 !important;">
+                    <i class="fa fa-arrow-left"></i> Back
+                </a>
+
+                <button type="button"
+                        class="erp-btn-primary"
+                        id="btnAddForProduction">
+                    <i class="fa fa-save"></i>
+                    <span id="lblSubmitBtnText">Save</span>
+                </button>
+
             </div>
         </div>
+        </div>
     </div>
-</div>
 
 <!-- Modal: Image Preview -->
 <div class="modal fade" id="modalImagePreview" tabindex="-1" aria-hidden="true">
@@ -584,7 +620,6 @@
     <script>
         $(document).ready(function () {
             $('body').addClass('fullscreen');
-
             function getQueryString(name) {
                 var urlParams = new URLSearchParams(window.location.search);
                 return urlParams.get(name);
@@ -595,6 +630,7 @@
             $('#txtChallanDate').val(todayStr);
 
             var allSlipsList = [];
+            var designCutCache = {};
             var filterTimer = null;
 
             if (editId && parseInt(editId) > 0) {
@@ -606,19 +642,21 @@
                 initDataLoad();
                 loadNextChallanNumber();
             });
+
             if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
                 var resetEl = document.getElementById('btnFilterReset');
                 if (resetEl && !bootstrap.Tooltip.getInstance(resetEl)) {
                     new bootstrap.Tooltip(resetEl);
                 }
             }
+
             function loadNextChallanNumber() {
                 if (editId && parseInt(editId) > 0) return;
 
                 $.ajax({
                     type: "POST",
                     url: "WebServiceNikunjTextile.asmx/GetNextButtaCuttingChallanNo",
-                    data: '{}',
+                    data: JSON.stringify({ processID: 0 }),
                     contentType: "application/json; charset=utf-8",
                     dataType: "json",
                     success: function (res) {
@@ -629,6 +667,7 @@
                     }
                 });
             }
+
             function showNotification(msg, isError) {
                 if (typeof toastr !== 'undefined') {
                     if (isError) toastr.error(msg);
@@ -642,6 +681,68 @@
                 if ($el && $el.length && $el.data('select2')) {
                     $el.trigger('change.select2');
                 }
+            }
+
+            function ensureDesignCutsForSelected(callback) {
+                var missingDesigns = [];
+                $.each(allSlipsList, function (i, item) {
+                    if (item.IsChecked && item.DesignNo && item.DesignNo !== '-') {
+                        var key = item.DesignNo.trim().toUpperCase();
+                        if (item.DesignCut !== undefined && item.DesignCut !== null && parseFloat(item.DesignCut) > 0) {
+                            designCutCache[key] = parseFloat(item.DesignCut);
+                        } else if (designCutCache[key] === undefined) {
+                            if (missingDesigns.indexOf(item.DesignNo.trim()) === -1) {
+                                missingDesigns.push(item.DesignNo.trim());
+                            }
+                        }
+                    }
+                });
+
+                if (missingDesigns.length === 0) {
+                    applyCachedCutsToSlips();
+                    if (callback) callback();
+                    return;
+                }
+
+                var pending = missingDesigns.length;
+                $.each(missingDesigns, function (i, dNo) {
+                    $.ajax({
+                        type: "POST",
+                        url: "WebServiceNikunjTextile.asmx/GetDesignCutByDesignNo",
+                        data: JSON.stringify({ designNo: dNo }),
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (res) {
+                            var r = res.d || res;
+                            var cutVal = (r && r.DesignCut !== undefined) ? parseFloat(r.DesignCut) : 0;
+                            designCutCache[dNo.toUpperCase()] = isNaN(cutVal) ? 0 : cutVal;
+                        },
+                        error: function () {
+                            designCutCache[dNo.toUpperCase()] = 0;
+                        },
+                        complete: function () {
+                            pending--;
+                            if (pending <= 0) {
+                                applyCachedCutsToSlips();
+                                if (callback) callback();
+                            }
+                        }
+                    });
+                });
+            }
+
+            function applyCachedCutsToSlips() {
+                $.each(allSlipsList, function (i, item) {
+                    if (item.DesignNo && item.DesignNo !== '-') {
+                        var key = item.DesignNo.trim().toUpperCase();
+                        if (designCutCache[key] !== undefined) {
+                            item.DesignCut = designCutCache[key];
+                        }
+                    }
+                    var pcsVal = parseFloat(item.AllottedPcs !== undefined ? item.AllottedPcs : (item.PendingPCS || item.PCS || 0)) || 0;
+                    var cutVal = parseFloat(item.DesignCut || 0) || 0;
+                    item.Mtr = parseFloat((pcsVal * cutVal).toFixed(2));
+                });
             }
 
             function loadDropdowns(callback) {
@@ -711,31 +812,39 @@
                                 $('#ddlJobType').val(r.Master.JobType || "BORDER AND BUTTA CUTTING BOTH");
                                 refreshSelect2($('#ddlJobType'));
                                 if (r.Master.TransactionDate) $('#txtChallanDate').val(r.Master.TransactionDate);
+                                $('#txtChallanNumber').val(r.Master.ProcessTransactionNo || '');
                                 $('#lblPageHeader').text('EDIT JOBBER TO BUTTA CUTTING (CHALLAN: ' + r.Master.ProcessTransactionNo + ')');
 
                                 if (Array.isArray(r.Details)) {
                                     $.each(r.Details, function (i, d) {
-                                        var origPcs = parseFloat(d.PCS || 0);
-                                        var issuedOther = parseFloat(d.IssuedPCS || 0);
-                                        var pendPcs = parseFloat(d.PendingPCS || (origPcs - issuedOther));
-                                        var curIssue = parseFloat(d.IssuePCS || d.AllottedPcs || 0);
+                                        var detailId = d.ProcessTransactionDetailID || d.processTransactionDetailID || 0;
+                                        var origPcs = parseFloat(d.PCS ?? d.pcs ?? 0);
+                                        var issuedOther = parseFloat(d.IssuedPCS ?? d.issuedPCS ?? 0);
+                                        var pendPcs = parseFloat(d.PendingPCS ?? d.pendingPCS ?? (origPcs - issuedOther));
+                                        var curIssue = parseFloat(d.IssuePCS ?? d.issuePCS ?? d.AllottedPcs ?? d.allottedPcs ?? 0);
+                                        var cutVal = parseFloat(d.Cut ?? d.cut ?? d.DesignCut ?? d.designCut ?? 0);
+                                        var mchNo = d.MachineNumber || d.machineNumber || 1;
 
                                         allSlipsList.push({
-                                            ProductionOrderID: d.ProductionOrderID || 0,
-                                            ProductionOrderDetailID: d.ProductionOrderDetailID || 0,
-                                            ProductionOrderSubDetailID: d.ProductionOrderSubDetailID || 0,
-                                            SlipNo: d.SlipNo,
-                                            MachineNumber: d.MachineNumber || 1,
-                                            DesignNo: d.DesignNo || "-",
-                                            ColourMatchingID: d.ColourMatchingID || 0,
-                                            ColourMatchingName: d.ColourMatchingName || "-",
-                                            PhotoPath: d.PhotoPath || "",
+                                            ProcessTransactionDetailID: detailId,
+                                            ProductionOrderID: d.ProductionOrderID || d.productionOrderID || 0,
+                                            ProductionOrderDetailID: d.ProductionOrderDetailID || d.productionOrderDetailID || 0,
+                                            ProductionOrderSubDetailID: d.ProductionOrderSubDetailID || d.productionOrderSubDetailID || 0,
+                                            SlipNo: d.SlipNo || d.slipNo || "",
+                                            MachineNumber: mchNo,
+                                            DesignNo: d.DesignNo || d.designNo || "-",
+                                            ColourMatchingID: d.ColourMatchingID || d.colourMatchingID || 0,
+                                            ColourMatchingName: d.ColourMatchingName || d.colourMatchingName || "-",
+                                            PhotoPath: d.PhotoPath || d.photoPath || "",
                                             PCS: origPcs,
                                             IssuedPCS: issuedOther,
                                             PendingPCS: pendPcs,
                                             AllottedPcs: curIssue,
-                                            ShortPCS: parseFloat(d.ShortPCS || 0),
-                                            IsClosed: (parseFloat(d.ShortPCS || 0) > 0 || !!d.IsClosed),
+                                            DesignCut: cutVal,
+                                            Mtr: parseFloat((curIssue * cutVal).toFixed(2)),
+                                            ShortPCS: parseFloat(d.ShortPCS ?? d.shortPCS ?? 0),
+                                            ExcessPCS: parseFloat(d.ExcessPCS ?? d.excessPCS ?? 0),
+                                            IsClosed: (parseFloat(d.ShortPCS ?? d.shortPCS ?? 0) > 0 || !!(d.IsClosed ?? d.isClosed)),
                                             IsChecked: true,
                                             IsExistingInChallan: true
                                         });
@@ -784,12 +893,15 @@
                                     }
                                 });
                                 if (!exists) {
+                                    newItem.ProcessTransactionDetailID = 0;
                                     newItem.IsChecked = false;
                                     allSlipsList.push(newItem);
                                 }
                             });
                         }
-                        renderSlipsTable(allSlipsList);
+                        ensureDesignCutsForSelected(function () {
+                            renderSlipsTable(allSlipsList);
+                        });
                     },
                     error: function () {
                         renderSlipsTable(allSlipsList);
@@ -800,7 +912,10 @@
             function getCloseSlipCellHtml(idx, r) {
                 var maxVal = parseFloat(r.PendingPCS || r.PCS || 0);
                 var curVal = parseFloat(r.AllottedPcs !== undefined ? r.AllottedPcs : maxVal);
-                if (curVal >= maxVal) {
+                if (curVal > maxVal) {
+                    var extra = parseFloat((curVal - maxVal).toFixed(2));
+                    return '<span class="badge bg-info-subtle text-primary border border-info-subtle px-2 py-1" style="font-size:10px;" title="Excess ' + extra + ' pcs issued">+' + extra + ' EXTRA</span>';
+                } else if (curVal === maxVal) {
                     return '<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size:10px;" title="Full quantity being issued">FULL</span>';
                 } else {
                     var isClosed = !!r.IsClosed;
@@ -867,7 +982,7 @@
                         '<td class="text-center font-weight-bold"><span class="badge bg-light text-dark border px-2 py-1">' + (r.PCS || 0) + '</span></td>' +
                         '<td class="text-center"><span class="badge bg-light text-secondary border px-2 py-1">' + (r.IssuedPCS || 0) + '</span></td>' +
                         '<td class="text-center font-weight-bold"><span class="badge bg-danger-subtle text-danger border px-2 py-1">' + maxPcs + '</span></td>' +
-                        '<td class="text-center"><input type="number" class="txtProdInput txt-production" data-idx="' + idx + '" value="' + curAllot + '" min="0" max="' + maxPcs + '" /></td>' +
+                        '<td class="text-center"><input type="number" class="txtProdInput txt-production" data-idx="' + idx + '" value="' + curAllot + '" min="0" /></td>' +
                         '<td class="text-center col-close-slip">' + getCloseSlipCellHtml(idx, r) + '</td>' +
                         '</tr>');
                 });
@@ -888,9 +1003,12 @@
                 var totalIssuedPcs = 0;
                 var totalPendingPcs = 0;
                 var totalInputPcs = 0;
+                var totalMtr = 0;
                 var totalShortPcs = 0;
                 var checkedCount = 0;
                 var summaryHtml = [];
+
+                applyCachedCutsToSlips();
 
                 $.each(allSlipsList, function (idx, item) {
                     if (item.IsChecked) {
@@ -899,11 +1017,15 @@
                         var issuedPcs = parseFloat(item.IssuedPCS || 0);
                         var pendingPcs = parseFloat(item.PendingPCS || orderPcs);
                         var inputPcs = parseFloat(item.AllottedPcs !== undefined ? item.AllottedPcs : pendingPcs);
+                        var cutVal = parseFloat(item.DesignCut || 0);
+                        var mtrVal = parseFloat((inputPcs * cutVal).toFixed(2));
+                        item.Mtr = mtrVal;
 
                         totalOrderPcs += orderPcs;
                         totalIssuedPcs += issuedPcs;
                         totalPendingPcs += pendingPcs;
                         totalInputPcs += inputPcs;
+                        totalMtr += mtrVal;
 
                         if (item.IsClosed && (inputPcs < pendingPcs)) {
                             totalShortPcs += (pendingPcs - inputPcs);
@@ -911,24 +1033,29 @@
 
                         summaryHtml.push('<tr>' +
                             '<td class="text-center font-weight-bold">' + (item.SlipNo || '-') + '</td>' +
-                            '<td class="text-center">' + (item.MachineNumber || 1) + '</td>' +
+                            '<td class="text-center" hidden>' + (item.MachineNumber || 1) + '</td>' +
                             '<td class="text-center"><strong>' + (item.DesignNo || '-') + '</strong></td>' +
                             '<td>' + getColourMatchingHtml(item) + '</td>' +
                             '<td class="rep-pcs text-center font-weight-bold text-primary">' + inputPcs + '</td>' +
+                            '<td class="text-center font-weight-bold text-dark" hidden>' + cutVal.toFixed(2) + '</td>' +
+                            '<td class="text-center font-weight-bold text-success">' + mtrVal.toFixed(2) + '</td>' +
                             '</tr>');
                     }
                 });
 
                 if (checkedCount === 0) {
-                    $tbody.append('<tr><td colspan="5" class="text-center text-muted py-4">No items added for production yet.</td></tr>');
+                    $tbody.append('<tr><td colspan="7" class="text-center text-muted py-4">No items added for production yet.</td></tr>');
                 } else {
                     $tbody.html(summaryHtml.join(''));
                 }
 
+                $('#lblChallanRowBadge').text(checkedCount + (checkedCount === 1 ? ' Slip' : ' Slips'));
+                $('#lblChallanTotalRows').text(checkedCount);
                 $('#lblTotalOrderPcs').text(totalOrderPcs);
                 $('#lblTotalIssuedPcs').text(totalIssuedPcs);
                 $('#lblTotalPendingPcs').text(totalPendingPcs);
                 $('#lblTotalPcs').text(totalInputPcs);
+                $('#lblTotalMtr').text(totalMtr.toFixed(2));
                 $('#lblTotalStatusShort').text(totalShortPcs > 0 ? (totalShortPcs + ' Short') : '-');
             }
 
@@ -966,7 +1093,9 @@
                 $('.chkRow, .chkGroupHeader').prop('checked', checked);
                 if (checked) $('#tblOrderListTable tbody tr:not(.order-group-row)').addClass('table-active');
                 else $('#tblOrderListTable tbody tr').removeClass('table-active');
-                renderSummaryTable();
+                ensureDesignCutsForSelected(function () {
+                    renderSummaryTable();
+                });
             });
 
             $(document).on('change', '.chkGroupHeader', function () {
@@ -981,7 +1110,9 @@
                     if (isChecked) $(this).addClass('table-active');
                     else $(this).removeClass('table-active');
                 });
-                renderSummaryTable();
+                ensureDesignCutsForSelected(function () {
+                    renderSummaryTable();
+                });
             });
 
             $(document).on('change', '.chkRow', function () {
@@ -995,7 +1126,9 @@
                 if (isChecked) $tr.addClass('table-active');
                 else $tr.removeClass('table-active');
 
-                renderSummaryTable();
+                ensureDesignCutsForSelected(function () {
+                    renderSummaryTable();
+                });
             });
 
             $(document).on('change', '.chkCloseSlip', function () {
@@ -1015,26 +1148,24 @@
                     } else {
                         $badge.removeClass('bg-danger text-white').addClass('bg-light text-muted border').text('Close');
                     }
-                    renderSummaryTable();
+                    ensureDesignCutsForSelected(function () {
+                        renderSummaryTable();
+                    });
                 }
             });
 
             $(document).on('input change', '.txtProdInput', function () {
                 var idx = $(this).data('idx');
                 var val = parseFloat($(this).val());
-                if (isNaN(val)) val = 0;
+                if (isNaN(val) || val < 0) {
+                    val = 0;
+                    $(this).val(0);
+                }
 
                 if (allSlipsList[idx]) {
                     var maxAvailable = parseFloat(allSlipsList[idx].PendingPCS || allSlipsList[idx].PCS || 0);
-                    if (val > maxAvailable) {
-                        showNotification('Entered Issue PCS (' + val + ') cannot exceed available Order / Pending PCS (' + maxAvailable + ').', true);
-                        val = maxAvailable;
-                        $(this).val(val);
-                    } else if (val < 0) {
-                        val = 0;
-                        $(this).val(val);
-                    }
                     allSlipsList[idx].AllottedPcs = val;
+                    allSlipsList[idx].ExcessPCS = (val > maxAvailable) ? parseFloat((val - maxAvailable).toFixed(3)) : 0;
 
                     var $closeCell = $('tr[data-idx="' + idx + '"]').find('.col-close-slip');
                     if ($closeCell.length) {
@@ -1096,28 +1227,34 @@
                 var hasValidationError = false;
                 $.each(allSlipsList, function (i, item) {
                     if (item.IsChecked) {
-                        var inputPcs = parseFloat(item.AllottedPcs || item.PendingPCS || item.PCS || 0);
+                        var inputPcs = parseFloat(item.AllottedPcs !== undefined ? item.AllottedPcs : (item.PendingPCS || item.PCS || 0));
                         var maxAllowed = parseFloat(item.PendingPCS || item.PCS || 0);
-                        if (inputPcs > maxAllowed) {
-                            showNotification('Issue PCS (' + inputPcs + ') for Slip ' + (item.SlipNo || '') + ' cannot exceed Order/Pending PCS (' + maxAllowed + ').', true);
-                            hasValidationError = true;
-                            return false;
-                        }
                         if (inputPcs <= 0) {
                             showNotification('Issue PCS for Slip ' + (item.SlipNo || '') + ' must be greater than 0.', true);
                             hasValidationError = true;
                             return false;
                         }
                         var isFullyClosed = !!(item.IsClosed || (inputPcs >= maxAllowed));
-                        var shortVal = (item.IsClosed && (inputPcs < maxAllowed)) ? (maxAllowed - inputPcs) : 0;
+                        var shortVal = (item.IsClosed && (inputPcs < maxAllowed)) ? parseFloat((maxAllowed - inputPcs).toFixed(3)) : 0;
+                        var excessVal = (inputPcs > maxAllowed) ? parseFloat((inputPcs - maxAllowed).toFixed(3)) : 0;
+                        var cutVal = parseFloat(item.DesignCut || 0);
+                        var mtrVal = parseFloat((inputPcs * cutVal).toFixed(2));
 
                         selectedItems.push({
+                            ProcessTransactionDetailID: item.ProcessTransactionDetailID || 0,
                             ProductionOrderID: item.ProductionOrderID || 0,
                             ProductionOrderDetailID: item.ProductionOrderDetailID || 0,
                             ProductionOrderSubDetailID: item.ProductionOrderSubDetailID || 0,
                             SlipNo: item.SlipNo || "",
+                            MachineNumber: item.MachineNumber || 1,
+                            DesignNo: item.DesignNo || "",
+                            ColourMatchingID: item.ColourMatchingID || 0,
+                            ColourMatchingName: item.ColourMatchingName || "",
                             PCS: inputPcs,
                             ShortPCS: shortVal,
+                            ExcessPCS: excessVal,
+                            Cut: cutVal,
+                            Mtr: mtrVal,
                             IsClosed: isFullyClosed
                         });
                     }

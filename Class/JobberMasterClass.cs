@@ -18,6 +18,7 @@ namespace NikunjTextile.Class
         public string PanaWidth { get; set; }
 
         public string NoOfMachines { get; set; }
+        public string Feeder { get; set; }
     }
     public class ProductionDesignFormWarp
     {

@@ -52,5 +52,7 @@ namespace NikunjTextile.Class
         public int NoOfMachines { get; set; }
 
         public byte IsActiveParty { get; set; } = 1;
+        public string JobberSide { get; set; } // <-- Added ("In" or "Out")
+        public int Feeder { get; set; }
     }
 }
