@@ -32,6 +32,7 @@ namespace NikunjTextile.Class
         public string GSTIN { get; set; }
         public int PartyId { get; set; }
 
+
         public List<GodownLocationMaster> listGodownLocationMaster { get; set; }
 
     }

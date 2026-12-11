@@ -1804,7 +1804,7 @@ ORDER BY
             LEFT JOIN UnitMaster UM ON UM.UnitId = TM.UnitId
             LEFT JOIN DesignColorMatchingDetails DCMD ON DCMD.DesignColorMatchingFormID = DCMFM.DesignColorMatchingFormID
             LEFT JOIN ColorGroupMaster CGM ON CGM.ColorGroupID = DCMD.ColorGroupID
-                WHERE (@DesignColorMatchingFormID = 0 OR DCMFM.DesignColorMatchingFormID = @DesignColorMatchingFormID) 
+                WHERE (@DesignColorMatchingFormID = 0 OR DCMFM.DesignColorMatchingFormID = @DesignColorMatchingFormID AND DEFM.IsActive=1 ) 
                 ORDER BY DEFM.DesignEntryFormID DESC";
 
                     cmd.Parameters.AddWithValue("@DesignColorMatchingFormID", DesignColorMatchingFormID);

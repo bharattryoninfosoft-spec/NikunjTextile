@@ -464,6 +464,30 @@
             display: none !important;
         }
     }
+    .erp-btn-active {
+        background: #ECFDF5;
+        color: #059669;
+        border: 1px solid #A7F3D0;
+    }
+
+        .erp-btn-active:hover {
+            background: #059669;
+            color: #FFFFFF !important;
+            border-color: #059669;
+        }
+
+    /* Deactive hoy tyare red color */
+    .erp-btn-deactive {
+        background: #FEF2F2;
+        color: #DC2626 !important;
+        border: 1px solid #FECACA;
+    }
+
+        .erp-btn-deactive:hover {
+            background: #DC2626 !important;
+            color: #FFFFFF !important;
+            border-color: #DC2626 !important;
+        }
 </style>
 
 <!-- Loading wrapper start -->
@@ -779,7 +803,7 @@
         var currentPage = 1;
         var pageSize = 30;
         var pendingActions = {};
-
+  
         function setActionLoading(actionKey, actionLabel, isLoading) {
             if (isLoading) {
                 pendingActions[actionKey] = {
@@ -917,9 +941,16 @@
                         var fullDesignNo = (item.DesignerCode || "") + (item.DesignNo || "");
                         var catId = item.DesignCategoryID || 0;
 
+                        var isActiveVal = (item.IsActive === false || item.IsActive === 0 || item.IsActive === "0") ? 0 : 1;
+                        var nextActiveVal = (isActiveVal === 1) ? 0 : 1;
+                        var toggleTitle = (isActiveVal === 1) ? "Deactive" : "Active";
+                        var toggleIconClass = (isActiveVal === 1) ? "fa-toggle-on" : "fa-toggle-off";
+                        var toggleBtnClass = (isActiveVal === 1) ? "erp-btn-active" : "erp-btn-deactive";
+
                         temp += "<tr>";
                         temp += "<td class='text-center text-muted fw-bold'>" + (srno++) + "</td>";
                         temp += "<td class='text-center'><div class='erp-action-btn-group'>";
+                        temp += "<a href='javascript:void(0);' id='activeToggleBtn_" + designID + "' class='erp-btn-action " + toggleBtnClass + "' title='" + toggleTitle + "' onclick='toggleDesignActiveStatus(" + designID + ", " + nextActiveVal + ")'><i class='fa " + toggleIconClass + "'></i></a>";
                         // temp += "<a href='javascript:void(0);' id='quickEditBtn_" + designID + "' class='erp-btn-action erp-btn-quick-edit' style='display: none;' title='Quick Update (Category, Rate, HSN)' onclick='openQuickUpdateModal(" + designID + ", \"" + fullDesignNo + "\", " + catId + ", " + saleRateVal + ", \"" + hsnVal + "\")'><i class='fa fa-pencil-square-o'></i></a>";
                         temp += "<a href='javascript:void(0);' id='editBtn_" + designID + "' class='erp-btn-action erp-btn-edit ' title='Edit' onclick='showEditRecords(" + designID + ")'><i class='fa fa-pencil'></i></a>";
                         temp += "<a href='javascript:void(0);' class='erp-btn-action erp-btn-view' title='Details' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + designID + ")'><i class='fa fa-eye'></i></a>";
@@ -1391,6 +1422,63 @@
                     setActionLoading("quick_update_" + designId, "Quick Update #" + designId, false);
                     btn.prop("disabled", false).html('<i class="fa fa-check-circle me-1"></i> Update');
                     Swal.fire("Error", "Server error while updating design.", "error");
+                }
+            });
+        }
+        function toggleDesignActiveStatus(designId, targetIsActive) {
+            var actionWord = (targetIsActive === 1) ? "active" : "deactive";
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you want to mark this design as " + actionWord + "?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: (targetIsActive === 1) ? '#059669' : '#DC2626',
+                cancelButtonColor: '#64748B',
+                confirmButtonText: 'Yes, ' + actionWord + ' it!'
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    var $btn = $("#activeToggleBtn_" + designId);
+                    var originalHtml = $btn.html();
+                    $btn.addClass("action-disabled").html('<i class="fa fa-spinner fa-spin"></i>');
+
+                    var formData = new FormData();
+                    formData.append('DesignEntryFormID', designId);
+                    formData.append('IsActive', targetIsActive);
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/WebServiceNikunjTextile.asmx/ToggleDesignEntryActiveStatus',
+                        data: formData,
+                        dataType: 'json',
+                        contentType: false,
+                        processData: false,
+                        success: function (response) {
+                            var res = response;
+                            if (typeof res === "string") {
+                                try { res = JSON.parse(res); } catch (e) { }
+                            }
+
+                            if (res && (res.Code == 200 || res.Code == "200")) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Updated!',
+                                    text: res.Message || ('Design marked as ' + actionWord + '.'),
+                                    timer: 1400,
+                                    showConfirmButton: false
+                                });
+                                var rowStart = $("#rowStartCount").val() || 0;
+                                displayData(rowStart);
+                            } else {
+                                $btn.removeClass("action-disabled").html(originalHtml);
+                                Swal.fire('Error!', (res && res.Message) || 'Unable to update status.', 'error');
+                            }
+                        },
+                        error: function () {
+                            $btn.removeClass("action-disabled").html(originalHtml);
+                            Swal.fire('Error!', 'Server error while updating status.', 'error');
+                        }
+                    });
                 }
             });
         }

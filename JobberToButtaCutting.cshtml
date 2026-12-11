@@ -7,8 +7,9 @@
     .production-page {
         width: 100%;
     }
+
         /* =========================================================
-       RIGHT PANEL (CHALLAN LIST TABLE)
+       RIGHT PANEL (CHALLAN LIST TABLE - SCROLLABLE)
        ========================================================= */
         .production-page .erp-challan-card {
             background: #ffffff !important;
@@ -21,36 +22,56 @@
             display: flex;
             flex-direction: column;
             height: 100%;
+            max-height: 495px;
         }
 
             .production-page .erp-challan-card > .form-section-header {
+                flex: 0 0 auto;
                 margin: 0 !important;
                 border-radius: 9px 9px 0 0 !important;
             }
 
-    .form-section-header {
-        font-size: 13px !important;
-        font-weight: 700 !important;
-        padding: 9px 14px !important;
-        margin-bottom: 0 !important;
-        background: #1e3a5f !important;
-        border-radius: 9px 9px 0 0 !important;
-        color: #ffffff !important;
+    .production-report-wrap {
+        width: 100%;
+        flex: 1 1 auto;
+        height: calc(100vh - 385px);
+        min-height: 280px;
+        max-height: 390px;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
+        flex-direction: column;
+        background: #fff;
+        border: 0;
+        overflow: hidden;
     }
 
-    .form-section-header-sub {
-        font-size: 11.5px !important;
-        font-weight: 700 !important;
-        padding: 5px 10px !important;
-        background: #f0f4f9 !important;
-        border-radius: 5px !important;
-        color: #164f87 !important;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
+    .production-report-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto !important;
+        overflow-x: auto !important;
     }
+
+    #tblProductionReportTable {
+        width: 100% !important;
+        min-width: 640px;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        margin: 0 !important;
+        font-size: 12px !important;
+    }
+
+        #tblProductionReportTable thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #fde6d2 !important;
+            color: #7c2d12 !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+            border-bottom: 1px solid #fdba74 !important;
+            border-right: 1px solid #fed7aa !important;
+        }
 
     /* =========================================================
        TOP BAR CARD (ISSUE DETAILS)
@@ -444,7 +465,6 @@
                 <p class="erp-hero-subtitle">Issue production pieces from weaving jobber to butta cutting processor</p>
             </div>
         </div>
-   
     </div>
 
     <!-- TOP ROW: ISSUE DETAILS -->
@@ -493,7 +513,6 @@
                             <div class="field-placeholder">Slip No</div>
                             <input type="text" id="filterSlipNo" class="wl-input-sm w-100" placeholder="Search Slip No..." />
                         </div>
-
                         <div>
                             <div class="field-placeholder">Machine No</div>
                             <select id="filterMachineNo" class="select-single detail w-100" data-live-search="true">
@@ -568,7 +587,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="challan-total-bar ">
+                    <div class="challan-total-bar">
                         <span>TOTAL ROWS: <strong id="lblChallanTotalRows" class="text-dark" style="font-size:13.5px;">0</strong></span>
                         <span>TOTAL ISSUE PCS: <strong id="lblTotalPcs" class="text-primary" style="font-size:13.5px;">0</strong></span>
                         <span>TOTAL MTR: <strong id="lblTotalMtr" class="text-success" style="font-size:13.5px;">0.00</strong></span>
@@ -576,15 +595,15 @@
                 </div>
             </div>
         </div>
+
         <div class="row mt-2">
             <div class="col-12 d-flex justify-content-end align-items-center gap-2">
-
                 <a href="~/JobberToButtaCuttingList.cshtml"
                    class="erp-btn-outline"
                    id="btnBack"
                    style="background:#fff !important;
-                  color:#334155 !important;
-                  border:1px solid #cbd5e1 !important;">
+                          color:#334155 !important;
+                          border:1px solid #cbd5e1 !important;">
                     <i class="fa fa-arrow-left"></i> Back
                 </a>
 
@@ -594,11 +613,10 @@
                     <i class="fa fa-save"></i>
                     <span id="lblSubmitBtnText">Save</span>
                 </button>
-
             </div>
         </div>
-        </div>
     </div>
+</div>
 
 <!-- Modal: Image Preview -->
 <div class="modal fade" id="modalImagePreview" tabindex="-1" aria-hidden="true">
@@ -616,10 +634,28 @@
     </div>
 </div>
 
-@section Scripts{
+@section Scripts {
     <script>
-        $(document).ready(function () {
+        (function (initPage) {
+            if (window.jQuery) {
+                window.jQuery(initPage);
+            } else {
+                var attempts = 0;
+                var timer = setInterval(function () {
+                    attempts++;
+                    if (window.jQuery) {
+                        clearInterval(timer);
+                        window.jQuery(initPage);
+                    } else if (attempts > 100) {
+                        clearInterval(timer);
+                        console.error("jQuery ($) is not defined on JobberToButtaCutting.cshtml.");
+                    }
+                }, 50);
+            }
+        })(function () {
+            var $ = window.jQuery;
             $('body').addClass('fullscreen');
+
             function getQueryString(name) {
                 var urlParams = new URLSearchParams(window.location.search);
                 return urlParams.get(name);
@@ -633,7 +669,11 @@
             var designCutCache = {};
             var filterTimer = null;
 
-            if (editId && parseInt(editId) > 0) {
+            // Progressive chunk rendering state for #tblOrderListBody
+            var RENDER_CHUNK_SIZE = 35;
+            var renderChunkToken = 0;
+
+            if (editId && parseInt(editId, 10) > 0) {
                 $('#lblPageHeader').text('EDIT JOBBER TO BUTTA CUTTING');
                 $('#lblSubmitBtnText').text('Update Allotment');
             }
@@ -651,7 +691,7 @@
             }
 
             function loadNextChallanNumber() {
-                if (editId && parseInt(editId) > 0) return;
+                if (editId && parseInt(editId, 10) > 0) return;
 
                 $.ajax({
                     type: "POST",
@@ -660,7 +700,7 @@
                     contentType: "application/json; charset=utf-8",
                     dataType: "json",
                     success: function (res) {
-                        var r = res.d || res;
+                        var r = res && res.d !== undefined ? res.d : res;
                         if (r && r.Status && r.ChallanNo) {
                             $('#txtChallanNumber').val(r.ChallanNo);
                         }
@@ -683,10 +723,18 @@
                 }
             }
 
+            function isRemainingPendingTwoOrLess(r) {
+                if (!r) return false;
+                var maxVal = parseFloat(r.PendingPCS !== undefined && r.PendingPCS !== null ? r.PendingPCS : (r.PCS || 0));
+                var curVal = parseFloat(r.AllottedPcs !== undefined && r.AllottedPcs !== null ? r.AllottedPcs : maxVal);
+                var remainingPending = parseFloat((maxVal - curVal).toFixed(3));
+                return (curVal < maxVal) && (remainingPending > 0 && remainingPending <= 2);
+            }
+
             function ensureDesignCutsForSelected(callback) {
                 var missingDesigns = [];
                 $.each(allSlipsList, function (i, item) {
-                    if (item.IsChecked && item.DesignNo && item.DesignNo !== '-') {
+                    if (item && item.IsChecked && item.DesignNo && item.DesignNo !== '-') {
                         var key = item.DesignNo.trim().toUpperCase();
                         if (item.DesignCut !== undefined && item.DesignCut !== null && parseFloat(item.DesignCut) > 0) {
                             designCutCache[key] = parseFloat(item.DesignCut);
@@ -713,7 +761,7 @@
                         contentType: "application/json; charset=utf-8",
                         dataType: "json",
                         success: function (res) {
-                            var r = res.d || res;
+                            var r = res && res.d !== undefined ? res.d : res;
                             var cutVal = (r && r.DesignCut !== undefined) ? parseFloat(r.DesignCut) : 0;
                             designCutCache[dNo.toUpperCase()] = isNaN(cutVal) ? 0 : cutVal;
                         },
@@ -733,6 +781,10 @@
 
             function applyCachedCutsToSlips() {
                 $.each(allSlipsList, function (i, item) {
+                    if (!item) return;
+                    if (isRemainingPendingTwoOrLess(item)) {
+                        item.IsClosed = true;
+                    }
                     if (item.DesignNo && item.DesignNo !== '-') {
                         var key = item.DesignNo.trim().toUpperCase();
                         if (designCutCache[key] !== undefined) {
@@ -753,7 +805,7 @@
                     contentType: "application/json; charset=utf-8",
                     dataType: "json",
                     success: function (res) {
-                        var data = res.d || res;
+                        var data = res && res.d !== undefined ? res.d : res;
                         if (data) {
                             if (data.Jobbers && data.Jobbers.length > 0) {
                                 var $jobber = $('#txtJobWorker').empty();
@@ -790,15 +842,15 @@
 
             function initDataLoad() {
                 allSlipsList = [];
-                if (editId && parseInt(editId) > 0) {
+                if (editId && parseInt(editId, 10) > 0) {
                     $.ajax({
                         type: "POST",
                         url: "WebServiceNikunjTextile.asmx/GetJobberToButtaCuttingDetail",
-                        data: JSON.stringify({ processTransactionID: parseInt(editId) }),
+                        data: JSON.stringify({ processTransactionID: parseInt(editId, 10) }),
                         contentType: "application/json; charset=utf-8",
                         dataType: "json",
                         success: function (res) {
-                            var r = res.d || res;
+                            var r = res && res.d !== undefined ? res.d : res;
                             if (r && r.Status && r.Master) {
                                 if (r.Master.JobberID) {
                                     $('#txtJobWorker').val(String(r.Master.JobberID));
@@ -824,6 +876,7 @@
                                         var curIssue = parseFloat(d.IssuePCS ?? d.issuePCS ?? d.AllottedPcs ?? d.allottedPcs ?? 0);
                                         var cutVal = parseFloat(d.Cut ?? d.cut ?? d.DesignCut ?? d.designCut ?? 0);
                                         var mchNo = d.MachineNumber || d.machineNumber || 1;
+                                        var forceClose = (curIssue < pendPcs) && ((pendPcs - curIssue) > 0) && ((pendPcs - curIssue) <= 2);
 
                                         allSlipsList.push({
                                             ProcessTransactionDetailID: detailId,
@@ -844,32 +897,44 @@
                                             Mtr: parseFloat((curIssue * cutVal).toFixed(2)),
                                             ShortPCS: parseFloat(d.ShortPCS ?? d.shortPCS ?? 0),
                                             ExcessPCS: parseFloat(d.ExcessPCS ?? d.excessPCS ?? 0),
-                                            IsClosed: (parseFloat(d.ShortPCS ?? d.shortPCS ?? 0) > 0 || !!(d.IsClosed ?? d.isClosed)),
+                                            IsClosed: forceClose || (parseFloat(d.ShortPCS ?? d.shortPCS ?? 0) > 0 || !!(d.IsClosed ?? d.isClosed)),
                                             IsChecked: true,
                                             IsExistingInChallan: true
                                         });
                                     });
                                 }
                             }
-                            fetchAndMergePendingSlips();
+                            fetchAndMergePendingSlips(false);
                         },
                         error: function () {
-                            fetchAndMergePendingSlips();
+                            fetchAndMergePendingSlips(false);
                         }
                     });
                 } else {
-                    fetchAndMergePendingSlips();
+                    fetchAndMergePendingSlips(false);
                 }
             }
 
-            function fetchAndMergePendingSlips() {
+            // useFilter = false -> normal behavior (no filter params)
+            // useFilter = true  -> loads data based on active filter inputs
+            function fetchAndMergePendingSlips(useFilter) {
+                var applyFilter = !!useFilter;
+
+                if (applyFilter) {
+                    allSlipsList = $.grep(allSlipsList, function (item) {
+                        return !!item.IsExistingInChallan;
+                    });
+                }
+
                 var req = {
                     jobberID: 0,
                     productionOrderID: 0,
-                    slipNo: $('#filterSlipNo').val() || "",
-                    machineNumber: parseInt($('#filterMachineNo').val()) || 0,
+                    slipNo: applyFilter ? (($('#filterSlipNo').val() || "").trim()) : "",
+                    machineNumber: applyFilter ? (parseInt($('#filterMachineNo').val(), 10) || 0) : 0,
                     fromDate: "",
-                    toDate: ""
+                    toDate: "",
+                    pageIndex: 1,
+                    pageSize: 0
                 };
 
                 $.ajax({
@@ -879,64 +944,71 @@
                     contentType: "application/json; charset=utf-8",
                     dataType: "json",
                     success: function (res) {
-                        var data = res.d || res;
+                        var data = res && res.d !== undefined ? res.d : res;
+                        if (typeof data === "string") {
+                            try { data = JSON.parse(data); } catch (e) { data = []; }
+                        }
                         if (Array.isArray(data)) {
                             $.each(data, function (i, newItem) {
                                 var exists = false;
                                 $.each(allSlipsList, function (j, existingItem) {
+                                    if (!existingItem) return true;
                                     if (newItem.ProductionOrderDetailID > 0 && newItem.ProductionOrderDetailID === existingItem.ProductionOrderDetailID) {
                                         if (newItem.ProductionOrderSubDetailID > 0 && newItem.ProductionOrderSubDetailID === existingItem.ProductionOrderSubDetailID) {
                                             exists = true; return false;
                                         } else if (!newItem.ProductionOrderSubDetailID && newItem.SlipNo === existingItem.SlipNo) {
                                             exists = true; return false;
                                         }
+                                    } else if (!newItem.ProductionOrderDetailID && newItem.SlipNo && existingItem.SlipNo === newItem.SlipNo) {
+                                        exists = true; return false;
                                     }
                                 });
                                 if (!exists) {
                                     newItem.ProcessTransactionDetailID = 0;
                                     newItem.IsChecked = false;
+                                    if (isRemainingPendingTwoOrLess(newItem)) {
+                                        newItem.IsClosed = true;
+                                    }
                                     allSlipsList.push(newItem);
                                 }
                             });
                         }
                         ensureDesignCutsForSelected(function () {
-                            renderSlipsTable(allSlipsList);
+                            renderSlipsTableProgressive(allSlipsList);
                         });
                     },
                     error: function () {
-                        renderSlipsTable(allSlipsList);
+                        renderSlipsTableProgressive(allSlipsList);
                     }
                 });
             }
 
             function getCloseSlipCellHtml(idx, r) {
-                var maxVal = parseFloat(r.PendingPCS || r.PCS || 0);
-                var curVal = parseFloat(r.AllottedPcs !== undefined ? r.AllottedPcs : maxVal);
+                var orderPcs = parseFloat(r.PCS || 0);
+                var maxVal = parseFloat(r.PendingPCS !== undefined && r.PendingPCS !== null ? r.PendingPCS : orderPcs);
+                var curVal = parseFloat(r.AllottedPcs !== undefined && r.AllottedPcs !== null ? r.AllottedPcs : maxVal);
+
                 if (curVal > maxVal) {
                     var extra = parseFloat((curVal - maxVal).toFixed(2));
                     return '<span class="badge bg-info-subtle text-primary border border-info-subtle px-2 py-1" style="font-size:10px;" title="Excess ' + extra + ' pcs issued">+' + extra + ' EXTRA</span>';
                 } else if (curVal === maxVal) {
                     return '<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size:10px;" title="Full quantity being issued">FULL</span>';
                 } else {
-                    var isClosed = !!r.IsClosed;
-                    var diff = maxVal - curVal;
-                    return '<label class="form-check-label d-inline-flex align-items-center gap-1 mb-0" style="cursor:pointer;" title="Check to fully close slip (' + diff + ' pcs will NOT be pending next time)">' +
-                        '<input type="checkbox" class="chkCloseSlip" data-idx="' + idx + '" ' + (isClosed ? 'checked' : '') + ' style="cursor:pointer; width:13px; height:13px;" /> ' +
-                        '<span class="badge ' + (isClosed ? 'bg-danger text-white' : 'bg-light text-muted border') + '" style="font-size:10px; padding:3px 5px;">' + (isClosed ? 'CLOSED' : 'Close') + '</span>' +
-                        '</label>';
+                    var diff = parseFloat((maxVal - curVal).toFixed(3));
+                    if (isRemainingPendingTwoOrLess(r)) {
+                        r.IsClosed = true;
+                        return '<label class="form-check-label d-inline-flex align-items-center gap-1 mb-0" style="cursor:not-allowed;" title="Auto closed & disabled because remaining pending (' + diff + ' pcs) <= 2">' +
+                            '<input type="checkbox" class="chkCloseSlip" data-idx="' + idx + '" checked disabled="disabled" style="cursor:not-allowed; pointer-events:none; width:13px; height:13px;" /> ' +
+                            '<span class="badge bg-danger text-white" style="font-size:10px; padding:3px 5px;">CLOSED</span>' +
+                            '</label>';
+                    }
+
+                    r.IsClosed = false;
+                    return '<span class="badge bg-warning-subtle text-dark border border-warning-subtle px-2 py-1" style="font-size:10px;" title="Remaining pending qty is ' + diff + ' (> 2)">' + diff + ' PENDING</span>';
                 }
             }
 
-            function renderSlipsTable(list) {
-                var $tbody = $('#tblOrderListBody').empty();
-
-                if (!list || list.length === 0) {
-                    $tbody.append('<tr><td colspan="10" class="text-center text-muted py-3">No pending slips available.</td></tr>');
-                    $('#lblPendingCount').text('0 Slips');
-                    renderSummaryTable();
-                    return;
-                }
-
+            function buildSlipRowsHtml(list) {
                 var designFilter = $('#filterDesignNo').val() || '';
                 var slipFilter = ($('#filterSlipNo').val() || '').toLowerCase().trim();
                 var machineFilter = $('#filterMachineNo').val() || '';
@@ -946,6 +1018,8 @@
                 var rowsHtml = [];
 
                 $.each(list, function (idx, r) {
+                    if (!r) return true;
+
                     var slipNoVal = (r.SlipNo && r.SlipNo !== '-') ? r.SlipNo : ('SO14-01-' + String(idx + 1).padStart(2, '0'));
                     if (slipNoVal && slipNoVal.toUpperCase().indexOf('SO') !== 0) {
                         slipNoVal = 'SO' + slipNoVal;
@@ -987,14 +1061,62 @@
                         '</tr>');
                 });
 
-                if (rowsHtml.length === 0) {
-                    $tbody.append('<tr><td colspan="10" class="text-center text-muted py-3">No matching slips found.</td></tr>');
-                } else {
-                    $tbody.html(rowsHtml.join(''));
+                return { rowsHtml: rowsHtml, visibleCount: visibleCount };
+            }
+
+            // Progressive / background chunk rendering for #tblOrderListBody
+            function renderSlipsTableProgressive(list) {
+                renderChunkToken++;
+                var token = renderChunkToken;
+                var $tbody = $('#tblOrderListBody').empty();
+
+                if (!list || list.length === 0) {
+                    $tbody.append('<tr><td colspan="10" class="text-center text-muted py-3">No pending slips available.</td></tr>');
+                    $('#lblPendingCount').text('0 Slips');
+                    renderSummaryTable();
+                    return;
                 }
 
-                $('#lblPendingCount').text(visibleCount + ' Slips');
+                var built = buildSlipRowsHtml(list);
+                var rowsHtml = built.rowsHtml;
+                var visibleCount = built.visibleCount;
+
+                if (rowsHtml.length === 0) {
+                    $tbody.append('<tr><td colspan="10" class="text-center text-muted py-3">No matching slips found.</td></tr>');
+                    $('#lblPendingCount').text('0 Slips');
+                    renderSummaryTable();
+                    return;
+                }
+
+                var firstEnd = Math.min(RENDER_CHUNK_SIZE, rowsHtml.length);
+                $tbody.html(rowsHtml.slice(0, firstEnd).join(''));
                 renderSummaryTable();
+
+                if (rowsHtml.length > RENDER_CHUNK_SIZE) {
+                    $('#lblPendingCount').text(firstEnd + ' / ' + visibleCount + ' Slips');
+                    var cursor = firstEnd;
+
+                    function appendNextChunk() {
+                        if (token !== renderChunkToken) return;
+                        if (cursor >= rowsHtml.length) {
+                            $('#lblPendingCount').text(visibleCount + ' Slips');
+                            return;
+                        }
+                        var nextEnd = Math.min(cursor + RENDER_CHUNK_SIZE, rowsHtml.length);
+                        $tbody.append(rowsHtml.slice(cursor, nextEnd).join(''));
+                        cursor = nextEnd;
+                        $('#lblPendingCount').text(
+                            cursor < rowsHtml.length
+                                ? (cursor + ' / ' + visibleCount + ' Slips')
+                                : (visibleCount + ' Slips')
+                        );
+                        setTimeout(appendNextChunk, 20);
+                    }
+
+                    setTimeout(appendNextChunk, 20);
+                } else {
+                    $('#lblPendingCount').text(visibleCount + ' Slips');
+                }
             }
 
             function renderSummaryTable() {
@@ -1011,7 +1133,7 @@
                 applyCachedCutsToSlips();
 
                 $.each(allSlipsList, function (idx, item) {
-                    if (item.IsChecked) {
+                    if (item && item.IsChecked) {
                         checkedCount++;
                         var orderPcs = parseFloat(item.PCS || 0);
                         var issuedPcs = parseFloat(item.IssuedPCS || 0);
@@ -1088,11 +1210,24 @@
             $('#chkSelectAll').change(function () {
                 var checked = $(this).is(':checked');
                 $.each(allSlipsList, function (i, r) {
-                    r.IsChecked = checked;
+                    if (r) {
+                        r.IsChecked = checked;
+                        if (isRemainingPendingTwoOrLess(r)) {
+                            r.IsClosed = true;
+                        }
+                    }
                 });
                 $('.chkRow, .chkGroupHeader').prop('checked', checked);
                 if (checked) $('#tblOrderListTable tbody tr:not(.order-group-row)').addClass('table-active');
                 else $('#tblOrderListTable tbody tr').removeClass('table-active');
+
+                $('#tblOrderListTable tbody tr:not(.order-group-row)').each(function () {
+                    var idx = $(this).data('idx');
+                    if (allSlipsList[idx] !== undefined) {
+                        $(this).find('.col-close-slip').html(getCloseSlipCellHtml(idx, allSlipsList[idx]));
+                    }
+                });
+
                 ensureDesignCutsForSelected(function () {
                     renderSummaryTable();
                 });
@@ -1105,6 +1240,10 @@
                     var idx = $(this).data('idx');
                     if (allSlipsList[idx] !== undefined) {
                         allSlipsList[idx].IsChecked = isChecked;
+                        if (isRemainingPendingTwoOrLess(allSlipsList[idx])) {
+                            allSlipsList[idx].IsClosed = true;
+                        }
+                        $(this).find('.col-close-slip').html(getCloseSlipCellHtml(idx, allSlipsList[idx]));
                     }
                     $(this).find('.chkRow').prop('checked', isChecked);
                     if (isChecked) $(this).addClass('table-active');
@@ -1120,38 +1259,65 @@
                 var isChecked = $(this).is(':checked');
                 if (allSlipsList[idx]) {
                     allSlipsList[idx].IsChecked = isChecked;
+                    if (isRemainingPendingTwoOrLess(allSlipsList[idx])) {
+                        allSlipsList[idx].IsClosed = true;
+                    }
                 }
 
                 var $tr = $(this).closest('tr');
                 if (isChecked) $tr.addClass('table-active');
-                else $tr.removeClass('table-active');
+                else {
+                    $tr.removeClass('table-active');
+                    $('#chkSelectAll').prop('checked', false);
+                }
+
+                if (allSlipsList[idx]) {
+                    $tr.find('.col-close-slip').html(getCloseSlipCellHtml(idx, allSlipsList[idx]));
+                }
 
                 ensureDesignCutsForSelected(function () {
                     renderSummaryTable();
                 });
             });
 
+            $(document).on('click mousedown change', '.chkCloseSlip', function (e) {
+                var idx = $(this).data('idx');
+                if (allSlipsList[idx] && isRemainingPendingTwoOrLess(allSlipsList[idx])) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    $(this).prop('checked', true).prop('disabled', true);
+                    allSlipsList[idx].IsClosed = true;
+                    return false;
+                }
+            });
+
             $(document).on('change', '.chkCloseSlip', function () {
                 var idx = $(this).data('idx');
-                var isClosed = $(this).is(':checked');
-                if (allSlipsList[idx]) {
-                    allSlipsList[idx].IsClosed = isClosed;
-                    var $badge = $(this).siblings('.badge');
-                    if (isClosed) {
-                        $badge.removeClass('bg-light text-muted border').addClass('bg-danger text-white').text('CLOSED');
-                        if (!allSlipsList[idx].IsChecked) {
-                            allSlipsList[idx].IsChecked = true;
-                            var $tr = $('tr[data-idx="' + idx + '"]');
-                            $tr.find('.chkRow').prop('checked', true);
-                            $tr.addClass('table-active');
-                        }
-                    } else {
-                        $badge.removeClass('bg-danger text-white').addClass('bg-light text-muted border').text('Close');
-                    }
-                    ensureDesignCutsForSelected(function () {
-                        renderSummaryTable();
-                    });
+                if (!allSlipsList[idx]) return;
+
+                if (isRemainingPendingTwoOrLess(allSlipsList[idx])) {
+                    $(this).prop('checked', true).prop('disabled', true);
+                    allSlipsList[idx].IsClosed = true;
+                    return;
                 }
+
+                var isClosed = $(this).is(':checked');
+                allSlipsList[idx].IsClosed = isClosed;
+                var $badge = $(this).siblings('.badge');
+                if (isClosed) {
+                    $badge.removeClass('bg-light text-muted border').addClass('bg-danger text-white').text('CLOSED');
+                    if (!allSlipsList[idx].IsChecked) {
+                        allSlipsList[idx].IsChecked = true;
+                        var $tr = $('tr[data-idx="' + idx + '"]');
+                        $tr.find('.chkRow').prop('checked', true);
+                        $tr.addClass('table-active');
+                    }
+                } else {
+                    $badge.removeClass('bg-danger text-white').addClass('bg-light text-muted border').text('Close');
+                }
+                ensureDesignCutsForSelected(function () {
+                    renderSummaryTable();
+                });
             });
 
             $(document).on('input change', '.txtProdInput', function () {
@@ -1167,6 +1333,10 @@
                     allSlipsList[idx].AllottedPcs = val;
                     allSlipsList[idx].ExcessPCS = (val > maxAvailable) ? parseFloat((val - maxAvailable).toFixed(3)) : 0;
 
+                    if (isRemainingPendingTwoOrLess(allSlipsList[idx])) {
+                        allSlipsList[idx].IsClosed = true;
+                    }
+
                     var $closeCell = $('tr[data-idx="' + idx + '"]').find('.col-close-slip');
                     if ($closeCell.length) {
                         $closeCell.html(getCloseSlipCellHtml(idx, allSlipsList[idx]));
@@ -1178,15 +1348,21 @@
                 }
             });
 
-            $('#filterDesignNo, #filterMachineNo').change(function () {
-                renderSlipsTable(allSlipsList);
+            // Filter triggers: load data based on filter when filter is called
+            $('#filterDesignNo').change(function () {
+                renderSlipsTableProgressive(allSlipsList);
+            });
+
+            $('#filterMachineNo').change(function () {
+                fetchAndMergePendingSlips(true);
             });
 
             $('#filterSlipNo').on('keyup input change', function () {
                 clearTimeout(filterTimer);
+                var slipVal = ($(this).val() || "").trim();
                 filterTimer = setTimeout(function () {
-                    renderSlipsTable(allSlipsList);
-                }, 120);
+                    fetchAndMergePendingSlips(slipVal.length > 0);
+                }, 150);
             });
 
             $('#btnFilterReset').click(function () {
@@ -1195,7 +1371,7 @@
                 $('#filterMachineNo').val('');
                 refreshSelect2($('#filterDesignNo'));
                 refreshSelect2($('#filterMachineNo'));
-                renderSlipsTable(allSlipsList);
+                fetchAndMergePendingSlips(false);
             });
 
             $(document).on('click', 'img.cm-thumb-img', function () {
@@ -1217,7 +1393,7 @@
 
             // SAVE / UPDATE BUTTON HANDLER
             $('#btnAddForProduction').click(function () {
-                var jobberId = parseInt($('#txtJobWorker').val()) || 0;
+                var jobberId = parseInt($('#txtJobWorker').val(), 10) || 0;
                 if (jobberId <= 0) {
                     showNotification('Please select Job Worker from the top panel.', true);
                     return;
@@ -1226,7 +1402,7 @@
                 var selectedItems = [];
                 var hasValidationError = false;
                 $.each(allSlipsList, function (i, item) {
-                    if (item.IsChecked) {
+                    if (item && item.IsChecked) {
                         var inputPcs = parseFloat(item.AllottedPcs !== undefined ? item.AllottedPcs : (item.PendingPCS || item.PCS || 0));
                         var maxAllowed = parseFloat(item.PendingPCS || item.PCS || 0);
                         if (inputPcs <= 0) {
@@ -1234,8 +1410,8 @@
                             hasValidationError = true;
                             return false;
                         }
-                        var isFullyClosed = !!(item.IsClosed || (inputPcs >= maxAllowed));
-                        var shortVal = (item.IsClosed && (inputPcs < maxAllowed)) ? parseFloat((maxAllowed - inputPcs).toFixed(3)) : 0;
+                        var isFullyClosed = !!(item.IsClosed || (inputPcs >= maxAllowed) || isRemainingPendingTwoOrLess(item));
+                        var shortVal = (isFullyClosed && (inputPcs < maxAllowed)) ? parseFloat((maxAllowed - inputPcs).toFixed(3)) : 0;
                         var excessVal = (inputPcs > maxAllowed) ? parseFloat((inputPcs - maxAllowed).toFixed(3)) : 0;
                         var cutVal = parseFloat(item.DesignCut || 0);
                         var mtrVal = parseFloat((inputPcs * cutVal).toFixed(2));
@@ -1270,7 +1446,7 @@
                 var $btn = $(this);
                 $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
 
-                var isEditMode = (editId && parseInt(editId) > 0);
+                var isEditMode = (editId && parseInt(editId, 10) > 0);
                 var targetUrl = isEditMode ? "WebServiceNikunjTextile.asmx/UpdateJobberToButtaCutting" : "WebServiceNikunjTextile.asmx/SaveJobberToButtaCutting";
 
                 var payload = {
@@ -1281,7 +1457,7 @@
                 };
 
                 if (isEditMode) {
-                    payload.processTransactionID = parseInt(editId);
+                    payload.processTransactionID = parseInt(editId, 10);
                 }
 
                 $.ajax({
@@ -1291,7 +1467,7 @@
                     contentType: "application/json; charset=utf-8",
                     dataType: "json",
                     success: function (res) {
-                        var r = res.d || res;
+                        var r = res && res.d !== undefined ? res.d : res;
                         if (r && (r.Status || r.Success)) {
                             var msg = isEditMode ? 'Allotment updated successfully!' : ('Allotment saved successfully! Challan No: ' + (r.TransactionNo || 'BC0001'));
                             showNotification(msg, false);

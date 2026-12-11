@@ -11,5 +11,6 @@ namespace NikunjTextile.Class
         public int SrNo { get; set; }
         public string LocationTitle { get; set; }
         public int GodownID { get; set; }
+        public bool IsUsed { get; set; }
     }
 }

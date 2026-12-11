@@ -719,6 +719,9 @@
                     $.each(filteredList, function (idx, item) {
                         count++;
                         var statusText = (item.StatusText || "ISSUED").toUpperCase().trim();
+                        var recPcs = parseFloat(item.TotalReceivePCS || 0);
+                        var pendPcs = parseFloat(item.PendingPCS || 0);
+                        var isReceived = (statusText === 'RECEIVED') || (recPcs > 0 && pendPcs <= 0);
                         var statusBadge = '';
 
                         if (statusText === 'RECEIVED') {
@@ -727,6 +730,16 @@
                             statusBadge = '<span class="po-status partial">PARTIAL</span>';
                         } else {
                             statusBadge = '<span class="po-status issued">ISSUED</span>';
+                        }
+
+                        var actionHtml =
+                            '<button type="button" class="po-action btnViewChallan" data-id="' + item.ProcessTransactionID + '" title="View Details"><i class="fa fa-eye"></i></button>' +
+                            '<button type="button" class="po-action btnViewHistory" data-id="' + item.ProcessTransactionID + '" title="Movement History"><i class="fa fa-history"></i></button>';
+
+                        if (!isReceived) {
+                            actionHtml +=
+                                '<a href="JobberToButtaCutting.cshtml?id=' + item.ProcessTransactionID + '" class="po-action" title="Edit Issue"><i class="fa fa-pencil"></i></a>' +
+                                '<button type="button" class="po-action delete btnDeleteChallan" data-id="' + item.ProcessTransactionID + '" title="Delete"><i class="fa fa-trash"></i></button>';
                         }
 
                         var tr = '<tr>' +
@@ -740,12 +753,7 @@
                             '<td class="text-end font-weight-bold text-primary">' + (item.TotalReceivePCS || 0) + '</td>' +
                             '<td class="text-end font-weight-bold text-danger">' + (item.PendingPCS || 0) + '</td>' +
                             '<td class="text-center">' + statusBadge + '</td>' +
-                            '<td class="text-center">' +
-                            '<button type="button" class="po-action btnViewChallan" data-id="' + item.ProcessTransactionID + '" title="View Details"><i class="fa fa-eye"></i></button>' +
-                            '<button type="button" class="po-action btnViewHistory" data-id="' + item.ProcessTransactionID + '" title="Movement History"><i class="fa fa-history"></i></button>' +
-                            '<a href="JobberToButtaCutting.cshtml?id=' + item.ProcessTransactionID + '" class="po-action" title="Edit Issue"><i class="fa fa-pencil"></i></a>' +
-                            '<button type="button" class="po-action delete btnDeleteChallan" data-id="' + item.ProcessTransactionID + '" title="Delete"><i class="fa fa-trash"></i></button>' +
-                            '</td>' +
+                            '<td class="text-center">' + actionHtml + '</td>' +
                             '<td class="text-center"><input type="checkbox" class="chkRowList" data-id="' + item.ProcessTransactionID + '" /></td>' +
                             '</tr>';
                         $tbody.append(tr);
@@ -757,7 +765,6 @@
                     $tbody.append('<tr><td colspan="12" class="text-center text-muted py-4">No Butta Cutting issue records found matching criteria.</td></tr>');
                 }
             }
-
             function fetchChallanList() {
                 var req = {
                     fromDate: $('#listFromDate').val() || "",
@@ -819,8 +826,72 @@
                 fetchChallanList();
             });
 
-            $('#btnPrintList').click(function () {
-                window.print();
+            $('#btnPrintList').off('click').on('click', function () {
+                var selectedIds = [];
+                $('.chkRowList:checked').each(function () {
+                    var id = parseInt($(this).data('id'), 10);
+                    if (id > 0) selectedIds.push(id);
+                });
+
+                if (selectedIds.length === 0) {
+                    showNotification("Please select at least one challan checkbox to print PDF.", true);
+                    return;
+                }
+
+                var $btn = $(this);
+                $btn.prop('disabled', true);
+
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/JobberToButtaCuttingIssueReport",
+                    data: JSON.stringify({ processTransactionID: selectedIds }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        $btn.prop('disabled', false);
+                        var d = (res && res.d !== undefined) ? res.d : res;
+                        if (typeof d === "string") {
+                            try { d = JSON.parse(d); } catch (e) { }
+                        }
+
+                        console.log("JobberToButtaCuttingIssueReport response:", d);
+
+                        var pdfUrl = "";
+                        if (typeof d === "string") {
+                            if (d.toLowerCase().indexOf(".pdf") !== -1 || d.indexOf("/") === 0 || d.indexOf("~/") === 0 || d.indexOf("http") === 0) {
+                                pdfUrl = d;
+                            }
+                        } else if (d && typeof d === "object") {
+                            pdfUrl = d.PdfUrl || d.pdfUrl || d.FileUrl || d.fileUrl || d.ReportUrl || d.reportUrl || d.PdfPath || d.FilePath || d.Url || d.url || "";
+                        }
+
+                        if (!pdfUrl && d && typeof d.Message === "string") {
+                            var match = d.Message.match(/((?:~\/|\/|https?:\/\/)[^\s"'<>]+\.pdf(?:\?[^\s"'<>]*)?)/i);
+                            if (match) pdfUrl = match[1];
+                        }
+
+                        if (pdfUrl) {
+                            if (pdfUrl.indexOf("~/") === 0) {
+                                pdfUrl = pdfUrl.replace("~/", "/");
+                            } else if (pdfUrl.indexOf("http") !== 0 && pdfUrl.indexOf("/") !== 0) {
+                                pdfUrl = "/" + pdfUrl;
+                            }
+
+                            var win = window.open(pdfUrl, "_blank");
+                            if (!win) {
+                                showNotification("Popup blocked by browser. Please allow popups for this site.", true);
+                            }
+                        } else {
+                            var msg = (d && d.Message) ? d.Message : "PDF generated, but URL was not returned in response.";
+                            showNotification(msg, true);
+                        }
+                    },
+                    error: function (xhr) {
+                        $btn.prop('disabled', false);
+                        console.error("JobberToButtaCuttingIssueReport error:", xhr && xhr.responseText);
+                        showNotification("Error generating PDF report.", true);
+                    }
+                });
             });
 
             // VIEW MODAL HANDLER

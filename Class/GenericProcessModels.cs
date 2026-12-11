@@ -736,7 +736,11 @@ namespace NikunjTextile.Class
             PhotoPath = string.Empty;
         }
     }
-
+    public class saveJobberReceiveItemDto
+    {
+        public long ProcessTransactionDetailID { get; set; }
+        public decimal ReceivePCS { get; set; }
+    }
     public class JobberReceiveChallanListItemDto
     {
         public long ProcessTransactionID { get; set; }

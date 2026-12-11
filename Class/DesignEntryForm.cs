@@ -59,6 +59,7 @@ namespace NikunjTextile.Class
         public List<DesignFormWarpData> listDesignFormWarpData { get; set; }
         public string UnitCode { get; set; }
         public int UnitId { get; set; }
+        public bool IsActive { get; set; }
     }
     public class DesignSelectionModel
     {

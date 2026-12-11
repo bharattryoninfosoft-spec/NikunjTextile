@@ -3,193 +3,437 @@
 }
 
 <style>
-    .production-list-page {
-        width: 100%;
-        padding: 0;
+    :root {
+        --erp-primary: #1a56db;
+        --erp-primary-hover: #1e429f;
+        --erp-navy: #1e3a5f;
+        --erp-navy-dark: #132843;
+        --erp-border: #e2e8f0;
+        --erp-bg-subtle: #f8fafc;
+        --erp-text-main: #1e293b;
+        --erp-text-muted: #64748b;
     }
 
-    .production-list-header {
-        background: #e5f0fc;
-        color: #222;
-        font-size: 14px;
-        font-weight: 700;
-        padding: 8px 12px;
-        border-radius: 2px 2px 0 0;
-        margin-bottom: 0;
+    .erp-page-wrapper {
+        padding: 12px 14px;
+        width: 100%;
+    }
+
+    .erp-hero-header {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .erp-hero-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .erp-hero-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+        flex-shrink: 0;
+    }
+
+    .erp-hero-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .erp-hero-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    .erp-hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .erp-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        color: #334155 !important;
+        border: 1px solid #cbd5e1;
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+        .erp-btn-outline:hover {
+            background: #f1f5f9;
+            color: #0f172a !important;
+            border-color: #94a3b8;
+        }
+
+    .erp-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--erp-primary);
+        color: #ffffff !important;
+        border: 1px solid var(--erp-primary);
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+        .erp-btn-primary:hover {
+            background: var(--erp-primary-hover);
+            border-color: var(--erp-primary-hover);
+        }
+
+    .erp-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
     }
 
     .production-list-filter {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #fff;
-        padding: 10px 12px;
+        padding: 12px 16px;
+        background: var(--erp-bg-subtle);
+        border-bottom: 1px solid var(--erp-border);
     }
 
-    .production-list-filter label {
-        display: block;
-        color: #164f87;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        margin-bottom: 3px;
-    }
+        .production-list-filter label {
+            display: block;
+            color: #334155;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.25px;
+            margin-bottom: 4px;
+        }
 
-    .production-list-filter .form-control,
-    .production-list-filter select {
-        height: 31px !important;
-        min-height: 31px !important;
-        padding: 4px 8px !important;
-        font-size: 12px !important;
-        border: 1px solid #c7cdd4 !important;
-        border-radius: 2px !important;
-        box-shadow: none !important;
-    }
+        .production-list-filter .form-control,
+        .production-list-filter select {
+            height: 34px !important;
+            min-height: 34px !important;
+            padding: 5px 9px !important;
+            font-size: 12.5px !important;
+            color: var(--erp-text-main);
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+            box-shadow: none !important;
+        }
 
-    .production-list-filter .btn {
-        height: 31px;
-        min-width: 82px;
-        font-size: 12px;
-        padding: 4px 12px;
-        border-radius: 2px;
-    }
+        .production-list-filter .btn {
+            height: 34px;
+            min-width: 84px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 7px;
+        }
 
     .production-list-table-scroll {
         width: 100%;
-        max-height: 570px;
+        max-height: 560px;
         overflow: auto;
-        border: 1px solid #bfc7d1;
-        background: #fff;
+        background: #ffffff;
     }
 
     #tblJobberReceiveList {
         width: 100% !important;
-        min-width: 1480px;
+        min-width: 1520px;
         table-layout: fixed !important;
-        border-collapse: collapse !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
         margin: 0 !important;
-        font-size: 12px !important;
+        font-size: 12.5px !important;
     }
 
-    #tblJobberReceiveList th,
-    #tblJobberReceiveList td {
-        border: 1px solid #c9cfd6 !important;
-        padding: 4px 6px !important;
-        height: 32px !important;
-        line-height: 20px !important;
-        vertical-align: middle !important;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+        #tblJobberReceiveList thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: var(--erp-navy) !important;
+            color: #ffffff !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+            padding: 9px 8px !important;
+            height: 36px !important;
+            border-bottom: 1px solid var(--erp-navy-dark) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
-    #tblJobberReceiveList thead th {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        background: #e4eef9 !important;
-        color: #202020 !important;
-        font-size: 11px !important;
-        font-weight: 700 !important;
-        text-align: center !important;
-        height: 34px !important;
-        border: 1px solid #aeb9c6 !important;
-    }
+        #tblJobberReceiveList tbody td {
+            border-bottom: 1px solid #e2e8f0 !important;
+            border-right: 1px solid #f1f5f9 !important;
+            padding: 6px 8px !important;
+            height: 34px !important;
+            line-height: 20px !important;
+            vertical-align: middle !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--erp-text-main);
+            background: #ffffff;
+        }
 
-    /* Column Widths */
-    #tblJobberReceiveList th:nth-child(1), #tblJobberReceiveList td:nth-child(1) { width: 45px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(2), #tblJobberReceiveList td:nth-child(2) { width: 130px !important; text-align: center !important; font-weight: 700; color: #0d6efd; }
-    #tblJobberReceiveList th:nth-child(3), #tblJobberReceiveList td:nth-child(3) { width: 95px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(4), #tblJobberReceiveList td:nth-child(4) { width: 140px !important; text-align: left !important; }
-    #tblJobberReceiveList th:nth-child(5), #tblJobberReceiveList td:nth-child(5) { width: 100px !important; text-align: center !important; font-weight: 700; }
-    #tblJobberReceiveList th:nth-child(6), #tblJobberReceiveList td:nth-child(6) { width: 140px !important; text-align: left !important; }
-    #tblJobberReceiveList th:nth-child(7), #tblJobberReceiveList td:nth-child(7) { width: 90px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(8), #tblJobberReceiveList td:nth-child(8) { width: 100px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(9), #tblJobberReceiveList td:nth-child(9) { width: 120px !important; text-align: right !important; }
-    #tblJobberReceiveList th:nth-child(10), #tblJobberReceiveList td:nth-child(10) { width: 105px !important; text-align: right !important; }
-    #tblJobberReceiveList th:nth-child(11), #tblJobberReceiveList td:nth-child(11) { width: 140px !important; text-align: right !important; font-weight: 700; color: #d93025; }
-    #tblJobberReceiveList th:nth-child(12), #tblJobberReceiveList td:nth-child(12) { width: 125px !important; text-align: center !important; }
-    #tblJobberReceiveList th:nth-child(13), #tblJobberReceiveList td:nth-child(13) { width: 160px !important; text-align: center !important; }
+        #tblJobberReceiveList tbody tr:nth-child(even) td {
+            background: #fafbfc;
+        }
 
-    #tblJobberReceiveList tbody tr:hover td { background: #f7f9fb !important; }
-    #tblJobberReceiveList tbody td { color: #30343b; background: #fff; }
+        #tblJobberReceiveList tbody tr:hover td {
+            background: #eff6ff !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(1), #tblJobberReceiveList td:nth-child(1) {
+            width: 55px !important;
+            text-align: center !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(2), #tblJobberReceiveList td:nth-child(2) {
+            width: 135px !important;
+            text-align: center !important;
+            font-weight: 700;
+            color: #1d4ed8;
+        }
+
+        #tblJobberReceiveList th:nth-child(3), #tblJobberReceiveList td:nth-child(3) {
+            width: 100px !important;
+            text-align: center !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(4), #tblJobberReceiveList td:nth-child(4) {
+            width: 150px !important;
+            text-align: left !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(5), #tblJobberReceiveList td:nth-child(5) {
+            width: 120px !important;
+            text-align: center !important;
+            font-weight: 700;
+        }
+
+        #tblJobberReceiveList th:nth-child(6), #tblJobberReceiveList td:nth-child(6) {
+            width: 150px !important;
+            text-align: left !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(7), #tblJobberReceiveList td:nth-child(7) {
+            width: 95px !important;
+            text-align: center !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(8), #tblJobberReceiveList td:nth-child(8) {
+            width: 105px !important;
+            text-align: center !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(9), #tblJobberReceiveList td:nth-child(9) {
+            width: 120px !important;
+            text-align: right !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(10), #tblJobberReceiveList td:nth-child(10) {
+            width: 110px !important;
+            text-align: right !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(11), #tblJobberReceiveList td:nth-child(11) {
+            width: 140px !important;
+            text-align: right !important;
+            font-weight: 700;
+            color: #b91c1c;
+        }
+
+        #tblJobberReceiveList th:nth-child(12), #tblJobberReceiveList td:nth-child(12) {
+            width: 130px !important;
+            text-align: center !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(13), #tblJobberReceiveList td:nth-child(13) {
+            width: 165px !important;
+            text-align: center !important;
+        }
+
+        #tblJobberReceiveList th:nth-child(14), #tblJobberReceiveList td:nth-child(14) {
+            width: 42px !important;
+            text-align: center !important;
+        }
 
     .po-status {
         display: inline-block;
-        min-width: 90px;
+        min-width: 96px;
         padding: 2px 8px;
         border-radius: 12px;
         font-size: 11px;
         font-weight: 700;
         text-align: center;
     }
-    .po-status.pending { background: #fff8e6; color: #b76e00; border: 1px solid #ffe58f; }
-    .po-status.partial { background: #e6f7ff; color: #0958d9; border: 1px solid #91caff; }
-    .po-status.received { background: #f6ffed; color: #389e0d; border: 1px solid #b7eb8f; }
+
+        .po-status.pending {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .po-status.partial {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .po-status.received {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
 
     .po-action {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 2px 8px;
+        padding: 3px 8px;
         margin: 0 1px;
-        border: 1px solid #b9c2cc;
-        background: #fff;
-        color: #333;
-        border-radius: 2px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 6px;
         cursor: pointer;
         font-size: 11px;
+        font-weight: 600;
         text-decoration: none !important;
+        transition: all 0.15s ease;
     }
-    .po-action:hover { background: #eef5fb; color: #164f87; }
-    .po-action.btn-receive { background: #198754; color: #fff; border-color: #198754; font-weight: 600; }
-    .po-action.btn-receive:hover { background: #146c43; color: #fff; }
+
+        .po-action:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        .po-action.btn-accepted {
+            background: #15803d;
+            color: #ffffff;
+            border-color: #15803d;
+        }
+
+            .po-action.btn-accepted:hover {
+                background: #166534;
+                color: #ffffff;
+                border-color: #166534;
+            }
 
     .production-list-footer {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #fff;
-        padding: 7px 10px;
+        border-top: 1px solid var(--erp-border);
+        background: #ffffff;
+        padding: 10px 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12.5px;
     }
 
     .production-list-total {
         font-weight: 700;
-        color: #333;
+        color: #334155;
     }
 
     .production-list-pagination {
         display: flex;
         align-items: center;
-        gap: 3px;
+        gap: 4px;
     }
-    .production-list-pagination button {
-        min-width: 30px;
-        height: 28px;
-        padding: 2px 7px;
-        border: 1px solid #c4cbd3;
-        background: #fff;
-        color: #333;
-        border-radius: 2px;
-        font-size: 12px;
+
+        .production-list-pagination button {
+            min-width: 32px;
+            height: 30px;
+            padding: 2px 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .production-list-pagination button.active {
+                background: var(--erp-primary);
+                border-color: var(--erp-primary);
+                color: #ffffff;
+            }
+
+            .production-list-pagination button:disabled {
+                opacity: 0.45;
+                cursor: not-allowed;
+            }
+
+    .jr-modal-input {
+        height: 33px;
+        font-size: 12.5px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 4px 8px;
+        width: 100%;
+        background: #ffffff;
     }
-    .production-list-pagination button.active {
-        background: #e4eef9;
-        border-color: #9eb8d2;
+
+        .jr-modal-input[readonly] {
+            background: #f1f5f9;
+        }
+
+    .txt-receive-pcs {
+        width: 105px;
+        height: 30px;
+        text-align: right;
         font-weight: 700;
+        border: 1px solid #94a3b8;
+        border-radius: 6px;
+        padding: 2px 6px;
     }
-    .production-list-pagination button:disabled { opacity: .45; cursor: not-allowed; }
 </style>
 
 <div class="content-wrapper production-list-page erp-page-wrapper">
     <div id="notes"></div>
 
-    <!-- ERP Hero Header -->
     <div class="erp-hero-header">
         <div class="erp-hero-title-group">
             <div class="erp-hero-icon">
@@ -197,12 +441,12 @@
             </div>
             <div>
                 <h4 class="erp-hero-title">Jobber Receive (Butta Cutting)</h4>
-                <p class="erp-hero-subtitle">Pending issue back challans ready for jobber godown receive</p>
+                <p class="erp-hero-subtitle">All issue challans list - select checkboxes and click Print / PDF to generate report</p>
             </div>
         </div>
         <div class="erp-hero-actions">
-            <a href="~/ButtaCuttingToJobberList.cshtml" class="erp-btn-outline">
-                <i class="fa fa-list"></i> Issue Back List
+            <a href="~/JobberToButtaCuttingList.cshtml" class="erp-btn-outline">
+                <i class="fa fa-list"></i> Butta Cutting Issue List
             </a>
             <a href="~/ButtaCuttingStockList.cshtml" class="erp-btn-primary">
                 <i class="fa fa-cubes"></i> Butta Cutting Stock
@@ -212,20 +456,18 @@
 
     <div class="card erp-card border-0">
         <div class="card-body p-0">
-
-            <!-- FILTERS SECTION (Process Filter Internal To BUTTA CUTTING) -->
             <div class="production-list-filter">
                 <div class="row g-2 align-items-end">
                     <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
-                        <label>Jobber (To)</label>
-                        <select id="jrFilterJobber" class="form-control">
-                            <option value="">-- ALL JOBBERS --</option>
+                        <label>Processor (To)</label>
+                        <select id="jrFilterProcessor" class="form-control">
+                            <option value="">-- ALL PROCESSORS --</option>
                         </select>
                     </div>
                     <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
-                        <label>Processor (From)</label>
-                        <select id="jrFilterProcessor" class="form-control">
-                            <option value="">-- ALL PROCESSORS --</option>
+                        <label>Jobber (From)</label>
+                        <select id="jrFilterJobber" class="form-control">
+                            <option value="">-- ALL JOBBERS --</option>
                         </select>
                     </div>
                     <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
@@ -257,54 +499,128 @@
                         <input type="date" id="jrToDate" class="form-control" />
                     </div>
                     <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 text-end ms-auto">
+                        <button type="button" id="btnPrintJrPdf" class="btn btn-danger me-1">
+                            <i class="fa fa-print me-1"></i> Print / PDF
+                        </button>
                         <button type="button" id="btnSearchJobberReceiveList" class="btn btn-primary me-1">
                             <i class="fa fa-search me-1"></i> Search
                         </button>
-                        <button type="button" id="btnResetJobberReceiveList" class="btn btn-outline-secondary">
+                        <button type="button" id="btnResetJobberReceiveList" class="btn btn-outline-secondary bg-white">
                             <i class="fa fa-refresh me-1"></i> Reset
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- MAIN TABLE -->
             <div class="production-list-table-scroll">
                 <table id="tblJobberReceiveList" class="table erp-table table-hover m-0">
                     <thead>
                         <tr>
                             <th>SR NO</th>
-                            <th>ISSUE BACK NO</th>
+                            <th>ISSUE CHALLAN NO</th>
                             <th>DATE</th>
-                            <th>JOBBER (TO)</th>
+                            <th>PROCESSOR (TO)</th>
                             <th>PROCESS</th>
-                            <th>PROCESSOR (FROM)</th>
+                            <th>JOBBER (FROM)</th>
                             <th>SLIP NO</th>
                             <th>DESIGN NO</th>
-                            <th>ISSUE BACK PCS</th>
+                            <th>ISSUED PCS</th>
                             <th>RECEIVED PCS</th>
                             <th>PENDING RECEIVE PCS</th>
                             <th>STATUS</th>
                             <th>ACTION</th>
+                            <th><input type="checkbox" id="chkSelectAllJr" /></th>
                         </tr>
                     </thead>
                     <tbody id="tblJobberReceiveListBody">
                         <tr>
-                            <td colspan="13" class="text-center text-muted py-4">
-                                <i class="fa fa-spinner fa-spin me-1"></i> Loading pending receive records...
+                            <td colspan="14" class="text-center text-muted py-4">
+                                <i class="fa fa-spinner fa-spin me-1"></i> Loading records...
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- FOOTER WITH TOTAL RECORDS & PAGINATION -->
             <div class="production-list-footer">
                 <div class="production-list-total">
-                    Total Pending Issue Back Challans: <span id="lblTotalRecords">0</span>
+                    Total Challans: <span id="lblTotalRecords">0</span>
                 </div>
                 <div id="jobberReceivePagination" class="production-list-pagination"></div>
             </div>
+        </div>
+    </div>
+</div>
 
+<!-- ACCEPTED / RECEIVE MODAL -->
+<div class="modal fade" id="mdlJobberReceiveAccept" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 10px; overflow: hidden;">
+            <div class="modal-header py-3 px-4" style="background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%); color: #fff;">
+                <h6 class="modal-title fw-bold m-0 text-white" id="mdlJobberReceiveAcceptTitle">Accepted - Issue Challan Receive</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row g-2 mb-3 bg-light p-2 border rounded">
+                    <div class="col-md-2 col-sm-6">
+                        <label class="small fw-bold text-secondary mb-1 d-block">CHALLAN NO</label>
+                        <input type="text" id="mdlJrChallanNo" class="jr-modal-input fw-bold text-primary" readonly />
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label class="small fw-bold text-secondary mb-1 d-block">ISSUE DATE</label>
+                        <input type="text" id="mdlJrIssueDate" class="jr-modal-input" readonly />
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <label class="small fw-bold text-secondary mb-1 d-block">PROCESSOR (TO)</label>
+                        <input type="text" id="mdlJrProcessorName" class="jr-modal-input" readonly />
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <label class="small fw-bold text-secondary mb-1 d-block">JOBBER (FROM)</label>
+                        <input type="text" id="mdlJrJobberName" class="jr-modal-input" readonly />
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label class="small fw-bold text-secondary mb-1 d-block">RECEIVE DATE</label>
+                        <input type="date" id="mdlJrReceiveDate" class="jr-modal-input" />
+                    </div>
+                </div>
+
+                <div class="table-responsive" style="max-height: 360px; overflow: auto;">
+                    <table class="table table-bordered table-sm m-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 45px;"><input type="checkbox" id="chkMdlSelectAll" /></th>
+                                <th class="text-center" style="width: 55px;">SR</th>
+                                <th class="text-center">SLIP NO</th>
+                                <th>DESIGN NO</th>
+                                <th>COLOUR MATCHING</th>
+                                <th class="text-center">MACHINE</th>
+                                <th class="text-end">ISSUED PCS</th>
+                                <th class="text-end">ALREADY REC</th>
+                                <th class="text-end">PENDING PCS</th>
+                                <th class="text-end">RECEIVE NOW</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblMdlReceiveItemsBody">
+                            <tr>
+                                <td colspan="10" class="text-center text-muted py-3">Loading issue items...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top small fw-bold">
+                    <div>
+                        Pending PCS: <span id="lblMdlTotalPending" class="text-danger">0</span> |
+                        Receiving Now: <span id="lblMdlTotalReceive" class="text-success">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2 bg-light">
+                <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
+                <button type="button" id="btnConfirmModalReceive" class="btn btn-success btn-sm px-4" onclick="submitModalReceive()">
+                    <i class="fa fa-check-circle me-1"></i> Received
+                </button>
+            </div>
         </div>
     </div>
 </div>
@@ -312,17 +628,17 @@
 <!-- VIEW DETAILS MODAL -->
 <div class="modal fade" id="mdlJobberReceiveViewDetail" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header bg-light py-2">
-                <h6 class="modal-title font-weight-bold" id="mdlJobberReceiveDetailTitle">Issue Back Challan Detail</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 10px; overflow: hidden;">
+            <div class="modal-header py-3 px-4" style="background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%); color: #fff;">
+                <h6 class="modal-title fw-bold m-0 text-white" id="mdlJobberReceiveDetailTitle">Issue Challan Detail</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
                 <div id="mdlJobberReceiveDetailContent">
                     <div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading details...</div>
                 </div>
             </div>
-            <div class="modal-footer py-2">
+            <div class="modal-footer py-2 bg-light">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
@@ -332,17 +648,17 @@
 <!-- HISTORY LOG MODAL -->
 <div class="modal fade" id="mdlJobberReceiveHistory" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-light py-2">
-                <h6 class="modal-title font-weight-bold">Movement History Log</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 10px; overflow: hidden;">
+            <div class="modal-header py-3 px-4" style="background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%); color: #fff;">
+                <h6 class="modal-title fw-bold m-0 text-white">Movement History Log</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
                 <div id="mdlJobberReceiveHistoryContent">
                     <div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading history...</div>
                 </div>
             </div>
-            <div class="modal-footer py-2">
+            <div class="modal-footer py-2 bg-light">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
@@ -350,294 +666,669 @@
 </div>
 
 @section Scripts{
-<script>
-    var globalJobberReceiveList = [];
-    var currentPage = 1;
-    var pageSize = 25;
-    var buttaCuttingProcessID = 0;
+    <script>
+        var globalJobberReceiveList = [];
+        var currentPage = 1;
+        var pageSize = 25;
+        var buttaCuttingProcessID = 0;
 
-    function getUrlProcessID() {
-        var urlParams = new URLSearchParams(window.location.search);
-        return parseInt(urlParams.get('processID')) || 0;
-    }
+        var activeModalChallanId = 0;
+        var activeModalItems = [];
 
-    $(document).ready(function () {
-        $('body').addClass('fullscreen');
-        var qPid = getUrlProcessID();
-        if (qPid > 0) { buttaCuttingProcessID = qPid; }
-        loadFilterDropdowns();
-
-        $('#btnSearchJobberReceiveList').click(function () {
-            currentPage = 1;
-            loadJobberReceiveList();
-        });
-
-        $('#btnResetJobberReceiveList').click(function () {
-            $('#jrFilterJobber').val('');
-            $('#jrFilterProcessor').val('');
-            $('#jrFilterSONumber').val('');
-            $('#jrFilterSlipNo').val('');
-            $('#jrFilterDesignNo').val('');
-            $('#jrFilterMachineNo').val('');
-            $('#jrSearchNo').val('');
-            $('#jrFromDate').val('');
-            $('#jrToDate').val('');
-            currentPage = 1;
-            loadJobberReceiveList();
-        });
-    });
-
-    function loadFilterDropdowns() {
-        $.ajax({
-            type: "POST",
-            url: "WebServiceNikunjTextile.asmx/GetGenericProcessFilterDropdowns",
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (res) {
-                var d = res.d || res;
-                var qPid = getUrlProcessID();
-                if (qPid > 0) {
-                    buttaCuttingProcessID = qPid;
-                } else if (d.Processes) {
-                    var bProc = d.Processes.find(function(p){ 
-                        return (p.ProcessCode === "BUTTA_CUTTING") || (p.ProcessName && p.ProcessName.toUpperCase().indexOf("BUTTA") !== -1); 
-                    });
-                    if (bProc) { buttaCuttingProcessID = bProc.ProcessID; }
-                }
-                if (d.Jobbers) {
-                    var htmlJ = '<option value="">-- ALL JOBBERS --</option>';
-                    $.each(d.Jobbers, function (i, item) {
-                        htmlJ += '<option value="' + item.JobberID + '">' + item.JobberName + '</option>';
-                    });
-                    $('#jrFilterJobber').html(htmlJ);
-                }
-                if (d.Processors) {
-                    var htmlP = '<option value="">-- ALL PROCESSORS --</option>';
-                    $.each(d.Processors, function (i, item) {
-                        var pId = item.ProcessorID || item.JobberID;
-                        var pName = item.ProcessorName || item.JobberName;
-                        htmlP += '<option value="' + pId + '">' + pName + '</option>';
-                    });
-                    $('#jrFilterProcessor').html(htmlP);
-                }
-                loadJobberReceiveList();
-            },
-            error: function() {
-                loadJobberReceiveList();
+        function unwrapResponse(res) {
+            var d = (res && res.d !== undefined) ? res.d : res;
+            if (typeof d === "string") {
+                try { d = JSON.parse(d); } catch (e) { }
             }
-        });
-    }
-
-    function loadJobberReceiveList() {
-        $('#tblJobberReceiveListBody').html('<tr><td colspan="13" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading pending receive records...</td></tr>');
-
-        var req = {
-            fromDate: $('#jrFromDate').val() || '',
-            toDate: $('#jrToDate').val() || '',
-            jobberID: parseInt($('#jrFilterJobber').val()) || 0,
-            processID: buttaCuttingProcessID, // Strictly locked to BUTTA CUTTING
-            processorID: parseInt($('#jrFilterProcessor').val()) || 0,
-            searchNo: $('#jrSearchNo').val() || '',
-            soNumber: $('#jrFilterSONumber').val() || '',
-            slipNo: $('#jrFilterSlipNo').val() || '',
-            designNo: $('#jrFilterDesignNo').val() || '',
-            machineNo: parseInt($('#jrFilterMachineNo').val()) || 0
-        };
-
-        $.ajax({
-            type: "POST",
-            url: "WebServiceNikunjTextile.asmx/GetIssueBackChallansForJobberReceive",
-            data: JSON.stringify(req),
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (res) {
-                var list = res.d || res;
-                if (list && list.length !== undefined) {
-                    globalJobberReceiveList = list;
-                    renderJobberReceiveTable();
-                } else {
-                    globalJobberReceiveList = [];
-                    renderJobberReceiveTable();
-                }
-            },
-            error: function (xhr) {
-                console.error(xhr);
-                $('#tblJobberReceiveListBody').html('<tr><td colspan="13" class="text-center text-danger py-4">Error loading pending receive records.</td></tr>');
-            }
-        });
-    }
-
-    function renderJobberReceiveTable() {
-        var total = globalJobberReceiveList.length;
-        $('#lblTotalRecords').text(total);
-
-        if (total === 0) {
-            $('#tblJobberReceiveListBody').html('<tr><td colspan="13" class="text-center text-muted py-4">No pending receive issue back challans found.</td></tr>');
-            $('#jobberReceivePagination').empty();
-            return;
+            return d;
         }
 
-        var totalPages = Math.ceil(total / pageSize);
-        if (currentPage > totalPages) currentPage = totalPages;
-        if (currentPage < 1) currentPage = 1;
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
 
-        var startIdx = (currentPage - 1) * pageSize;
-        var endIdx = Math.min(startIdx + pageSize, total);
-        var pageItems = globalJobberReceiveList.slice(startIdx, endIdx);
-
-        var html = '';
-        $.each(pageItems, function (i, item) {
-            var srNo = startIdx + i + 1;
-            var statusBadge = '';
-            if (item.TotalJobberReceivePCS === 0) {
-                statusBadge = '<span class="po-status pending">PENDING RECEIVE</span>';
-            } else if (item.PendingJobberReceivePCS > 0) {
-                statusBadge = '<span class="po-status partial">PARTIAL RECEIVE</span>';
+        function showJrNotify(msg, isError) {
+            if (typeof toastr !== "undefined") {
+                if (isError) toastr.error(msg);
+                else toastr.success(msg);
+            } else if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: isError ? "error" : "success",
+                    title: isError ? "Error" : "Info",
+                    text: msg
+                });
             } else {
-                statusBadge = '<span class="po-status received">FULLY RECEIVED</span>';
+                alert(msg);
+            }
+        }
+
+        function extractPdfUrl(d) {
+            var pdfUrl = "";
+            if (typeof d === "string") {
+                if (d.toLowerCase().indexOf(".pdf") !== -1 || d.indexOf("/") === 0 || d.indexOf("~/") === 0 || d.indexOf("http") === 0) {
+                    pdfUrl = d;
+                }
+            } else if (d && typeof d === "object") {
+                pdfUrl = d.PdfUrl || d.pdfUrl || d.FileUrl || d.fileUrl || d.ReportUrl || d.reportUrl || d.PdfPath || d.FilePath || d.Url || d.url || "";
             }
 
-            html += '<tr>';
-            html += '<td class="text-center">' + srNo + '</td>';
-            html += '<td class="text-center font-weight-bold text-primary">' + item.ProcessTransactionNo + '</td>';
-            html += '<td class="text-center">' + item.TransactionDate + '</td>';
-            html += '<td>' + item.JobberName + '</td>';
-            html += '<td class="text-center font-weight-bold text-primary">' + (item.ProcessName || 'BUTTA CUTTING') + '</td>';
-            html += '<td>' + item.ProcessorName + '</td>';
-            html += '<td class="text-center">' + (item.SlipNo || '-') + '</td>';
-            html += '<td class="text-center">' + (item.DesignNo || '-') + '</td>';
-            html += '<td class="text-end">' + item.TotalIssueBackPCS + '</td>';
-            html += '<td class="text-end">' + item.TotalJobberReceivePCS + '</td>';
-            html += '<td class="text-end font-weight-bold text-danger">' + item.PendingJobberReceivePCS + '</td>';
-            html += '<td class="text-center">' + statusBadge + '</td>';
-            html += '<td class="text-center">';
-            html += '<a href="JobberReceive.cshtml?issueBackID=' + item.ProcessTransactionID + '&process=BUTTA_CUTTING" class="po-action btn-receive" title="Jobber Receive"><i class="fa fa-arrow-down me-1"></i> Receive</a>';
-            html += '<button type="button" class="po-action" onclick="viewChallanDetail(' + item.ProcessTransactionID + ')" title="View Details"><i class="fa fa-eye"></i></button>';
-            html += '<button type="button" class="po-action" onclick="viewChallanHistory(\'\', ' + item.ProcessTransactionID + ')" title="History"><i class="fa fa-history"></i></button>';
-            html += '<button type="button" class="po-action" onclick="printChallan(' + item.ProcessTransactionID + ')" title="Print"><i class="fa fa-print"></i></button>';
-            html += '</td>';
-            html += '</tr>';
+            if (!pdfUrl && d && typeof d.Message === "string") {
+                var match = d.Message.match(/((?:~\/|\/|https?:\/\/)[^\s"'<>]+\.pdf(?:\?[^\s"'<>]*)?)/i);
+                if (match) pdfUrl = match[1];
+            }
+
+            if (pdfUrl) {
+                if (pdfUrl.indexOf("~/") === 0) {
+                    pdfUrl = pdfUrl.replace("~/", "/");
+                } else if (pdfUrl.indexOf("http") !== 0 && pdfUrl.indexOf("/") !== 0) {
+                    pdfUrl = "/" + pdfUrl;
+                }
+            }
+            return pdfUrl;
+        }
+
+        function getUrlProcessID() {
+            var urlParams = new URLSearchParams(window.location.search);
+            return parseInt(urlParams.get('processID'), 10) || 0;
+        }
+
+        $(document).ready(function () {
+            $('body').addClass('fullscreen');
+            var qPid = getUrlProcessID();
+            if (qPid > 0) { buttaCuttingProcessID = qPid; }
+
+            $('#mdlJrReceiveDate').val(new Date().toISOString().split('T')[0]);
+
+            loadFilterDropdowns();
+
+            $('#chkSelectAllJr').on('change', function () {
+                $('.chkRowJr').prop('checked', $(this).is(':checked'));
+            });
+
+            $(document).on('change', '.chkRowJr', function () {
+                var total = $('.chkRowJr').length;
+                var checked = $('.chkRowJr:checked').length;
+                $('#chkSelectAllJr').prop('checked', total > 0 && total === checked);
+            });
+
+            $('#btnPrintJrPdf').on('click', function () {
+                var selectedIds = [];
+                $('.chkRowJr:checked').each(function () {
+                    var id = parseInt($(this).data('id'), 10);
+                    if (id > 0) selectedIds.push(id);
+                });
+
+                if (selectedIds.length === 0) {
+                    showJrNotify("Please select at least one challan checkbox to print PDF.", true);
+                    return;
+                }
+
+                var $btn = $(this);
+                $btn.prop('disabled', true);
+
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/JobberToButtaCuttingReceiveReport",
+                    data: JSON.stringify({ processTransactionID: selectedIds }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        $btn.prop('disabled', false);
+                        var d = unwrapResponse(res);
+                        console.log("JobberToButtaCuttingReceiveReport response:", d);
+
+                        var pdfUrl = extractPdfUrl(d);
+                        if (pdfUrl) {
+                            var win = window.open(pdfUrl, "_blank");
+                            if (!win) {
+                                showJrNotify("Popup blocked by browser. Please allow popups for this site.", true);
+                            }
+                        } else {
+                            var msg = (d && d.Message) ? d.Message : "PDF generated, but URL was not returned in response.";
+                            showJrNotify(msg, !(d && d.Status));
+                        }
+                    },
+                    error: function (xhr) {
+                        $btn.prop('disabled', false);
+                        console.error("JobberToButtaCuttingReceiveReport error:", xhr && xhr.responseText);
+                        showJrNotify("Error generating Jobber Receive PDF report.", true);
+                    }
+                });
+            });
+
+            $('#btnSearchJobberReceiveList').click(function () {
+                currentPage = 1;
+                loadJobberReceiveList();
+            });
+
+            $('#btnResetJobberReceiveList').click(function () {
+                if (!$('#jrFilterProcessor').prop('disabled')) $('#jrFilterProcessor').val('');
+                if (!$('#jrFilterJobber').prop('disabled')) $('#jrFilterJobber').val('');
+                $('#jrFilterSONumber').val('');
+                $('#jrFilterSlipNo').val('');
+                $('#jrFilterDesignNo').val('');
+                $('#jrFilterMachineNo').val('');
+                $('#jrSearchNo').val('');
+                $('#jrFromDate').val('');
+                $('#jrToDate').val('');
+                currentPage = 1;
+                loadJobberReceiveList();
+            });
+
+            $('#chkMdlSelectAll').on('change', function () {
+                var checked = $(this).is(':checked');
+                $('.chkMdlItem:not(:disabled)').prop('checked', checked);
+                recalcModalReceiveTotals();
+            });
+
+            $(document).on('change', '.chkMdlItem', function () {
+                var totalEnabled = $('.chkMdlItem:not(:disabled)').length;
+                var totalChecked = $('.chkMdlItem:not(:disabled):checked').length;
+                $('#chkMdlSelectAll').prop('checked', totalEnabled > 0 && totalEnabled === totalChecked);
+                recalcModalReceiveTotals();
+            });
+
+            $(document).on('input change', '.txt-receive-pcs', function () {
+                var idx = parseInt($(this).data('idx'), 10);
+                var row = activeModalItems[idx];
+                if (!row) return;
+
+                var val = parseFloat($(this).val());
+                if (isNaN(val) || val < 0) val = 0;
+                if (val > row.PendingPCS) val = row.PendingPCS;
+
+                $(this).val(val);
+                row.ReceiveNow = val;
+
+                var $chk = $('.chkMdlItem[data-idx="' + idx + '"]');
+                if (val > 0 && !$chk.prop('disabled') && !$chk.is(':checked')) {
+                    $chk.prop('checked', true);
+                }
+                recalcModalReceiveTotals();
+            });
         });
 
-        $('#tblJobberReceiveListBody').html(html);
-        renderPaginationControls(totalPages);
-    }
+        function loadFilterDropdowns() {
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/GetGenericProcessFilterDropdowns",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    var qPid = getUrlProcessID();
+                    if (qPid > 0) {
+                        buttaCuttingProcessID = qPid;
+                    } else if (Array.isArray(d.Processes)) {
+                        var bProc = d.Processes.find(function (p) {
+                            return (p.ProcessCode === "BUTTA_CUTTING") || (p.ProcessName && p.ProcessName.toUpperCase().indexOf("BUTTA") !== -1);
+                        });
+                        if (bProc) { buttaCuttingProcessID = bProc.ProcessID; }
+                    }
 
-    function renderPaginationControls(totalPages) {
-        if (totalPages <= 1) {
-            $('#jobberReceivePagination').empty();
-            return;
+                    if (Array.isArray(d.Processors)) {
+                        var htmlP = '<option value="">-- ALL PROCESSORS --</option>';
+                        $.each(d.Processors, function (i, item) {
+                            var pId = item.ProcessorID || item.JobberID;
+                            var pName = item.ProcessorName || item.JobberName;
+                            htmlP += '<option value="' + escapeHtml(pId) + '">' + escapeHtml(pName) + '</option>';
+                        });
+                        $('#jrFilterProcessor').html(htmlP);
+                    }
+
+                    if (Array.isArray(d.Jobbers)) {
+                        var htmlJ = '<option value="">-- ALL JOBBERS --</option>';
+                        $.each(d.Jobbers, function (i, item) {
+                            htmlJ += '<option value="' + escapeHtml(item.JobberID) + '">' + escapeHtml(item.JobberName) + '</option>';
+                        });
+                        $('#jrFilterJobber').html(htmlJ);
+                    }
+
+                    loadJobberReceiveList();
+                },
+                error: function () {
+                    loadJobberReceiveList();
+                }
+            });
         }
 
-        var html = '';
-        html += '<button type="button" onclick="goToPage(' + (currentPage - 1) + ')" ' + (currentPage === 1 ? 'disabled' : '') + '><i class="fa fa-chevron-left"></i></button>';
-        for (var p = 1; p <= totalPages; p++) {
-            if (p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)) {
-                html += '<button type="button" class="' + (p === currentPage ? 'active' : '') + '" onclick="goToPage(' + p + ')">' + p + '</button>';
-            } else if (p === currentPage - 3 || p === currentPage + 3) {
-                html += '<button type="button" disabled>...</button>';
+        function loadJobberReceiveList() {
+            $('#tblJobberReceiveListBody').html('<tr><td colspan="14" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading records...</td></tr>');
+            $('#chkSelectAllJr').prop('checked', false);
+
+            var req = {
+                fromDate: $('#jrFromDate').val() || '',
+                toDate: $('#jrToDate').val() || '',
+                jobberID: parseInt($('#jrFilterJobber').val(), 10) || 0,
+                processID: buttaCuttingProcessID,
+                processorID: parseInt($('#jrFilterProcessor').val(), 10) || 0,
+                searchNo: $('#jrSearchNo').val() || '',
+                soNumber: $('#jrFilterSONumber').val() || '',
+                slipNo: $('#jrFilterSlipNo').val() || '',
+                designNo: $('#jrFilterDesignNo').val() || '',
+                machineNo: parseInt($('#jrFilterMachineNo').val(), 10) || 0
+            };
+
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/GetProcessorIssuedChallansForJobberReceive",
+                data: JSON.stringify(req),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var list = unwrapResponse(res);
+                    if (Array.isArray(list)) {
+                        globalJobberReceiveList = list;
+                    } else if (list && Array.isArray(list.data)) {
+                        globalJobberReceiveList = list.data;
+                    } else {
+                        globalJobberReceiveList = [];
+                    }
+                    renderJobberReceiveTable();
+                },
+                error: function (xhr) {
+                    console.error(xhr);
+                    $('#tblJobberReceiveListBody').html('<tr><td colspan="14" class="text-center text-danger py-4">Error loading records.</td></tr>');
+                }
+            });
+        }
+
+        function renderJobberReceiveTable() {
+            var total = globalJobberReceiveList.length;
+            $('#lblTotalRecords').text(total);
+            $('#chkSelectAllJr').prop('checked', false);
+
+            if (total === 0) {
+                $('#tblJobberReceiveListBody').html('<tr><td colspan="14" class="text-center text-muted py-4">No records found.</td></tr>');
+                $('#jobberReceivePagination').empty();
+                return;
             }
+
+            var totalPages = Math.ceil(total / pageSize);
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            var startIdx = (currentPage - 1) * pageSize;
+            var endIdx = Math.min(startIdx + pageSize, total);
+            var pageItems = globalJobberReceiveList.slice(startIdx, endIdx);
+
+            var html = '';
+            $.each(pageItems, function (i, item) {
+                var srNo = startIdx + i + 1;
+                var txId = Number(item.ProcessTransactionID);
+                var recPcs = parseFloat(item.TotalJobberReceivePCS) || 0;
+                var pendPcs = parseFloat(item.PendingJobberReceivePCS) || 0;
+                var issuePcs = parseFloat(item.TotalIssueBackPCS) || 0;
+
+                var statusBadge = '';
+                if (recPcs === 0) {
+                    statusBadge = '<span class="po-status pending">PENDING RECEIVE</span>';
+                } else if (pendPcs > 0) {
+                    statusBadge = '<span class="po-status partial">PARTIAL RECEIVE</span>';
+                } else {
+                    statusBadge = '<span class="po-status received">RECEIVED</span>';
+                }
+
+                html += '<tr>';
+                html += '<td>' + srNo + '</td>';
+                html += '<td>' + escapeHtml(item.ProcessTransactionNo) + '</td>';
+                html += '<td>' + escapeHtml(item.TransactionDate) + '</td>';
+                html += '<td>' + escapeHtml(item.ProcessorName) + '</td>';
+                html += '<td>' + escapeHtml(item.ProcessName || 'BUTTA CUTTING') + '</td>';
+                html += '<td>' + escapeHtml(item.JobberName) + '</td>';
+                html += '<td>' + escapeHtml(item.SlipNo || '-') + '</td>';
+                html += '<td>' + escapeHtml(item.DesignNo || '-') + '</td>';
+                html += '<td>' + issuePcs + '</td>';
+                html += '<td>' + recPcs + '</td>';
+                html += '<td>' + pendPcs + '</td>';
+                html += '<td>' + statusBadge + '</td>';
+                html += '<td>';
+                if (pendPcs > 0) {
+                    html += '<button type="button" class="po-action btn-accepted" onclick="openAcceptedModal(' + txId + ')" title="Accepted & Receive"><i class="fa fa-check me-1"></i> Accepted</button>';
+                }
+                html += '<button type="button" class="po-action" onclick="viewChallanDetail(' + txId + ')" title="View Details"><i class="fa fa-eye"></i></button>';
+                html += '<button type="button" class="po-action" onclick="viewChallanHistory(\'' + escapeHtml(item.SlipNo || '') + '\', ' + txId + ')" title="History"><i class="fa fa-history"></i></button>';
+                html += '</td>';
+                html += '<td><input type="checkbox" class="chkRowJr" data-id="' + txId + '" /></td>';
+                html += '</tr>';
+            });
+
+            $('#tblJobberReceiveListBody').html(html);
+            renderPaginationControls(totalPages);
         }
-        html += '<button type="button" onclick="goToPage(' + (currentPage + 1) + ')" ' + (currentPage === totalPages ? 'disabled' : '') + '><i class="fa fa-chevron-right"></i></button>';
-        $('#jobberReceivePagination').html(html);
-    }
 
-    function goToPage(page) {
-        currentPage = page;
-        renderJobberReceiveTable();
-    }
+        function renderPaginationControls(totalPages) {
+            if (totalPages <= 1) {
+                $('#jobberReceivePagination').empty();
+                return;
+            }
 
-    function viewChallanDetail(id) {
-        $('#mdlJobberReceiveDetailContent').html('<div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading details...</div>');
-        $('#mdlJobberReceiveViewDetail').modal('show');
+            var html = '';
+            html += '<button type="button" onclick="goToPage(' + (currentPage - 1) + ')" ' + (currentPage === 1 ? 'disabled' : '') + '><i class="fa fa-chevron-left"></i></button>';
+            for (var p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)) {
+                    html += '<button type="button" class="' + (p === currentPage ? 'active' : '') + '" onclick="goToPage(' + p + ')">' + p + '</button>';
+                } else if (p === currentPage - 3 || p === currentPage + 3) {
+                    html += '<button type="button" disabled>...</button>';
+                }
+            }
+            html += '<button type="button" onclick="goToPage(' + (currentPage + 1) + ')" ' + (currentPage === totalPages ? 'disabled' : '') + '><i class="fa fa-chevron-right"></i></button>';
+            $('#jobberReceivePagination').html(html);
+        }
 
-        $.ajax({
-            type: "POST",
-            url: "WebServiceNikunjTextile.asmx/GetProcessIssueBackDetail",
-            data: JSON.stringify({ processTransactionID: id }),
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (res) {
-                var d = res.d || res;
-                if (d.Status && d.Master) {
+        function goToPage(page) {
+            currentPage = page;
+            renderJobberReceiveTable();
+        }
+
+        function openAcceptedModal(id) {
+            activeModalChallanId = id;
+            activeModalItems = [];
+            $('#mdlJrChallanNo').val('');
+            $('#mdlJrIssueDate').val('');
+            $('#mdlJrProcessorName').val('');
+            $('#mdlJrJobberName').val('');
+            $('#mdlJrReceiveDate').val(new Date().toISOString().split('T')[0]);
+            $('#tblMdlReceiveItemsBody').html('<tr><td colspan="10" class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin me-1"></i> Loading issue data...</td></tr>');
+            $('#btnConfirmModalReceive').prop('disabled', true);
+            $('#chkMdlSelectAll').prop('checked', false);
+            $('#mdlJobberReceiveAccept').modal('show');
+
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/GetProcessIssueBackDetail",
+                data: JSON.stringify({ processTransactionID: id }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    if (!d.Status || !d.Master) {
+                        $('#tblMdlReceiveItemsBody').html('<tr><td colspan="10" class="text-center text-danger py-3">' + escapeHtml(d.Message || 'Unable to load issue data.') + '</td></tr>');
+                        $('#btnConfirmModalReceive').prop('disabled', true);
+                        return;
+                    }
+
                     var m = d.Master;
-                    var html = '<div class="row mb-3 bg-light p-2 border rounded">';
-                    html += '<div class="col-md-3"><strong>Issue Back Challan:</strong> ' + m.ProcessTransactionNo + '</div>';
-                    html += '<div class="col-md-3"><strong>Date:</strong> ' + m.TransactionDateStr + '</div>';
-                    html += '<div class="col-md-3"><strong>Process:</strong> ' + (m.ProcessName || 'BUTTA CUTTING') + '</div>';
-                    html += '<div class="col-md-3"><strong>Processor (From):</strong> ' + m.ProcessorName + '</div>';
-                    html += '<div class="col-md-3 mt-2"><strong>Jobber (To):</strong> ' + m.JobberName + '</div>';
-                    html += '<div class="col-md-3 mt-2"><strong>Remark:</strong> ' + m.JobType + '</div>';
-                    html += '</div>';
+                    $('#mdlJrChallanNo').val(m.ProcessTransactionNo || '');
+                    $('#mdlJrIssueDate').val(m.TransactionDateStr || '');
+                    $('#mdlJrProcessorName').val(m.ProcessorName || m.JobberName || '');
+                    $('#mdlJrJobberName').val(m.JobberName || m.ProcessorName || '');
 
-                    html += '<table class="table table-bordered table-sm m-0">';
-                    html += '<thead class="bg-light"><tr><th>SR</th><th>SLIP NO</th><th>DESIGN</th><th>COLOUR MATCHING</th><th>MACHINE</th><th>ISSUED BACK PCS</th></tr></thead><tbody>';
+                    var details = Array.isArray(d.Details) ? d.Details : [];
+                    var html = '';
+                    var pendingCount = 0;
 
-                    if (d.Details && d.Details.length > 0) {
-                        $.each(d.Details, function (i, det) {
-                            html += '<tr>';
-                            html += '<td class="text-center">' + (i + 1) + '</td>';
-                            html += '<td class="text-center font-weight-bold">' + det.SlipNo + '</td>';
-                            html += '<td>' + det.DesignNo + '</td>';
-                            html += '<td>' + (det.ColourMatchingName || '-') + '</td>';
-                            html += '<td class="text-center">' + det.MachineNumber + '</td>';
-                            html += '<td class="text-end font-weight-bold text-success">' + det.IssueBackPCS + '</td>';
-                            html += '</tr>';
-                        });
-                    } else {
-                        html += '<tr><td colspan="6" class="text-center text-muted">No detail items found.</td></tr>';
+                    $.each(details, function (i, det) {
+                        var detailId = parseInt(det.ProcessTransactionDetailID || det.DetailID || 0, 10);
+                        var issued = parseFloat(det.IssueBackPCS || det.IssuePCS || 0);
+                        var alreadyRec = parseFloat(det.ReceivePCS || 0);
+                        var pending = parseFloat(det.PendingPCS !== undefined ? det.PendingPCS : (issued - alreadyRec));
+                        if (isNaN(pending) || pending < 0) pending = 0;
+
+                        var isAlreadyReceived = (alreadyRec > 0 || pending <= 0);
+                        if (!isAlreadyReceived && pending > 0) {
+                            pendingCount++;
+                        }
+
+                        var rowObj = {
+                            ProcessTransactionDetailID: detailId,
+                            SlipNo: det.SlipNo || '-',
+                            DesignNo: det.DesignNo || '-',
+                            ColourMatchingName: det.ColourMatchingName || '-',
+                            MachineNumber: det.MachineNumber || '-',
+                            IssuedPCS: issued,
+                            AlreadyReceivedPCS: alreadyRec,
+                            PendingPCS: pending,
+                            ReceiveNow: isAlreadyReceived ? 0 : pending
+                        };
+                        activeModalItems.push(rowObj);
+
+                        var chkAttr = isAlreadyReceived ? 'checked disabled' : '';
+                        var inputAttr = isAlreadyReceived ? 'disabled' : '';
+
+                        html += '<tr>';
+                        html += '<td class="text-center"><input type="checkbox" class="chkMdlItem" data-idx="' + i + '" ' + chkAttr + ' /></td>';
+                        html += '<td class="text-center">' + (i + 1) + '</td>';
+                        html += '<td class="text-center fw-bold">' + escapeHtml(rowObj.SlipNo) + '</td>';
+                        html += '<td>' + escapeHtml(rowObj.DesignNo) + '</td>';
+                        html += '<td>' + escapeHtml(rowObj.ColourMatchingName) + '</td>';
+                        html += '<td class="text-center">' + escapeHtml(rowObj.MachineNumber) + '</td>';
+                        html += '<td class="text-end">' + issued + '</td>';
+                        html += '<td class="text-end">' + alreadyRec + '</td>';
+                        html += '<td class="text-end fw-bold text-danger">' + pending + '</td>';
+                        html += '<td class="text-end"><input type="number" step="0.01" min="0" max="' + pending + '" class="txt-receive-pcs" data-idx="' + i + '" value="' + rowObj.ReceiveNow + '" ' + inputAttr + ' /></td>';
+                        html += '</tr>';
+                    });
+
+                    if (!html) {
+                        html = '<tr><td colspan="10" class="text-center text-muted py-3">No items found.</td></tr>';
                     }
-                    html += '</tbody></table>';
-                    $('#mdlJobberReceiveDetailContent').html(html);
-                } else {
-                    $('#mdlJobberReceiveDetailContent').html('<div class="alert alert-danger">' + (d.Message || 'Failed to load details') + '</div>');
+
+                    $('#tblMdlReceiveItemsBody').html(html);
+                    $('#chkMdlSelectAll').prop('checked', false);
+                    $('#btnConfirmModalReceive').prop('disabled', pendingCount === 0);
+                    recalcModalReceiveTotals();
+                },
+                error: function () {
+                    $('#tblMdlReceiveItemsBody').html('<tr><td colspan="10" class="text-center text-danger py-3">Error loading issue data.</td></tr>');
+                    $('#btnConfirmModalReceive').prop('disabled', true);
                 }
+            });
+        }
+
+        function recalcModalReceiveTotals() {
+            var totalPending = 0;
+            var totalRecNow = 0;
+
+            $.each(activeModalItems, function (i, r) {
+                totalPending += (parseFloat(r.PendingPCS) || 0);
+                var $chk = $('.chkMdlItem[data-idx="' + i + '"]');
+                var isChecked = $chk.is(':checked') && !$chk.prop('disabled');
+                var val = parseFloat($('.txt-receive-pcs[data-idx="' + i + '"]').val()) || 0;
+                if (isNaN(val) || val < 0) val = 0;
+                r.ReceiveNow = val;
+                if (isChecked && val > 0) totalRecNow += val;
+            });
+
+            $('#lblMdlTotalPending').text(totalPending);
+            $('#lblMdlTotalReceive').text(totalRecNow);
+        }
+
+        function submitModalReceive() {
+            var selected = [];
+            $.each(activeModalItems, function (i, r) {
+                var $chk = $('.chkMdlItem[data-idx="' + i + '"]');
+                var isChecked = $chk.is(':checked') && !$chk.prop('disabled');
+                var val = parseFloat($('.txt-receive-pcs[data-idx="' + i + '"]').val()) || 0;
+                if (isChecked && val > 0) {
+                    selected.push({
+                        ProcessTransactionDetailID: r.ProcessTransactionDetailID,
+                        ReceivePCS: val
+                    });
+                }
+            });
+
+            if (selected.length === 0) {
+                if (typeof Swal !== "undefined") {
+                    Swal.fire({ icon: 'warning', title: 'Select Item', text: 'Please check at least one item with Receive Now > 0.' });
+                } else {
+                    alert('Please check at least one item with Receive Now > 0.');
+                }
+                return;
             }
-        });
-    }
 
-    function viewChallanHistory(slipNo, id) {
-        $('#mdlJobberReceiveHistoryContent').html('<div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading history...</div>');
-        $('#mdlJobberReceiveHistory').modal('show');
+            var $btn = $('#btnConfirmModalReceive');
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
 
-        $.ajax({
-            type: "POST",
-            url: "WebServiceNikunjTextile.asmx/GetProcessTransactionHistoryLog",
-            data: JSON.stringify({ slipNo: slipNo || '', productionOrderDetailID: 0 }),
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (res) {
-                var d = res.d || res;
-                if (d.Status && d.History) {
-                    var html = '<table class="table table-bordered table-sm font-size-12 m-0">';
-                    html += '<thead class="bg-light"><tr><th>DATE</th><th>TYPE</th><th>PROCESS</th><th>FROM</th><th>TO</th><th>SLIP NO</th><th>QTY</th><th>REMARK</th></tr></thead><tbody>';
-                    if (d.History.length > 0) {
-                        $.each(d.History, function (i, h) {
-                            html += '<tr>';
-                            html += '<td>' + h.DateStr + '</td>';
-                            html += '<td><span class="badge bg-secondary">' + h.TransactionType + '</span></td>';
-                            html += '<td>' + (h.ProcessName || 'BUTTA CUTTING') + '</td>';
-                            html += '<td>' + h.FromPartyName + '</td>';
-                            html += '<td>' + h.ToPartyName + '</td>';
-                            html += '<td>' + h.SlipNo + '</td>';
-                            html += '<td class="text-end font-weight-bold">' + h.Qty + '</td>';
-                            html += '<td>' + (h.Remark || '-') + '</td>';
-                            html += '</tr>';
-                        });
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/SaveButtaCuttingJobberReceive",
+                data: JSON.stringify({
+                    issueTransactionID: activeModalChallanId,
+                    receiveDate: $('#mdlJrReceiveDate').val() || '',
+                    processID: buttaCuttingProcessID,
+                    items: selected
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    $btn.prop('disabled', false).html('<i class="fa fa-check-circle me-1"></i> Received');
+
+                    if (d.Status) {
+                        var successMsg = d.Message || 'Received successfully.';
+                        $('#mdlJobberReceiveAccept').modal('hide');
+                        loadJobberReceiveList();
+
+                        if (typeof Swal !== "undefined") {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: successMsg,
+                                timer: 1800,
+                                showConfirmButton: false
+                            });
+                        } else {
+                            alert(successMsg);
+                        }
                     } else {
-                        html += '<tr><td colspan="8" class="text-center text-muted">No movement history records found.</td></tr>';
+                        var errMsg = d.Message || 'Unable to save receive.';
+                        if (typeof Swal !== "undefined") {
+                            Swal.fire({ icon: 'error', title: 'Error', text: errMsg });
+                        } else {
+                            alert(errMsg);
+                        }
                     }
-                    html += '</tbody></table>';
-                    $('#mdlJobberReceiveHistoryContent').html(html);
-                } else {
-                    $('#mdlJobberReceiveHistoryContent').html('<div class="alert alert-danger">' + (d.Message || 'Failed to load history') + '</div>');
-                }
-            }
-        });
-    }
+                },
+                error: function (xhr) {
+                    $btn.prop('disabled', false).html('<i class="fa fa-check-circle me-1"></i> Received');
+                    var errMsg = "Error saving receive.";
+                    if (xhr && xhr.responseText) {
+                        try {
+                            var parsed = JSON.parse(xhr.responseText);
+                            var inner = parsed.d !== undefined ? parsed.d : parsed;
+                            if (inner && inner.Message) errMsg = inner.Message;
+                            else if (parsed.Message) errMsg = parsed.Message;
+                        } catch (e) {
+                            console.error("SaveButtaCuttingJobberReceive raw response:", xhr.responseText);
+                        }
+                    }
 
-    function printChallan(id) {
-        window.open('JobberToProcessPrint.cshtml?id=' + id, '_blank');
-    }
-</script>
+                    if (typeof Swal !== "undefined") {
+                        Swal.fire({ icon: "error", title: "Error", text: errMsg });
+                    } else {
+                        alert(errMsg);
+                    }
+                }
+            });
+        }
+
+        function viewChallanDetail(id) {
+            $('#mdlJobberReceiveDetailContent').html('<div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading details...</div>');
+            $('#mdlJobberReceiveViewDetail').modal('show');
+
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/GetProcessIssueBackDetail",
+                data: JSON.stringify({ processTransactionID: id }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    if (d.Status && d.Master) {
+                        var m = d.Master;
+                        var html = '<div class="row mb-3 bg-light p-2 border rounded">';
+                        html += '<div class="col-md-3"><strong>Issue Challan:</strong> ' + escapeHtml(m.ProcessTransactionNo) + '</div>';
+                        html += '<div class="col-md-3"><strong>Date:</strong> ' + escapeHtml(m.TransactionDateStr) + '</div>';
+                        html += '<div class="col-md-3"><strong>Process:</strong> ' + escapeHtml(m.ProcessName || 'BUTTA CUTTING') + '</div>';
+                        html += '<div class="col-md-3"><strong>Processor (To):</strong> ' + escapeHtml(m.ProcessorName || m.JobberName) + '</div>';
+                        html += '<div class="col-md-3 mt-2"><strong>Jobber (From):</strong> ' + escapeHtml(m.JobberName || m.ProcessorName) + '</div>';
+                        html += '<div class="col-md-3 mt-2"><strong>Job Type:</strong> ' + escapeHtml(m.JobType) + '</div>';
+                        html += '</div>';
+
+                        html += '<table class="table table-bordered table-sm m-0">';
+                        html += '<thead class="bg-light"><tr><th>SR</th><th>SLIP NO</th><th>DESIGN</th><th>COLOUR MATCHING</th><th>MACHINE</th><th>ISSUED PCS</th></tr></thead><tbody>';
+
+                        if (Array.isArray(d.Details) && d.Details.length > 0) {
+                            $.each(d.Details, function (i, det) {
+                                html += '<tr>';
+                                html += '<td class="text-center">' + (i + 1) + '</td>';
+                                html += '<td class="text-center fw-bold">' + escapeHtml(det.SlipNo) + '</td>';
+                                html += '<td>' + escapeHtml(det.DesignNo) + '</td>';
+                                html += '<td>' + escapeHtml(det.ColourMatchingName || '-') + '</td>';
+                                html += '<td class="text-center">' + escapeHtml(det.MachineNumber) + '</td>';
+                                html += '<td class="text-end fw-bold text-success">' + escapeHtml(det.IssueBackPCS || det.IssuePCS || 0) + '</td>';
+                                html += '</tr>';
+                            });
+                        } else {
+                            html += '<tr><td colspan="6" class="text-center text-muted">No detail items found.</td></tr>';
+                        }
+                        html += '</tbody></table>';
+                        $('#mdlJobberReceiveDetailContent').html(html);
+                    } else {
+                        $('#mdlJobberReceiveDetailContent').html('<div class="alert alert-danger">' + escapeHtml(d.Message || 'Failed to load details') + '</div>');
+                    }
+                }
+            });
+        }
+
+        function viewChallanHistory(slipNo, id) {
+            $('#mdlJobberReceiveHistoryContent').html('<div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading history...</div>');
+            $('#mdlJobberReceiveHistory').modal('show');
+
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/GetProcessTransactionHistoryLog",
+                data: JSON.stringify({ slipNo: slipNo || '', productionOrderDetailID: 0, processTransactionID: id || 0 }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    if (d.Status && Array.isArray(d.History)) {
+                        var html = '<table class="table table-bordered table-sm m-0">';
+                        html += '<thead class="bg-light"><tr><th>DATE</th><th>TYPE</th><th>PROCESS</th><th>FROM</th><th>TO</th><th>SLIP NO</th><th>QTY</th><th>REMARK</th></tr></thead><tbody>';
+                        if (d.History.length > 0) {
+                            $.each(d.History, function (i, h) {
+                                html += '<tr>';
+                                html += '<td>' + escapeHtml(h.DateStr) + '</td>';
+                                html += '<td><span class="badge bg-secondary">' + escapeHtml(h.TransactionType) + '</span></td>';
+                                html += '<td>' + escapeHtml(h.ProcessName || 'BUTTA CUTTING') + '</td>';
+                                html += '<td>' + escapeHtml(h.FromPartyName) + '</td>';
+                                html += '<td>' + escapeHtml(h.ToPartyName) + '</td>';
+                                html += '<td>' + escapeHtml(h.SlipNo) + '</td>';
+                                html += '<td class="text-end fw-bold">' + escapeHtml(h.Qty) + '</td>';
+                                html += '<td>' + escapeHtml(h.Remark || '-') + '</td>';
+                                html += '</tr>';
+                            });
+                        } else {
+                            html += '<tr><td colspan="8" class="text-center text-muted">No movement history records found.</td></tr>';
+                        }
+                        html += '</tbody></table>';
+                        $('#mdlJobberReceiveHistoryContent').html(html);
+                    } else {
+                        $('#mdlJobberReceiveHistoryContent').html('<div class="alert alert-danger">' + escapeHtml(d.Message || 'Failed to load history') + '</div>');
+                    }
+                },
+                error: function (xhr) {
+                    var msg = "Failed to load history.";
+                    if (xhr && xhr.responseText) {
+                        try {
+                            var parsed = JSON.parse(xhr.responseText);
+                            var inner = parsed.d !== undefined ? parsed.d : parsed;
+                            if (inner && inner.Message) msg = inner.Message;
+                            else if (parsed.Message) msg = parsed.Message;
+                        } catch (e) { }
+                    }
+                    $('#mdlJobberReceiveHistoryContent').html('<div class="alert alert-danger m-0">' + escapeHtml(msg) + '</div>');
+                }
+            });
+        }
+    </script>
 }

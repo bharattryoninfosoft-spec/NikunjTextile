@@ -5131,6 +5131,7 @@
     </Content>
     <Content Include="ReceiveJobberToButtaCutting.cshtml" />
     <Content Include="Reports\GetProductionOrderYarnTotal.rpt" />
+    <Content Include="Reports\JobberToButtaCuttingRecive.rpt" />
     <None Include="Reports\SaleOrder%2817-08-2026%29.rpt" />
     <None Include="SaleOrderAdditionalCharges.xsd">
       <Generator>MSDataSetGenerator</Generator>
