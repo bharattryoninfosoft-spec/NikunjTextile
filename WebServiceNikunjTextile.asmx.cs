@@ -68385,6 +68385,338 @@ FROM NumericNos;";
 
         #endregion
 
+        #region DesignRemarkMaster.cshtml (Design Entry Remark Master)
+
+        [WebMethod(EnableSession = true)]
+        public object GetDesignRemarkMasterList(string searchText)
+        {
+            try
+            {
+                var list = new List<object>();
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    string sql = @"
+                        SELECT DesignRemarkId, DesignRemark, ISNULL(IsActive, 1) AS IsActive
+                        FROM dbo.DesignRemarkMaster
+                        WHERE (@SearchText = '' OR DesignRemark LIKE @SearchLike)
+                        ORDER BY DesignRemarkId DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        string s = (searchText ?? "").Trim();
+                        cmd.Parameters.Add("@SearchText", SqlDbType.NVarChar, 250).Value = s;
+                        cmd.Parameters.Add("@SearchLike", SqlDbType.NVarChar, 260).Value = "%" + s + "%";
+
+                        using (SqlDataReader dr = cmd.ExecuteReader())
+                        {
+                            while (dr.Read())
+                            {
+                                list.Add(new
+                                {
+                                    DesignRemarkId = Convert.ToInt32(dr["DesignRemarkId"]),
+                                    DesignRemark = dr["DesignRemark"].ToString(),
+                                    IsActive = Convert.ToBoolean(dr["IsActive"])
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return new { Status = true, Data = list };
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Design Remark Master", "GetDesignRemarkMasterList", ex);
+                return new { Status = false, Message = "Unable to load Design Entry Remarks." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object SaveDesignRemarkMaster(string designRemark, bool isActive)
+        {
+            string remark = (designRemark ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(remark))
+                return new { Status = false, Message = "Please enter Design Remark." };
+            if (remark.Length > 250)
+                return new { Status = false, Message = "Design Remark cannot exceed 250 characters." };
+
+            string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    var secContext = GetLoggedInUserSecurityContext(con);
+                    int userId = (int)secContext.UserAccountId;
+                    long companyId = secContext.CompanyId;
+                    using (SqlTransaction tran = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            using (SqlCommand chk = new SqlCommand(
+                                "SELECT COUNT(1) FROM dbo.DesignRemarkMaster WHERE UPPER(LTRIM(RTRIM(DesignRemark))) = UPPER(@DesignRemark)",
+                                con, tran))
+                            {
+                                chk.Parameters.Add("@DesignRemark", SqlDbType.NVarChar, 250).Value = remark;
+                                int exists = Convert.ToInt32(chk.ExecuteScalar());
+                                if (exists > 0)
+                                {
+                                    tran.Rollback();
+                                    return new { Status = false, Message = "Design Remark already exists." };
+                                }
+                            }
+
+                            int newId = 0;
+                            using (SqlCommand cmd = new SqlCommand(@"
+                                INSERT INTO dbo.DesignRemarkMaster (DesignRemark, IsActive, CompanyId, UserAccountId, CreatedByUserID, CreatedDateTime)
+                                OUTPUT INSERTED.DesignRemarkId
+                                VALUES (@DesignRemark, @IsActive, @CompanyId, @UserAccountId, @CreatedByUserID, GETDATE())", con, tran))
+                            {
+                                cmd.Parameters.Add("@DesignRemark", SqlDbType.NVarChar, 250).Value = remark;
+                                cmd.Parameters.Add("@IsActive", SqlDbType.Bit).Value = isActive;
+                                cmd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = companyId;
+                                cmd.Parameters.Add("@UserAccountId", SqlDbType.BigInt).Value = (long)userId;
+                                cmd.Parameters.Add("@CreatedByUserID", SqlDbType.Int).Value = userId;
+
+                                object inserted = cmd.ExecuteScalar();
+                                newId = inserted != null && inserted != DBNull.Value ? Convert.ToInt32(inserted) : 0;
+                            }
+
+                            if (newId <= 0)
+                                throw new Exception("Insert into DesignRemarkMaster failed.");
+
+                            AuditLogHelper.LogInsert(
+                                "Design Remark Master",
+                                "DesignRemarkMaster",
+                                newId.ToString(),
+                                $"Created Design Remark '{remark}' (ID #{newId}).",
+                                new { DesignRemarkId = newId, DesignRemark = remark, IsActive = isActive },
+                                con,
+                                tran
+                            );
+
+                            tran.Commit();
+                            return new { Status = true, Message = "Design Remark saved successfully.", DesignRemarkId = newId };
+                        }
+                        catch
+                        {
+                            try { tran.Rollback(); } catch { }
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Design Remark Master", "SaveDesignRemarkMaster", ex);
+                return new { Status = false, Message = "Unable to save Design Remark." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object UpdateDesignRemarkMaster(int designRemarkId, string designRemark, bool isActive)
+        {
+            if (designRemarkId <= 0)
+                return new { Status = false, Message = "Invalid Design Remark ID." };
+
+            string remark = (designRemark ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(remark))
+                return new { Status = false, Message = "Please enter Design Remark." };
+            if (remark.Length > 250)
+                return new { Status = false, Message = "Design Remark cannot exceed 250 characters." };
+
+            string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    var secContext = GetLoggedInUserSecurityContext(con);
+                    int userId = (int)secContext.UserAccountId;
+                    using (SqlTransaction tran = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            object oldValue = null;
+                            using (SqlCommand oldCmd = new SqlCommand(
+                                "SELECT DesignRemarkId, DesignRemark, IsActive FROM dbo.DesignRemarkMaster WHERE DesignRemarkId = @Id",
+                                con, tran))
+                            {
+                                oldCmd.Parameters.Add("@Id", SqlDbType.Int).Value = designRemarkId;
+                                using (SqlDataReader dr = oldCmd.ExecuteReader())
+                                {
+                                    if (dr.Read())
+                                    {
+                                        oldValue = new
+                                        {
+                                            DesignRemarkId = Convert.ToInt32(dr["DesignRemarkId"]),
+                                            DesignRemark = dr["DesignRemark"].ToString(),
+                                            IsActive = Convert.ToBoolean(dr["IsActive"])
+                                        };
+                                    }
+                                }
+                            }
+
+                            if (oldValue == null)
+                            {
+                                tran.Rollback();
+                                return new { Status = false, Message = "Design Remark record not found." };
+                            }
+
+                            using (SqlCommand chk = new SqlCommand(
+                                "SELECT COUNT(1) FROM dbo.DesignRemarkMaster WHERE UPPER(LTRIM(RTRIM(DesignRemark))) = UPPER(@DesignRemark) AND DesignRemarkId <> @Id",
+                                con, tran))
+                            {
+                                chk.Parameters.Add("@DesignRemark", SqlDbType.NVarChar, 250).Value = remark;
+                                chk.Parameters.Add("@Id", SqlDbType.Int).Value = designRemarkId;
+                                int exists = Convert.ToInt32(chk.ExecuteScalar());
+                                if (exists > 0)
+                                {
+                                    tran.Rollback();
+                                    return new { Status = false, Message = "Design Remark already exists." };
+                                }
+                            }
+
+                            int rows = 0;
+                            using (SqlCommand cmd = new SqlCommand(@"
+                                UPDATE dbo.DesignRemarkMaster
+                                SET DesignRemark = @DesignRemark,
+                                    IsActive = @IsActive,
+                                    UpdatedByUserID = @UpdatedByUserID,
+                                    UpdatedDateTime = GETDATE()
+                                WHERE DesignRemarkId = @Id", con, tran))
+                            {
+                                cmd.Parameters.Add("@DesignRemark", SqlDbType.NVarChar, 250).Value = remark;
+                                cmd.Parameters.Add("@IsActive", SqlDbType.Bit).Value = isActive;
+                                cmd.Parameters.Add("@UpdatedByUserID", SqlDbType.Int).Value = userId;
+                                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = designRemarkId;
+                                rows = cmd.ExecuteNonQuery();
+                            }
+
+                            if (rows <= 0)
+                                throw new Exception("Update affected zero rows in DesignRemarkMaster.");
+
+                            AuditLogHelper.LogUpdate(
+                                "Design Remark Master",
+                                "DesignRemarkMaster",
+                                designRemarkId.ToString(),
+                                $"Updated Design Remark ID #{designRemarkId} to '{remark}'.",
+                                oldValue,
+                                new { DesignRemarkId = designRemarkId, DesignRemark = remark, IsActive = isActive },
+                                con,
+                                tran
+                            );
+
+                            tran.Commit();
+                            return new { Status = true, Message = "Design Remark updated successfully." };
+                        }
+                        catch
+                        {
+                            try { tran.Rollback(); } catch { }
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Design Remark Master", "UpdateDesignRemarkMaster", ex);
+                return new { Status = false, Message = "Unable to update Design Remark." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object DeleteDesignRemarkMaster(int designRemarkId)
+        {
+            if (designRemarkId <= 0)
+                return new { Status = false, Message = "Invalid Design Remark ID." };
+
+            string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    using (SqlTransaction tran = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            object oldValue = null;
+                            string oldRemark = "";
+                            using (SqlCommand oldCmd = new SqlCommand(
+                                "SELECT DesignRemarkId, DesignRemark, IsActive FROM dbo.DesignRemarkMaster WHERE DesignRemarkId = @Id",
+                                con, tran))
+                            {
+                                oldCmd.Parameters.Add("@Id", SqlDbType.Int).Value = designRemarkId;
+                                using (SqlDataReader dr = oldCmd.ExecuteReader())
+                                {
+                                    if (dr.Read())
+                                    {
+                                        oldRemark = dr["DesignRemark"].ToString();
+                                        oldValue = new
+                                        {
+                                            DesignRemarkId = Convert.ToInt32(dr["DesignRemarkId"]),
+                                            DesignRemark = oldRemark,
+                                            IsActive = Convert.ToBoolean(dr["IsActive"])
+                                        };
+                                    }
+                                }
+                            }
+
+                            if (oldValue == null)
+                            {
+                                tran.Rollback();
+                                return new { Status = false, Message = "Design Remark record not found." };
+                            }
+
+                            int rows = 0;
+                            using (SqlCommand cmd = new SqlCommand(
+                                "DELETE FROM dbo.DesignRemarkMaster WHERE DesignRemarkId = @Id",
+                                con, tran))
+                            {
+                                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = designRemarkId;
+                                rows = cmd.ExecuteNonQuery();
+                            }
+
+                            if (rows <= 0)
+                                throw new Exception("Delete affected zero rows in DesignRemarkMaster.");
+
+                            AuditLogHelper.LogDelete(
+                                "Design Remark Master",
+                                "DesignRemarkMaster",
+                                designRemarkId.ToString(),
+                                $"Deleted Design Remark '{oldRemark}' (ID #{designRemarkId}).",
+                                oldValue,
+                                con,
+                                tran
+                            );
+
+                            tran.Commit();
+                            return new { Status = true, Message = "Design Remark deleted successfully." };
+                        }
+                        catch
+                        {
+                            try { tran.Rollback(); } catch { }
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Design Remark Master", "DeleteDesignRemarkMaster", ex);
+                return new { Status = false, Message = "Unable to delete Design Remark." };
+            }
+        }
+
+        #endregion
+
     }
 }
 

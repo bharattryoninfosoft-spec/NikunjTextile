@@ -1,0 +1,355 @@
+@{
+    Layout = "/_LayoutPage1.cshtml";
+}
+
+<div class="content-wrapper erp-page-wrapper">
+    <input type="hidden" id="edit-id" value="" />
+
+    <!-- ERP Hero Header -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-chat-square-text"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Design Entry Remark Master</h4>
+                <p class="erp-hero-subtitle">Manage design entry remarks and active status</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <button id="btnAddDesignRemarkModal" type="button" class="erp-btn-primary" data-bs-toggle="modal" data-bs-target="#mdlDesignRemark" onclick="openAddRemarkModal()">
+                <i class="fa fa-plus"></i> Add Remark
+            </button>
+        </div>
+    </div>
+
+    <!-- Add / Edit Modal -->
+    <div class="modal fade" id="mdlDesignRemark" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="mdlDesignRemarkLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                <div class="modal-header erp-modal-header py-3 px-4">
+                    <h5 class="modal-title" id="mdlDesignRemarkLabel">Add Design Remark</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row gutters">
+                        <div class="col-md-8">
+                            <div class="field-wrapper">
+                                <input type="text" id="txtDesignRemark" name="DesignRemark" maxlength="250" class="form-control clear-field" placeholder="Enter Design Entry Remark..." />
+                                <div class="field-placeholder">Design Remark <sup style="color:red;">*</sup></div>
+                                <div class="invalid-feedback" id="errDesignRemark">Please enter Design Remark</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="field-wrapper pt-3">
+                                <div class="form-check form-check-inline">
+                                    <input id="chkIsActive" class="form-check-input" type="checkbox" value="1" checked />
+                                    <label class="form-check-label" for="chkIsActive">Is Active</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2 px-4">
+                    <button id="btnSaveRemarkClose" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="saveDesignRemark(true)">Save</button>
+                    <button id="btnSaveRemarkNew" type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold bg-white" onclick="saveDesignRemark(false)">Save &amp; New</button>
+                    <button id="btnUpdateRemark" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="updateDesignRemark()" style="display:none;">Update</button>
+                    <button id="btnCloseRemarkModal" type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold bg-white" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main ERP Card -->
+    <div class="erp-card">
+        <div class="erp-filter-toolbar">
+            <h6 class="erp-filter-label"><i class="fa fa-list-ul me-1 text-primary"></i> Design Entry Remark List</h6>
+            <div class="erp-search-box">
+                <i class="fa fa-search"></i>
+                <input id="txtSearchDesignRemark" placeholder="Search Design Remark..." type="text" class="form-control clear-field detail" onkeyup="filterDesignRemarks()" />
+            </div>
+        </div>
+
+        <div class="erp-table-container table-responsive">
+            <table id="tblDesignRemarkMaster" class="table erp-table table-hover align-middle m-0">
+                <thead>
+                    <tr>
+                        <th style="width: 10%; text-align: center;">Sr No</th>
+                        <th style="width: 55%;">Design Remark</th>
+                        <th style="width: 15%; text-align: center;">Is Active</th>
+                        <th style="width: 20%; text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tblDesignRemarkBody">
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            <i class="fa fa-spinner fa-spin me-1"></i> Loading...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="erp-footer-bar d-flex justify-content-between align-items-center flex-wrap px-3 py-2">
+            <div class="text-muted small fw-semibold">
+                Total Records: <span id="lblTotalRemarkCount">0</span>
+            </div>
+            <div id="designRemarkPagination"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var allRemarks = [];
+        var currentPage = 1;
+        var pageSize = 25;
+
+        function unwrapResponse(res) {
+            var d = (res && res.d !== undefined) ? res.d : res;
+            if (typeof d === "string") {
+                try { d = JSON.parse(d); } catch (e) { }
+            }
+            return d;
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showAlert(title, message, icon) {
+            Swal.fire({
+                title: title,
+                text: message,
+                icon: icon,
+                timer: 2000,
+                showConfirmButton: false
+            });
+        }
+
+        function openAddRemarkModal() {
+            $('#edit-id').val('');
+            $('#txtDesignRemark').val('').removeClass('is-invalid');
+            $('#chkIsActive').prop('checked', true);
+            $('#mdlDesignRemarkLabel').text('Add Design Remark');
+            $('#btnSaveRemarkClose').show();
+            $('#btnSaveRemarkNew').show();
+            $('#btnUpdateRemark').hide();
+        }
+
+        function openEditRemarkModal(id) {
+            var row = allRemarks.find(function (r) { return r.DesignRemarkId === id; });
+            if (!row) return;
+
+            $('#edit-id').val(row.DesignRemarkId);
+            $('#txtDesignRemark').val(row.DesignRemark).removeClass('is-invalid');
+            $('#chkIsActive').prop('checked', !!row.IsActive);
+            $('#mdlDesignRemarkLabel').text('Edit Design Remark');
+            $('#btnSaveRemarkClose').hide();
+            $('#btnSaveRemarkNew').hide();
+            $('#btnUpdateRemark').show();
+            $('#mdlDesignRemark').modal('show');
+        }
+
+        function loadDesignRemarks() {
+            var searchText = $('#txtSearchDesignRemark').val() || '';
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/GetDesignRemarkMasterList",
+                data: JSON.stringify({ searchText: searchText }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    allRemarks = (d.Status && Array.isArray(d.Data)) ? d.Data : [];
+                    currentPage = 1;
+                    renderDesignRemarkTable();
+                },
+                error: function () {
+                    allRemarks = [];
+                    $('#tblDesignRemarkBody').html('<tr><td colspan="4" class="text-center text-danger py-4">Failed to load Design Entry Remarks.</td></tr>');
+                }
+            });
+        }
+
+        function filterDesignRemarks() {
+            loadDesignRemarks();
+        }
+
+        function renderDesignRemarkTable() {
+            var total = allRemarks.length;
+            $('#lblTotalRemarkCount').text(total);
+
+            if (total === 0) {
+                $('#tblDesignRemarkBody').html('<tr><td colspan="4" class="text-center text-muted py-4">No Design Entry Remarks found.</td></tr>');
+                $('#designRemarkPagination').html('');
+                return;
+            }
+
+            var totalPages = Math.ceil(total / pageSize);
+            if (currentPage > totalPages) currentPage = totalPages;
+            var startIdx = (currentPage - 1) * pageSize;
+            var endIdx = Math.min(startIdx + pageSize, total);
+
+            var html = '';
+            for (var i = startIdx; i < endIdx; i++) {
+                var r = allRemarks[i];
+                var badge = r.IsActive
+                    ? '<span class="badge bg-success">Active</span>'
+                    : '<span class="badge bg-danger">Inactive</span>';
+
+                html += '<tr>';
+                html += '<td class="text-center">' + (i + 1) + '</td>';
+                html += '<td class="fw-semibold">' + escapeHtml(r.DesignRemark) + '</td>';
+                html += '<td class="text-center">' + badge + '</td>';
+                html += '<td class="text-center">';
+                html += '<div class="actions d-inline-flex gap-2 justify-content-center">';
+                html += '<a href="javascript:void(0);" class="EditBtn" title="Edit" onclick="openEditRemarkModal(' + r.DesignRemarkId + ')"><i class="fa fa-pencil text-primary"></i></a>';
+                html += '<a href="javascript:void(0);" class="DeleteBtn" title="Delete" onclick="deleteDesignRemark(' + r.DesignRemarkId + ')"><i class="fa fa-trash text-danger"></i></a>';
+                html += '</div>';
+                html += '</td>';
+                html += '</tr>';
+            }
+
+            $('#tblDesignRemarkBody').html(html);
+            renderRemarkPagination(totalPages);
+        }
+
+        function renderRemarkPagination(totalPages) {
+            if (totalPages <= 1) {
+                $('#designRemarkPagination').html('');
+                return;
+            }
+            var html = '<ul class="pagination pagination-sm m-0">';
+            html += '<li class="page-item ' + (currentPage <= 1 ? 'disabled' : '') + '"><a class="page-link" href="javascript:void(0);" onclick="goRemarkPage(' + (currentPage - 1) + ')">&laquo;</a></li>';
+            for (var p = 1; p <= totalPages; p++) {
+                html += '<li class="page-item ' + (p === currentPage ? 'active' : '') + '"><a class="page-link" href="javascript:void(0);" onclick="goRemarkPage(' + p + ')">' + p + '</a></li>';
+            }
+            html += '<li class="page-item ' + (currentPage >= totalPages ? 'disabled' : '') + '"><a class="page-link" href="javascript:void(0);" onclick="goRemarkPage(' + (currentPage + 1) + ')">&raquo;</a></li>';
+            html += '</ul>';
+            $('#designRemarkPagination').html(html);
+        }
+
+        function goRemarkPage(p) {
+            var totalPages = Math.ceil(allRemarks.length / pageSize);
+            if (p < 1 || p > totalPages) return;
+            currentPage = p;
+            renderDesignRemarkTable();
+        }
+
+        function saveDesignRemark(closeAfterSave) {
+            var remark = ($('#txtDesignRemark').val() || '').trim();
+            if (!remark) {
+                $('#txtDesignRemark').addClass('is-invalid').focus();
+                return;
+            }
+            $('#txtDesignRemark').removeClass('is-invalid');
+
+            var isActive = $('#chkIsActive').is(':checked');
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/SaveDesignRemarkMaster",
+                data: JSON.stringify({ designRemark: remark, isActive: isActive }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    if (d.Status) {
+                        showAlert("Saved", d.Message || "Design Remark saved successfully.", "success");
+                        loadDesignRemarks();
+                        if (closeAfterSave) {
+                            $('#mdlDesignRemark').modal('hide');
+                        } else {
+                            openAddRemarkModal();
+                            $('#txtDesignRemark').focus();
+                        }
+                    } else {
+                        Swal.fire("Error", d.Message || "Unable to save Design Remark.", "error");
+                    }
+                },
+                error: function () {
+                    Swal.fire("Error", "Error saving Design Remark.", "error");
+                }
+            });
+        }
+
+        function updateDesignRemark() {
+            var id = parseInt($('#edit-id').val(), 10) || 0;
+            var remark = ($('#txtDesignRemark').val() || '').trim();
+            if (!remark) {
+                $('#txtDesignRemark').addClass('is-invalid').focus();
+                return;
+            }
+            $('#txtDesignRemark').removeClass('is-invalid');
+
+            var isActive = $('#chkIsActive').is(':checked');
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/UpdateDesignRemarkMaster",
+                data: JSON.stringify({ designRemarkId: id, designRemark: remark, isActive: isActive }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    if (d.Status) {
+                        showAlert("Updated", d.Message || "Design Remark updated successfully.", "success");
+                        $('#mdlDesignRemark').modal('hide');
+                        loadDesignRemarks();
+                    } else {
+                        Swal.fire("Error", d.Message || "Unable to update Design Remark.", "error");
+                    }
+                },
+                error: function () {
+                    Swal.fire("Error", "Error updating Design Remark.", "error");
+                }
+            });
+        }
+
+        function deleteDesignRemark(id) {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Do you want to delete this Design Remark?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                confirmButtonText: "Yes, delete it!"
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/DeleteDesignRemarkMaster",
+                    data: JSON.stringify({ designRemarkId: id }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (res) {
+                        var d = unwrapResponse(res) || {};
+                        if (d.Status) {
+                            showAlert("Deleted", d.Message || "Design Remark deleted successfully.", "success");
+                            loadDesignRemarks();
+                        } else {
+                            Swal.fire("Error", d.Message || "Unable to delete Design Remark.", "error");
+                        }
+                    },
+                    error: function () {
+                        Swal.fire("Error", "Error deleting Design Remark.", "error");
+                    }
+                });
+            });
+        }
+
+        $(document).ready(function () {
+            $('body').addClass('fullscreen');
+            if (typeof FunctionIsLogin === "function") {
+                FunctionIsLogin();
+            }
+            loadDesignRemarks();
+        });
+    </script>
+}
