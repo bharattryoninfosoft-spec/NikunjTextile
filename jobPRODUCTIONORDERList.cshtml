@@ -199,6 +199,62 @@
             background: #f1f5f9;
         }
 
+    /* Hover Zoom In / Zoom Out Preview Card */
+    .jpo-hover-thumb {
+        width: 36px;
+        height: 36px;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 1px solid #c9cfd6;
+        margin-right: 6px;
+        flex-shrink: 0;
+        cursor: zoom-in;
+        background: #ffffff;
+    }
+
+    .jpo-hover-preview-card {
+        display: none;
+        position: fixed;
+        z-index: 99999;
+        width: 460px;
+        max-width: calc(100vw - 24px);
+        background: #ffffff;
+        border: 1px solid #b6d4fe;
+        border-radius: 8px;
+        box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28);
+        padding: 8px;
+        pointer-events: none;
+    }
+
+    .jpo-hover-preview-header {
+        font-size: 12px;
+        font-weight: 700;
+        color: #1273eb;
+        padding: 0 4px 6px 4px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .jpo-hover-preview-body {
+        width: 100%;
+        height: 380px;
+        max-height: calc(100vh - 80px);
+        background: #ffffff;
+        border: 1px solid #dcdfe6;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+        .jpo-hover-preview-body img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            display: block;
+        }
+
     /* Print Slip Modal Styling */
     #printSlipArea {
         display: none;
@@ -477,6 +533,14 @@
     </div>
 </div>
 
+<!-- Hover Zoom Preview Card -->
+<div id="jpoHoverPreviewCard" class="jpo-hover-preview-card">
+    <div id="jpoHoverPreviewTitle" class="jpo-hover-preview-header">Design Preview</div>
+    <div class="jpo-hover-preview-body">
+        <img id="jpoHoverPreviewImg" src="" alt="Design Preview" />
+    </div>
+</div>
+
 <!-- Print Slip Preview Modal -->
 <div class="modal fade" id="printSlipModal" tabindex="-1" aria-labelledby="printSlipModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -512,6 +576,43 @@
         var isLoadingData = false;
         var hasMoreData = true;
         var currentSlipData = [];
+
+        function positionJpoHoverCard(e) {
+            var $card = $("#jpoHoverPreviewCard");
+            if (!$card.is(":visible")) return;
+
+            var w = $card.outerWidth() || 460;
+            var h = $card.outerHeight() || 425;
+            var offset = 16;
+
+            var left = e.clientX + offset;
+            var top = e.clientY - (h / 2);
+
+            if (left + w > window.innerWidth - 12) left = e.clientX - w - offset;
+            if (left < 12) left = 12;
+            if (top < 12) top = 12;
+            if (top + h > window.innerHeight - 12) top = window.innerHeight - h - 12;
+
+            $card.css({ left: left + "px", top: top + "px" });
+        }
+
+        $(document).on("mouseenter", ".jpo-hover-thumb", function (e) {
+            var src = $(this).attr("src");
+            if (!src || $(this).css("display") === "none") return;
+
+            $("#jpoHoverPreviewTitle").text($(this).attr("data-title") || "Design Preview");
+            $("#jpoHoverPreviewImg").attr("src", src);
+            $("#jpoHoverPreviewCard").stop(true, true).fadeIn(100);
+            positionJpoHoverCard(e);
+        });
+
+        $(document).on("mousemove", ".jpo-hover-thumb", function (e) {
+            positionJpoHoverCard(e);
+        });
+
+        $(document).on("mouseleave", ".jpo-hover-thumb", function () {
+            $("#jpoHoverPreviewCard").stop(true, true).fadeOut(90);
+        });
 
         function getTodayDateString() {
             var now = new Date();
@@ -1015,7 +1116,10 @@
                 else if (photoPath.indexOf('/') !== 0) imgSrc = '/' + photoPath;
                 else imgSrc = photoPath;
             }
-            var imgHtml = imgSrc ? '<img src="' + escapeHtml(imgSrc) + '" style="width:36px; height:36px; object-fit:cover; border-radius:4px; border:1px solid #c9cfd6; margin-right:6px; cursor:pointer;" onclick="window.open(this.src,\'_blank\')" title="Click to view image" />' : '';
+            var previewTitle = (item.DesignNo || '') + (item.ColourMatchingName ? (' - ' + item.ColourMatchingName) : '');
+            var imgHtml = imgSrc
+                ? '<img src="' + escapeHtml(imgSrc) + '" class="jpo-hover-thumb" data-title="' + escapeHtml(previewTitle || 'Design Preview') + '" onerror="this.style.display=\'none\';" />'
+                : '';
             var colourTd = '<td><div style="display:flex; align-items:center;">' + imgHtml + '<span class="fw-semibold">' + escapeHtml(item.ColourMatchingName || '--') + '</span></div></td>';
 
             if (currentTab === 'pending') {

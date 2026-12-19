@@ -6,8 +6,8 @@
 @using System.Web.Script.Serialization;
 
 @{
-    // Handler 1: Material Quality Wise Stock Report (Completely Independent of Production Orders)
-    // Direct from Yarn Inward (In-House Stock), Jobber Outward (Given to Jobber), and Jobber Inward (Accepted / Returned)
+    // Handler 1: Material Quality Wise Stock Report
+    // JobberInwardMaster = ISSUE | JobberOutwardMaster = ACCEPTED | Balance = ISSUE - ACCEPTED (No Returned)
     if (Request["handler"] == "GetMaterialReport" || Request["handler"] == "GetMaterialQualityStockReport")
     {
         Response.ContentType = "application/json";
@@ -24,18 +24,24 @@
 
             Func<string, DateTime?> parseDate = (str) =>
             {
-                if (string.IsNullOrWhiteSpace(str)) return null;
+                if (string.IsNullOrWhiteSpace(str)) { return null; }
                 str = str.Trim();
                 DateTime dt;
                 string[] formats = new string[] {
                     "yyyy-MM-dd", "yyyy/MM/dd", "dd/MM/yyyy", "dd-MM-yyyy", "MM/dd/yyyy", "MM-dd-yyyy", "yyyy-MM-ddTHH:mm:ss"
-                };
+                        };
                 if (DateTime.TryParseExact(str, formats, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dt))
+                {
                     return dt;
+                }
                 if (DateTime.TryParse(str, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dt))
+                {
                     return dt;
+                }
                 if (DateTime.TryParse(str, out dt))
+                {
                     return dt;
+                }
                 return null;
             };
 
@@ -44,255 +50,173 @@
 
             string connectionString = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
 
-            // Structure to hold in-house stock: Key = "Material|Color"
             var inHouseStockMap = new Dictionary<string, decimal>();
-
-            // Structure to hold outward & inward details
-            var transactionList = new List<Dictionary<string, object>>();
+            var issueList = new List<Dictionary<string, object>>();
+            var acceptedByJobberMap = new Dictionary<long, decimal>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
 
-                // 1. Query In-House Available Stock from Godown (YarnInwardDetail not yet outwarded)
-                try
-                {
-                    string inHouseSql = @"
-                    SELECT 
-                        ISNULL(YMM.YarnMaterial, 'Other') AS YarnMaterial,
-                        ISNULL(YCM.YarnColor, '') AS YarnColor,
-                        CAST(SUM(ISNULL(YID.NetWeight, 0)) AS DECIMAL(18,2)) AS InHouseQty
-                    FROM YarnInwardDetail YID
-                    INNER JOIN YarnInwardMaster YIM ON YID.YarnInwardID = YIM.YarnInwardID
-                    LEFT JOIN YarnMaterialMaster YMM ON YMM.YarnMaterialID = YIM.YarnMaterialID
-                    LEFT JOIN YarnColorMaster YCM ON YCM.YarnColorID = YIM.YarnColorID
-                    WHERE ISNULL(YID.BoxNo, '') <> ''
-                      AND NOT EXISTS (
-                          SELECT 1 FROM YARNOUTWARDScanMasterDetails YOSD WHERE YOSD.BarcodeNo = YID.BarcodeNo
-                      )
-                      AND NOT EXISTS (
-                          SELECT 1 FROM JobberOutwardDetail JOD WHERE JOD.BarcodeNo = YID.BarcodeNo
-                      )
-                    GROUP BY YMM.YarnMaterial, YCM.YarnColor";
+                // 1. In-House Stock from Godown
+                string inHouseSql = @"
+        SELECT
+            ISNULL(YMM.YarnMaterial, 'Other') AS YarnMaterial,
+            ISNULL(YCM.YarnColor, '') AS YarnColor,
+            CAST(SUM(ISNULL(YID.NetWeight, 0)) AS DECIMAL(18,2)) AS InHouseQty
+        FROM dbo.YarnInwardDetail YID WITH (NOLOCK)
+        INNER JOIN dbo.YarnInwardMaster YIM WITH (NOLOCK) ON YID.YarnInwardID = YIM.YarnInwardID
+        LEFT JOIN dbo.YarnMaterialMaster YMM WITH (NOLOCK) ON YMM.YarnMaterialID = YIM.YarnMaterialID
+        LEFT JOIN dbo.YarnColorMaster YCM WITH (NOLOCK) ON YCM.YarnColorID = YIM.YarnColorID
+        WHERE ISNULL(YID.BoxNo, '') <> ''
+          AND NOT EXISTS (
+              SELECT 1 FROM dbo.JobberOutwardDetail JOD WITH (NOLOCK) WHERE JOD.BarcodeNo = YID.BarcodeNo
+          )
+        GROUP BY YMM.YarnMaterial, YCM.YarnColor";
 
-                    using (SqlCommand cmdInHouse = new SqlCommand(inHouseSql, con))
+                using (SqlCommand cmdInHouse = new SqlCommand(inHouseSql, con))
+                {
+                    using (SqlDataReader dr = cmdInHouse.ExecuteReader())
                     {
-                        using (SqlDataReader dr = cmdInHouse.ExecuteReader())
+                        while (dr.Read())
                         {
-                            while (dr.Read())
-                            {
-                                string mat = dr["YarnMaterial"].ToString().Trim();
-                                string col = dr["YarnColor"].ToString().Trim();
-                                decimal qty = Convert.ToDecimal(dr["InHouseQty"]);
-                                string key = (mat + "|" + col).ToUpper();
-                                inHouseStockMap[key] = qty;
-                            }
+                            string mat = dr["YarnMaterial"].ToString().Trim();
+                            string col = dr["YarnColor"].ToString().Trim();
+                            decimal qty = Convert.ToDecimal(dr["InHouseQty"]);
+                            string key = (mat + "|" + col).ToUpper();
+                            inHouseStockMap[key] = qty;
                         }
                     }
                 }
-                catch { }
 
-                // 2. Query Jobber Outward Transactions (Given to Jobber) - from JobberOutwardMaster & JobberOutwardDetail
-                try
+                // 2. ISSUE = JobberInwardMaster + JobberInwardDetail (Strictly JobberMaster)
+                string issueSql = @"
+        SELECT
+            JIM.JobberInwardId AS IssueID,
+            CAST(ISNULL(JIM.ChallanNo, CAST(JIM.JobberInwardId AS VARCHAR(50))) AS VARCHAR(50)) AS ChallanNo,
+            JIM.DateAndTime AS IssueDate,
+            CONVERT(VARCHAR(10), JIM.DateAndTime, 103) AS IssueDateFormatted,
+            JM.Id AS JobberID,
+            LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) AS JobberName,
+            ISNULL(YMM.YarnMaterial, 'Unknown Material') AS YarnMaterial,
+            ISNULL(YCM.YarnColor, '') AS YarnColor,
+            CAST(ISNULL(JID.NetWeight, JIM.TotalWeight) AS DECIMAL(18,2)) AS IssueWeight,
+            ISNULL(JID.BarcodeNo, '') AS BarcodeNo
+        FROM dbo.JobberInwardMaster JIM WITH (NOLOCK)
+        INNER JOIN dbo.JobberMaster JM WITH (NOLOCK) ON JM.Id = JIM.PartyId
+        LEFT JOIN dbo.JobberInwardDetail JID WITH (NOLOCK) ON JID.JobberInwardID = JIM.JobberInwardId
+        LEFT JOIN dbo.YarnInwardDetail YID WITH (NOLOCK) ON YID.BarcodeNo = JID.BarcodeNo
+        LEFT JOIN dbo.YarnInwardMaster YIM WITH (NOLOCK) ON YIM.YarnInwardID = YID.YarnInwardID
+        LEFT JOIN dbo.YarnMaterialMaster YMM WITH (NOLOCK) ON YMM.YarnMaterialID = YIM.YarnMaterialID
+        LEFT JOIN dbo.YarnColorMaster YCM WITH (NOLOCK) ON YCM.YarnColorID = YIM.YarnColorID
+        WHERE LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) <> ''";
+
+                if (filterJobberId > 0)
                 {
-                    string jobberOutwardSql = @"
-                    SELECT 
-                        'JOBBER' AS SourceType,
-                        JOM.JobberOutwardID AS OutwardID,
-                        CAST(ISNULL(JOM.OutwardListNo, '') AS VARCHAR(50)) AS ChallanNo,
-                        JOM.OutwardListDate AS OutwardDate,
-                        CONVERT(VARCHAR(10), JOM.OutwardListDate, 103) AS OutwardDateFormatted,
-                        ISNULL(JOM.PartyId, 0) AS JobberPartyID,
-                        ISNULL(PM.PartyName, ISNULL(JM.PartyName, 'Unknown Jobber')) AS JobberName,
-                        ISNULL(YMM.YarnMaterial, 'Unknown Material') AS YarnMaterial,
-                        ISNULL(YCM.YarnColor, '') AS YarnColor,
-                        CAST(ISNULL(JOD.NetWeight, 0) AS DECIMAL(18,2)) AS OutwardWeight,
-                        ISNULL(JOD.BarcodeNo, '') AS BarcodeNo,
-                        ISNULL(JOD.BoxNo, '') AS BoxNo
-                    FROM JobberOutwardMaster JOM
-                    INNER JOIN JobberOutwardDetail JOD ON JOD.JobberOutwardID = JOM.JobberOutwardID
-                    LEFT JOIN PartyMaster PM ON PM.PartyId = JOM.PartyId
-                    LEFT JOIN JobberMaster JM ON JM.Id = JOM.PartyId
-                    LEFT JOIN YarnMaterialMaster YMM ON YMM.YarnMaterialID = JOD.YarnMaterialID
-                    LEFT JOIN YarnColorMaster YCM ON YCM.YarnColorID = JOD.YarnColorID
-                    WHERE 1 = 1";
+                    issueSql += " AND JM.Id = @JobberID";
+                }
+                if (parsedDateFrom.HasValue)
+                {
+                    issueSql += " AND JIM.DateAndTime >= @DateFrom";
+                }
+                if (parsedDateTo.HasValue)
+                {
+                    issueSql += " AND JIM.DateAndTime <= @DateTo";
+                }
 
+                using (SqlCommand cmdIss = new SqlCommand(issueSql, con))
+                {
                     if (filterJobberId > 0)
                     {
-                        jobberOutwardSql += " AND (JOM.PartyId = @JobberID OR JM.Id = @JobberID)";
+                        cmdIss.Parameters.Add("@JobberID", SqlDbType.BigInt).Value = filterJobberId;
                     }
                     if (parsedDateFrom.HasValue)
                     {
-                        jobberOutwardSql += " AND JOM.OutwardListDate >= @DateFrom";
+                        cmdIss.Parameters.Add("@DateFrom", SqlDbType.DateTime).Value = parsedDateFrom.Value.Date;
                     }
                     if (parsedDateTo.HasValue)
                     {
-                        jobberOutwardSql += " AND JOM.OutwardListDate <= @DateTo";
+                        cmdIss.Parameters.Add("@DateTo", SqlDbType.DateTime).Value = parsedDateTo.Value.Date.AddDays(1).AddTicks(-1);
                     }
 
-                    using (SqlCommand cmdJOM = new SqlCommand(jobberOutwardSql, con))
+                    using (SqlDataReader dr = cmdIss.ExecuteReader())
                     {
-                        if (filterJobberId > 0)
+                        while (dr.Read())
                         {
-                            cmdJOM.Parameters.AddWithValue("@JobberID", filterJobberId);
-                        }
-                        if (parsedDateFrom.HasValue)
-                        {
-                            cmdJOM.Parameters.AddWithValue("@DateFrom", parsedDateFrom.Value.Date);
-                        }
-                        if (parsedDateTo.HasValue)
-                        {
-                            cmdJOM.Parameters.AddWithValue("@DateTo", parsedDateTo.Value.Date.AddDays(1).AddTicks(-1));
-                        }
-
-                        using (SqlDataReader dr = cmdJOM.ExecuteReader())
-                        {
-                            while (dr.Read())
-                            {
-                                transactionList.Add(new Dictionary<string, object>
-                                {
-                                    { "SourceType", "JOBBER" },
-                                    { "OutwardID", dr["OutwardID"] },
-                                    { "ChallanNo", dr["ChallanNo"].ToString() },
-                                    { "OutwardDate", dr["OutwardDateFormatted"].ToString() },
-                                    { "JobberPartyID", dr["JobberPartyID"] },
-                                    { "JobberName", dr["JobberName"].ToString() },
-                                    { "YarnMaterial", dr["YarnMaterial"].ToString().Trim() },
-                                    { "YarnColor", dr["YarnColor"].ToString().Trim() },
-                                    { "OutwardWeight", Convert.ToDecimal(dr["OutwardWeight"]) },
-                                    { "BarcodeNo", dr["BarcodeNo"].ToString().Trim() }
-                                });
-                            }
+                            issueList.Add(new Dictionary<string, object>
+                    {
+                                { "SourceType", "ISSUE" },
+                                { "IssueID", dr["IssueID"] },
+                                { "ChallanNo", dr["ChallanNo"].ToString().Trim() },
+                                { "IssueDate", dr["IssueDateFormatted"].ToString().Trim() },
+                                { "JobberID", Convert.ToInt64(dr["JobberID"]) },
+                                { "JobberName", dr["JobberName"].ToString().Trim() },
+                                { "YarnMaterial", dr["YarnMaterial"].ToString().Trim() },
+                                { "YarnColor", dr["YarnColor"].ToString().Trim() },
+                                { "IssueWeight", Convert.ToDecimal(dr["IssueWeight"]) },
+                                { "BarcodeNo", dr["BarcodeNo"].ToString().Trim() }
+                            });
                         }
                     }
                 }
-                catch { }
 
-                // 3. Query Admin / General Yarn Outward (YarnOutwardMaster + YarnOutwardScanMasterDetails)
-                try
+                // 3. ACCEPTED = JobberOutwardMaster + JobberOutwardDetail (Strictly JobberMaster)
+                string acceptedSql = @"
+        SELECT
+            JM.Id AS JobberID,
+            CAST(ISNULL(JOD.NetWeight, 0) AS DECIMAL(18,2)) AS AcceptedWeight
+        FROM dbo.JobberOutwardMaster JOM WITH (NOLOCK)
+        INNER JOIN dbo.JobberOutwardDetail JOD WITH (NOLOCK) ON JOD.JobberOutwardID = JOM.JobberOutwardID
+        INNER JOIN dbo.JobberMaster JM WITH (NOLOCK) ON JM.Id = JOM.PartyId
+        WHERE LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) <> ''";
+
+                if (filterJobberId > 0)
                 {
-                    string adminOutwardSql = @"
-                    SELECT 
-                        'ADMIN' AS SourceType,
-                        YOM.YarnOutwardID AS OutwardID,
-                        CAST(ISNULL(YOM.OutwardListNo, '') AS VARCHAR(50)) AS ChallanNo,
-                        YOSM.ChallanDate AS OutwardDate,
-                        CONVERT(VARCHAR(10), YOSM.ChallanDate, 103) AS OutwardDateFormatted,
-                        ISNULL(YOM.PartyId, 0) AS JobberPartyID,
-                        ISNULL(PM.PartyName, ISNULL(JM.PartyName, 'Unknown Jobber')) AS JobberName,
-                        ISNULL(YMM.YarnMaterial, 'Unknown Material') AS YarnMaterial,
-                        ISNULL(YCM.YarnColor, '') AS YarnColor,
-                        CAST(ISNULL(YOSD.NetWeight, 0) AS DECIMAL(18,2)) AS OutwardWeight,
-                        ISNULL(YOSD.BarcodeNo, '') AS BarcodeNo
-                    FROM YarnOutwardMaster YOM
-                    INNER JOIN YarnOutwardScanMaster YOSM ON YOSM.YarnOutwardID = YOM.YarnOutwardID
-                    INNER JOIN YarnOutwardScanMasterDetails YOSD ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
-                    LEFT JOIN PartyMaster PM ON PM.PartyId = YOM.PartyId
-                    LEFT JOIN JobberMaster JM ON JM.Id = YOM.PartyId
-                    LEFT JOIN YarnMaterialMaster YMM ON YMM.YarnMaterialID = YOSD.YarnMaterial
-                    LEFT JOIN YarnColorMaster YCM ON YCM.YarnColorID = YOSD.YarnColour
-                    WHERE 1 = 1";
+                    acceptedSql += " AND JM.Id = @JobberID";
+                }
+                if (parsedDateFrom.HasValue)
+                {
+                    acceptedSql += " AND JOM.OutwardListDate >= @DateFrom";
+                }
+                if (parsedDateTo.HasValue)
+                {
+                    acceptedSql += " AND JOM.OutwardListDate <= @DateTo";
+                }
 
+                using (SqlCommand cmdAcc = new SqlCommand(acceptedSql, con))
+                {
                     if (filterJobberId > 0)
                     {
-                        adminOutwardSql += " AND (YOM.PartyId = @JobberID OR JM.Id = @JobberID)";
+                        cmdAcc.Parameters.Add("@JobberID", SqlDbType.BigInt).Value = filterJobberId;
                     }
                     if (parsedDateFrom.HasValue)
                     {
-                        adminOutwardSql += " AND YOSM.ChallanDate >= @DateFrom";
+                        cmdAcc.Parameters.Add("@DateFrom", SqlDbType.DateTime).Value = parsedDateFrom.Value.Date;
                     }
                     if (parsedDateTo.HasValue)
                     {
-                        adminOutwardSql += " AND YOSM.ChallanDate <= @DateTo";
+                        cmdAcc.Parameters.Add("@DateTo", SqlDbType.DateTime).Value = parsedDateTo.Value.Date.AddDays(1).AddTicks(-1);
                     }
 
-                    using (SqlCommand cmdAOM = new SqlCommand(adminOutwardSql, con))
+                    using (SqlDataReader dr = cmdAcc.ExecuteReader())
                     {
-                        if (filterJobberId > 0)
+                        while (dr.Read())
                         {
-                            cmdAOM.Parameters.AddWithValue("@JobberID", filterJobberId);
-                        }
-                        if (parsedDateFrom.HasValue)
-                        {
-                            cmdAOM.Parameters.AddWithValue("@DateFrom", parsedDateFrom.Value.Date);
-                        }
-                        if (parsedDateTo.HasValue)
-                        {
-                            cmdAOM.Parameters.AddWithValue("@DateTo", parsedDateTo.Value.Date.AddDays(1).AddTicks(-1));
-                        }
+                            long jId = Convert.ToInt64(dr["JobberID"]);
+                            decimal accWt = Convert.ToDecimal(dr["AcceptedWeight"]);
 
-                        using (SqlDataReader dr = cmdAOM.ExecuteReader())
-                        {
-                            while (dr.Read())
+                            if (!acceptedByJobberMap.ContainsKey(jId))
                             {
-                                transactionList.Add(new Dictionary<string, object>
-                                {
-                                    { "SourceType", "ADMIN" },
-                                    { "OutwardID", dr["OutwardID"] },
-                                    { "ChallanNo", dr["ChallanNo"].ToString() },
-                                    { "OutwardDate", dr["OutwardDateFormatted"].ToString() },
-                                    { "JobberPartyID", dr["JobberPartyID"] },
-                                    { "JobberName", dr["JobberName"].ToString() },
-                                    { "YarnMaterial", dr["YarnMaterial"].ToString().Trim() },
-                                    { "YarnColor", dr["YarnColor"].ToString().Trim() },
-                                    { "OutwardWeight", Convert.ToDecimal(dr["OutwardWeight"]) },
-                                    { "BarcodeNo", dr["BarcodeNo"].ToString().Trim() }
-                                });
+                                acceptedByJobberMap[jId] = 0m;
                             }
+                            acceptedByJobberMap[jId] += accWt;
                         }
                     }
                 }
-                catch { }
 
-                // 4. Query Jobber Inwards (Jobber ne accept kiya, return kiya)
-                var outwardInwardMap = new Dictionary<long, decimal>();
-                var barcodeInwardMap = new HashSet<string>();
-
-                try
-                {
-                    string inwardSql = @"
-                    SELECT 
-                        ISNULL(JIM.JobWorkOutwardId, 0) AS JobWorkOutwardId,
-                        ISNULL(JIM.TotalWeight, 0) AS TotalWeight,
-                        ISNULL(JIM.PendingWeight, 0) AS PendingWeight,
-                        ISNULL(JID.BarcodeNo, '') AS BarcodeNo,
-                        CAST(ISNULL(JID.NetWeight, 0) AS DECIMAL(18,2)) AS InwardWeight
-                    FROM JobberInwardMaster JIM
-                    LEFT JOIN JobberInwardDetail JID ON JID.JobberInwardID = JIM.JobberInwardId";
-
-                    using (SqlCommand cmdInw = new SqlCommand(inwardSql, con))
-                    {
-                        using (SqlDataReader dr = cmdInw.ExecuteReader())
-                        {
-                            while (dr.Read())
-                            {
-                                long oId = Convert.ToInt64(dr["JobWorkOutwardId"]);
-                                decimal tot = Convert.ToDecimal(dr["TotalWeight"]);
-                                decimal pnd = Convert.ToDecimal(dr["PendingWeight"]);
-                                decimal rec = tot - pnd;
-                                if (rec < 0) { rec = 0; }
-
-                                if (oId > 0 && !outwardInwardMap.ContainsKey(oId))
-                                {
-                                    outwardInwardMap[oId] = rec;
-                                }
-
-                                string bc = dr["BarcodeNo"].ToString().Trim();
-                                if (!string.IsNullOrEmpty(bc))
-                                {
-                                    barcodeInwardMap.Add(bc);
-                                }
-                            }
-                        }
-                    }
-                }
-                catch { }
-
-                // 5. Consolidate by Material Quality (YarnMaterial & YarnColor)
-                // Result structure: MaterialQuality | Particular | YarnColor | InHouseStock | GivenToJobber | AcceptedByJobber | ReturnedByJobber | BalanceWithJobber | Jobbers
+                // 4. Consolidate Issue vs Accepted; Balance = Issue - Accepted (No Returned)
                 var materialMap = new Dictionary<string, Dictionary<string, object>>();
 
-                // First seed with In-House Stock items so they appear even if nothing was given to jobbers yet
                 foreach (var kvp in inHouseStockMap)
                 {
                     string[] parts = kvp.Key.Split('|');
@@ -303,7 +227,7 @@
                         : (!string.IsNullOrEmpty(mat) ? mat : col);
 
                     materialMap[kvp.Key] = new Dictionary<string, object>
-                    {
+            {
                         { "MaterialQuality", mat },
                         { "YarnColor", col },
                         { "Particular", particular },
@@ -318,10 +242,10 @@
                     };
                 }
 
-                // Process Transactions
+                var remainingAcceptedByJobber = new Dictionary<long, decimal>(acceptedByJobberMap);
                 var detailedTransactionRows = new List<object>();
 
-                foreach (var tx in transactionList)
+                foreach (var tx in issueList)
                 {
                     string mat = tx["YarnMaterial"].ToString().Trim();
                     string col = tx["YarnColor"].ToString().Trim();
@@ -330,46 +254,33 @@
                         : (!string.IsNullOrEmpty(mat) ? mat : col);
 
                     string key = (mat + "|" + col).ToUpper();
-                    decimal outWt = Convert.ToDecimal(tx["OutwardWeight"]);
+                    decimal issWt = Convert.ToDecimal(tx["IssueWeight"]);
+                    long jId = Convert.ToInt64(tx["JobberID"]);
                     string jobber = tx["JobberName"].ToString().Trim();
                     string challan = tx["ChallanNo"].ToString().Trim();
-                    long outId = Convert.ToInt64(tx["OutwardID"]);
-                    string bc = tx["BarcodeNo"].ToString().Trim();
 
-                    // Check accepted / returned
-                    decimal acceptedWt = 0;
-                    decimal returnWt = 0;
-
-                    if (outwardInwardMap.ContainsKey(outId))
+                    decimal availAcc = remainingAcceptedByJobber.ContainsKey(jId) ? remainingAcceptedByJobber[jId] : 0m;
+                    decimal acceptedWt = availAcc >= issWt ? issWt : availAcc;
+                    if (acceptedWt < 0m)
                     {
-                        acceptedWt = outwardInwardMap[outId];
+                        acceptedWt = 0m;
                     }
-                    else if (!string.IsNullOrEmpty(bc) && barcodeInwardMap.Contains(bc))
-                    {
-                        acceptedWt = outWt;
-                    }
+                    remainingAcceptedByJobber[jId] = Math.Max(0m, availAcc - acceptedWt);
 
-                    if (acceptedWt > outWt)
-                    {
-                        returnWt = acceptedWt - outWt;
-                        acceptedWt = outWt;
-                    }
-
-                    decimal balanceWt = outWt - acceptedWt;
-                    if (balanceWt < 0) { balanceWt = 0; }
-
-                    string status = balanceWt <= 0 ? "Accepted" : "With Jobber";
+                    decimal returnWt = 0m;
+                    decimal balanceWt = Math.Max(0m, issWt - acceptedWt);
+                    string status = balanceWt <= 0m ? "Accepted" : "With Jobber";
 
                     detailedTransactionRows.Add(new
                     {
-                        SourceType = tx["SourceType"],
+                        SourceType = "ISSUE",
                         ChallanNo = challan,
-                        OutwardDate = tx["OutwardDate"],
+                        OutwardDate = tx["IssueDate"],
                         JobberName = jobber,
                         MaterialQuality = mat,
                         YarnColor = col,
                         Particular = particular,
-                        GivenWeight = outWt,
+                        GivenWeight = issWt,
                         AcceptedWeight = acceptedWt,
                         ReturnWeight = returnWt,
                         BalanceWeight = balanceWt,
@@ -379,14 +290,14 @@
                     if (!materialMap.ContainsKey(key))
                     {
                         materialMap[key] = new Dictionary<string, object>
-                        {
+                {
                             { "MaterialQuality", mat },
                             { "YarnColor", col },
                             { "Particular", particular },
                             { "InHouseStock", 0m },
-                            { "GivenToJobber", outWt },
+                            { "GivenToJobber", issWt },
                             { "AcceptedByJobber", acceptedWt },
-                            { "ReturnedByJobber", returnWt },
+                            { "ReturnedByJobber", 0m },
                             { "BalanceWithJobber", balanceWt },
                             { "Jobbers", new HashSet<string> { jobber } },
                             { "Challans", new HashSet<string> { challan } },
@@ -396,9 +307,9 @@
                     else
                     {
                         var mEntry = materialMap[key];
-                        mEntry["GivenToJobber"] = Convert.ToDecimal(mEntry["GivenToJobber"]) + outWt;
+                        mEntry["GivenToJobber"] = Convert.ToDecimal(mEntry["GivenToJobber"]) + issWt;
                         mEntry["AcceptedByJobber"] = Convert.ToDecimal(mEntry["AcceptedByJobber"]) + acceptedWt;
-                        mEntry["ReturnedByJobber"] = Convert.ToDecimal(mEntry["ReturnedByJobber"]) + returnWt;
+                        mEntry["ReturnedByJobber"] = 0m;
                         mEntry["BalanceWithJobber"] = Convert.ToDecimal(mEntry["BalanceWithJobber"]) + balanceWt;
                         mEntry["ChallanCount"] = Convert.ToInt32(mEntry["ChallanCount"]) + 1;
                         ((HashSet<string>)mEntry["Jobbers"]).Add(jobber);
@@ -406,84 +317,12 @@
                     }
                 }
 
-                // If both Outward and In-House were empty, check ProductionOrderDetail as secondary fallback
-                if (materialMap.Count == 0)
-                {
-                    try
-                    {
-                        string fbProdSql = @"
-                        SELECT 
-                            ISNULL(NULLIF(pod.WeftQuality, ''), 'General Quality') AS YarnMaterial,
-                            ISNULL(NULLIF(pod.ColourMatchingName, ''), '') AS YarnColor,
-                            ISNULL(jm.PartyName, 'Jobber Assigned') AS JobberName,
-                            CAST(SUM(ISNULL(pod.PCS, 0)) AS DECIMAL(18,2)) AS OrderQty,
-                            CAST(SUM(ISNULL(pod.ProductionPCS, 0)) AS DECIMAL(18,2)) AS AllottedQty
-                        FROM ProductionOrderDetail pod
-                        LEFT JOIN ProductionOrderMaster pom ON pom.ProductionOrderID = pod.ProductionOrderID
-                        LEFT JOIN JobberMaster jm ON pom.JobWorkerID = jm.Id
-                        WHERE ISNULL(pod.IsActive, 1) = 1
-                        GROUP BY pod.WeftQuality, pod.ColourMatchingName, jm.PartyName";
-
-                        using (SqlCommand cmdFb = new SqlCommand(fbProdSql, con))
-                        {
-                            using (SqlDataReader dr = cmdFb.ExecuteReader())
-                            {
-                                while (dr.Read())
-                                {
-                                    string mat = dr["YarnMaterial"].ToString().Trim();
-                                    string col = dr["YarnColor"].ToString().Trim();
-                                    string particular = (!string.IsNullOrEmpty(col) && !string.IsNullOrEmpty(mat))
-                                        ? col + " - " + mat
-                                        : (!string.IsNullOrEmpty(mat) ? mat : col);
-
-                                    string key = (mat + "|" + col).ToUpper();
-                                    decimal allotted = Convert.ToDecimal(dr["AllottedQty"]);
-                                    string jName = dr["JobberName"].ToString().Trim();
-
-                                    materialMap[key] = new Dictionary<string, object>
-                                    {
-                                        { "MaterialQuality", mat },
-                                        { "YarnColor", col },
-                                        { "Particular", particular },
-                                        { "InHouseStock", 0m },
-                                        { "GivenToJobber", allotted },
-                                        { "AcceptedByJobber", 0m },
-                                        { "ReturnedByJobber", 0m },
-                                        { "BalanceWithJobber", allotted },
-                                        { "Jobbers", new HashSet<string> { jName } },
-                                        { "Challans", new HashSet<string> { "-" } },
-                                        { "ChallanCount", 1 }
-                                    };
-                                }
-                            }
-                        }
-                    }
-                    catch { }
-                }
-
-                // If a specific jobber is filtered, only show materials relevant to this jobber
-                if (filterJobberId > 0)
-                {
-                    var filteredMap = new Dictionary<string, Dictionary<string, object>>();
-                    foreach (var kvp in materialMap)
-                    {
-                        decimal given = Convert.ToDecimal(kvp.Value["GivenToJobber"]);
-                        decimal balance = Convert.ToDecimal(kvp.Value["BalanceWithJobber"]);
-                        if (given > 0 || balance > 0)
-                        {
-                            filteredMap[kvp.Key] = kvp.Value;
-                        }
-                    }
-                    materialMap = filteredMap;
-                }
-
-                // Prepare final list sorted by Material Quality
                 var materialReportList = new List<object>();
-                decimal grandTotalInHouse = 0;
-                decimal grandTotalGiven = 0;
-                decimal grandTotalAccepted = 0;
-                decimal grandTotalReturned = 0;
-                decimal grandTotalBalance = 0;
+                decimal grandTotalInHouse = 0m;
+                decimal grandTotalGiven = 0m;
+                decimal grandTotalAccepted = 0m;
+                decimal grandTotalReturned = 0m;
+                decimal grandTotalBalance = 0m;
 
                 foreach (var kvp in materialMap)
                 {
@@ -491,8 +330,8 @@
                     decimal inHouse = Math.Round(Convert.ToDecimal(m["InHouseStock"]), 2);
                     decimal given = Math.Round(Convert.ToDecimal(m["GivenToJobber"]), 2);
                     decimal accepted = Math.Round(Convert.ToDecimal(m["AcceptedByJobber"]), 2);
-                    decimal returned = Math.Round(Convert.ToDecimal(m["ReturnedByJobber"]), 2);
-                    decimal balance = Math.Round(Convert.ToDecimal(m["BalanceWithJobber"]), 2);
+                    decimal returned = 0m;
+                    decimal balance = Math.Round(Math.Max(0m, given - accepted), 2);
 
                     grandTotalInHouse += inHouse;
                     grandTotalGiven += given;
@@ -549,201 +388,7 @@
         return;
     }
 
-    // Handler 2: Production Order & Slip Level Report (Kept as secondary view)
-    if (Request["handler"] == "GetStockReport")
-    {
-        Response.ContentType = "application/json";
-        Response.Clear();
-
-        try
-        {
-            string dateFrom = (Request["dateFrom"] ?? "").Trim();
-            string dateTo = (Request["dateTo"] ?? "").Trim();
-            string jobberIdStr = (Request["jobberId"] ?? "ALL").Trim();
-            string statusFilter = (Request["statusFilter"] ?? "ALL").Trim();
-
-            long filterJobberId = 0;
-            long.TryParse(jobberIdStr, out filterJobberId);
-
-            Func<string, DateTime?> parseDate = (str) =>
-            {
-                if (string.IsNullOrWhiteSpace(str)) return null;
-                str = str.Trim();
-                DateTime dt;
-                string[] formats = new string[] {
-                    "yyyy-MM-dd", "yyyy/MM/dd", "dd/MM/yyyy", "dd-MM-yyyy", "MM/dd/yyyy", "MM-dd-yyyy", "yyyy-MM-ddTHH:mm:ss"
-                };
-                if (DateTime.TryParseExact(str, formats, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dt))
-                    return dt;
-                if (DateTime.TryParse(str, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dt))
-                    return dt;
-                if (DateTime.TryParse(str, out dt))
-                    return dt;
-                return null;
-            };
-
-            DateTime? parsedDtFrom = parseDate(dateFrom);
-            DateTime? parsedDtTo = parseDate(dateTo);
-
-            var list = new List<object>();
-            string connectionString = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                con.Open();
-
-                string sql = @"
-                SELECT 
-                    pom.ProductionOrderID,
-                    ISNULL(pom.ProductionOrderNo, '') AS ProductionOrderNo,
-                    pom.ProductionOrderDate,
-                    CONVERT(VARCHAR(10), pom.ProductionOrderDate, 103) AS ProductionOrderDateFormatted,
-                    ISNULL(pom.JobWorkerID, 0) AS JobWorkerID,
-                    ISNULL(jm.PartyName, ISNULL(pom.JobWorkerName, 'Jobber Not Assigned')) AS JobWorkerName,
-                    pod.ProductionOrderDetailID,
-                    ISNULL(pod.SalesOrderID, 0) AS SalesOrderID,
-                    ISNULL(NULLIF(pod.SalesOrderNo, ''), ISNULL(so.OrderNo, '')) AS SalesOrderNo,
-                    pod.OrderDate,
-                    CONVERT(VARCHAR(10), pod.OrderDate, 103) AS OrderDateFormatted,
-                    ISNULL(pod.PartyID, ISNULL(so.PartyID, 0)) AS PartyID,
-                    ISNULL(NULLIF(pod.PartyName, ''), ISNULL(pm.PartyName, '')) AS PartyName,
-                    ISNULL(pod.SlipNo, '') AS SlipNo,
-                    ISNULL(pod.DesignNo, '') AS DesignNo,
-                    ISNULL(pod.ColourMatchingName, '') AS ColourMatchingName,
-                    CAST(ISNULL(NULLIF(sods.Qty, 0), ISNULL(NULLIF(sod.Qty, 0), pod.PCS)) AS DECIMAL(18,2)) AS StockBeforeProduction,
-                    CAST(ISNULL(pod.ProductionPCS, 0) AS DECIMAL(18,2)) AS AllottedToJobber,
-                    CAST(CASE 
-                        WHEN ISNULL(NULLIF(sods.Qty, 0), ISNULL(NULLIF(sod.Qty, 0), pod.PCS)) >= ISNULL(pod.ProductionPCS, 0)
-                        THEN ISNULL(NULLIF(sods.Qty, 0), ISNULL(NULLIF(sod.Qty, 0), pod.PCS)) - ISNULL(pod.ProductionPCS, 0)
-                        ELSE ISNULL(pod.PendingPCS, 0)
-                    END AS DECIMAL(18,2)) AS InHouseRemainingStock,
-                    CAST(ISNULL(recv.ReceivedPCS, 0) AS DECIMAL(18,2)) AS ReceivedFromJobber,
-                    CAST(CASE 
-                        WHEN (ISNULL(pod.ProductionPCS, 0) - ISNULL(recv.ReceivedPCS, 0)) > 0 
-                        THEN (ISNULL(pod.ProductionPCS, 0) - ISNULL(recv.ReceivedPCS, 0)) 
-                        ELSE 0 
-                    END AS DECIMAL(18,2)) AS StockWithJobber
-                FROM ProductionOrderMaster pom
-                INNER JOIN ProductionOrderDetail pod ON pom.ProductionOrderID = pod.ProductionOrderID AND ISNULL(pod.IsActive, 1) = 1
-                LEFT JOIN JobberMaster jm ON pom.JobWorkerID = jm.Id
-                LEFT JOIN SaleOrder so ON pod.SalesOrderID = so.SaleOrderID
-                LEFT JOIN PartyMaster pm ON ISNULL(pod.PartyID, so.PartyID) = pm.PartyID
-                LEFT JOIN SaleOrderDetails sod ON pod.SalesOrderDetailID = sod.DetailID
-                LEFT JOIN SaleOrderSubDetails sods ON pod.SubDetailID = sods.SubDetailID
-                OUTER APPLY (
-                    SELECT ISNULL(SUM(PTD.ReceivePCS), 0) AS ReceivedPCS
-                    FROM ProcessTransactionDetail PTD
-                    WHERE PTD.ProductionOrderDetailID = pod.ProductionOrderDetailID
-                      AND ISNULL(PTD.IsActive, 1) = 1
-                      AND PTD.ReceivePCS > 0
-                ) recv
-                WHERE ISNULL(pom.IsActive, 1) = 1";
-
-                if (filterJobberId > 0)
-                {
-                    sql += " AND (pom.JobWorkerID = @JobberID OR jm.Id = @JobberID)";
-                }
-                if (parsedDtFrom.HasValue)
-                {
-                    sql += " AND pom.ProductionOrderDate >= @DateFrom";
-                }
-                if (parsedDtTo.HasValue)
-                {
-                    sql += " AND pom.ProductionOrderDate <= @DateTo";
-                }
-
-                sql += " ORDER BY pom.ProductionOrderID DESC, pod.ProductionOrderDetailID ASC";
-
-                using (SqlCommand cmd = new SqlCommand(sql, con))
-                {
-                    if (filterJobberId > 0)
-                    {
-                        cmd.Parameters.AddWithValue("@JobberID", filterJobberId);
-                    }
-                    if (parsedDtFrom.HasValue)
-                    {
-                        cmd.Parameters.AddWithValue("@DateFrom", parsedDtFrom.Value.Date);
-                    }
-                    if (parsedDtTo.HasValue)
-                    {
-                        cmd.Parameters.AddWithValue("@DateTo", parsedDtTo.Value.Date.AddDays(1).AddTicks(-1));
-                    }
-
-                    using (SqlDataReader dr = cmd.ExecuteReader())
-                    {
-                        while (dr.Read())
-                        {
-                            decimal beforeStock = Convert.ToDecimal(dr["StockBeforeProduction"]);
-                            decimal allotted = Convert.ToDecimal(dr["AllottedToJobber"]);
-                            decimal inHouseBalance = Convert.ToDecimal(dr["InHouseRemainingStock"]);
-                            decimal receivedBack = Convert.ToDecimal(dr["ReceivedFromJobber"]);
-                            decimal withJobber = Convert.ToDecimal(dr["StockWithJobber"]);
-
-                            string status = "With Jobber";
-                            if (allotted > 0 && withJobber <= 0)
-                            {
-                                status = "Completed";
-                            }
-                            else if (receivedBack > 0 && withJobber > 0)
-                            {
-                                status = "Partially Received";
-                            }
-
-                            if (statusFilter == "WITH_JOBBER" && withJobber <= 0)
-                            {
-                                continue;
-                            }
-                            if (statusFilter == "COMPLETED" && status != "Completed")
-                            {
-                                continue;
-                            }
-                            if (statusFilter == "INHOUSE_PENDING" && inHouseBalance <= 0)
-                            {
-                                continue;
-                            }
-
-                            list.Add(new
-                            {
-                                ProductionOrderID = dr["ProductionOrderID"],
-                                ProductionOrderNo = dr["ProductionOrderNo"].ToString(),
-                                ProductionOrderDate = dr["ProductionOrderDateFormatted"].ToString(),
-                                JobWorkerID = dr["JobWorkerID"],
-                                JobWorkerName = dr["JobWorkerName"].ToString(),
-                                ProductionOrderDetailID = dr["ProductionOrderDetailID"],
-                                SalesOrderID = dr["SalesOrderID"],
-                                SalesOrderNo = dr["SalesOrderNo"].ToString(),
-                                OrderDate = dr["OrderDateFormatted"].ToString(),
-                                PartyID = dr["PartyID"],
-                                PartyName = dr["PartyName"].ToString(),
-                                SlipNo = dr["SlipNo"].ToString(),
-                                DesignNo = dr["DesignNo"].ToString(),
-                                ColourMatchingName = dr["ColourMatchingName"].ToString(),
-                                StockBeforeProduction = beforeStock,
-                                AllottedToJobber = allotted,
-                                InHouseRemainingStock = inHouseBalance,
-                                ReceivedFromJobber = receivedBack,
-                                StockWithJobber = withJobber,
-                                Status = status
-                            });
-                        }
-                    }
-                }
-            }
-
-            var serializer = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
-            Response.Write(serializer.Serialize(new { status = "success", data = list }));
-        }
-        catch (Exception ex)
-        {
-            var serializer = new JavaScriptSerializer();
-            Response.Write(serializer.Serialize(new { status = "error", message = ex.Message }));
-        }
-
-        Response.End();
-        return;
-    }
-
-    // Handler 3: Jobber Dropdown List (Combined from JobberMaster and PartyMaster)
+    // Handler 2: Jobber Dropdown List (Strictly from JobberMaster)
     if (Request["handler"] == "GetJobbers")
     {
         Response.ContentType = "application/json";
@@ -758,11 +403,11 @@
             {
                 con.Open();
                 string sql = @"
-                SELECT DISTINCT Id, PartyName FROM (
-                    SELECT Id, PartyName FROM JobberMaster WHERE PartyName IS NOT NULL AND PartyName <> ''
-                    UNION
-                    SELECT PartyId AS Id, PartyName FROM PartyMaster WHERE (SundryParty = 3 OR SundryParty = 2) AND PartyName IS NOT NULL AND PartyName <> ''
-                ) tbl ORDER BY PartyName";
+        SELECT Id, LTRIM(RTRIM(PartyName)) AS PartyName
+        FROM dbo.JobberMaster WITH (NOLOCK)
+        WHERE PartyName IS NOT NULL
+          AND LTRIM(RTRIM(PartyName)) <> ''
+        ORDER BY PartyName";
 
                 using (SqlCommand cmd = new SqlCommand(sql, con))
                 {
@@ -797,7 +442,6 @@
 }
 
 <style>
-    /* Standard Report Styling */
     .kpi-stat-box {
         border-radius: 8px;
         padding: 10px 14px;
@@ -807,37 +451,40 @@
         transition: transform 0.15s ease, box-shadow 0.15s ease;
         background: #ffffff;
     }
-    .kpi-stat-box:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-    }
-    .kpi-stat-box .kpi-label {
-        font-size: 0.72rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        margin-bottom: 4px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        white-space: nowrap;
-    }
-    .kpi-stat-box .kpi-number {
-        font-size: 1.45rem;
-        font-weight: 800;
-        line-height: 1.1;
-        white-space: nowrap;
-    }
-    .kpi-stat-box .kpi-desc {
-        font-size: 0.7rem;
-        margin-top: 2px;
-        opacity: 0.85;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
 
-    /* Filter Panel */
+        .kpi-stat-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .kpi-stat-box .kpi-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .kpi-stat-box .kpi-number {
+            font-size: 1.45rem;
+            font-weight: 800;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+
+        .kpi-stat-box .kpi-desc {
+            font-size: 0.7rem;
+            margin-top: 2px;
+            opacity: 0.85;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
     .filter-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -846,6 +493,7 @@
         margin-bottom: 14px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
+
     .filter-label {
         font-size: 0.72rem;
         font-weight: 700;
@@ -855,30 +503,30 @@
         margin-bottom: 4px;
     }
 
-    /* Navigation Tabs */
     .report-tabs {
         border-bottom: 2px solid #e2e8f0;
         margin-bottom: 12px;
     }
-    .report-tabs .nav-link {
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #64748b;
-        border: none;
-        border-bottom: 3px solid transparent;
-        padding: 8px 16px;
-        border-radius: 0;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .report-tabs .nav-link.active {
-        color: #1d4ed8;
-        border-bottom-color: #2563eb;
-        background: transparent;
-        font-weight: 700;
-    }
 
-    /* Table Scroll & Responsive Container */
+        .report-tabs .nav-link {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 8px 16px;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+            .report-tabs .nav-link.active {
+                color: #1d4ed8;
+                border-bottom-color: #2563eb;
+                background: transparent;
+                font-weight: 700;
+            }
+
     .report-table-scroll {
         max-height: 560px;
         overflow-y: auto;
@@ -888,49 +536,53 @@
         background: #ffffff;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    .report-table-scroll table {
-        font-size: 0.82rem;
-        border-collapse: separate;
-        border-spacing: 0;
-        margin-bottom: 0;
-        width: 100%;
-        min-width: 1100px;
-    }
-    .report-table-scroll thead th {
-        background: #0f172a !important;
-        color: #f8fafc !important;
-        font-weight: 700;
-        font-size: 0.74rem;
-        letter-spacing: 0.4px;
-        text-transform: uppercase;
-        padding: 9px 12px;
-        border: none;
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        white-space: nowrap !important;
-    }
-    .report-table-scroll td {
-        padding: 7px 12px;
-        vertical-align: middle;
-        border-top: 1px solid #f1f5f9;
-        white-space: nowrap !important;
-    }
-    .report-table-scroll tbody tr:hover {
-        background-color: #f8fafc;
-    }
-    .report-table-scroll tfoot td {
-        background: #f1f5f9 !important;
-        border-top: 2px solid #cbd5e1 !important;
-        font-weight: 700;
-        position: sticky;
-        bottom: 0;
-        z-index: 10;
-        padding: 9px 12px;
-        white-space: nowrap !important;
-    }
 
-    /* Status Badges */
+        .report-table-scroll table {
+            font-size: 0.82rem;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 0;
+            width: 100%;
+            min-width: 1100px;
+        }
+
+        .report-table-scroll thead th {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            font-weight: 700;
+            font-size: 0.74rem;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            padding: 9px 12px;
+            border: none;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap !important;
+        }
+
+        .report-table-scroll td {
+            padding: 7px 12px;
+            vertical-align: middle;
+            border-top: 1px solid #f1f5f9;
+            white-space: nowrap !important;
+        }
+
+        .report-table-scroll tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .report-table-scroll tfoot td {
+            background: #f1f5f9 !important;
+            border-top: 2px solid #cbd5e1 !important;
+            font-weight: 700;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+            padding: 9px 12px;
+            white-space: nowrap !important;
+        }
+
     .badge-with-jobber {
         background: #fee2e2 !important;
         color: #991b1b !important;
@@ -940,6 +592,7 @@
         padding: 3px 8px;
         border-radius: 6px;
     }
+
     .badge-completed {
         background: #f0fdf4 !important;
         color: #15803d !important;
@@ -950,13 +603,31 @@
         border-radius: 6px;
     }
 
-    /* Print Styles */
     @@media print {
-        body * { visibility: hidden; }
-        #printArea, #printArea * { visibility: visible; }
-        #printArea { position: absolute; left: 0; top: 0; width: 100%; height: auto !important; }
-        .no-print { display: none !important; }
-        .report-table-scroll { overflow: visible !important; max-height: none !important; }
+        body * {
+            visibility: hidden;
+        }
+
+        #printArea, #printArea * {
+            visibility: visible;
+        }
+
+        #printArea {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: auto !important;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        .report-table-scroll {
+            overflow: visible !important;
+            max-height: none !important;
+        }
     }
 </style>
 
@@ -969,7 +640,7 @@
                 <div class="erp-hero-icon"><i class="fa fa-cubes"></i></div>
                 <div>
                     <h1 class="erp-hero-title">Material Quality &amp; Jobber Stock Report</h1>
-                    <p class="erp-hero-subtitle">In-House Stock, Issued to Jobber, Accepted by Jobber, Returned by Jobber &amp; Pending Balance</p>
+                    <p class="erp-hero-subtitle">In-House Stock, Issued to Jobber, Accepted by Jobber &amp; Pending Balance</p>
                 </div>
             </div>
             <div class="erp-hero-actions no-print">
@@ -987,7 +658,6 @@
 
         <!-- 5 Key KPI Summary Stat Cards -->
         <div class="row g-2 mb-3" id="reportKpiRow">
-            <!-- 1. In-House Stock -->
             <div class="col-lg col-md-4 col-sm-6 col-12 mb-2">
                 <div class="kpi-stat-box" style="background: #eff6ff; border: 1px solid #bfdbfe;">
                     <div class="kpi-label" style="color: #1e40af;">
@@ -1000,7 +670,6 @@
                 </div>
             </div>
 
-            <!-- 2. Issued to Jobber -->
             <div class="col-lg col-md-4 col-sm-6 col-12 mb-2">
                 <div class="kpi-stat-box" style="background: #f5f3ff; border: 1px solid #ddd6fe;">
                     <div class="kpi-label" style="color: #5b21b6;">
@@ -1009,11 +678,10 @@
                     <div class="kpi-number" style="color: #6d28d9;">
                         <span id="kpiGivenToJobber">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
                     </div>
-                    <div class="kpi-desc" style="color: #8b5cf6;">Outward / Issued to Jobber</div>
+                    <div class="kpi-desc" style="color: #8b5cf6;">Issued (JobberInward)</div>
                 </div>
             </div>
 
-            <!-- 3. Accepted by Jobber -->
             <div class="col-lg col-md-4 col-sm-6 col-12 mb-2">
                 <div class="kpi-stat-box" style="background: #f0fdf4; border: 1px solid #bbf7d0;">
                     <div class="kpi-label" style="color: #166534;">
@@ -1022,11 +690,10 @@
                     <div class="kpi-number" style="color: #15803d;">
                         <span id="kpiAcceptedByJobber">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
                     </div>
-                    <div class="kpi-desc" style="color: #22c55e;">Received & Accepted by Jobber</div>
+                    <div class="kpi-desc" style="color: #22c55e;">Accepted (JobberOutward)</div>
                 </div>
             </div>
 
-            <!-- 4. Returned by Jobber -->
             <div class="col-lg col-md-6 col-sm-6 col-12 mb-2">
                 <div class="kpi-stat-box" style="background: #fffbeb; border: 1px solid #fde68a;">
                     <div class="kpi-label" style="color: #92400e;">
@@ -1035,11 +702,10 @@
                     <div class="kpi-number" style="color: #b45309;">
                         <span id="kpiReturnedByJobber">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
                     </div>
-                    <div class="kpi-desc" style="color: #d97706;">Return Inward from Jobber</div>
+                    <div class="kpi-desc" style="color: #d97706;">Not Used (Balance = Issue - Accepted)</div>
                 </div>
             </div>
 
-            <!-- 5. Balance with Jobber -->
             <div class="col-lg col-md-6 col-sm-12 col-12 mb-2">
                 <div class="kpi-stat-box" style="background: #fef2f2; border: 1px solid #fecaca;">
                     <div class="kpi-label" style="color: #991b1b;">
@@ -1048,7 +714,7 @@
                     <div class="kpi-number" style="color: #dc2626;">
                         <span id="kpiBalanceWithJobber">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
                     </div>
-                    <div class="kpi-desc" style="color: #ef4444;">Pending Stock with Jobber</div>
+                    <div class="kpi-desc" style="color: #ef4444;">Issue - Accepted</div>
                 </div>
             </div>
         </div>
@@ -1065,7 +731,7 @@
                     <input type="date" id="filterToDate" class="form-control form-control-sm" />
                 </div>
                 <div class="col-lg-4 col-md-4 col-sm-6">
-                    <div class="filter-label">Jobber / Party</div>
+                    <div class="filter-label">Jobber</div>
                     <select id="filterJobber" class="form-control form-control-sm">
                         <option value="ALL">-- All Jobbers --</option>
                     </select>
@@ -1096,7 +762,7 @@
         </ul>
 
         <!-- Search input for table filtering -->
-        <div class="report-search-row d-flex justify-content-between align-items-center flex-wrap no-print" style="gap: 8px;">
+        <div class="report-search-row d-flex justify-content-between align-items-center flex-wrap no-print mb-2" style="gap: 8px;">
             <div class="input-group" style="width: 420px; max-width: 100%;">
                 <div class="input-group-prepend">
                     <span class="input-group-text bg-white border-right-0" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1; color: #64748b;">
@@ -1113,7 +779,7 @@
         <!-- Tab Contents -->
         <div class="tab-content" id="stockReportTabContent">
 
-            <!-- TAB 1: Jobber-Wise Summary Table (Default Active) -->
+            <!-- TAB 1: Jobber-Wise Summary Table -->
             <div class="tab-pane fade show active" id="pane-jobber-summary" role="tabpanel">
                 <div class="erp-table-container report-table-scroll shadow-sm">
                     <table class="table erp-table table-hover table-striped mb-0" id="tblJobberSummary" style="width: 100%;">
@@ -1204,10 +870,8 @@
         var filteredTransactionsData = [];
 
         $(document).ready(function () {
-            // Ensure standard application layout
-             $('body').addClass('fullscreen');
+            $('body').addClass('fullscreen');
 
-            // Set past 90 days date range default
             var today = new Date();
             var dd = String(today.getDate()).padStart(2, '0');
             var mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -1244,15 +908,17 @@
 
         function loadJobberDropdown() {
             $.ajax({
-                url: '/JobberProductionStockReport.cshtml?handler=GetJobbers',
+                url: '/jobberproductionStockReport.cshtml?handler=GetJobbers',
                 type: 'GET',
                 dataType: 'json',
                 success: function (res) {
-                    if (res && res.status === 'success' && res.jobbers) {
+                    if (res && res.status === 'success' && Array.isArray(res.jobbers)) {
                         var $ddl = $("#filterJobber");
-                        $ddl.find('option:not(:first)').remove();
+                        $ddl.empty().append($('<option>', { value: 'ALL', text: '-- All Jobbers --' }));
                         res.jobbers.forEach(function (j) {
-                            $ddl.append($('<option>', { value: j.Id, text: j.Name }));
+                            if (j && j.Id != null && j.Name) {
+                                $ddl.append($('<option>', { value: j.Id, text: j.Name }));
+                            }
                         });
                     }
                 }
@@ -1268,7 +934,7 @@
             var jobberId = $("#filterJobber").val() || 'ALL';
 
             $.ajax({
-                url: '/JobberProductionStockReport.cshtml?handler=GetMaterialReport',
+                url: '/jobberproductionStockReport.cshtml?handler=GetMaterialReport',
                 type: 'POST',
                 data: {
                     dateFrom: fromDate,
@@ -1347,8 +1013,8 @@
                 jobberMap[jName].challanCount++;
                 jobberMap[jName].given += (parseFloat(tx.GivenWeight) || 0);
                 jobberMap[jName].accepted += (parseFloat(tx.AcceptedWeight) || 0);
-                jobberMap[jName].returned += (parseFloat(tx.ReturnWeight) || 0);
-                jobberMap[jName].balance += (parseFloat(tx.BalanceWeight) || 0);
+                jobberMap[jName].returned = 0;
+                jobberMap[jName].balance = Math.max(0, jobberMap[jName].given - jobberMap[jName].accepted);
             });
 
             var jobberList = Object.values(jobberMap);
@@ -1370,14 +1036,14 @@
             jobberList.forEach(function (j, idx) {
                 sumGiven += j.given;
                 sumAccepted += j.accepted;
-                sumReturned += j.returned;
+                sumReturned = 0;
                 sumBalance += j.balance;
                 sumCount += j.challanCount;
 
-                var pct = j.given > 0 ? Math.round((j.accepted / j.given) * 100) : 0;
-                var progressBadge = pct >= 100 
+                var pct = j.given > 0 ? Math.min(100, Math.round((j.accepted / j.given) * 100)) : 0;
+                var progressBadge = pct >= 100
                     ? '<span style="background: #dcfce7 !important; color: #15803d !important; border: 1px solid #86efac !important; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.78rem;">100%</span>'
-                    : (pct > 0 
+                    : (pct > 0
                         ? '<span style="background: #fef3c7 !important; color: #b45309 !important; border: 1px solid #fde68a !important; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.78rem;">' + pct + '%</span>'
                         : '<span style="background: #fee2e2 !important; color: #dc2626 !important; border: 1px solid #fecaca !important; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.78rem;">0%</span>');
 
@@ -1388,16 +1054,16 @@
                 var html = '<tr>' +
                     '<td class="text-center text-muted font-weight-bold" style="vertical-align:middle;">' + (idx + 1) + '</td>' +
                     '<td class="font-weight-bold text-dark text-truncate" style="vertical-align:middle; font-size:0.92rem;" title="' + escapeHtml(j.name) + '">' +
-                        '<i class="fa fa-user-circle text-primary mr-2 me-2"></i>' + escapeHtml(j.name) +
+                    '<i class="fa fa-user-circle text-primary mr-2 me-2"></i>' + escapeHtml(j.name) +
                     '</td>' +
                     '<td class="text-center" style="vertical-align:middle;">' +
-                        '<span style="background: #dbeafe !important; color: #1e40af !important; border: 1px solid #93c5fd !important; font-weight: 800; font-size: 0.82rem; padding: 3px 12px; border-radius: 16px; display: inline-block;">' +
-                            j.challanCount + ' Challans' +
-                        '</span>' +
+                    '<span style="background: #dbeafe !important; color: #1e40af !important; border: 1px solid #93c5fd !important; font-weight: 800; font-size: 0.82rem; padding: 3px 12px; border-radius: 16px; display: inline-block;">' +
+                    j.challanCount + ' Challans' +
+                    '</span>' +
                     '</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; font-size: 0.92rem; vertical-align:middle;">' + formatNum(j.given) + ' KG</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #15803d !important; font-size: 0.92rem; vertical-align:middle;">' + formatNum(j.accepted) + ' KG</td>' +
-                    '<td class="text-right text-end font-weight-bold" style="color: #b45309 !important; font-size: 0.92rem; vertical-align:middle;">' + formatNum(j.returned) + ' KG</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #b45309 !important; font-size: 0.92rem; vertical-align:middle;">' + formatNum(0) + ' KG</td>' +
                     '<td class="text-right text-end" style="vertical-align:middle;">' + balanceHtml + '</td>' +
                     '<td class="text-center" style="vertical-align:middle;">' + progressBadge + '</td>' +
                     '</tr>';
@@ -1411,7 +1077,7 @@
             $("#ftJobberReturned").text(formatNum(sumReturned) + ' KG');
             $("#ftJobberBalance").text(formatNum(sumBalance) + ' KG');
 
-            var totalPct = sumGiven > 0 ? Math.round((sumAccepted / sumGiven) * 100) : 0;
+            var totalPct = sumGiven > 0 ? Math.min(100, Math.round((sumAccepted / sumGiven) * 100)) : 0;
             $("#ftJobberPercent").text(totalPct + '%');
         }
 
@@ -1433,15 +1099,16 @@
             data.forEach(function (tx, idx) {
                 var given = parseFloat(tx.GivenWeight) || 0;
                 var accepted = parseFloat(tx.AcceptedWeight) || 0;
-                var returned = parseFloat(tx.ReturnWeight) || 0;
-                var balance = parseFloat(tx.BalanceWeight) || 0;
+                var returned = 0;
+                var balance = Math.max(0, given - accepted);
 
                 sumGiven += given;
                 sumAccepted += accepted;
-                sumReturned += returned;
+                sumReturned = 0;
                 sumBalance += balance;
 
-                var badgeClass = tx.Status === 'Accepted' ? 'badge-completed' : 'badge-with-jobber';
+                var badgeClass = balance <= 0 ? 'badge-completed' : 'badge-with-jobber';
+                var statusText = balance <= 0 ? 'Accepted' : 'With Jobber';
 
                 var html = '<tr>' +
                     '<td class="text-center text-muted font-weight-bold" style="vertical-align:middle;">' + (idx + 1) + '</td>' +
@@ -1453,9 +1120,9 @@
                     '<td class="text-truncate" style="vertical-align:middle;">' + escapeHtml(tx.YarnColor || '-') + '</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; vertical-align:middle;">' + formatNum(given) + ' KG</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #15803d !important; vertical-align:middle;">' + formatNum(accepted) + ' KG</td>' +
-                    '<td class="text-right text-end font-weight-bold" style="color: #b45309 !important; vertical-align:middle;">' + formatNum(returned) + ' KG</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #b45309 !important; vertical-align:middle;">' + formatNum(0) + ' KG</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #dc2626 !important; vertical-align:middle;">' + formatNum(balance) + ' KG</td>' +
-                    '<td class="text-center" style="vertical-align:middle;"><span class="' + badgeClass + '">' + escapeHtml(tx.Status) + '</span></td>' +
+                    '<td class="text-center" style="vertical-align:middle;"><span class="' + badgeClass + '">' + escapeHtml(statusText) + '</span></td>' +
                     '</tr>';
 
                 tbody.append(html);
@@ -1466,7 +1133,6 @@
             $("#ftTxReturned").text(formatNum(sumReturned) + ' KG');
             $("#ftTxBalance").text(formatNum(sumBalance) + ' KG');
         }
-
 
         function updateCounterBadge() {
             var activeTab = $("#stockReportTabs .nav-link.active").attr("id") || 'tab-jobber-summary';

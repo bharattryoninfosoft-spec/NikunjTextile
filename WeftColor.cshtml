@@ -1,4 +1,4 @@
-@{
+﻿@{
     Layout = "/_LayoutPage1.cshtml";
 }
 
@@ -274,7 +274,7 @@
                             temp += "<td><span class='badge bg-danger'>Inactive</span></td>";
                         }
 
-                        temp += "<td><div class='actions'><a href='javascript:void(0);' data-toggle='tooltip' data-placement='top' title='' data-original-title='Edit' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + response.listWeftColorMaster[i].WeftColorID + ")'><i class='icon-edit1 text-info'></i></a> &nbsp;&nbsp; <a href='javascript:void(0);' data-toggle='tooltip' data-placement='top' title='' data-original-title='Delete' onclick='functionYarnDelete(" + response.listWeftColorMaster[i].WeftColorID + ")'><i class='icon-x-circle text-danger'></i></a></div></td>";
+                        temp += "<td><div class='actions'><a href='javascript:void(0);' data-toggle='tooltip' data-placement='top' title='' data-original-title='Edit' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + response.listWeftColorMaster[i].WeftColorID + ")'><i class='icon-edit1 text-info'></i></a> &nbsp;&nbsp; <a href='javascript:void(0);' data-toggle='tooltip' data-placement='top' title='' data-original-title='Delete' onclick='functionYarnDelete(" + response.listWeftColorMaster[i].WeftColorID + ")'><i class='fa fa-trash text-danger'></i></a></div></td>";
                         temp += "</tr>";
                     }
 

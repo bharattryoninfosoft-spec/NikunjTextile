@@ -1,4 +1,4 @@
-@{
+﻿@{
     Layout = "/_LayoutPage1.cshtml";
 }
 <style>
@@ -698,7 +698,7 @@
                         } else {
                             operation = "<span class='badge bg-danger'>No</span>";
                             if (currentPagePermission.Delete == true || currentPagePermission.Delete == "true") {
-                                deleteStr = "<a href='javascript:void(0);' data-toggle='tooltip' data-placement='top' title='Delete' onclick='functionCompanyDelete(" + res.listCompanyMaster[i].CompanyId + ")'><i class='icon-x-circle text-danger'></i></a>";
+                                deleteStr = "<a href='javascript:void(0);' data-toggle='tooltip' data-placement='top' title='Delete' onclick='functionCompanyDelete(" + res.listCompanyMaster[i].CompanyId + ")'><i class='fa fa-trash text-danger'></i></a>";
                             }
                         }
 

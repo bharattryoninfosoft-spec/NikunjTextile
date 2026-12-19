@@ -261,6 +261,17 @@ namespace NikunjTextile
                 }
             }
         }
+        private void WriteGodownResponse(CommanResponse comman)
+        {
+            JavaScriptSerializer js =
+                new JavaScriptSerializer();
+
+            js.MaxJsonLength = Int32.MaxValue;
+
+            Context.Response.Write(
+                js.Serialize(comman)
+            );
+        }
         //MD5 Encrypt Password
         static string getMd5Hash(string input)
         { // Create a new instance of the MD5CryptoServiceProvider object.
@@ -12716,6 +12727,20 @@ WHERE GS.GSTSLABId = @GSTSLABId";
         }
 
 
+        private bool IsGodownLocationInUse(int locationId, SqlConnection con, SqlTransaction transaction)
+        {
+            string sql = @"
+        SELECT
+            (SELECT COUNT(1) FROM dbo.YarnInwardDetail WITH (UPDLOCK, HOLDLOCK) WHERE GodownLocationID = @ID) +
+            (SELECT COUNT(1) FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownLocationID = @ID)";
+
+            using (SqlCommand cmd = new SqlCommand(sql, con, transaction))
+            {
+                cmd.Parameters.Add("@ID", SqlDbType.Int).Value = locationId;
+                return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+            }
+        }
+
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void EditGodownMaster()
@@ -12883,7 +12908,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 {
                                     transaction.Rollback();
 
-                                    // Log outside the rolled-back transaction so the audit record persists
                                     AuditLogHelper.LogDuplicateError(
                                         module: "Godown Master",
                                         tableName: "GodownMaster",
@@ -12902,46 +12926,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 }
                             }
 
-                            // 2b. Dependency check: prevent update if Godown is linked with existing transactions.
-                            int linkedCount = 0;
-                            using (SqlCommand cmd = new SqlCommand(@"
-                        SELECT
-                            (SELECT COUNT(1) FROM dbo.YarnPOMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
-                            (SELECT COUNT(1) FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
-                            (SELECT COUNT(1) FROM dbo.YarnOutwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
-                            (SELECT COUNT(1) FROM dbo.JobberInwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID) +
-                            (SELECT COUNT(1) FROM dbo.JobberOutwardMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownID = @GodownID);",
-                                con, transaction))
-                            {
-                                cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = myDetails.GodownID;
-                                linkedCount = Convert.ToInt32(cmd.ExecuteScalar());
-                            }
-
-                            if (linkedCount > 0)
-                            {
-                                string errorMessage =
-                                    "This Godown cannot be updated because it is linked with existing Yarn Purchase Order or Yarn Interchange records.";
-
-                                transaction.Rollback();
-
-                                try
-                                {
-                                    AuditLogHelper.LogError(
-                                        "Godown Master",
-                                        "EditGodownMaster",
-                                        new InvalidOperationException(errorMessage),
-                                        "GodownID: " + myDetails.GodownID
-                                    );
-                                }
-                                catch { }
-
-                                comman.Code = 409;
-                                comman.Message = errorMessage;
-                                WriteGodownResponse(comman);
-                                return;
-                            }
-
-                            // 3. Delete selected locations after dependency checking.
+                            // 3. Delete selected locations ONLY if not in use.
                             string deleteLocationArray = (myDetails.DeleteGodownArray ?? "").Trim();
 
                             if (!string.IsNullOrWhiteSpace(deleteLocationArray))
@@ -12950,6 +12935,8 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                 foreach (string value in deleteLocationArray.Split(','))
                                 {
+                                    if (string.IsNullOrWhiteSpace(value)) continue;
+
                                     if (!Int32.TryParse(value.Trim(), out int locationId) || locationId <= 0)
                                     {
                                         throw new Exception("Invalid Godown Location ID.");
@@ -12961,7 +12948,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                 foreach (int locationId in deleteIds)
                                 {
-                                    // Verify location belongs to this Godown.
                                     using (SqlCommand cmd = new SqlCommand(@"
                                 SELECT COUNT(1)
                                 FROM dbo.GodownLocationMaster WITH (UPDLOCK, HOLDLOCK)
@@ -12975,41 +12961,23 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                             throw new Exception("Godown Location not found.");
                                     }
 
-                                    // Dependency: YarnInwardDetail.
-                                    int inwardCount;
-                                    using (SqlCommand cmd = new SqlCommand(@"
-                                SELECT COUNT(1)
-                                FROM dbo.YarnInwardDetail WITH (UPDLOCK, HOLDLOCK)
-                                WHERE GodownLocationID = @ID", con, transaction))
-                                    {
-                                        cmd.Parameters.Add("@ID", SqlDbType.Int).Value = locationId;
-                                        inwardCount = Convert.ToInt32(cmd.ExecuteScalar());
-                                    }
-
-                                    // Dependency: YarnInterchangeMaster.
-                                    int interchangeCount;
-                                    using (SqlCommand cmd = new SqlCommand(@"
-                                SELECT COUNT(1)
-                                FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK)
-                                WHERE GodownLocationID = @ID", con, transaction))
-                                    {
-                                        cmd.Parameters.Add("@ID", SqlDbType.Int).Value = locationId;
-                                        interchangeCount = Convert.ToInt32(cmd.ExecuteScalar());
-                                    }
-
-                                    if (inwardCount > 0 || interchangeCount > 0)
+                                    if (IsGodownLocationInUse(locationId, con, transaction))
                                     {
                                         string errorMessage =
-                                            "This Godown Location cannot be deleted because it is linked with existing Yarn Inward or Yarn Interchange records.";
+                                            "This Godown Location is In Use and cannot be deleted.";
 
                                         transaction.Rollback();
 
-                                        AuditLogHelper.LogError(
-                                            "Godown Master",
-                                            "EditGodownMaster",
-                                            new InvalidOperationException(errorMessage),
-                                            "GodownLocationID: " + locationId
-                                        );
+                                        try
+                                        {
+                                            AuditLogHelper.LogError(
+                                                "Godown Master",
+                                                "EditGodownMaster",
+                                                new InvalidOperationException(errorMessage),
+                                                "GodownLocationID: " + locationId
+                                            );
+                                        }
+                                        catch { }
 
                                         comman.Code = 409;
                                         comman.Message = errorMessage;
@@ -13058,7 +13026,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     throw new Exception("Godown record not found.");
                             }
 
-                            // 5. Insert or update locations.
+                            // 5. Insert or update locations (block rename ONLY if location is In Use).
                             int srNo = 1;
                             HashSet<string> submittedLocationTitles =
                                 new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -13088,7 +13056,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                     throw new Exception("Invalid Godown Location ID.");
                                 }
 
-                                // Check duplicate location title within the same Godown.
                                 using (SqlCommand cmd = new SqlCommand(@"
                             SELECT COUNT(1)
                             FROM dbo.GodownLocationMaster WITH (UPDLOCK, HOLDLOCK)
@@ -13124,7 +13091,50 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                                 if (locationId > 0)
                                 {
-                                    // Existing location must belong to this Godown.
+                                    string currentDbTitle;
+                                    using (SqlCommand cmd = new SqlCommand(@"
+                                SELECT LocationTitle
+                                FROM dbo.GodownLocationMaster WITH (UPDLOCK, HOLDLOCK)
+                                WHERE GodownLocationID = @LocationID
+                                  AND GodownID = @GodownID", con, transaction))
+                                    {
+                                        cmd.Parameters.Add("@LocationID", SqlDbType.Int).Value = locationId;
+                                        cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = myDetails.GodownID;
+
+                                        object existingTitleObj = cmd.ExecuteScalar();
+                                        if (existingTitleObj == null || existingTitleObj == DBNull.Value)
+                                            throw new Exception("Godown Location record not found.");
+
+                                        currentDbTitle = existingTitleObj.ToString().Trim().ToUpperInvariant();
+                                    }
+
+                                    bool isTitleChanged = !string.Equals(
+                                        currentDbTitle, locationTitle, StringComparison.OrdinalIgnoreCase);
+
+                                    if (isTitleChanged && IsGodownLocationInUse(locationId, con, transaction))
+                                    {
+                                        string errorMessage =
+                                            "Location '" + currentDbTitle + "' is In Use and cannot be renamed.";
+
+                                        transaction.Rollback();
+
+                                        try
+                                        {
+                                            AuditLogHelper.LogError(
+                                                "Godown Master",
+                                                "EditGodownMaster",
+                                                new InvalidOperationException(errorMessage),
+                                                "GodownLocationID: " + locationId
+                                            );
+                                        }
+                                        catch { }
+
+                                        comman.Code = 409;
+                                        comman.Message = errorMessage;
+                                        WriteGodownResponse(comman);
+                                        return;
+                                    }
+
                                     using (SqlCommand cmd = new SqlCommand(@"
                                 UPDATE dbo.GodownLocationMaster
                                 SET DateandTime = @DateAndTime,
@@ -13163,7 +13173,6 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 srNo++;
                             }
 
-                            // Ensure at least one valid non-empty location was processed.
                             if (srNo == 1)
                             {
                                 transaction.Rollback();
@@ -13218,7 +13227,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                 else
                 {
                     comman.Code = 500;
-                    comman.Message = ex.Message; // Fixed: was 'ex' (compile error)
+                    comman.Message = ex.Message;
                 }
             }
             catch (Exception ex)
@@ -13238,23 +13247,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
             WriteGodownResponse(comman);
         }
 
-
-
-        // =============================================================
-        // COMMON JSON RESPONSE
-        // =============================================================
-
-        private void WriteGodownResponse(CommanResponse comman)
-        {
-            JavaScriptSerializer js =
-                new JavaScriptSerializer();
-
-            js.MaxJsonLength = Int32.MaxValue;
-
-            Context.Response.Write(
-                js.Serialize(comman)
-            );
-        }
+        [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public void DeleteGodownMaster()
         {
@@ -13344,7 +13337,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 return;
                             }
 
-                            // 2. Combined Dependency Check across all 6 master tables.
+                            // 2. Combined Dependency Check across master tables.
                             int dependencyCount;
 
                             using (SqlCommand cmd = new SqlCommand(@"
@@ -13385,6 +13378,50 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 return;
                             }
 
+                            // 2b. Ensure NO child location under this Godown is used in transactions.
+                            int anyLocationUsedCount;
+                            using (SqlCommand cmd = new SqlCommand(@"
+                        SELECT
+                            (SELECT COUNT(1)
+                             FROM dbo.YarnInwardDetail YID WITH (UPDLOCK, HOLDLOCK)
+                             INNER JOIN dbo.GodownLocationMaster GLM WITH (UPDLOCK, HOLDLOCK)
+                                 ON YID.GodownLocationID = GLM.GodownLocationID
+                             WHERE GLM.GodownID = @GodownID) +
+                            (SELECT COUNT(1)
+                             FROM dbo.YarnInterchangeMaster YIM WITH (UPDLOCK, HOLDLOCK)
+                             INNER JOIN dbo.GodownLocationMaster GLM WITH (UPDLOCK, HOLDLOCK)
+                                 ON YIM.GodownLocationID = GLM.GodownLocationID
+                             WHERE GLM.GodownID = @GodownID)",
+                                con, transaction))
+                            {
+                                cmd.Parameters.Add("@GodownID", SqlDbType.Int).Value = godownId;
+                                anyLocationUsedCount = Convert.ToInt32(cmd.ExecuteScalar());
+                            }
+
+                            if (anyLocationUsedCount > 0)
+                            {
+                                string errorMessage =
+                                    "This Godown cannot be deleted because one or more of its locations are linked with existing Yarn Inward or Yarn Interchange records.";
+
+                                transaction.Rollback();
+
+                                try
+                                {
+                                    AuditLogHelper.LogError(
+                                        "Godown Master",
+                                        "DeleteGodownMaster",
+                                        new InvalidOperationException(errorMessage),
+                                        "GodownID: " + godownId
+                                    );
+                                }
+                                catch { }
+
+                                comman.Code = 409;
+                                comman.Message = errorMessage;
+                                WriteGodownResponse(comman);
+                                return;
+                            }
+
                             // 3. Check all child locations before deleting.
                             List<int> locationIds = new List<int>();
 
@@ -13405,19 +13442,7 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
                             foreach (int locationId in locationIds)
                             {
-                                int locationDependencyCount;
-
-                                using (SqlCommand cmd = new SqlCommand(@"
-                            SELECT
-                                (SELECT COUNT(1) FROM dbo.YarnInwardDetail WITH (UPDLOCK, HOLDLOCK) WHERE GodownLocationID = @LocationID) +
-                                (SELECT COUNT(1) FROM dbo.YarnInterchangeMaster WITH (UPDLOCK, HOLDLOCK) WHERE GodownLocationID = @LocationID)",
-                                    con, transaction))
-                                {
-                                    cmd.Parameters.Add("@LocationID", SqlDbType.Int).Value = locationId;
-                                    locationDependencyCount = Convert.ToInt32(cmd.ExecuteScalar());
-                                }
-
-                                if (locationDependencyCount > 0)
+                                if (IsGodownLocationInUse(locationId, con, transaction))
                                 {
                                     string errorMessage =
                                         "Godown cannot be deleted because Location ID " +
@@ -13723,12 +13748,14 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 }
                             }
 
+                            // Verify Godown exists for this Company and fetch its PartyId
                             string verifySql = @"
-                        SELECT COUNT(1)
+                        SELECT ISNULL(PartyId, 0)
                         FROM GodownMaster WITH (UPDLOCK, HOLDLOCK)
                         WHERE GodownID = @GodownID
                           AND CompanyId = @CompanyId";
 
+                            object partyObj;
                             using (SqlCommand verifyCmd =
                                 new SqlCommand(verifySql, con, tran))
                             {
@@ -13738,23 +13765,36 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 verifyCmd.Parameters.Add("@CompanyId", SqlDbType.BigInt)
                                     .Value = companyId;
 
-                                if (Convert.ToInt32(verifyCmd.ExecuteScalar()) <= 0)
-                                {
-                                    tran.Rollback();
-
-                                    comman.Code = 0;
-                                    comman.Message = "Godown record not found.";
-
-                                    Context.Response.Write(js.Serialize(comman));
-                                    return;
-                                }
+                                partyObj = verifyCmd.ExecuteScalar();
                             }
 
+                            if (partyObj == null || partyObj == DBNull.Value)
+                            {
+                                tran.Rollback();
+
+                                comman.Code = 0;
+                                comman.Message = "Godown record not found.";
+
+                                Context.Response.Write(js.Serialize(comman));
+                                return;
+                            }
+
+                            long targetPartyId = Convert.ToInt64(partyObj);
+                            if (targetPartyId != 0)
+                            {
+                                tran.Rollback();
+                                comman.Code = 0;
+                                comman.Message = "Only a company Godown can be Default.";
+                                Context.Response.Write(js.Serialize(comman));
+                                return;
+                            }
+
+                            // Reset IsDefault = 0 on all godowns for this Company so only one can be default
                             string resetSql = @"
                         UPDATE GodownMaster
                         SET IsDefault = 0
                         WHERE CompanyId = @CompanyId
-                          AND IsDefault = 1";
+                          AND (IsDefault <> 0 OR GodownID <> @GodownID)";
 
                             using (SqlCommand resetCmd =
                                 new SqlCommand(resetSql, con, tran))
@@ -13762,14 +13802,19 @@ WHERE GS.GSTSLABId = @GSTSLABId";
                                 resetCmd.Parameters.Add("@CompanyId", SqlDbType.BigInt)
                                     .Value = companyId;
 
+                                resetCmd.Parameters.Add("@GodownID", SqlDbType.Int)
+                                    .Value = godownId;
+
                                 resetCmd.ExecuteNonQuery();
                             }
 
+                            // Set IsDefault = 1 only for the selected Godown where PartyId = 0
                             string updateSql = @"
                         UPDATE GodownMaster
                         SET IsDefault = 1
                         WHERE GodownID = @GodownID
-                          AND CompanyId = @CompanyId";
+                          AND CompanyId = @CompanyId
+                          AND ISNULL(PartyId, 0) = 0";
 
                             int rowsAffected;
 
@@ -46195,68 +46240,197 @@ ORDER BY
         // 4. DELETE RECORD
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
-        public bool DeleteJobber(int id)
+        public object DeleteJobber(int id)
         {
             try
             {
-                using (SqlConnection con = new SqlConnection(connString))
+                if (id <= 0)
+                {
+                    return new { success = false, message = "Invalid Jobber ID." };
+                }
+
+                string cs = !string.IsNullOrWhiteSpace(connString)
+                    ? connString
+                    : ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+
+                using (SqlConnection con = new SqlConnection(cs))
                 {
                     con.Open();
 
+                    // 1. Verify Jobber exists and capture snapshot for audit log
                     object oldJobber = null;
-                    try
+                    string partyName = "";
+
+                    using (SqlCommand cmdOld = new SqlCommand("SELECT * FROM JobberMaster WHERE Id = @Id", con))
                     {
-                        using (SqlCommand cmdOld = new SqlCommand("SELECT * FROM JobberMaster WHERE Id = @Id", con))
+                        cmdOld.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                        using (SqlDataReader rdrOld = cmdOld.ExecuteReader())
                         {
-                            cmdOld.Parameters.AddWithValue("@Id", id);
-                            using (SqlDataReader rdrOld = cmdOld.ExecuteReader())
+                            if (rdrOld.Read())
                             {
-                                if (rdrOld.Read())
+                                partyName = rdrOld["PartyName"] != DBNull.Value
+                                    ? rdrOld["PartyName"].ToString().Trim()
+                                    : "";
+
+                                oldJobber = new
                                 {
-                                    oldJobber = new
-                                    {
-                                        Id = rdrOld["Id"],
-                                        PartyName = rdrOld["PartyName"],
-                                        MobileNumber = rdrOld["MobileNumber"],
-                                        Gstin = rdrOld["Gstin"]
-                                    };
-                                }
+                                    Id = rdrOld["Id"],
+                                    PartyName = rdrOld["PartyName"],
+                                    MobileNumber = rdrOld["MobileNumber"],
+                                    Gstin = rdrOld["Gstin"]
+                                };
                             }
                         }
                     }
-                    catch { }
 
-                    string query = @"
-                DELETE FROM JobberMaster
-                WHERE Id = @Id";
-
-                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    if (oldJobber == null)
                     {
-                        cmd.Parameters.AddWithValue("@Id", id);
+                        return new { success = false, message = "Jobber record not found." };
+                    }
 
-                        int rowsAffected = cmd.ExecuteNonQuery();
+                    // 2. Check usage across related transaction/master tables (excluding UserAccountMaster)
+                    var usageReasons = new List<string>();
 
-                        if (rowsAffected > 0)
+                    void AddUsageIfAny(string tableName, string whereSql, string label, bool includePartyName = false)
+                    {
+                        if (!DoesTableExist(con, tableName)) return;
+
+                        string sql = $"SELECT COUNT(1) FROM {tableName} WITH (NOLOCK) WHERE {whereSql}";
+                        using (SqlCommand cmdCheck = new SqlCommand(sql, con))
                         {
+                            cmdCheck.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                            if (includePartyName)
+                            {
+                                cmdCheck.Parameters.Add("@PartyName", SqlDbType.NVarChar, 200).Value = partyName;
+                            }
+
+                            int cnt = Convert.ToInt32(cmdCheck.ExecuteScalar());
+                            if (cnt > 0)
+                            {
+                                usageReasons.Add($"{label} ({cnt})");
+                            }
+                        }
+                    }
+
+                    if (DoesColumnExist(con, null, "GodownMaster", "PartyId"))
+                        AddUsageIfAny("GodownMaster", "PartyId = @Id", "Godown Master");
+
+                    if (DoesColumnExist(con, null, "JobberInwardMaster", "PartyId"))
+                        AddUsageIfAny("JobberInwardMaster", "PartyId = @Id", "Jobber Inward");
+
+                    if (DoesColumnExist(con, null, "JobberOutwardMaster", "PartyId"))
+                        AddUsageIfAny("JobberOutwardMaster", "PartyId = @Id", "Jobber Outward");
+
+                    if (DoesColumnExist(con, null, "YarnOutwardMaster", "PartyId"))
+                        AddUsageIfAny("YarnOutwardMaster", "PartyId = @Id", "Yarn Outward");
+
+                    if (DoesColumnExist(con, null, "ProductionOrderMaster", "JobWorkerID"))
+                    {
+                        string pomCond = "JobWorkerID = @Id";
+                        bool useName = !string.IsNullOrEmpty(partyName) && DoesColumnExist(con, null, "ProductionOrderMaster", "JobWorkerName");
+                        if (useName)
+                            pomCond = "(JobWorkerID = @Id OR LTRIM(RTRIM(ISNULL(JobWorkerName, ''))) = @PartyName)";
+                        AddUsageIfAny("ProductionOrderMaster", pomCond, "Production Order", useName);
+                    }
+
+                    if (DoesColumnExist(con, null, "ProductionOrderDetail", "PartyID"))
+                    {
+                        string podCond = "PartyID = @Id";
+                        bool useName = !string.IsNullOrEmpty(partyName) && DoesColumnExist(con, null, "ProductionOrderDetail", "PartyName");
+                        if (useName)
+                            podCond = "(PartyID = @Id OR LTRIM(RTRIM(ISNULL(PartyName, ''))) = @PartyName)";
+                        AddUsageIfAny("ProductionOrderDetail", podCond, "Production Order Detail", useName);
+                    }
+
+                    var soConds = new List<string>();
+                    if (DoesColumnExist(con, null, "SaleOrder", "JobberID")) soConds.Add("JobberID = @Id");
+                    if (DoesColumnExist(con, null, "SaleOrder", "JobWorkerID")) soConds.Add("JobWorkerID = @Id");
+                    if (DoesColumnExist(con, null, "SaleOrder", "PartyID")) soConds.Add("PartyID = @Id");
+                    if (soConds.Count > 0)
+                        AddUsageIfAny("SaleOrder", "(" + string.Join(" OR ", soConds) + ")", "Sale Order");
+
+                    if (DoesColumnExist(con, null, "ProcessTransactionMaster", "FromPartyID") && DoesColumnExist(con, null, "ProcessTransactionMaster", "ToPartyID"))
+                    {
+                        string ptmCond = "(FromPartyID = @Id OR ToPartyID = @Id)";
+                        if (DoesColumnExist(con, null, "ProcessTransactionMaster", "JobberID"))
+                            ptmCond = "(FromPartyID = @Id OR ToPartyID = @Id OR JobberID = @Id)";
+                        AddUsageIfAny("ProcessTransactionMaster", ptmCond, "Process Transaction");
+                    }
+
+                    if (DoesColumnExist(con, null, "ProcessTransactionHistory", "FromPartyID") && DoesColumnExist(con, null, "ProcessTransactionHistory", "ToPartyID"))
+                    {
+                        string pthCond = "(FromPartyID = @Id OR ToPartyID = @Id)";
+                        if (DoesColumnExist(con, null, "ProcessTransactionHistory", "JobberID"))
+                            pthCond = "(FromPartyID = @Id OR ToPartyID = @Id OR JobberID = @Id)";
+                        AddUsageIfAny("ProcessTransactionHistory", pthCond, "Process Transaction History");
+                    }
+
+                    if (usageReasons.Count > 0)
+                    {
+                        return new
+                        {
+                            success = false,
+                            message = "This Jobber cannot be deleted because it has associated process transactions or order records."
+                        };
+                    }
+
+                    // 3. Delete linked UserAccountMaster row(s) and JobberMaster together inside a transaction
+                    using (SqlTransaction tran = con.BeginTransaction(IsolationLevel.Serializable))
+                    {
+                        try
+                        {
+                            if (DoesTableExist(con, "UserAccountMaster") && DoesColumnExist(con, null, "UserAccountMaster", "PartyId"))
+                            {
+                                string userDeleteSql = DoesColumnExist(con, null, "UserAccountMaster", "UserRole")
+                                    ? @"DELETE FROM UserAccountMaster 
+                                WHERE PartyId = @Id 
+                                  AND UPPER(LTRIM(RTRIM(ISNULL(UserRole, '')))) IN ('JOB WORK', 'JOBBER')"
+                                    : "DELETE FROM UserAccountMaster WHERE PartyId = @Id";
+
+                                using (SqlCommand cmdUser = new SqlCommand(userDeleteSql, con, tran))
+                                {
+                                    cmdUser.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                                    cmdUser.ExecuteNonQuery();
+                                }
+                            }
+
+                            using (SqlCommand cmd = new SqlCommand("DELETE FROM JobberMaster WHERE Id = @Id", con, tran))
+                            {
+                                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                                int rowsAffected = cmd.ExecuteNonQuery();
+
+                                if (rowsAffected <= 0)
+                                {
+                                    tran.Rollback();
+                                    return new { success = false, message = "Jobber record could not be deleted." };
+                                }
+                            }
+
                             AuditLogHelper.Log(
                                 module: "Jobber Master",
                                 action: "DELETE",
                                 tableName: "JobberMaster",
                                 recordId: id.ToString(),
-                                description: $"Deleted Jobber ID #{id}",
+                                description: $"Deleted Jobber ID #{id} along with linked UserAccountMaster record",
                                 oldValue: oldJobber,
-                                existingConn: con
+                                existingConn: con,
+                                existingTran: tran
                             );
-                            return true;
-                        }
 
-                        return false;
+                            tran.Commit();
+                            return new { success = true, message = "Jobber and linked user account deleted successfully!" };
+                        }
+                        catch
+                        {
+                            try { tran.Rollback(); } catch { }
+                            throw;
+                        }
                     }
                 }
             }
             catch (Exception ex)
             {
-                throw new Exception("Error deleting Jobber: " + ex.Message);
+                return new { success = false, message = "Error deleting Jobber: " + ex.Message };
             }
         }
         #endregion
@@ -51396,7 +51570,6 @@ ORDER BY
             return context;
         }
         #endregion
-
         #region JobberToButtaCutting.cshtml & JobberToProcess.cshtml (Dropdowns, Slip Data, Save)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -51626,7 +51799,15 @@ ORDER BY
         }
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
-        public object GetJobberToButtaCuttingData(long jobberID,long productionOrderID,string slipNo,int machineNumber,string fromDate,string toDate,int pageIndex, int pageSize)
+        public object GetJobberToButtaCuttingData(
+            long jobberID,
+            long productionOrderID,
+            string slipNo,
+            int machineNumber,
+            string fromDate,
+            string toDate,
+            int pageIndex = 1,
+            int pageSize = 0)
         {
             try
             {
@@ -51636,7 +51817,6 @@ ORDER BY
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-                    //EnsureProcessManagementModuleSetup(con);
 
                     var secContext = GetLoggedInUserSecurityContext(con);
                     bool isLoggedInJobber = string.Equals(secContext.UserRole, "Job Work", StringComparison.OrdinalIgnoreCase)
@@ -51646,12 +51826,12 @@ ORDER BY
                     if (isLoggedInJobber)
                     {
                         using (SqlCommand cmdJobber = new SqlCommand(@"
-            SELECT TOP 1 JM.Id, ISNULL(JM.PartyName, '') AS PartyName
-            FROM UserAccountMaster UA
-            INNER JOIN JobberMaster JM ON JM.Id = UA.PartyId
-            WHERE UA.UserAccountId = @UserAccountId
-              AND UPPER(LTRIM(RTRIM(ISNULL(UA.UserRole, '')))) = 'JOB WORK'
-              AND ISNULL(UA.AllowLogin, 1) = 1", con))
+                    SELECT TOP 1 JM.Id, ISNULL(JM.PartyName, '') AS PartyName
+                    FROM UserAccountMaster UA
+                    INNER JOIN JobberMaster JM ON JM.Id = UA.PartyId
+                    WHERE UA.UserAccountId = @UserAccountId
+                      AND UPPER(LTRIM(RTRIM(ISNULL(UA.UserRole, '')))) = 'JOB WORK'
+                      AND ISNULL(UA.AllowLogin, 1) = 1", con))
                         {
                             cmdJobber.Parameters.AddWithValue("@UserAccountId", secContext.UserAccountId);
                             using (SqlDataReader drJobber = cmdJobber.ExecuteReader())
@@ -51672,19 +51852,15 @@ ORDER BY
                     bool hasPOM_Table = DoesTableExist(con, "ProductionOrderMaster");
                     bool hasPOD_Table = DoesTableExist(con, "ProductionOrderDetail");
                     bool hasPOSD_Table = DoesTableExist(con, "ProductionOrderSubDetail");
-                    bool hasSO_Table = DoesTableExist(con, "SaleOrder");
-                    bool hasSOD_Table = DoesTableExist(con, "SaleOrderDetails");
-                    bool hasSOSD_Table = DoesTableExist(con, "SaleOrderSubDetails");
-                    bool hasSOAC_Table = DoesTableExist(con, "SaleOrderAdditionalCharges");
                     bool hasDCMD_Table = DoesTableExist(con, "DesignColorMatchingDetails");
                     bool hasDEFM_Table = DoesTableExist(con, "DesignEntryFormMaster");
                     bool hasPTH_Table = DoesTableExist(con, "ProcessTransactionHistory");
-                    bool hasPartyMaster = DoesTableExist(con, "PartyMaster");
 
                     bool hasPOM_IsActive = hasPOM_Table && DoesColumnExist(con, null, "ProductionOrderMaster", "IsActive");
                     bool hasPOM_IsDeleted = hasPOM_Table && DoesColumnExist(con, null, "ProductionOrderMaster", "IsDeleted");
                     bool hasPOD_IsActive = hasPOD_Table && DoesColumnExist(con, null, "ProductionOrderDetail", "IsActive");
                     bool hasPOD_IsDeleted = hasPOD_Table && DoesColumnExist(con, null, "ProductionOrderDetail", "IsDeleted");
+                    bool hasPOSD_IsActive = hasPOSD_Table && DoesColumnExist(con, null, "ProductionOrderSubDetail", "IsActive");
 
                     bool hasPOD_OrderDate = hasPOD_Table && DoesColumnExist(con, null, "ProductionOrderDetail", "OrderDate");
                     bool hasPOM_OrderDate = hasPOM_Table && DoesColumnExist(con, null, "ProductionOrderMaster", "ProductionOrderDate");
@@ -51710,15 +51886,6 @@ ORDER BY
                     bool hasPOD_SalesOrderID = hasPOD_Table && DoesColumnExist(con, null, "ProductionOrderDetail", "SalesOrderID");
                     bool hasPOM_SaleOrderID = hasPOM_Table && DoesColumnExist(con, null, "ProductionOrderMaster", "SaleOrderID");
                     bool hasPOM_SalesOrderID = hasPOM_Table && DoesColumnExist(con, null, "ProductionOrderMaster", "SalesOrderID");
-                    bool hasPOD_SaleOrderDetailID = hasPOD_Table && DoesColumnExist(con, null, "ProductionOrderDetail", "SaleOrderDetailID");
-                    bool hasPOD_SalesOrderDetailID = hasPOD_Table && DoesColumnExist(con, null, "ProductionOrderDetail", "SalesOrderDetailID");
-                    bool hasPOD_SubDetailID = hasPOD_Table && DoesColumnExist(con, null, "ProductionOrderDetail", "SubDetailID");
-                    bool hasPOSD_SaleOrderSubDetailID = hasPOSD_Table && DoesColumnExist(con, null, "ProductionOrderSubDetail", "SaleOrderSubDetailID");
-
-                    bool hasSO_OrderNo = hasSO_Table && DoesColumnExist(con, null, "SaleOrder", "OrderNo");
-                    bool hasSO_SaleOrderNo = hasSO_Table && DoesColumnExist(con, null, "SaleOrder", "SaleOrderNo");
-                    bool hasSO_JobberID = hasSO_Table && DoesColumnExist(con, null, "SaleOrder", "JobberID");
-                    bool hasSO_JobWorkerID = hasSO_Table && DoesColumnExist(con, null, "SaleOrder", "JobWorkerID");
 
                     bool hasPTH_SlipNo = hasPTH_Table && DoesColumnExist(con, null, "ProcessTransactionHistory", "SlipNo");
                     bool hasPTH_POSD = hasPTH_Table && DoesColumnExist(con, null, "ProcessTransactionHistory", "ProductionOrderSubDetailID");
@@ -51748,8 +51915,8 @@ ORDER BY
 
                     var addedSlips = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-                    // 1. QUERY FROM PRODUCTION ORDERS
-                    if (hasPOM_Table && hasPOD_Table)
+                    // Only return rows that have a valid ProductionOrderSubDetailID > 0
+                    if (hasPOM_Table && hasPOD_Table && hasPOSD_Table)
                     {
                         string orderDateExpr = hasPOD_OrderDate ? "ISNULL(POD.OrderDate, GETDATE())" : (hasPOM_OrderDate ? "ISNULL(POM.ProductionOrderDate, GETDATE())" : "GETDATE()");
                         string jobberIDExpr = isLoggedInJobber ? "@JobberID" : (hasPOM_JobWorkerID ? "ISNULL(POM.JobWorkerID, 0)" : (hasPOD_PartyID ? "ISNULL(POD.PartyID, 0)" : "0"));
@@ -51762,8 +51929,9 @@ ORDER BY
                         string pcsExpr = hasPOSD_PCS ? "ISNULL(POSD.PCS, 24)" : (hasPOD_PCS ? "ISNULL(POD.PCS, 24)" : "24");
                         string soNumberExpr = hasPOD_SalesOrderNo ? "ISNULL(POD.SalesOrderNo, '')" : "''";
 
-                        string posdSubDetailIdExpr = hasPOSD_Table ? "ISNULL(POSD.ProductionOrderSubDetailID, 0)" : "0";
-                        string posdJoin = hasPOSD_Table ? "LEFT JOIN ProductionOrderSubDetail POSD ON POD.ProductionOrderDetailID = POSD.ProductionOrderDetailID AND ISNULL(POSD.IsActive, 1) = 1" : "";
+                        string posdSubDetailIdExpr = "ISNULL(POSD.ProductionOrderSubDetailID, 0)";
+                        string posdActiveCond = hasPOSD_IsActive ? " AND ISNULL(POSD.IsActive, 1) = 1" : "";
+                        string posdJoin = "INNER JOIN ProductionOrderSubDetail POSD ON POD.ProductionOrderDetailID = POSD.ProductionOrderDetailID AND ISNULL(POSD.ProductionOrderSubDetailID, 0) > 0" + posdActiveCond;
 
                         string colourMatchingIDExpr = hasPOD_ColourMatchingID ? "ISNULL(POD.ColourMatchingID, 0)" : "0";
                         string photoPathExpr = "''";
@@ -51779,33 +51947,25 @@ ORDER BY
                         if (hasPTH_Table)
                         {
                             string pthCondition = "1=0";
-                            if (hasPOSD_Table && hasPTH_POSD)
+                            if (hasPTH_POSD)
                             {
-                                pthCondition = "POSD.ProductionOrderSubDetailID > 0 AND PTH.ProductionOrderSubDetailID = POSD.ProductionOrderSubDetailID";
+                                pthCondition = "PTH.ProductionOrderSubDetailID = POSD.ProductionOrderSubDetailID";
                             }
-                            if (hasPTH_POD)
+                            else if (hasPTH_POD)
                             {
-                                string podMatch = "PTH.ProductionOrderDetailID = POD.ProductionOrderDetailID";
+                                pthCondition = "PTH.ProductionOrderDetailID = POD.ProductionOrderDetailID";
                                 if (hasPTH_SlipNo && (hasPOSD_SlipNo || hasPOD_SlipNo) && !string.IsNullOrEmpty(slipNoExpr) && slipNoExpr != "''")
                                 {
-                                    podMatch += " AND PTH.SlipNo = " + slipNoExpr;
-                                }
-                                if (hasPOSD_Table && hasPTH_POSD)
-                                {
-                                    pthCondition = string.Format("(({0}) OR (ISNULL(POSD.ProductionOrderSubDetailID, 0) = 0 AND {1}))", pthCondition, podMatch);
-                                }
-                                else
-                                {
-                                    pthCondition = podMatch;
+                                    pthCondition += " AND PTH.SlipNo = " + slipNoExpr;
                                 }
                             }
 
                             issuedPcsExpr = string.Format(@"ISNULL((
-                SELECT SUM({0}) 
-                FROM ProcessTransactionHistory PTH 
-                WHERE ({2})
-                  AND ({1})
-            ), 0)", pthQtySumExpr, pthCondition, buttaProcCondition);
+                        SELECT SUM({0})
+                        FROM ProcessTransactionHistory PTH
+                        WHERE ({1})
+                          AND ({2})
+                    ), 0)", pthQtySumExpr, buttaProcCondition, pthCondition);
                         }
 
                         string productionSaleOrderIDExpr = "0";
@@ -51823,31 +51983,31 @@ ORDER BY
                             productionSaleOrderIDExpr = "ISNULL(POD.SalesOrderID, 0)";
 
                         string sqlProd = string.Format(@"
-            SELECT 
-                POM.ProductionOrderID,
-                POD.ProductionOrderDetailID,
-                {0} AS ProductionOrderSubDetailID,
-                ISNULL(POM.ProductionOrderNo, CAST(POM.ProductionOrderID AS NVARCHAR(50))) AS ProductionOrderNo,
-                CONVERT(VARCHAR(10), {1}, 103) AS OrderDate,
-                {2} AS JobberID,
-                {3} AS JobberName,
-                {4} AS PartyName,
-                {5} AS SlipNo,
-                {6} AS MachineNumber,
-                {7} AS DesignNo,
-                {8} AS ColourMatchingName,
-                {9} AS PCS,
-                {15} AS IssuedPCS,
-                'PENDING' AS Status,
-                {10} AS SONumber,
-                {12} AS ColourMatchingID,
-                {13} AS PhotoPath,
-                {16} AS SaleOrderID
-            FROM ProductionOrderMaster POM
-            INNER JOIN ProductionOrderDetail POD ON POM.ProductionOrderID = POD.ProductionOrderID
-            {11}
-            {14}
-            WHERE 1 = 1{17}",
+                    SELECT
+                        POM.ProductionOrderID,
+                        POD.ProductionOrderDetailID,
+                        {0} AS ProductionOrderSubDetailID,
+                        ISNULL(POM.ProductionOrderNo, CAST(POM.ProductionOrderID AS NVARCHAR(50))) AS ProductionOrderNo,
+                        CONVERT(VARCHAR(10), {1}, 103) AS OrderDate,
+                        {2} AS JobberID,
+                        {3} AS JobberName,
+                        {4} AS PartyName,
+                        {5} AS SlipNo,
+                        {6} AS MachineNumber,
+                        {7} AS DesignNo,
+                        {8} AS ColourMatchingName,
+                        {9} AS PCS,
+                        {15} AS IssuedPCS,
+                        'PENDING' AS Status,
+                        {10} AS SONumber,
+                        {12} AS ColourMatchingID,
+                        {13} AS PhotoPath,
+                        {16} AS SaleOrderID
+                    FROM ProductionOrderMaster POM
+                    INNER JOIN ProductionOrderDetail POD ON POM.ProductionOrderID = POD.ProductionOrderID
+                    {11}
+                    {14}
+                    WHERE ISNULL(POSD.ProductionOrderSubDetailID, 0) > 0{17}",
                             posdSubDetailIdExpr,
                             orderDateExpr,
                             jobberIDExpr,
@@ -51886,34 +52046,48 @@ ORDER BY
                             if (hasPOD_PartyID) productionJobberConditions.Add("POD.PartyID = @JobberID");
                             if (productionJobberConditions.Count > 0) sqlProd += " AND (" + string.Join(" OR ", productionJobberConditions) + ")";
                         }
-                        if (productionOrderID > 0) sqlProd += " AND POM.ProductionOrderID = @ProductionOrderID";
-                        if (!string.IsNullOrEmpty(slipNo) && (hasPOSD_SlipNo || hasPOD_SlipNo)) sqlProd += " AND (" + slipNoExpr + " LIKE '%' + @SlipNo + '%')";
-                        if (machineNumber > 0 && hasPOSD_MachineNumber) sqlProd += " AND (POSD.MachineNumber = @MachineNumber)";
-                        if (!string.IsNullOrEmpty(fromDate) && hasPOM_OrderDate) sqlProd += " AND POM.ProductionOrderDate >= @FromDate";
-                        if (!string.IsNullOrEmpty(toDate) && hasPOM_OrderDate) sqlProd += " AND POM.ProductionOrderDate < DATEADD(DAY, 1, @ToDate)";
 
-                        sqlProd += " ORDER BY POM.ProductionOrderID DESC, POD.ProductionOrderDetailID ASC" + (hasPOSD_Table ? ", POSD.ProductionOrderSubDetailID ASC" : "");
+                        if (productionOrderID > 0) sqlProd += " AND POM.ProductionOrderID = @ProductionOrderID";
+                        if (!string.IsNullOrWhiteSpace(slipNo) && (hasPOSD_SlipNo || hasPOD_SlipNo))
+                            sqlProd += " AND (" + slipNoExpr + " LIKE '%' + @SlipNo + '%')";
+                        if (machineNumber > 0 && hasPOSD_MachineNumber)
+                            sqlProd += " AND (POSD.MachineNumber = @MachineNumber)";
+                        if (!string.IsNullOrWhiteSpace(fromDate) && hasPOM_OrderDate) sqlProd += " AND POM.ProductionOrderDate >= @FromDate";
+                        if (!string.IsNullOrWhiteSpace(toDate) && hasPOM_OrderDate) sqlProd += " AND POM.ProductionOrderDate < DATEADD(DAY, 1, @ToDate)";
+
+                        sqlProd += " ORDER BY POM.ProductionOrderID DESC, POD.ProductionOrderDetailID ASC, POSD.ProductionOrderSubDetailID ASC";
 
                         using (SqlCommand cmd = new SqlCommand(sqlProd, con))
                         {
                             if (isLoggedInJobber || jobberID > 0)
-                                cmd.Parameters.AddWithValue("@JobberID", jobberID);
+                                cmd.Parameters.Add("@JobberID", SqlDbType.BigInt).Value = jobberID;
                             if (isLoggedInJobber)
-                                cmd.Parameters.AddWithValue("@JobberName", loggedInJobberName);
-                            if (productionOrderID > 0) cmd.Parameters.AddWithValue("@ProductionOrderID", productionOrderID);
-                            if (!string.IsNullOrEmpty(slipNo) && (hasPOSD_SlipNo || hasPOD_SlipNo)) cmd.Parameters.AddWithValue("@SlipNo", slipNo);
-                            if (machineNumber > 0 && hasPOSD_MachineNumber) cmd.Parameters.AddWithValue("@MachineNumber", machineNumber);
-                            if (!string.IsNullOrEmpty(fromDate) && hasPOM_OrderDate) cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = DateTime.Parse(fromDate).Date;
-                            if (!string.IsNullOrEmpty(toDate) && hasPOM_OrderDate) cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = DateTime.Parse(toDate).Date;
+                                cmd.Parameters.Add("@JobberName", SqlDbType.NVarChar, 200).Value = loggedInJobberName;
+                            if (productionOrderID > 0)
+                                cmd.Parameters.Add("@ProductionOrderID", SqlDbType.BigInt).Value = productionOrderID;
+                            if (!string.IsNullOrWhiteSpace(slipNo) && (hasPOSD_SlipNo || hasPOD_SlipNo))
+                                cmd.Parameters.Add("@SlipNo", SqlDbType.NVarChar, 100).Value = slipNo.Trim();
+                            if (machineNumber > 0 && hasPOSD_MachineNumber)
+                                cmd.Parameters.Add("@MachineNumber", SqlDbType.Int).Value = machineNumber;
+                            if (!string.IsNullOrWhiteSpace(fromDate) && hasPOM_OrderDate)
+                                cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = DateTime.Parse(fromDate).Date;
+                            if (!string.IsNullOrWhiteSpace(toDate) && hasPOM_OrderDate)
+                                cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = DateTime.Parse(toDate).Date;
 
                             using (SqlDataReader dr = cmd.ExecuteReader())
                             {
                                 int itemIndex = 1;
                                 while (dr.Read())
                                 {
+                                    long pSubID = dr["ProductionOrderSubDetailID"] != DBNull.Value ? Convert.ToInt64(dr["ProductionOrderSubDetailID"]) : 0;
+                                    if (pSubID <= 0)
+                                    {
+                                        itemIndex++;
+                                        continue;
+                                    }
+
                                     string rawSlip = dr["SlipNo"] != DBNull.Value ? dr["SlipNo"].ToString().Trim() : "";
                                     long pDetID = dr["ProductionOrderDetailID"] != DBNull.Value ? Convert.ToInt64(dr["ProductionOrderDetailID"]) : 0;
-                                    long pSubID = dr["ProductionOrderSubDetailID"] != DBNull.Value ? Convert.ToInt64(dr["ProductionOrderSubDetailID"]) : 0;
                                     string soNo = dr["SONumber"] != DBNull.Value ? dr["SONumber"].ToString().Trim() : "";
                                     if (string.IsNullOrEmpty(soNo)) soNo = "SO14";
                                     if (string.IsNullOrEmpty(rawSlip))
@@ -51975,168 +52149,8 @@ ORDER BY
                             }
                         }
                     }
-
-                    // 2. QUERY DIRECT SALE ORDERS
-                    if (hasSO_Table && hasSOD_Table)
-                    {
-                        string soSlipExpr = "('SO' + CAST(ISNULL(SO.OrderNo, SO.SaleOrderID) AS NVARCHAR(50)) + '-' + RIGHT('00' + CAST(sod.DetailID AS NVARCHAR(10)), 2) + '-' + RIGHT('00' + CAST(" + (hasSOSD_Table ? "ISNULL(sods.SubDetailID, 1)" : "1") + @" AS NVARCHAR(10)), 2))";
-
-                        string soSql = @"
-            SELECT 
-                SO.SaleOrderID,
-                sod.DetailID AS SaleOrderDetailID,
-                " + (hasSOSD_Table ? "ISNULL(sods.SubDetailID, 0)" : "0") + @" AS SaleOrderSubDetailID,
-                'SO' + CAST(ISNULL(SO.OrderNo, SO.SaleOrderID) AS NVARCHAR(50)) AS SONumber,
-                CONVERT(VARCHAR(10), ISNULL(SO.OrderDate, GETDATE()), 103) AS OrderDate,
-                " + (hasPartyMaster ? "ISNULL(PM.PartyName, 'M/S KSR HANDLOOMS PRIVATE LIMITED')" : "'M/S KSR HANDLOOMS PRIVATE LIMITED'") + @" AS PartyName,
-                " + soSlipExpr + @" AS SlipNo,
-                sod.DesignNo,
-                " + (hasSOSD_Table ? "ISNULL(sods.ColourName, '')" : "''") + @" AS ColourMatchingName,
-                " + (hasSOSD_Table ? "ISNULL(sods.ColourID, ISNULL(sod.DesignColorMatchingID, 0))" : "ISNULL(sod.DesignColorMatchingID, 0)") + @" AS ColourMatchingID,
-                " + (hasSOSD_Table ? "ISNULL(sods.Qty, sod.Qty)" : "sod.Qty") + @" AS PCS,
-                " + (hasDCMD_Table && hasDEFM_Table ? "ISNULL(NULLIF(DCMD.ColorMatchingPhoto, ''), ISNULL(DEFM.PhotoOfDesign, ''))" : (hasDCMD_Table ? "ISNULL(DCMD.ColorMatchingPhoto, '')" : (hasDEFM_Table ? "ISNULL(DEFM.PhotoOfDesign, '')" : "''"))) + @" AS PhotoPath,
-                " + (hasPTH_Table ? @"ISNULL((
-                    SELECT SUM(" + pthQtySumExpr + @")
-                    FROM ProcessTransactionHistory PTH
-                    WHERE PTH.SlipNo = " + soSlipExpr + @"
-                      AND (" + buttaProcCondition + @")
-                ), 0)" : "0") + @" AS IssuedPCS
-            FROM SaleOrder SO
-            INNER JOIN SaleOrderDetails sod ON SO.SaleOrderID = sod.SaleOrderID
-            " + (hasSOSD_Table ? "LEFT JOIN SaleOrderSubDetails sods ON sod.DetailID = sods.DetailID" : "") + @"
-            " + (hasPartyMaster ? "LEFT JOIN PartyMaster PM ON SO.PartyID = PM.PartyId" : "") + @"
-            " + (hasDCMD_Table ? "LEFT JOIN DesignColorMatchingDetails DCMD ON DCMD.DesignColorMatchingDetailsID = " + (hasSOSD_Table ? "ISNULL(sods.ColourID, sod.DesignColorMatchingID)" : "sod.DesignColorMatchingID") : "") + @"
-            " + (hasDEFM_Table ? "LEFT JOIN DesignEntryFormMaster DEFM ON REPLACE(REPLACE(sod.DesignNo, ' ', ''), '-', '') = REPLACE(REPLACE(DEFM.DesignNo, ' ', ''), '-', '')" : "") + @"
-            WHERE 1 = 1";
-
-                        if (isLoggedInJobber)
-                        {
-                            var jobberSaleOrderConditions = new List<string>();
-
-                            if (hasSO_JobberID)
-                                jobberSaleOrderConditions.Add("SO.JobberID = @JobberID");
-                            if (hasSO_JobWorkerID)
-                                jobberSaleOrderConditions.Add("SO.JobWorkerID = @JobberID");
-
-                            if (hasPOM_Table && hasPOM_JobWorkerID && hasPOD_Table)
-                            {
-                                var linkedOrderConditions = new List<string>();
-                                if (hasPOD_SaleOrderID)
-                                    linkedOrderConditions.Add("POD.SaleOrderID = SO.SaleOrderID");
-                                if (hasPOD_SalesOrderID)
-                                    linkedOrderConditions.Add("POD.SalesOrderID = SO.SaleOrderID");
-                                if (hasPOM_SaleOrderID)
-                                    linkedOrderConditions.Add("POM.SaleOrderID = SO.SaleOrderID");
-                                if (hasPOM_SalesOrderID)
-                                    linkedOrderConditions.Add("POM.SalesOrderID = SO.SaleOrderID");
-
-                                if (hasPOD_SalesOrderNo && (hasSO_OrderNo || hasSO_SaleOrderNo))
-                                {
-                                    string soNoExpr = hasSO_OrderNo && hasSO_SaleOrderNo
-                                        ? "COALESCE(CONVERT(NVARCHAR(100), SO.OrderNo), CONVERT(NVARCHAR(100), SO.SaleOrderNo))"
-                                        : (hasSO_OrderNo ? "CONVERT(NVARCHAR(100), SO.OrderNo)" : "CONVERT(NVARCHAR(100), SO.SaleOrderNo)");
-                                    linkedOrderConditions.Add("CONVERT(NVARCHAR(100), POD.SalesOrderNo) = " + soNoExpr);
-                                }
-
-                                if (linkedOrderConditions.Count > 0)
-                                {
-                                    var jobberAssignmentConditions = new List<string>();
-                                    if (hasPOM_JobWorkerID) jobberAssignmentConditions.Add("POM.JobWorkerID = @JobberID");
-                                    if (hasPOD_PartyID) jobberAssignmentConditions.Add("POD.PartyID = @JobberID");
-                                    if (hasPOM_JobWorkerName) jobberAssignmentConditions.Add("LTRIM(RTRIM(ISNULL(POM.JobWorkerName, ''))) = LTRIM(RTRIM(@JobberName))");
-                                    if (hasPOD_PartyName) jobberAssignmentConditions.Add("LTRIM(RTRIM(ISNULL(POD.PartyName, ''))) = LTRIM(RTRIM(@JobberName))");
-
-                                    if (linkedOrderConditions.Count > 0 && jobberAssignmentConditions.Count > 0)
-                                    {
-                                        string activeExistsFilter = activeProdOrderFilter;
-                                        jobberSaleOrderConditions.Add(@"EXISTS (
-                            SELECT 1
-                            FROM ProductionOrderMaster POM
-                            INNER JOIN ProductionOrderDetail POD ON POD.ProductionOrderID = POM.ProductionOrderID
-                            WHERE 1 = 1" + activeExistsFilter + @" AND (" + string.Join(" OR ", jobberAssignmentConditions) + ") AND (" + string.Join(" OR ", linkedOrderConditions) + "))");
-                                    }
-                                }
-                            }
-
-                            soSql += jobberSaleOrderConditions.Count > 0
-                                ? " AND (" + string.Join(" OR ", jobberSaleOrderConditions) + ")"
-                                : " AND 1 = 0";
-                        }
-
-                        if (!string.IsNullOrEmpty(slipNo)) soSql += " AND (" + soSlipExpr + " LIKE '%' + @SlipNo + '%')";
-                        if (!string.IsNullOrEmpty(fromDate)) soSql += " AND SO.OrderDate >= @FromDate";
-                        if (!string.IsNullOrEmpty(toDate)) soSql += " AND SO.OrderDate < DATEADD(DAY, 1, @ToDate)";
-
-                        soSql += " ORDER BY SO.SaleOrderID DESC, sod.DetailID ASC" + (hasSOSD_Table ? ", sods.SubDetailID ASC" : "");
-
-                        using (SqlCommand cmdSO = new SqlCommand(soSql, con))
-                        {
-                            if (isLoggedInJobber)
-                            {
-                                cmdSO.Parameters.AddWithValue("@JobberID", jobberID);
-                                cmdSO.Parameters.AddWithValue("@JobberName", loggedInJobberName);
-                            }
-                            if (!string.IsNullOrEmpty(slipNo)) cmdSO.Parameters.AddWithValue("@SlipNo", slipNo);
-                            if (!string.IsNullOrEmpty(fromDate)) cmdSO.Parameters.Add("@FromDate", SqlDbType.Date).Value = DateTime.Parse(fromDate).Date;
-                            if (!string.IsNullOrEmpty(toDate)) cmdSO.Parameters.Add("@ToDate", SqlDbType.Date).Value = DateTime.Parse(toDate).Date;
-
-                            using (SqlDataReader drSO = cmdSO.ExecuteReader())
-                            {
-                                while (drSO.Read())
-                                {
-                                    string sNo = drSO["SlipNo"] != DBNull.Value ? drSO["SlipNo"].ToString().Trim() : "";
-                                    if (string.IsNullOrEmpty(sNo)) continue;
-                                    if (addedSlips.Contains(sNo)) continue;
-
-                                    decimal totalPcs = drSO["PCS"] != DBNull.Value ? Convert.ToDecimal(drSO["PCS"]) : 0;
-                                    decimal issuedPcs = drSO["IssuedPCS"] != DBNull.Value ? Convert.ToDecimal(drSO["IssuedPCS"]) : 0;
-                                    decimal pendingPcs = totalPcs - issuedPcs;
-
-                                    if (pendingPcs <= 0) continue;
-
-                                    addedSlips.Add(sNo);
-
-                                    string rawPhoto = drSO["PhotoPath"] != DBNull.Value ? drSO["PhotoPath"].ToString().Trim() : "";
-                                    string normalizedPhoto = "";
-                                    if (!string.IsNullOrEmpty(rawPhoto))
-                                    {
-                                        string clean = rawPhoto.Replace("\\", "/");
-                                        if (clean.StartsWith("~/")) clean = clean.Substring(2);
-                                        if (!clean.StartsWith("/")) clean = "/" + clean;
-                                        normalizedPhoto = clean;
-                                    }
-
-                                    list.Add(new
-                                    {
-                                        ProductionOrderID = 0L,
-                                        ProductionOrderDetailID = 0L,
-                                        ProductionOrderSubDetailID = 0L,
-                                        ProductionOrderNo = drSO["SONumber"].ToString(),
-                                        OrderDate = drSO["OrderDate"].ToString(),
-                                        JobberID = jobberID > 0 ? jobberID : 3L,
-                                        JobberName = isLoggedInJobber ? loggedInJobberName : "NIKUNJ TEXTILES",
-                                        PartyName = drSO["PartyName"].ToString(),
-                                        SlipNo = sNo,
-                                        MachineNumber = 1,
-                                        DesignNo = drSO["DesignNo"].ToString(),
-                                        ColourMatchingID = drSO["ColourMatchingID"] != DBNull.Value ? Convert.ToInt64(drSO["ColourMatchingID"]) : 0,
-                                        ColourMatchingName = drSO["ColourMatchingName"].ToString(),
-                                        PCS = totalPcs,
-                                        IssuedPCS = issuedPcs,
-                                        PendingPCS = pendingPcs,
-                                        AllottedPcs = pendingPcs,
-                                        Status = "PENDING",
-                                        PhotoPath = normalizedPhoto,
-                                        SONumber = drSO["SONumber"].ToString(),
-                                        SaleOrderID = Convert.ToInt64(drSO["SaleOrderID"]),
-                                        SaleOrderDetailID = Convert.ToInt64(drSO["SaleOrderDetailID"]),
-                                        SaleOrderSubDetailID = Convert.ToInt64(drSO["SaleOrderSubDetailID"])
-                                    });
-                                }
-                            }
-                        }
-                    }
                 }
+
                 if (pageSize > 0)
                 {
                     int safePage = pageIndex < 1 ? 1 : pageIndex;
@@ -52237,11 +52251,18 @@ ORDER BY
 
                     DateTime dateTxn = string.IsNullOrEmpty(challanDate) ? DateTime.Now : DateTime.Parse(challanDate);
                     decimal totalChallanPCS = items.Sum(x => x.PCS > 0 ? x.PCS : 0);
+                    string finalRemark = string.IsNullOrEmpty(jobType) ? "BORDER AND BUTTA CUTTING BOTH" : jobType;
+                    string finalFromName = string.IsNullOrEmpty(fromPartyName) ? "JOBBER" : fromPartyName;
+                    string finalToName = string.IsNullOrEmpty(jobberName) ? "PROCESSOR" : jobberName;
 
                     using (SqlTransaction tran = con.BeginTransaction(IsolationLevel.ReadCommitted))
                     {
                         try
                         {
+                            // Check JobberSide of selected Job Worker ("In" vs "Out")
+                            string jobberSide = GetJobberSide(con, tran, jobberID);
+                            bool isOutSide = string.Equals(jobberSide, "Out", StringComparison.OrdinalIgnoreCase);
+
                             // Acquire application lock and validate ProductionOrder active status
                             ProductionOrderLockHelper.CoordinateAndValidate(con, tran, items);
 
@@ -52302,11 +52323,11 @@ ORDER BY
                                 cmdM.Parameters.AddWithValue("@ProcessID", buttaProcID);
                                 cmdM.Parameters.AddWithValue("@TransactionDate", dateTxn);
                                 cmdM.Parameters.AddWithValue("@FromPartyID", fromPartyID);
-                                cmdM.Parameters.AddWithValue("@FromPartyName", string.IsNullOrEmpty(fromPartyName) ? "JOBBER" : fromPartyName);
+                                cmdM.Parameters.AddWithValue("@FromPartyName", finalFromName);
                                 cmdM.Parameters.AddWithValue("@ToPartyID", jobberID);
-                                cmdM.Parameters.AddWithValue("@ToPartyName", string.IsNullOrEmpty(jobberName) ? "PROCESSOR" : jobberName);
+                                cmdM.Parameters.AddWithValue("@ToPartyName", finalToName);
                                 cmdM.Parameters.AddWithValue("@TotalPCS", totalChallanPCS);
-                                cmdM.Parameters.AddWithValue("@Remark", string.IsNullOrEmpty(jobType) ? "BORDER AND BUTTA CUTTING BOTH" : jobType);
+                                cmdM.Parameters.AddWithValue("@Remark", finalRemark);
                                 cmdM.Parameters.AddWithValue("@CompanyId", secContext.CompanyId);
                                 cmdM.Parameters.AddWithValue("@CreatedByUserID", secContext.UserAccountId);
 
@@ -52348,18 +52369,18 @@ ORDER BY
                                         string barcodeExpr = hasPOSD_Barcode ? "ISNULL(POSD.Barcode, 0)" : (hasPOD_Barcode ? "ISNULL(POD.Barcode, 0)" : "0");
 
                                         string queryInfo = string.Format(@"
-                                SELECT TOP 1
-                                    ISNULL(POD.DesignNo, '') AS DesignNo,
-                                    {0} AS ColourMatchingName,
-                                    {1} AS ColourMatchingID,
-                                    ISNULL(POSD.MachineNumber, 1) AS MachineNumber,
-                                    {2} AS SaleOrderID,
-                                    {3} AS SaleOrderDetailID,
-                                    {4} AS SaleOrderSubDetailID,
-                                    {5} AS Barcode
-                                FROM ProductionOrderDetail POD
-                                LEFT JOIN ProductionOrderSubDetail POSD ON POD.ProductionOrderDetailID = POSD.ProductionOrderDetailID
-                                WHERE POD.ProductionOrderDetailID = @PODID",
+                                    SELECT TOP 1
+                                        ISNULL(POD.DesignNo, '') AS DesignNo,
+                                        {0} AS ColourMatchingName,
+                                        {1} AS ColourMatchingID,
+                                        ISNULL(POSD.MachineNumber, 1) AS MachineNumber,
+                                        {2} AS SaleOrderID,
+                                        {3} AS SaleOrderDetailID,
+                                        {4} AS SaleOrderSubDetailID,
+                                        {5} AS Barcode
+                                    FROM ProductionOrderDetail POD
+                                    LEFT JOIN ProductionOrderSubDetail POSD ON POD.ProductionOrderDetailID = POSD.ProductionOrderDetailID
+                                    WHERE POD.ProductionOrderDetailID = @PODID",
                                             colourNameExpr, colourIDExpr, soIDExpr, soDetIDExpr, soSubDetIDExpr, barcodeExpr);
 
                                         using (SqlCommand cmdI = new SqlCommand(queryInfo, con, tran))
@@ -52410,69 +52431,71 @@ ORDER BY
                                 }
 
                                 decimal mtrVal = item.Mtr > 0 ? item.Mtr : Math.Round(item.PCS * cutVal, 3);
+                                decimal receivePcsVal = isOutSide ? item.PCS : 0m;
+                                decimal pendingPcsVal = isOutSide ? 0m : item.PCS;
 
                                 // Detail Insert
                                 long detailID = 0;
                                 string sqlDetail = @"
-                        INSERT INTO ProcessTransactionDetail 
-                        (
-                            ProcessTransactionID, 
-                            ProductionOrderID, 
-                            ProductionOrderDetailID, 
-                            ProductionOrderSubDetailID, 
-                            SaleOrderID,
-                            SaleOrderDetailID,
-                            SaleOrderSubDetailID,
-                            SlipNo, 
-                            Barcode,
-                            DesignNo, 
-                            ColourMatchingID,
-                            ColourMatchingName, 
-                            MachineNumber, 
-                            PCS, 
-                            IssuePCS, 
-                            ReceivePCS, 
-                            PendingPCS, 
-                            ShortPCS,
-                            ExcessPCS,
-                            Cut,
-                            Mtr,
-                            Remark, 
-                            CompanyId, 
-                            CreatedByUserID, 
-                            CreatedDateTime, 
-                            IsActive
-                        )
-                        VALUES 
-                        (
-                            @MasterID, 
-                            @ProdOrderID, 
-                            @ProdOrderDetailID, 
-                            @ProdOrderSubDetailID, 
-                            @SaleOrderID,
-                            @SaleOrderDetailID,
-                            @SaleOrderSubDetailID,
-                            @SlipNo, 
-                            @Barcode,
-                            @DesignNo, 
-                            @ColourMatchingID, 
-                            @ColourMatchingName, 
-                            @MachineNumber, 
-                            @PCS, 
-                            @IssuePCS, 
-                            0, 
-                            @IssuePCS, 
-                            @ShortPCS,
-                            @ExcessPCS,
-                            @Cut,
-                            @Mtr,
-                            @Remark, 
-                            @CompanyId, 
-                            @CreatedByUserID, 
-                            GETDATE(), 
-                            1
-                        );
-                        SELECT SCOPE_IDENTITY();";
+                            INSERT INTO ProcessTransactionDetail 
+                            (
+                                ProcessTransactionID, 
+                                ProductionOrderID, 
+                                ProductionOrderDetailID, 
+                                ProductionOrderSubDetailID, 
+                                SaleOrderID,
+                                SaleOrderDetailID,
+                                SaleOrderSubDetailID,
+                                SlipNo, 
+                                Barcode,
+                                DesignNo, 
+                                ColourMatchingID,
+                                ColourMatchingName, 
+                                MachineNumber, 
+                                PCS, 
+                                IssuePCS, 
+                                ReceivePCS, 
+                                PendingPCS, 
+                                ShortPCS,
+                                ExcessPCS,
+                                Cut,
+                                Mtr,
+                                Remark, 
+                                CompanyId, 
+                                CreatedByUserID, 
+                                CreatedDateTime, 
+                                IsActive
+                            )
+                            VALUES 
+                            (
+                                @MasterID, 
+                                @ProdOrderID, 
+                                @ProdOrderDetailID, 
+                                @ProdOrderSubDetailID, 
+                                @SaleOrderID,
+                                @SaleOrderDetailID,
+                                @SaleOrderSubDetailID,
+                                @SlipNo, 
+                                @Barcode,
+                                @DesignNo, 
+                                @ColourMatchingID, 
+                                @ColourMatchingName, 
+                                @MachineNumber, 
+                                @PCS, 
+                                @IssuePCS, 
+                                @ReceivePCS, 
+                                @PendingPCS, 
+                                @ShortPCS,
+                                @ExcessPCS,
+                                @Cut,
+                                @Mtr,
+                                @Remark, 
+                                @CompanyId, 
+                                @CreatedByUserID, 
+                                GETDATE(), 
+                                1
+                            );
+                            SELECT SCOPE_IDENTITY();";
 
                                 using (SqlCommand cmdD = new SqlCommand(sqlDetail, con, tran))
                                 {
@@ -52491,6 +52514,8 @@ ORDER BY
                                     cmdD.Parameters.AddWithValue("@MachineNumber", machineNumber);
                                     cmdD.Parameters.AddWithValue("@PCS", item.PCS);
                                     cmdD.Parameters.AddWithValue("@IssuePCS", item.PCS);
+                                    cmdD.Parameters.AddWithValue("@ReceivePCS", receivePcsVal);
+                                    cmdD.Parameters.AddWithValue("@PendingPCS", pendingPcsVal);
                                     cmdD.Parameters.AddWithValue("@ShortPCS", shortPcsVal);
                                     cmdD.Parameters.AddWithValue("@ExcessPCS", excessPcsVal);
                                     cmdD.Parameters.AddWithValue("@Cut", cutVal);
@@ -52502,64 +52527,64 @@ ORDER BY
                                     detailID = Convert.ToInt64(cmdD.ExecuteScalar());
                                 }
 
-                                // History Insert
+                                // History Insert (ISSUE)
                                 string sqlHistory = @"
-                        INSERT INTO ProcessTransactionHistory 
-                        (
-                            ProcessTransactionDetailID, 
-                            ProductionOrderID, 
-                            ProductionOrderDetailID, 
-                            ProductionOrderSubDetailID, 
-                            ProcessID, 
-                            TransactionType, 
-                            TransactionDate, 
-                            Qty, 
-                            ShortQty,
-                            ExcessQty,
-                            Cut,
-                            Mtr,
-                            MachineNumber, 
-                            SlipNo, 
-                            Barcode, 
-                            JobberID, 
-                            JobberName,
-                            FromPartyID,
-                            FromPartyName,
-                            ToPartyID,
-                            ToPartyName,
-                            Remark, 
-                            CompanyId, 
-                            CreatedByUserID, 
-                            CreatedDateTime
-                        )
-                        VALUES 
-                        (
-                            @DetailID, 
-                            @ProdOrderID, 
-                            @ProdOrderDetailID, 
-                            @ProdOrderSubDetailID, 
-                            @ProcessID, 
-                            'ISSUE', 
-                            @TransactionDate, 
-                            @Qty, 
-                            @ShortQty,
-                            @ExcessQty,
-                            @Cut,
-                            @Mtr,
-                            @MachineNumber, 
-                            @SlipNo, 
-                            @Barcode, 
-                            @JobberID, 
-                            @JobberName,
-                            @FromPartyID,
-                            @FromPartyName,
-                            @ToPartyID,
-                            @ToPartyName,
-                            @Remark, 
-                            @CompanyId, 
-                            @CreatedByUserID, 
-                            GETDATE()
-                        );";
+                            INSERT INTO ProcessTransactionHistory 
+                            (
+                                ProcessTransactionDetailID, 
+                                ProductionOrderID, 
+                                ProductionOrderDetailID, 
+                                ProductionOrderSubDetailID, 
+                                ProcessID, 
+                                TransactionType, 
+                                TransactionDate, 
+                                Qty, 
+                                ShortQty,
+                                ExcessQty,
+                                Cut,
+                                Mtr,
+                                MachineNumber, 
+                                SlipNo, 
+                                Barcode, 
+                                JobberID, 
+                                JobberName,
+                                FromPartyID,
+                                FromPartyName,
+                                ToPartyID,
+                                ToPartyName,
+                                Remark, 
+                                CompanyId, 
+                                CreatedByUserID, 
+                                CreatedDateTime
+                            )
+                            VALUES 
+                            (
+                                @DetailID, 
+                                @ProdOrderID, 
+                                @ProdOrderDetailID, 
+                                @ProdOrderSubDetailID, 
+                                @ProcessID, 
+                                'ISSUE', 
+                                @TransactionDate, 
+                                @Qty, 
+                                @ShortQty,
+                                @ExcessQty,
+                                @Cut,
+                                @Mtr,
+                                @MachineNumber, 
+                                @SlipNo, 
+                                @Barcode, 
+                                @JobberID, 
+                                @JobberName,
+                                @FromPartyID,
+                                @FromPartyName,
+                                @ToPartyID,
+                                @ToPartyName,
+                                @Remark, 
+                                @CompanyId, 
+                                @CreatedByUserID, 
+                                GETDATE()
+                            );";
 
                                 using (SqlCommand cmdH = new SqlCommand(sqlHistory, con, tran))
                                 {
@@ -52580,14 +52605,39 @@ ORDER BY
                                     cmdH.Parameters.AddWithValue("@JobberID", jobberID);
                                     cmdH.Parameters.AddWithValue("@JobberName", string.IsNullOrEmpty(jobberName) ? "JOBBER" : jobberName);
                                     cmdH.Parameters.AddWithValue("@FromPartyID", fromPartyID);
-                                    cmdH.Parameters.AddWithValue("@FromPartyName", string.IsNullOrEmpty(fromPartyName) ? "JOBBER" : fromPartyName);
+                                    cmdH.Parameters.AddWithValue("@FromPartyName", finalFromName);
                                     cmdH.Parameters.AddWithValue("@ToPartyID", jobberID);
-                                    cmdH.Parameters.AddWithValue("@ToPartyName", string.IsNullOrEmpty(jobberName) ? "PROCESSOR" : jobberName);
+                                    cmdH.Parameters.AddWithValue("@ToPartyName", finalToName);
                                     cmdH.Parameters.AddWithValue("@Remark", string.IsNullOrEmpty(jobType) ? "BUTTA CUTTING ISSUE" : jobType);
                                     cmdH.Parameters.AddWithValue("@CompanyId", secContext.CompanyId);
                                     cmdH.Parameters.AddWithValue("@CreatedByUserID", secContext.UserAccountId);
 
                                     cmdH.ExecuteNonQuery();
+                                }
+
+                                // If JobberSide is Out, immediately insert matching RECEIVE history row
+                                if (isOutSide && item.PCS > 0)
+                                {
+                                    InsertOutSideReceiveHistoryForDetail(
+                                        con, tran, masterID, detailID,
+                                        item.ProductionOrderID, item.ProductionOrderDetailID, item.ProductionOrderSubDetailID,
+                                        buttaProcID, dateTxn, item.PCS, shortPcsVal, excessPcsVal, cutVal, mtrVal,
+                                        machineNumber, slipNo, barcode,
+                                        jobberID, jobberName, fromPartyID, finalFromName, jobberID, finalToName,
+                                        string.IsNullOrEmpty(jobType) ? "BUTTA CUTTING ISSUE" : jobType,
+                                        secContext.CompanyId, secContext.UserAccountId
+                                    );
+                                }
+                            }
+
+                            if (isOutSide && DoesColumnExist(con, tran, "ProcessTransactionMaster", "Status"))
+                            {
+                                using (SqlCommand cmdSt = new SqlCommand(
+                                    "UPDATE ProcessTransactionMaster SET Status = 'RECEIVED' WHERE ProcessTransactionID = @MasterID",
+                                    con, tran))
+                                {
+                                    cmdSt.Parameters.AddWithValue("@MasterID", masterID);
+                                    cmdSt.ExecuteNonQuery();
                                 }
                             }
 
@@ -52596,7 +52646,7 @@ ORDER BY
                                 action: "CREATE",
                                 tableName: "ProcessTransactionMaster",
                                 recordId: masterID.ToString(),
-                                description: $"Created Butta Cutting Allotment #{txnNo}",
+                                description: $"Created Butta Cutting Allotment #{txnNo}" + (isOutSide ? " (Auto-Received - Out Side)" : ""),
                                 existingConn: con,
                                 existingTran: tran
                             );
@@ -52721,7 +52771,6 @@ ORDER BY
             }
         }
         #endregion
-
         #region ReceiveJobberToButtaCutting.cshtml (Issue Challans & Save Receive)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -53176,7 +53225,6 @@ ORDER BY
             }
         }
         #endregion
-
         #region JobberToButtaCutting.cshtml & ReceiveJobberToButtaCutting.cshtml (Detail / Edit / Delete)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -53365,7 +53413,6 @@ ORDER BY
                 return new { Status = false, Message = ex.Message };
             }
         }
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object UpdateJobberToButtaCutting(long processTransactionID, long jobberID, string jobType, string challanDate, List<ProcessItemInput> items)
@@ -53422,11 +53469,16 @@ ORDER BY
                     DateTime dateTxn = string.IsNullOrEmpty(challanDate) ? DateTime.Now : DateTime.Parse(challanDate);
                     decimal totalChallanPCS = items.Sum(x => x.PCS > 0 ? x.PCS : 0);
                     string finalRemark = string.IsNullOrEmpty(jobType) ? "BORDER AND BUTTA CUTTING BOTH" : jobType;
+                    string finalFromName = string.IsNullOrEmpty(fromPartyName) ? "JOBBER" : fromPartyName;
+                    string finalToName = string.IsNullOrEmpty(processorName) ? "PROCESSOR" : processorName;
 
                     using (SqlTransaction tran = con.BeginTransaction(IsolationLevel.ReadCommitted))
                     {
                         try
                         {
+                            string jobberSide = GetJobberSide(con, tran, jobberID);
+                            bool isOutSide = string.Equals(jobberSide, "Out", StringComparison.OrdinalIgnoreCase);
+
                             ProductionOrderLockHelper.CoordinateAndValidate(con, tran, items);
 
                             // 1. Update Master with current active items total
@@ -53443,7 +53495,7 @@ ORDER BY
                             {
                                 cmdM.Parameters.AddWithValue("@TransactionDate", dateTxn);
                                 cmdM.Parameters.AddWithValue("@ToPartyID", jobberID);
-                                cmdM.Parameters.AddWithValue("@ToPartyName", string.IsNullOrEmpty(processorName) ? "PROCESSOR" : processorName);
+                                cmdM.Parameters.AddWithValue("@ToPartyName", finalToName);
                                 cmdM.Parameters.AddWithValue("@TotalPCS", totalChallanPCS);
                                 cmdM.Parameters.AddWithValue("@Remark", finalRemark);
                                 cmdM.Parameters.AddWithValue("@UpdatedByUserID", secContext.UserAccountId);
@@ -53525,16 +53577,18 @@ ORDER BY
                                     long detailID = matchedDetailID;
                                     decimal alreadyReceived = receivedMap.ContainsKey(detailID) ? receivedMap[detailID] : 0;
 
-                                    if (item.PCS < alreadyReceived)
+                                    if (!isOutSide && item.PCS < alreadyReceived)
                                         throw new Exception($"Slip {item.SlipNo}: Issue PCS ({item.PCS}) cannot be less than already Received PCS ({alreadyReceived}).");
 
-                                    decimal newPending = Math.Max(0, item.PCS - alreadyReceived);
+                                    decimal targetReceivePcs = isOutSide ? item.PCS : alreadyReceived;
+                                    decimal newPending = Math.Max(0, item.PCS - targetReceivePcs);
                                     keptDetailIds.Add(detailID);
 
                                     using (SqlCommand cmdUpdD = new SqlCommand(@"
                                 UPDATE ProcessTransactionDetail
                                 SET PCS = @PCS,
                                     IssuePCS = @IssuePCS,
+                                    ReceivePCS = @ReceivePCS,
                                     PendingPCS = @PendingPCS,
                                     ShortPCS = @ShortPCS,
                                     ExcessPCS = @ExcessPCS,
@@ -53547,6 +53601,7 @@ ORDER BY
                                     {
                                         cmdUpdD.Parameters.AddWithValue("@PCS", item.PCS);
                                         cmdUpdD.Parameters.AddWithValue("@IssuePCS", item.PCS);
+                                        cmdUpdD.Parameters.AddWithValue("@ReceivePCS", targetReceivePcs);
                                         cmdUpdD.Parameters.AddWithValue("@PendingPCS", newPending);
                                         cmdUpdD.Parameters.AddWithValue("@ShortPCS", shortPcsVal);
                                         cmdUpdD.Parameters.AddWithValue("@ExcessPCS", excessPcsVal);
@@ -53581,12 +53636,35 @@ ORDER BY
                                         cmdUpdH.Parameters.AddWithValue("@Cut", cutVal);
                                         cmdUpdH.Parameters.AddWithValue("@Mtr", mtrVal);
                                         cmdUpdH.Parameters.AddWithValue("@JobberID", jobberID);
-                                        cmdUpdH.Parameters.AddWithValue("@JobberName", string.IsNullOrEmpty(processorName) ? "PROCESSOR" : processorName);
+                                        cmdUpdH.Parameters.AddWithValue("@JobberName", finalToName);
                                         cmdUpdH.Parameters.AddWithValue("@ToPartyID", jobberID);
-                                        cmdUpdH.Parameters.AddWithValue("@ToPartyName", string.IsNullOrEmpty(processorName) ? "PROCESSOR" : processorName);
+                                        cmdUpdH.Parameters.AddWithValue("@ToPartyName", finalToName);
                                         cmdUpdH.Parameters.AddWithValue("@Remark", finalRemark);
                                         cmdUpdH.Parameters.AddWithValue("@DetailID", detailID);
                                         cmdUpdH.ExecuteNonQuery();
+                                    }
+
+                                    // Refresh RECEIVE history row for Out Side jobber
+                                    using (SqlCommand cmdDelRecH = new SqlCommand(@"
+                                DELETE FROM ProcessTransactionHistory
+                                WHERE ProcessTransactionDetailID = @DetailID
+                                  AND TransactionType = 'RECEIVE'", con, tran))
+                                    {
+                                        cmdDelRecH.Parameters.AddWithValue("@DetailID", detailID);
+                                        cmdDelRecH.ExecuteNonQuery();
+                                    }
+
+                                    if (isOutSide && item.PCS > 0)
+                                    {
+                                        InsertOutSideReceiveHistoryForDetail(
+                                            con, tran, processTransactionID, detailID,
+                                            item.ProductionOrderID, item.ProductionOrderDetailID, item.ProductionOrderSubDetailID,
+                                            buttaProcID, dateTxn, item.PCS, shortPcsVal, excessPcsVal, cutVal, mtrVal,
+                                            item.MachineNumber > 0 ? item.MachineNumber : 1,
+                                            item.SlipNo ?? "", 0,
+                                            jobberID, processorName, fromPartyID, finalFromName, jobberID, finalToName,
+                                            finalRemark, secContext.CompanyId, secContext.UserAccountId
+                                        );
                                     }
                                 }
                                 else
@@ -53674,6 +53752,9 @@ ORDER BY
                                         }
                                     }
 
+                                    decimal newRecPcs = isOutSide ? item.PCS : 0m;
+                                    decimal newPendPcs = isOutSide ? 0m : item.PCS;
+
                                     long newDetailID = 0;
                                     using (SqlCommand cmdInsD = new SqlCommand(@"
                                 INSERT INTO ProcessTransactionDetail
@@ -53689,7 +53770,7 @@ ORDER BY
                                     @MasterID, @ProdOrderID, @ProdOrderDetailID, @ProdOrderSubDetailID,
                                     @SaleOrderID, @SaleOrderDetailID, @SaleOrderSubDetailID,
                                     @SlipNo, @Barcode, @DesignNo, @ColourMatchingID, @ColourMatchingName, @MachineNumber,
-                                    @PCS, @IssuePCS, 0, @IssuePCS, @ShortPCS, @ExcessPCS, @Cut, @Mtr,
+                                    @PCS, @IssuePCS, @ReceivePCS, @PendingPCS, @ShortPCS, @ExcessPCS, @Cut, @Mtr,
                                     @Remark, @CompanyId, @CreatedByUserID, GETDATE(), 1
                                 );
                                 SELECT SCOPE_IDENTITY();", con, tran))
@@ -53709,6 +53790,8 @@ ORDER BY
                                         cmdInsD.Parameters.AddWithValue("@MachineNumber", machineNumber);
                                         cmdInsD.Parameters.AddWithValue("@PCS", item.PCS);
                                         cmdInsD.Parameters.AddWithValue("@IssuePCS", item.PCS);
+                                        cmdInsD.Parameters.AddWithValue("@ReceivePCS", newRecPcs);
+                                        cmdInsD.Parameters.AddWithValue("@PendingPCS", newPendPcs);
                                         cmdInsD.Parameters.AddWithValue("@ShortPCS", shortPcsVal);
                                         cmdInsD.Parameters.AddWithValue("@ExcessPCS", excessPcsVal);
                                         cmdInsD.Parameters.AddWithValue("@Cut", cutVal);
@@ -53752,15 +53835,27 @@ ORDER BY
                                         cmdInsH.Parameters.AddWithValue("@SlipNo", slipNo);
                                         cmdInsH.Parameters.AddWithValue("@Barcode", barcode);
                                         cmdInsH.Parameters.AddWithValue("@JobberID", jobberID);
-                                        cmdInsH.Parameters.AddWithValue("@JobberName", string.IsNullOrEmpty(processorName) ? "PROCESSOR" : processorName);
+                                        cmdInsH.Parameters.AddWithValue("@JobberName", finalToName);
                                         cmdInsH.Parameters.AddWithValue("@FromPartyID", fromPartyID);
-                                        cmdInsH.Parameters.AddWithValue("@FromPartyName", string.IsNullOrEmpty(fromPartyName) ? "JOBBER" : fromPartyName);
+                                        cmdInsH.Parameters.AddWithValue("@FromPartyName", finalFromName);
                                         cmdInsH.Parameters.AddWithValue("@ToPartyID", jobberID);
-                                        cmdInsH.Parameters.AddWithValue("@ToPartyName", string.IsNullOrEmpty(processorName) ? "PROCESSOR" : processorName);
+                                        cmdInsH.Parameters.AddWithValue("@ToPartyName", finalToName);
                                         cmdInsH.Parameters.AddWithValue("@Remark", finalRemark);
                                         cmdInsH.Parameters.AddWithValue("@CompanyId", secContext.CompanyId);
                                         cmdInsH.Parameters.AddWithValue("@CreatedByUserID", secContext.UserAccountId);
                                         cmdInsH.ExecuteNonQuery();
+                                    }
+
+                                    if (isOutSide && item.PCS > 0)
+                                    {
+                                        InsertOutSideReceiveHistoryForDetail(
+                                            con, tran, processTransactionID, newDetailID,
+                                            item.ProductionOrderID, item.ProductionOrderDetailID, item.ProductionOrderSubDetailID,
+                                            buttaProcID, dateTxn, item.PCS, shortPcsVal, excessPcsVal, cutVal, mtrVal,
+                                            machineNumber, slipNo, barcode,
+                                            jobberID, processorName, fromPartyID, finalFromName, jobberID, finalToName,
+                                            finalRemark, secContext.CompanyId, secContext.UserAccountId
+                                        );
                                     }
                                 }
                             }
@@ -53771,7 +53866,7 @@ ORDER BY
                                 if (!keptDetailIds.Contains(oldId))
                                 {
                                     decimal alreadyReceived = receivedMap.ContainsKey(oldId) ? receivedMap[oldId] : 0;
-                                    if (alreadyReceived > 0)
+                                    if (!isOutSide && alreadyReceived > 0)
                                         throw new Exception($"Cannot remove item (Detail ID #{oldId}) because {alreadyReceived} PCS have already been received.");
 
                                     using (SqlCommand cmdDelH = new SqlCommand(@"
@@ -53792,12 +53887,23 @@ ORDER BY
                                 }
                             }
 
+                            if (isOutSide && DoesColumnExist(con, tran, "ProcessTransactionMaster", "Status"))
+                            {
+                                using (SqlCommand cmdSt = new SqlCommand(
+                                    "UPDATE ProcessTransactionMaster SET Status = 'RECEIVED' WHERE ProcessTransactionID = @MasterID",
+                                    con, tran))
+                                {
+                                    cmdSt.Parameters.AddWithValue("@MasterID", processTransactionID);
+                                    cmdSt.ExecuteNonQuery();
+                                }
+                            }
+
                             AuditLogHelper.Log(
                                 module: "Jobber To Butta Cutting",
                                 action: "UPDATE",
                                 tableName: "ProcessTransactionMaster",
                                 recordId: processTransactionID.ToString(),
-                                description: $"Updated Butta Cutting Allotment #{txnNo}",
+                                description: $"Updated Butta Cutting Allotment #{txnNo}" + (isOutSide ? " (Auto-Received - Out Side)" : ""),
                                 existingConn: con,
                                 existingTran: tran
                             );
@@ -53928,7 +54034,6 @@ ORDER BY
             }
         }
         #endregion
-
         #region JobberToProcess.cshtml, JobberToProcessList.cshtml & JobberToButtaCuttingList.cshtml (Generic Process & List)
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
@@ -53939,6 +54044,7 @@ ORDER BY
                 string connectionString = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
                 var listProcesses = new List<object>();
                 var listJobbers = new List<object>();
+                var listAllJobbers = new List<object>();
                 var listProcessors = new List<object>();
                 var listDesigns = new List<object>();
                 var listSlips = new List<object>();
@@ -53993,6 +54099,26 @@ ORDER BY
                                 long jId = Convert.ToInt64(dr["JobberID"]);
                                 string jName = dr["JobberName"].ToString();
                                 listJobbers.Add(new { JobberID = jId, JobberName = jName });
+                            }
+                        }
+                    }
+
+                    // 2a. All Weaving Jobbers (unfiltered by logged-in party, e.g. for Processor Receive filter)
+                    string allJobberSql = @"
+                SELECT Id AS JobberID, PartyName AS JobberName
+                FROM JobberMaster
+                WHERE LTRIM(RTRIM(ISNULL(JobberType, ''))) = 'Weaving'
+                ORDER BY PartyName";
+
+                    using (SqlCommand cmd = new SqlCommand(allJobberSql, con))
+                    {
+                        using (SqlDataReader dr = cmd.ExecuteReader())
+                        {
+                            while (dr.Read())
+                            {
+                                long jId = Convert.ToInt64(dr["JobberID"]);
+                                string jName = dr["JobberName"].ToString();
+                                listAllJobbers.Add(new { JobberID = jId, JobberName = jName });
                             }
                         }
                     }
@@ -54107,6 +54233,7 @@ ORDER BY
                     Status = true,
                     Processes = listProcesses,
                     Jobbers = listJobbers,
+                    AllJobbers = listAllJobbers,
                     Processors = listProcessors,
                     Designs = listDesigns,
                     Slips = listSlips,
@@ -57702,24 +57829,23 @@ ORDER BY
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-                    //EnsureProcessManagementModuleSetup(con);
 
                     object master = null;
                     using (SqlCommand cmdM = new SqlCommand(@"
-                        SELECT 
-                            PTM.ProcessTransactionID, 
-                            PTM.ProcessTransactionNo, 
-                            CONVERT(VARCHAR(10), PTM.TransactionDate, 103) AS TransactionDateStr, 
-                            PTM.ProcessID,
-                            ISNULL(PM.ProcessName, 'PROCESS') AS ProcessName,
-                            PTM.FromPartyID AS ProcessorID, 
-                            PTM.FromPartyName AS ProcessorName, 
-                            PTM.ToPartyID AS JobberID, 
-                            PTM.ToPartyName AS JobberName, 
-                            PTM.Remark 
-                        FROM ProcessTransactionMaster PTM 
-                        LEFT JOIN dbo.ProcessMaster PM ON PTM.ProcessID = PM.ProcessID 
-                        WHERE PTM.ProcessTransactionID = @ID AND ISNULL(PTM.IsActive, 1) = 1", con))
+                SELECT 
+                    PTM.ProcessTransactionID, 
+                    PTM.ProcessTransactionNo, 
+                    CONVERT(VARCHAR(10), PTM.TransactionDate, 103) AS TransactionDateStr, 
+                    PTM.ProcessID,
+                    ISNULL(PM.ProcessName, 'PROCESS') AS ProcessName,
+                    PTM.FromPartyID AS ProcessorID, 
+                    PTM.FromPartyName AS ProcessorName, 
+                    PTM.ToPartyID AS JobberID, 
+                    PTM.ToPartyName AS JobberName, 
+                    PTM.Remark 
+                FROM ProcessTransactionMaster PTM 
+                LEFT JOIN dbo.ProcessMaster PM ON PTM.ProcessID = PM.ProcessID 
+                WHERE PTM.ProcessTransactionID = @ID AND ISNULL(PTM.IsActive, 1) = 1", con))
                     {
                         cmdM.Parameters.AddWithValue("@ID", processTransactionID);
                         using (SqlDataReader dr = cmdM.ExecuteReader())
@@ -57746,22 +57872,27 @@ ORDER BY
                     if (master == null) return new { Status = false, Message = "Issue Back Challan not found or inactive." };
 
                     string sql = @"
-                    SELECT 
-                        PTD.ProcessTransactionDetailID,
-                        PTD.ProductionOrderID,
-                        PTD.ProductionOrderDetailID,
-                        PTD.ProductionOrderSubDetailID,
-                        PTD.SlipNo,
-                        PTD.DesignNo,
-                        PTD.ColourMatchingID,
-                        PTD.ColourMatchingName,
-                        PTD.MachineNumber,
-                        PTD.IssuePCS AS IssueBackPCS,
-                        PTD.Remark AS JobType
-                    FROM ProcessTransactionDetail PTD
-                    WHERE PTD.ProcessTransactionID = @ID 
-                      AND ISNULL(PTD.IsActive, 1) = 1
-                    ORDER BY PTD.ProcessTransactionDetailID ASC";
+            SELECT 
+                PTD.ProcessTransactionDetailID,
+                PTD.ProductionOrderID,
+                PTD.ProductionOrderDetailID,
+                PTD.ProductionOrderSubDetailID,
+                PTD.SlipNo,
+                PTD.DesignNo,
+                PTD.ColourMatchingID,
+                PTD.ColourMatchingName,
+                PTD.MachineNumber,
+                ISNULL(PTD.IssuePCS, 0) AS IssueBackPCS,
+                ISNULL(PTD.ReceivePCS, 0) AS ReceivePCS,
+                CASE 
+                    WHEN (ISNULL(PTD.IssuePCS, 0) - ISNULL(PTD.ReceivePCS, 0)) < 0 THEN 0
+                    ELSE (ISNULL(PTD.IssuePCS, 0) - ISNULL(PTD.ReceivePCS, 0))
+                END AS PendingPCS,
+                PTD.Remark AS JobType
+            FROM ProcessTransactionDetail PTD
+            WHERE PTD.ProcessTransactionID = @ID 
+              AND ISNULL(PTD.IsActive, 1) = 1
+            ORDER BY PTD.ProcessTransactionDetailID ASC";
 
                     var items = new List<object>();
                     using (SqlCommand cmdD = new SqlCommand(sql, con))
@@ -57771,9 +57902,14 @@ ORDER BY
                         {
                             while (dr.Read())
                             {
+                                decimal issuePcs = Convert.ToDecimal(dr["IssueBackPCS"]);
+                                decimal recPcs = Convert.ToDecimal(dr["ReceivePCS"]);
+                                decimal pendPcs = Convert.ToDecimal(dr["PendingPCS"]);
+
                                 items.Add(new
                                 {
                                     DetailID = Convert.ToInt64(dr["ProcessTransactionDetailID"]),
+                                    ProcessTransactionDetailID = Convert.ToInt64(dr["ProcessTransactionDetailID"]),
                                     ProductionOrderID = Convert.ToInt64(dr["ProductionOrderID"]),
                                     ProductionOrderDetailID = Convert.ToInt64(dr["ProductionOrderDetailID"]),
                                     ProductionOrderSubDetailID = Convert.ToInt64(dr["ProductionOrderSubDetailID"]),
@@ -57782,7 +57918,9 @@ ORDER BY
                                     ColourMatchingID = dr["ColourMatchingID"] != DBNull.Value ? Convert.ToInt64(dr["ColourMatchingID"]) : 0,
                                     ColourMatchingName = dr["ColourMatchingName"].ToString(),
                                     MachineNumber = dr["MachineNumber"] != DBNull.Value ? Convert.ToInt32(dr["MachineNumber"]) : 1,
-                                    IssueBackPCS = Convert.ToDecimal(dr["IssueBackPCS"]),
+                                    IssueBackPCS = issuePcs,
+                                    ReceivePCS = recPcs,
+                                    PendingPCS = pendPcs,
                                     JobType = dr["JobType"].ToString()
                                 });
                             }
@@ -57824,7 +57962,7 @@ ORDER BY
                         PTM.ProcessTransactionID,
                         PTM.ProcessTransactionNo,
                         CONVERT(VARCHAR(10), PTM.TransactionDate, 103) AS TransactionDateStr,
-                        PTM.TransactionDate,
+                        CONVERT(VARCHAR(10), PTM.TransactionDate, 103) AS TransactionDate
                         PTM.ProcessID,
                         ISNULL(PM.ProcessName, 'PROCESS') AS ProcessName,
                         PTM.FromPartyID AS ProcessorID,
@@ -59292,7 +59430,6 @@ ORDER BY
         }
 
         #endregion
-
         #region Yarn Product Master Usage Validation WebMethods
 
         [WebMethod(EnableSession = true)]
@@ -67905,6 +68042,349 @@ FROM NumericNos;";
             js.MaxJsonLength = Int32.MaxValue;
             Context.Response.Write(js.Serialize(response));
         }
+
+
+
+
+        private string GetJobberSide(SqlConnection con, SqlTransaction tran, long jobberId)
+        {
+            if (jobberId <= 0 || !DoesColumnExist(con, tran, "JobberMaster", "JobberSide"))
+                return "In";
+
+            using (SqlCommand cmd = new SqlCommand(
+                "SELECT TOP 1 LTRIM(RTRIM(ISNULL(JobberSide, 'In'))) FROM dbo.JobberMaster WHERE Id = @JobberID",
+                con, tran))
+            {
+                cmd.Parameters.Add("@JobberID", SqlDbType.BigInt).Value = jobberId;
+                object val = cmd.ExecuteScalar();
+                if (val != null && val != DBNull.Value && !string.IsNullOrWhiteSpace(val.ToString()))
+                {
+                    return val.ToString().Trim();
+                }
+            }
+
+            return "In";
+        }
+
+        private void InsertOutSideReceiveHistoryForDetail(
+       SqlConnection con,
+       SqlTransaction tran,
+       long masterID,
+       long detailID,
+       long prodOrderID,
+       long prodOrderDetailID,
+       long prodOrderSubDetailID,
+       int processID,
+       DateTime txDate,
+       decimal qty,
+       decimal shortQty,
+       decimal excessQty,
+       decimal cutVal,
+       decimal mtrVal,
+       int machineNumber,
+       string slipNo,
+       long barcode,
+       long jobberID,
+       string jobberName,
+       long fromPartyID,
+       string fromPartyName,
+       long toPartyID,
+       string toPartyName,
+       string remark,
+       long companyId,
+       long userAccountId)        
+            {
+            string sqlHistOut = @"
+        INSERT INTO ProcessTransactionHistory 
+        (
+            ProcessTransactionDetailID, 
+            ProductionOrderID, 
+            ProductionOrderDetailID, 
+            ProductionOrderSubDetailID, 
+            ProcessID, 
+            TransactionType, 
+            TransactionDate, 
+            Qty, 
+            ShortQty,
+            ExcessQty,
+            Cut,
+            Mtr,
+            MachineNumber, 
+            SlipNo, 
+            Barcode, 
+            JobberID, 
+            JobberName,
+            FromPartyID,
+            FromPartyName,
+            ToPartyID,
+            ToPartyName,
+            Remark, 
+            CompanyId, 
+            CreatedByUserID, 
+            CreatedDateTime
+        )
+        VALUES 
+        (
+            @DetailID, 
+            @ProdOrderID, 
+            @ProdOrderDetailID, 
+            @ProdOrderSubDetailID, 
+            @ProcessID, 
+            'RECEIVE', 
+            @TransactionDate, 
+            @Qty, 
+            @ShortQty,
+            @ExcessQty,
+            @Cut,
+            @Mtr,
+            @MachineNumber, 
+            @SlipNo, 
+            @Barcode, 
+            @JobberID, 
+            @JobberName,
+            @FromPartyID,
+            @FromPartyName,
+            @ToPartyID,
+            @ToPartyName,
+            @Remark, 
+            @CompanyId, 
+            @CreatedByUserID, 
+            GETDATE()
+        );";
+
+            using (SqlCommand cmdH = new SqlCommand(sqlHistOut, con, tran))
+            {
+                cmdH.Parameters.AddWithValue("@DetailID", detailID);
+                cmdH.Parameters.AddWithValue("@ProdOrderID", prodOrderID);
+                cmdH.Parameters.AddWithValue("@ProdOrderDetailID", prodOrderDetailID);
+                cmdH.Parameters.AddWithValue("@ProdOrderSubDetailID", prodOrderSubDetailID);
+                cmdH.Parameters.AddWithValue("@ProcessID", processID);
+                cmdH.Parameters.AddWithValue("@TransactionDate", txDate);
+                cmdH.Parameters.AddWithValue("@Qty", qty);
+                cmdH.Parameters.AddWithValue("@ShortQty", shortQty);
+                cmdH.Parameters.AddWithValue("@ExcessQty", excessQty);
+                cmdH.Parameters.AddWithValue("@Cut", cutVal);
+                cmdH.Parameters.AddWithValue("@Mtr", mtrVal);
+                cmdH.Parameters.AddWithValue("@MachineNumber", machineNumber);
+                cmdH.Parameters.AddWithValue("@SlipNo", slipNo ?? "");
+                cmdH.Parameters.AddWithValue("@Barcode", barcode);
+                cmdH.Parameters.AddWithValue("@JobberID", jobberID);
+                cmdH.Parameters.AddWithValue("@JobberName", string.IsNullOrEmpty(jobberName) ? "PROCESSOR" : jobberName);
+                cmdH.Parameters.AddWithValue("@FromPartyID", toPartyID);
+                cmdH.Parameters.AddWithValue("@FromPartyName", string.IsNullOrEmpty(toPartyName) ? "PROCESSOR" : toPartyName);
+                cmdH.Parameters.AddWithValue("@ToPartyID", fromPartyID);
+                cmdH.Parameters.AddWithValue("@ToPartyName", string.IsNullOrEmpty(fromPartyName) ? "JOBBER" : fromPartyName);
+                cmdH.Parameters.AddWithValue("@Remark", string.IsNullOrWhiteSpace(remark) ? "AUTO RECEIVE (OUT SIDE)" : remark + " (AUTO RECEIVE - OUT SIDE)");
+                cmdH.Parameters.AddWithValue("@CompanyId", companyId);
+                cmdH.Parameters.AddWithValue("@CreatedByUserID", userAccountId);
+                cmdH.ExecuteNonQuery();
+            }
+        }
+
+        #region ButtaCuttingIssueReceiveReport.cshtml (Butta Cutting Issue / Receive Report)
+
+        [WebMethod(EnableSession = true)]
+        public object GetButtaCuttingIssueReceiveReport(string fromDate, string toDate, long jobberID, long processorID, string transactionType, string status, string searchNo)
+        {
+            try
+            {
+                var list = new List<object>();
+                string connectionString = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    var secContext = GetLoggedInUserSecurityContext(con);
+                    long loggedInPartyId = (secContext.IsJobber && secContext.LoggedInJobberID > 0) ? secContext.LoggedInJobberID : 0;
+                    int buttaProcessId = GetButtaCuttingProcessID(con);
+
+                    string sql = @"
+                SELECT
+                    PTM.ProcessTransactionID,
+                    PTM.ProcessTransactionNo,
+                    CONVERT(VARCHAR(10), PTM.TransactionDate, 103) AS TransactionDate,
+                    PTM.TransactionDate AS SortDate,
+                    ISNULL(PTM.TransactionType, '') AS TransactionType,
+                    PTM.ProcessID,
+                    ISNULL(PM.ProcessName, 'BUTTA CUTTING') AS ProcessName,
+                    ISNULL(PTM.FromPartyID, 0) AS FromPartyID,
+                    ISNULL(PTM.FromPartyName, '') AS FromPartyName,
+                    ISNULL(PTM.ToPartyID, 0) AS ToPartyID,
+                    ISNULL(PTM.ToPartyName, '') AS ToPartyName,
+                    ISNULL(PTM.Remark, '') AS Remark,
+                    COUNT(PTD.ProcessTransactionDetailID) AS ItemCount,
+                    MIN(ISNULL(PTD.SlipNo, '')) AS FirstSlipNo,
+                    MIN(ISNULL(PTD.DesignNo, '')) AS FirstDesignNo,
+                    ISNULL(SUM(ISNULL(PTD.IssuePCS, 0)), 0) AS IssuedPCS,
+                    ISNULL(SUM(ISNULL(PTD.ReceivePCS, 0)), 0) AS ReceivedPCS,
+                    CASE
+                        WHEN (ISNULL(SUM(ISNULL(PTD.IssuePCS, 0)), 0) - ISNULL(SUM(ISNULL(PTD.ReceivePCS, 0)), 0)) < 0 THEN 0
+                        ELSE (ISNULL(SUM(ISNULL(PTD.IssuePCS, 0)), 0) - ISNULL(SUM(ISNULL(PTD.ReceivePCS, 0)), 0))
+                    END AS PendingPCS,
+                    ISNULL(SUM(ISNULL(PTD.ShortPCS, 0)), 0) AS ShortPCS,
+                    ISNULL(SUM(ISNULL(PTD.ExcessPCS, 0)), 0) AS ExcessPCS,
+                    ISNULL(SUM(ISNULL(PTD.Mtr, 0)), 0) AS TotalMtr
+                FROM ProcessTransactionMaster PTM
+                LEFT JOIN dbo.ProcessMaster PM
+                    ON PTM.ProcessID = PM.ProcessID
+                INNER JOIN ProcessTransactionDetail PTD
+                    ON PTM.ProcessTransactionID = PTD.ProcessTransactionID
+                   AND ISNULL(PTD.IsActive, 1) = 1
+                WHERE ISNULL(PTM.IsActive, 1) = 1
+                  AND (
+                        (@ProcessID > 0 AND PTM.ProcessID = @ProcessID)
+                        OR PM.ProcessCode = 'BUTTA_CUTTING'
+                        OR PM.ProcessName LIKE '%BUTTA%'
+                        OR PTM.ProcessTransactionNo LIKE 'BC%'
+                      )";
+
+                    if (!secContext.IsAdmin)
+                    {
+                        if (loggedInPartyId > 0)
+                            sql += " AND (PTM.FromPartyID = @LoggedInPartyID OR PTM.ToPartyID = @LoggedInPartyID)";
+                        else
+                            sql += " AND 1 = 0";
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(transactionType))
+                        sql += " AND UPPER(LTRIM(RTRIM(ISNULL(PTM.TransactionType, '')))) = @TransactionType";
+
+                    if (jobberID > 0)
+                        sql += " AND (PTM.FromPartyID = @JobberID OR PTM.ToPartyID = @JobberID)";
+
+                    if (processorID > 0)
+                        sql += " AND (PTM.ToPartyID = @ProcessorID OR PTM.FromPartyID = @ProcessorID)";
+
+                    DateTime dtFrom = DateTime.MinValue;
+                    bool hasFrom = !string.IsNullOrWhiteSpace(fromDate) &&
+                        (DateTime.TryParseExact(fromDate.Trim(), new[] { "yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy" },
+                            System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dtFrom)
+                         || DateTime.TryParse(fromDate.Trim(), out dtFrom));
+
+                    DateTime dtTo = DateTime.MinValue;
+                    bool hasTo = !string.IsNullOrWhiteSpace(toDate) &&
+                        (DateTime.TryParseExact(toDate.Trim(), new[] { "yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy" },
+                            System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dtTo)
+                         || DateTime.TryParse(toDate.Trim(), out dtTo));
+
+                    if (hasFrom)
+                        sql += " AND CAST(PTM.TransactionDate AS DATE) >= @FromDate";
+
+                    if (hasTo)
+                        sql += " AND CAST(PTM.TransactionDate AS DATE) <= @ToDate";
+
+                    if (!string.IsNullOrWhiteSpace(searchNo))
+                    {
+                        sql += @" AND (
+                            PTM.ProcessTransactionNo LIKE @SearchNo
+                            OR ISNULL(PTD.SlipNo, '') LIKE @SearchNo
+                            OR ISNULL(PTD.DesignNo, '') LIKE @SearchNo
+                            OR ISNULL(PTM.Remark, '') LIKE @SearchNo
+                            OR ISNULL(PTM.FromPartyName, '') LIKE @SearchNo
+                            OR ISNULL(PTM.ToPartyName, '') LIKE @SearchNo
+                        )";
+                    }
+
+                    sql += @"
+                GROUP BY
+                    PTM.ProcessTransactionID,
+                    PTM.ProcessTransactionNo,
+                    PTM.TransactionDate,
+                    PTM.TransactionType,
+                    PTM.ProcessID,
+                    PM.ProcessName,
+                    PTM.FromPartyID,
+                    PTM.FromPartyName,
+                    PTM.ToPartyID,
+                    PTM.ToPartyName,
+                    PTM.Remark";
+
+                    string cleanStatus = (status ?? "").Trim().ToUpperInvariant();
+                    if (cleanStatus == "PENDING")
+                        sql += " HAVING ISNULL(SUM(ISNULL(PTD.ReceivePCS, 0)), 0) <= 0 AND ISNULL(SUM(ISNULL(PTD.IssuePCS, 0)), 0) > 0";
+                    else if (cleanStatus == "PARTIAL")
+                        sql += " HAVING ISNULL(SUM(ISNULL(PTD.ReceivePCS, 0)), 0) > 0 AND (ISNULL(SUM(ISNULL(PTD.IssuePCS, 0)), 0) - ISNULL(SUM(ISNULL(PTD.ReceivePCS, 0)), 0)) > 0";
+                    else if (cleanStatus == "RECEIVED")
+                        sql += " HAVING (ISNULL(SUM(ISNULL(PTD.IssuePCS, 0)), 0) - ISNULL(SUM(ISNULL(PTD.ReceivePCS, 0)), 0)) <= 0";
+
+                    sql += " ORDER BY PTM.TransactionDate DESC, PTM.ProcessTransactionID DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        cmd.Parameters.Add("@ProcessID", SqlDbType.Int).Value = buttaProcessId;
+                        if (!secContext.IsAdmin && loggedInPartyId > 0)
+                            cmd.Parameters.Add("@LoggedInPartyID", SqlDbType.BigInt).Value = loggedInPartyId;
+                        if (!string.IsNullOrWhiteSpace(transactionType))
+                            cmd.Parameters.Add("@TransactionType", SqlDbType.NVarChar, 50).Value = transactionType.Trim().ToUpperInvariant();
+                        if (jobberID > 0)
+                            cmd.Parameters.Add("@JobberID", SqlDbType.BigInt).Value = jobberID;
+                        if (processorID > 0)
+                            cmd.Parameters.Add("@ProcessorID", SqlDbType.BigInt).Value = processorID;
+                        if (hasFrom)
+                            cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = dtFrom.Date;
+                        if (hasTo)
+                            cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = dtTo.Date;
+                        if (!string.IsNullOrWhiteSpace(searchNo))
+                            cmd.Parameters.Add("@SearchNo", SqlDbType.NVarChar, 150).Value = "%" + searchNo.Trim() + "%";
+
+                        using (SqlDataReader dr = cmd.ExecuteReader())
+                        {
+                            while (dr.Read())
+                            {
+                                decimal issuedPcs = Convert.ToDecimal(dr["IssuedPCS"]);
+                                decimal receivedPcs = Convert.ToDecimal(dr["ReceivedPCS"]);
+                                decimal pendingPcs = Convert.ToDecimal(dr["PendingPCS"]);
+                                string txnType = dr["TransactionType"].ToString().Trim().ToUpperInvariant();
+
+                                string rowStatus = "RECEIVED";
+                                if (txnType == "ISSUE" || txnType == "ISSUE_BACK")
+                                {
+                                    if (pendingPcs <= 0)
+                                        rowStatus = "RECEIVED";
+                                    else if (receivedPcs > 0)
+                                        rowStatus = "PARTIAL";
+                                    else
+                                        rowStatus = "PENDING";
+                                }
+
+                                list.Add(new
+                                {
+                                    ProcessTransactionID = Convert.ToInt64(dr["ProcessTransactionID"]),
+                                    ProcessTransactionNo = dr["ProcessTransactionNo"].ToString(),
+                                    TransactionDate = dr["TransactionDate"].ToString(),
+                                    TransactionType = txnType,
+                                    ProcessName = dr["ProcessName"].ToString(),
+                                    FromPartyID = Convert.ToInt64(dr["FromPartyID"]),
+                                    FromPartyName = dr["FromPartyName"].ToString(),
+                                    ToPartyID = Convert.ToInt64(dr["ToPartyID"]),
+                                    ToPartyName = dr["ToPartyName"].ToString(),
+                                    Remark = dr["Remark"].ToString(),
+                                    ItemCount = Convert.ToInt32(dr["ItemCount"]),
+                                    FirstSlipNo = dr["FirstSlipNo"].ToString(),
+                                    FirstDesignNo = dr["FirstDesignNo"].ToString(),
+                                    IssuedPCS = issuedPcs,
+                                    ReceivedPCS = receivedPcs,
+                                    PendingPCS = pendingPcs,
+                                    ShortPCS = Convert.ToDecimal(dr["ShortPCS"]),
+                                    ExcessPCS = Convert.ToDecimal(dr["ExcessPCS"]),
+                                    TotalMtr = Convert.ToDecimal(dr["TotalMtr"]),
+                                    Status = rowStatus
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return new { Status = true, Data = list };
+            }
+            catch (Exception ex)
+            {
+                return new { Status = false, Message = ex.Message };
+            }
+        }
+
+        #endregion
+
     }
 }
 

@@ -101,232 +101,229 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
-                    <div class="modal-body" style="overflow-y: auto; max-height: calc(100vh - 200px);">
-                        <div class="container-fluid" id="DivJobberMaster">
-                            <div class="row gutters">
-                                <!-- Left Column: Jobber Details -->
-                                <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
-                                    <div class="row gutters">
-                                        <div class="col-12">
-                                            <div class="form-section-header fw-bold mt-1">Jobber Details</div>
-                                            <hr class="my-2" />
-                                        </div>
+                <div class="modal-body" style="overflow-y: auto; max-height: calc(100vh - 200px);">
+                    <div class="container-fluid" id="DivJobberMaster">
+                        <div class="row gutters">
+                            <!-- Left Column: Jobber Details -->
+                            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
+                                <div class="row gutters">
+                                    <div class="col-12">
+                                        <div class="form-section-header fw-bold mt-1">Jobber Details</div>
+                                        <hr class="my-2" />
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <select id="ddlJobberType" class="form-select clear-field detail" onchange="toggleMachineSection()">
-                                                    <option value="Weaving">Weaving</option>
-                                                    <option value="Processing Only">Processing Only</option>
-                                                </select>
-                                                <div class="field-placeholder">Jobber Type</div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <select id="ddlJobberType" class="form-select clear-field detail" onchange="toggleMachineSection()">
+                                                <option value="Weaving">Weaving</option>
+                                                <option value="Processing Only">Processing Only</option>
+                                            </select>
+                                            <div class="field-placeholder">Jobber Type</div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtPrefix" placeholder="PREFIX" type="text" maxlength="8" class="form-control clear-field detail" style="text-transform: uppercase;" />
-                                                <div class="field-placeholder">Prefix</div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtPrefix" placeholder="PREFIX" type="text" maxlength="8" class="form-control clear-field detail" style="text-transform: uppercase;" />
+                                            <div class="field-placeholder">Prefix</div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtGSTIN" type="text" class="form-control clear-field detail" placeholder="ex: 24XXXXX9438X1XX" minlength="15" maxlength="15" onkeyup="validate(this)" style="text-transform: uppercase;">
-                                                <input id="gstintemp" type="hidden" class="clear-field detail">
-                                                <div class="field-placeholder">GSTIN</div>
-                                                <div class="invalid-feedback" id="GSTError">Please Provide Valid GSTIN Number</div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtGSTIN" type="text" class="form-control clear-field detail" placeholder="ex: 24XXXXX9438X1XX" minlength="15" maxlength="15" onkeyup="validate(this)" style="text-transform: uppercase;">
+                                            <input id="gstintemp" type="hidden" class="clear-field detail">
+                                            <div class="field-placeholder">GSTIN</div>
+                                            <div class="invalid-feedback" id="GSTError">Please Provide Valid GSTIN Number</div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtPANNo" type="text" class="form-control clear-field detail" placeholder="PAN No" minlength="10" maxlength="10" onkeyup="validate(this)" style="text-transform: uppercase;">
-                                                <input id="PanNotemp" type="hidden" class="clear-field detail">
-                                                <div class="field-placeholder">PAN No</div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtPANNo" type="text" class="form-control clear-field detail" placeholder="PAN No" minlength="10" maxlength="10" onkeyup="validate(this)" style="text-transform: uppercase;">
+                                            <input id="PanNotemp" type="hidden" class="clear-field detail">
+                                            <div class="field-placeholder">PAN No</div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtPartyName" placeholder="Enter Party Name" type="text" class="form-control clear-field detail" onfocusout="validate(this)">
-                                                <div class="field-placeholder">Party Name <span class="text-danger">*</span></div>
-                                            </div>
+                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtPartyName" placeholder="Enter Party Name" type="text" class="form-control clear-field detail" onfocusout="validate(this)">
+                                            <div class="field-placeholder">Party Name <span class="text-danger">*</span></div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtMobileNumber" placeholder="Enter Mobile" type="tel" class="form-control clear-field detail" minlength="10" maxlength="10" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)">
-                                                <input id="phonetemp" type="hidden" class="clear-field detail">
-                                                <div class="field-placeholder">Mobile Number <span class="text-danger">*</span></div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtMobileNumber" placeholder="Enter Mobile" type="tel" class="form-control clear-field detail" minlength="10" maxlength="10" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)">
+                                            <input id="phonetemp" type="hidden" class="clear-field detail">
+                                            <div class="field-placeholder">Mobile Number <span class="text-danger">*</span></div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtAlternateNumber" placeholder="Enter Alternate Mobile" type="tel" class="form-control clear-field detail" minlength="10" maxlength="10" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)">
-                                                <div class="field-placeholder">Alternate Number</div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtAlternateNumber" placeholder="Enter Alternate Mobile" type="tel" class="form-control clear-field detail" minlength="10" maxlength="10" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)">
+                                            <div class="field-placeholder">Alternate Number</div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtEmail" placeholder="Enter Email" type="text" class="form-control clear-field detail" onfocusout="validateEmail(this.value, this)">
-                                                <div class="field-placeholder">Email</div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtEmail" placeholder="Enter Email" type="text" class="form-control clear-field detail" onfocusout="validateEmail(this.value, this)">
+                                            <div class="field-placeholder">Email</div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <select id="ddlPlaceOfSupply" class="form-select clear-field detail">
-                                                    <option value="0">Select Place Of Supply</option>
-                                                </select>
-                                                <div class="field-placeholder">Place Of Supply</div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <select id="ddlPlaceOfSupply" class="form-select clear-field detail">
+                                                <option value="0">Select Place Of Supply</option>
+                                            </select>
+                                            <div class="field-placeholder">Place Of Supply</div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtPincode" placeholder="Enter Pincode" type="tel" class="form-control clear-field detail" minlength="6" maxlength="6" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" onkeyup="myFunctionPINCODE(this)">
-                                                <div class="field-placeholder">Pincode</div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtPincode" placeholder="Enter Pincode" type="tel" class="form-control clear-field detail" minlength="6" maxlength="6" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" onkeyup="myFunctionPINCODE(this)">
+                                            <div class="field-placeholder">Pincode</div>
                                         </div>
+                                    </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtCity" placeholder="Enter City" type="text" class="form-control clear-field detail">
-                                                <div class="field-placeholder">City</div>
-                                            </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtCity" placeholder="Enter City" type="text" class="form-control clear-field detail">
+                                            <div class="field-placeholder">City</div>
                                         </div>
                                     </div>
                                 </div>
-
-                                <!-- Right Column: Bank & Address Details -->
-                                <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 border-start">
-                                    <div class="row gutters">
-                                        <div class="col-12">
-                                            <div class="form-section-header fw-bold mt-1">Bank Details</div>
-                                            <hr class="my-2" />
-                                        </div>
-
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtBankHolderName" type="text" class="form-control clear-field detail" placeholder="Bank Holder Name">
-                                                <div class="field-placeholder">Bank Holder Name</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtBankAcNo" type="text" class="form-control clear-field detail" placeholder="Bank Account No">
-                                                <div class="field-placeholder">Bank A/c No</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtBankIFSC" placeholder="Enter IFSC" type="text" maxlength="11" class="form-control clear-field detail" onkeyup="myFunctionIFSC(this)" style="text-transform: uppercase;">
-                                                <div class="field-placeholder">Bank IFSC</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtBankName" type="text" class="form-control clear-field detail" placeholder="Bank Name" readonly>
-                                                <div class="field-placeholder">Bank Name</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <input id="txtBankBranch" type="text" class="form-control clear-field detail" placeholder="Bank Branch" readonly>
-                                                <div class="field-placeholder">Bank Branch</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-12">
-                                            <div class="form-section-header fw-bold mt-1">Address Details</div>
-                                            <hr class="my-2" />
-                                        </div>
-
-                                        <div class="col-12 mb-3">
-                                            <div class="field-wrapper">
-                                                <textarea id="txtBillingAddress" class="form-control clear-field detail" rows="2" placeholder="Enter Billing Address"></textarea>
-                                                <div class="field-placeholder">Billing Address</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-12">
-                                            <div class="form-section-header fw-bold mt-1">Jobber Type</div>
-                                            <hr class="my-2" />
-                                        </div>
-
-                                        <div class="col-12 mb-3">
-                                            <div class="d-flex align-items-center gap-4">
-
-                                                <div class="form-check">
-                                                    <input class="form-check-input"
-                                                           type="radio"
-                                                           name="JobberType"
-                                                           id="rdoIn"
-                                                           value="In"
-                                                           checked>
-                                                    <label class="form-check-label fw-bold" for="rdoIn">
-                                                        In Side
-                                                    </label>
-                                                </div>
-
-                                                <div class="form-check">
-                                                    <input class="form-check-input"
-                                                           type="radio"
-                                                           name="JobberType"
-                                                           id="rdoOut"
-                                                           value="Out">
-                                                    <label class="form-check-label fw-bold" for="rdoOut">
-                                                        Out Side
-                                                    </label>
-                                                </div>
-
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div>
-
-                                <!-- BOTTOM SECTION: MACHINE SUB-GRID -->
-                                <div class="col-12 mt-3" id="machineSectionContainer">
-                                    <div class="form-section-header fw-bold text-primary">Machine Details (Whole Numbers Only)</div>
-                                    <hr class="my-2" />
-                                    <div class="table-responsive">
-                                        <table class="table table-bordered" id="machineTable">
-                                            <thead class="table-light text-center">
-                                                <tr>
-                                                    <th>MACHINE TYPE</th>
-                                                    <th>RPM</th>
-                                                    <th>PANA REPEAT</th>
-                                                    <th>PANA WIDTH</th>
-                                                    <th>NO OF MACHINES</th>
-                                                    <th>FEEDER</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td><input id="txtMachineType" type="text" class="form-control" /></td>
-                                                    <td><input id="txtRPM" type="number" step="1" class="form-control" value="0" /></td>
-                                                    <td><input id="txtPanaRepeat" type="number" step="1" class="form-control" value="0" /></td>
-                                                    <td><input id="txtPanaWidth" type="number" step="1" class="form-control" value="0" /></td>
-                                                    <td><input id="txtNoOfMachines" type="number" step="1" class="form-control" value="0" /></td>
-                                                    <td><input id="txtFeeder" type="number" step="1" class="form-control" value="0" /></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
                             </div>
+
+                            <!-- Right Column: Bank & Address Details -->
+                            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 border-start">
+                                <div class="row gutters">
+                                    <div class="col-12">
+                                        <div class="form-section-header fw-bold mt-1">Bank Details</div>
+                                        <hr class="my-2" />
+                                    </div>
+
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtBankHolderName" type="text" class="form-control clear-field detail" placeholder="Bank Holder Name">
+                                            <div class="field-placeholder">Bank Holder Name</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtBankAcNo" type="text" class="form-control clear-field detail" placeholder="Bank Account No">
+                                            <div class="field-placeholder">Bank A/c No</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtBankIFSC" placeholder="Enter IFSC" type="text" maxlength="11" class="form-control clear-field detail" onkeyup="myFunctionIFSC(this)" style="text-transform: uppercase;">
+                                            <div class="field-placeholder">Bank IFSC</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtBankName" type="text" class="form-control clear-field detail" placeholder="Bank Name" readonly>
+                                            <div class="field-placeholder">Bank Name</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <input id="txtBankBranch" type="text" class="form-control clear-field detail" placeholder="Bank Branch" readonly>
+                                            <div class="field-placeholder">Bank Branch</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="form-section-header fw-bold mt-1">Address Details</div>
+                                        <hr class="my-2" />
+                                    </div>
+
+                                    <div class="col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <textarea id="txtBillingAddress" class="form-control clear-field detail" rows="2" placeholder="Enter Billing Address"></textarea>
+                                            <div class="field-placeholder">Billing Address</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="form-section-header fw-bold mt-1">Jobber Type</div>
+                                        <hr class="my-2" />
+                                    </div>
+
+                                    <div class="col-12 mb-3">
+                                        <div class="d-flex align-items-center gap-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                       type="radio"
+                                                       name="JobberType"
+                                                       id="rdoIn"
+                                                       value="In"
+                                                       checked>
+                                                <label class="form-check-label fw-bold" for="rdoIn">
+                                                    In Side
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                       type="radio"
+                                                       name="JobberType"
+                                                       id="rdoOut"
+                                                       value="Out">
+                                                <label class="form-check-label fw-bold" for="rdoOut">
+                                                    Out Side
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BOTTOM SECTION: MACHINE SUB-GRID -->
+                            <div class="col-12 mt-3" id="machineSectionContainer">
+                                <div class="form-section-header fw-bold text-primary">Machine Details (Whole Numbers Only)</div>
+                                <hr class="my-2" />
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="machineTable">
+                                        <thead class="table-light text-center">
+                                            <tr>
+                                                <th>MACHINE TYPE</th>
+                                                <th>RPM</th>
+                                                <th>PANA REPEAT</th>
+                                                <th>PANA WIDTH</th>
+                                                <th>NO OF MACHINES</th>
+                                                <th>FEEDER</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><input id="txtMachineType" type="text" class="form-control" /></td>
+                                                <td><input id="txtRPM" type="number" step="1" class="form-control" value="0" /></td>
+                                                <td><input id="txtPanaRepeat" type="number" step="1" class="form-control" value="0" /></td>
+                                                <td><input id="txtPanaWidth" type="number" step="1" class="form-control" value="0" /></td>
+                                                <td><input id="txtNoOfMachines" type="number" step="1" class="form-control" value="0" /></td>
+                                                <td><input id="txtFeeder" type="number" step="1" class="form-control" value="0" /></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
+                </div>
 
-                    <input id="hfJobberID" type="hidden" value="0" />
+                <input id="hfJobberID" type="hidden" value="0" />
 
                 <div class="modal-footer bg-light py-2 px-4">
                     <button id="btnSave" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkSaveView()">Save</button>
@@ -382,6 +379,7 @@
         var PageSize = 10;
         var allJobberData = [];
         var filteredJobberData = [];
+        var originalMachineDetails = null;
 
         $(document).ready(function () {
             getStates("0");
@@ -412,6 +410,7 @@
         }
 
         function clearAll() {
+            originalMachineDetails = null;
             $("#JobberModal input, #JobberModal textarea").prop("readonly", false);
             $("#JobberModal select").prop("disabled", false);
             $("#btnSave, #btnSaveAndNew").show();
@@ -420,8 +419,33 @@
             $(".clear-field,.form-control").val("");
             $("#ddlJobberType").val("Weaving");
             $("#ddlPlaceOfSupply").val("0");
-            $("#txtRPM, #txtPanaRepeat, #txtPanaWidth, #txtNoOfMachines").val(0);
+            $("#txtRPM, #txtPanaRepeat, #txtPanaWidth, #txtNoOfMachines, #txtFeeder").val(0);
             toggleMachineSection();
+        }
+
+        function getCurrentMachineDetails() {
+            return {
+                MachineType: ($("#txtMachineType").val() || "").trim(),
+                Rpm: parseInt($("#txtRPM").val(), 10) || 0,
+                PanaRepeat: parseInt($("#txtPanaRepeat").val(), 10) || 0,
+                PanaWidth: parseInt($("#txtPanaWidth").val(), 10) || 0,
+                NoOfMachines: parseInt($("#txtNoOfMachines").val(), 10) || 0,
+                Feeder: parseInt($("#txtFeeder").val(), 10) || 0
+            };
+        }
+
+        function hasMachineDetailsChanged() {
+            if (!originalMachineDetails) return false;
+            var current = getCurrentMachineDetails();
+
+            return (
+                current.MachineType !== originalMachineDetails.MachineType ||
+                current.Rpm !== originalMachineDetails.Rpm ||
+                current.PanaRepeat !== originalMachineDetails.PanaRepeat ||
+                current.PanaWidth !== originalMachineDetails.PanaWidth ||
+                current.NoOfMachines !== originalMachineDetails.NoOfMachines ||
+                current.Feeder !== originalMachineDetails.Feeder
+            );
         }
 
         function getStates(GSTStateCode) {
@@ -635,7 +659,27 @@
 
         function checkSaveView() { saveJobberData(true); }
         function checkSave() { saveJobberData(false); }
-        function checkEdit() { saveJobberData(true); }
+
+        function checkEdit() {
+            if (hasMachineDetailsChanged()) {
+                Swal.fire({
+                    title: 'Machine Details Modified',
+                    text: 'You have changed Machine Details. Do you want to update this Jobber record?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#0d6efd',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'OK, Update',
+                    cancelButtonText: 'Cancel'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        saveJobberData(true);
+                    }
+                });
+            } else {
+                saveJobberData(true);
+            }
+        }
 
         function saveJobberData(closeModal) {
             var name = $("#txtPartyName").val();
@@ -650,7 +694,7 @@
             var formData = {
                 Id: $("#hfJobberID").val() || 0,
                 JobberType: jobberType,
-                JobberSide: $("input[name='JobberType']:checked").val() || "In", // <-- In Side / Out Side
+                JobberSide: $("input[name='JobberType']:checked").val() || "In",
                 PartyName: name,
                 MobileNumber: phone,
                 AlternateNumber: $("#txtAlternateNumber").val(),
@@ -672,7 +716,7 @@
                 PanaRepeat: parseInt($("#txtPanaRepeat").val()) || 0,
                 PanaWidth: parseInt($("#txtPanaWidth").val()) || 0,
                 NoOfMachines: parseInt($("#txtNoOfMachines").val()) || 0,
-                Feeder: parseInt($("#txtFeeder").val()) || 0 // <-- Feeder value
+                Feeder: parseInt($("#txtFeeder").val()) || 0
             };
 
             $.ajax({
@@ -727,14 +771,12 @@
                     $("#txtPincode").val(jobber.Pincode || "");
                     $("#txtCity").val(jobber.City || "");
 
-                    // Set Place of Supply dropdown
                     if (jobber.PlaceOfSupply) {
                         $("#ddlPlaceOfSupply").val(jobber.PlaceOfSupply);
                     } else {
                         $("#ddlPlaceOfSupply").val("0");
                     }
 
-                    // Bank & Address Details
                     $("#txtBankHolderName").val(jobber.BankHolderName || "");
                     $("#txtBankAcNo").val(jobber.BankAcNo || "");
                     $("#txtBankIFSC").val(jobber.BankIfsc || "");
@@ -742,17 +784,21 @@
                     $("#txtBankBranch").val(jobber.BankBranch || "");
                     $("#txtBillingAddress").val(jobber.BillingAddress || "");
 
-                    // In Side / Out Side Radio Button
                     var sideVal = jobber.JobberSide || "In";
                     $("input[name='JobberType'][value='" + sideVal + "']").prop("checked", true);
 
-                    // Machine Details
                     $("#txtMachineType").val(jobber.MachineType || "");
                     $("#txtRPM").val(jobber.Rpm || 0);
                     $("#txtPanaRepeat").val(jobber.PanaRepeat || 0);
                     $("#txtPanaWidth").val(jobber.PanaWidth || 0);
                     $("#txtNoOfMachines").val(jobber.NoOfMachines || 0);
                     $("#txtFeeder").val(jobber.Feeder || 0);
+
+                    if (mode === "edit") {
+                        originalMachineDetails = getCurrentMachineDetails();
+                    } else {
+                        originalMachineDetails = null;
+                    }
 
                     toggleMachineSection();
 
@@ -793,11 +839,16 @@
                         contentType: "application/json; charset=utf-8",
                         dataType: "json",
                         success: function (response) {
-                            if (response.d === true) {
-                                Toast.fire({ icon: "success", title: "Jobber deleted successfully!" });
+                            var res = response && response.d !== undefined ? response.d : response;
+                            if (typeof res === "string") {
+                                try { res = JSON.parse(res); } catch (e) { res = {}; }
+                            }
+
+                            if (res === true || (res && res.success === true)) {
+                                Toast.fire({ icon: "success", title: (res && res.message) || "Jobber deleted successfully!" });
                                 displayData(0);
                             } else {
-                                Toast.fire({ icon: "error", title: "Failed to delete Jobber!" });
+                                Toast.fire({ icon: "error", title: (res && res.message) || "Failed to delete Jobber!" });
                             }
                         },
                         error: function (xhr) {

@@ -747,7 +747,6 @@
                 $("#spanDuplicate").html("");
             }
         }
-
         function checkSave() {
             var hasNewColorPhoto = $('#upload-ColorMatching-default')[0].files.length > 0;
             var tempPhoto = $("#upload-ColorMatching-temp-default").val();
@@ -828,8 +827,6 @@
                                 title: 'Success',
                                 text: 'Color Photo & Color Group Updated Successfully.',
                                 confirmButtonText: 'OK'
-                            }).then(() => {
-                                getDesignNo(document.getElementById("DesignNo"));
                             });
                         } else {
                             Swal.fire({
@@ -930,8 +927,6 @@
                             title: 'Success',
                             text: 'Design Entry Created Successfully.',
                             confirmButtonText: 'OK'
-                        }).then(() => {
-                            getDesignNo(document.getElementById("DesignNo"));
                         });
                     }
                     else {

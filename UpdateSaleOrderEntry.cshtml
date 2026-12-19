@@ -1,4 +1,4 @@
-@{
+﻿@{
     Layout = "/_LayoutPage1.cshtml";
 }
 
@@ -885,7 +885,7 @@
                                         <span class="input-group-text"><i class="fa fa-inr"></i></span>
                                         <input type="tel" class="form-control form-control-sm AdditionalValue" value="0">
                                     </div>
-                                    <a href="javascript:void(0);" class="text-danger remove-additional"><i class="fa fa-times-circle"></i></a>
+                                    <a href="javascript:void(0);" class="text-danger remove-additional"><i class="fa fa-trash"></i></a>
                                 </div>
                             </div>
 
@@ -2750,7 +2750,7 @@
                     <span class="input-group-text"><i class="fa fa-inr"></i></span>
                     <input type="tel" class="form-control form-control-sm AdditionalValue" value="0">
                 </div>
-                <a href="javascript:void(0);" class="text-danger remove-additional"><i class="fa fa-times-circle"></i></a>
+                <a href="javascript:void(0);" class="text-danger remove-additional"><i class="fa fa-trash"></i></a>
             </div>`;
             $("#additionalChargesContainer").append(newRow);
         })
@@ -4454,7 +4454,7 @@
                                 </td>
                                 <td class="col-action">
                                     <a class="viewSub"><i class="fa fa-eye text-secondary"></i></a>
-                                    <a class="deleteMain"><i class="icon-x-circle text-danger"></i></a>
+                                    <a class="deleteMain"><i class="fa fa-trash text-danger"></i></a>
                                 </td>
                             </tr>`;
 
@@ -5191,7 +5191,7 @@
                              <span class="input-group-text"><i class="fa fa-inr"></i></span>
                              <input type="tel" class="form-control form-control-sm AdditionalValue" value="${ac.ChargeValue || 0}">
                          </div>
-                         <a href="javascript:void(0);" class="text-danger remove-additional"><i class="fa fa-times-circle"></i></a>
+                         <a href="javascript:void(0);" class="text-danger remove-additional"><i class="fa fa-trash"></i></a>
                      </div>`;
                                 $("#additionalChargesContainer").append(row);
                             });

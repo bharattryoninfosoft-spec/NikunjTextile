@@ -1,0 +1,1117 @@
+@{
+    Layout = "/_LayoutPage1.cshtml";
+}
+
+<style>
+    /* Challan Detail Modal Proper Layout */
+    #mdlButtaReportDetail .modal-dialog {
+        max-width: 1140px;
+    }
+
+    #mdlButtaReportDetail .modal-header {
+        background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%) !important;
+        color: #ffffff !important;
+        border-bottom: 1px solid var(--erp-navy-dark);
+    }
+
+    #mdlButtaReportDetail .modal-title {
+        color: #ffffff !important;
+        font-size: 15px;
+        letter-spacing: 0.2px;
+    }
+
+    .rpt-detail-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+    }
+
+    .rpt-detail-summary-item.span-2 {
+        grid-column: span 2;
+    }
+
+    .rpt-detail-label {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        color: #64748b;
+        margin-bottom: 2px;
+    }
+
+    .rpt-detail-value {
+        font-size: 13px;
+        font-weight: 700;
+        color: #0f172a;
+        word-break: break-word;
+    }
+
+    .rpt-detail-table-wrap {
+        max-height: 52vh;
+        overflow: auto;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+    }
+
+    #tblModalChallanDetail {
+        width: 100% !important;
+        min-width: 820px;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        margin: 0 !important;
+        font-size: 12.5px !important;
+    }
+
+        #tblModalChallanDetail thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--erp-navy) !important;
+            color: #ffffff !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            padding: 9px 10px !important;
+            border-bottom: 1px solid var(--erp-navy-dark) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+            white-space: nowrap;
+        }
+
+        #tblModalChallanDetail tbody td {
+            padding: 7px 10px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            border-right: 1px solid #edf2f7 !important;
+            vertical-align: middle !important;
+            color: #1e293b;
+            white-space: nowrap;
+        }
+
+        #tblModalChallanDetail tbody tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        #tblModalChallanDetail tbody tr:hover td {
+            background: #eff6ff !important;
+        }
+
+        #tblModalChallanDetail tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+            background: #f1f5f9 !important;
+            color: #0f172a !important;
+            font-weight: 700 !important;
+            padding: 8px 10px !important;
+            border-top: 2px solid #cbd5e1 !important;
+            white-space: nowrap;
+        }
+
+    @@media (max-width: 768px) {
+        .rpt-detail-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .rpt-detail-summary-item.span-2 {
+            grid-column: span 2;
+        }
+    }
+
+    :root {
+        --erp-primary: #1a56db;
+        --erp-primary-hover: #1e429f;
+        --erp-navy: #1e3a5f;
+        --erp-navy-dark: #132843;
+        --erp-border: #e2e8f0;
+        --erp-bg-subtle: #f8fafc;
+        --erp-text-main: #1e293b;
+        --erp-text-muted: #64748b;
+    }
+
+    .erp-page-wrapper {
+        padding: 12px 14px;
+        width: 100%;
+    }
+
+    .erp-hero-header {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .erp-hero-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .erp-hero-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+        flex-shrink: 0;
+    }
+
+    .erp-hero-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .erp-hero-subtitle {
+        margin: 2px 0 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    .erp-hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .erp-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+
+        .erp-btn-outline:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+    .erp-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 7px;
+        border: 1px solid var(--erp-primary);
+        background: var(--erp-primary);
+        color: #ffffff !important;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+
+        .erp-btn-primary:hover {
+            background: var(--erp-primary-hover);
+        }
+
+    .erp-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border) !important;
+        border-radius: 10px !important;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+        overflow: hidden;
+    }
+
+    .production-list-filter {
+        background: var(--erp-bg-subtle);
+        border-bottom: 1px solid var(--erp-border);
+        padding: 12px 14px;
+    }
+
+        .production-list-filter label {
+            display: block;
+            color: var(--erp-navy);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            margin-bottom: 4px;
+        }
+
+        .production-list-filter .form-control,
+        .production-list-filter select {
+            height: 35px !important;
+            min-height: 35px !important;
+            padding: 4px 10px !important;
+            font-size: 12.5px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 6px !important;
+            box-shadow: none !important;
+        }
+
+        .production-list-filter .btn {
+            height: 35px;
+            min-width: 82px;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+    .production-list-table-scroll {
+        width: 100%;
+        max-height: 560px;
+        overflow: auto;
+        background: #ffffff;
+    }
+
+    #tblButtaReport {
+        width: 100% !important;
+        min-width: 1380px;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        margin: 0 !important;
+        font-size: 12.5px !important;
+    }
+
+        #tblButtaReport thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: var(--erp-navy) !important;
+            color: #ffffff !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            text-align: center !important;
+            padding: 9px 10px !important;
+            border-bottom: 1px solid var(--erp-navy-dark) !important;
+            white-space: nowrap;
+        }
+
+        #tblButtaReport tbody td {
+            padding: 8px 10px !important;
+            vertical-align: middle !important;
+            border-bottom: 1px solid #edf2f7 !important;
+            color: var(--erp-text-main);
+            white-space: nowrap;
+        }
+
+        #tblButtaReport tbody tr:hover td {
+            background: #eff6ff !important;
+        }
+
+    .po-action {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 12px;
+        transition: all 0.15s ease;
+    }
+
+        .po-action:hover {
+            background: #e0f2fe;
+            border-color: #38bdf8;
+            color: #0369a1;
+        }
+
+    .badge-type-issue {
+        background: #dbeafe;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+    }
+
+    .badge-type-receive {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+    }
+
+    .badge-type-other {
+        background: #f3e8ff;
+        color: #6b21a8;
+        border: 1px solid #e9d5ff;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+    }
+
+    .badge-status-pending {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+    }
+
+    .badge-status-partial {
+        background: #e0f2fe;
+        color: #075985;
+        border: 1px solid #bae6fd;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+    }
+
+    .badge-status-received {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+    }
+
+    .production-list-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 14px;
+        background: var(--erp-bg-subtle);
+        border-top: 1px solid var(--erp-border);
+        font-size: 12.5px;
+    }
+
+    .production-list-total {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .summary-pill {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .production-list-pagination .pagination {
+        margin: 0;
+    }
+
+    .production-list-pagination .page-link {
+        font-size: 12px;
+        padding: 4px 10px;
+        color: var(--erp-navy);
+    }
+
+    .production-list-pagination .page-item.active .page-link {
+        background-color: var(--erp-primary);
+        border-color: var(--erp-primary);
+        color: #ffffff;
+    }
+</style>
+
+<div class="content-wrapper erp-page-wrapper">
+    <div id="notes"></div>
+
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-bar-chart"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Butta Cutting Issue / Receive Report</h4>
+                <p class="erp-hero-subtitle">Filter and review Butta Cutting issue, receive, and pending challan summary</p>
+            </div>
+        </div>
+        @*<div class="erp-hero-actions">
+                <a href="~/JobberToButtaCuttingList.cshtml" class="erp-btn-outline">
+                    <i class="fa fa-arrow-right"></i> Issue List
+                </a>
+                <a href="~/ButtaCuttingJobberReceiveList.cshtml" class="erp-btn-outline">
+                    <i class="fa fa-download"></i> Jobber Receive
+                </a>
+                <a href="~/ButtaCuttingStockList.cshtml" class="erp-btn-primary">
+                    <i class="fa fa-cubes"></i> Butta Cutting Stock
+                </a>
+            </div>*@
+    </div>
+
+    <div class="card erp-card border-0">
+        <div class="card-body p-0">
+            <div class="production-list-filter">
+                <div class="row g-2 align-items-end">
+                    @*<div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                            <label>Transaction Type</label>
+                            <select id="rptFilterTxnType" class="form-control">
+                                <option value="">-- ALL (ISSUE & RECEIVE) --</option>
+                                <option value="ISSUE">ISSUE</option>
+                                <option value="RECEIVE">RECEIVE</option>
+                                <option value="ISSUE_BACK">ISSUE BACK</option>
+                                <option value="JOBBER_RECEIVE">JOBBER RECEIVE</option>
+                            </select>
+                        </div>*@
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <label>Jobber (From)</label>
+                        <select id="rptFilterJobber" class="form-control">
+                            <option value="">-- ALL JOBBERS --</option>
+                        </select>
+                    </div>
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <label>Processor (To)</label>
+                        <select id="rptFilterProcessor" class="form-control">
+                            <option value="">-- ALL PROCESSORS --</option>
+                        </select>
+                    </div>
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <label>Status</label>
+                        <select id="rptFilterStatus" class="form-control">
+                            <option value="">-- ALL STATUS --</option>
+                            <option value="PENDING">PENDING</option>
+                            <option value="PARTIAL">PARTIAL</option>
+                            <option value="RECEIVED">RECEIVED</option>
+                        </select>
+                    </div>
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <label>Challan / Slip / Design</label>
+                        <input type="text" id="rptFilterSearch" class="form-control" placeholder="Search..." />
+                    </div>
+                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
+                        <label>From Date</label>
+                        <input type="date" id="rptFromDate" class="form-control" />
+                    </div>
+                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
+                        <label>To Date</label>
+                        <input type="date" id="rptToDate" class="form-control" />
+                    </div>
+                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
+                        @*<button type="button" id="btnExportButtaCsv" class="btn btn-success me-1">
+                                <i class="fa fa-file-excel-o"></i> Excel
+                            </button>*@
+                        <button type="button" id="btnSearchButtaReport" class="btn btn-primary me-1">
+                            <i class="fa fa-search"></i> Search
+                        </button>
+                    </div>
+                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
+                        <button type="button" id="btnResetButtaReport" class="btn btn-outline-secondary bg-white">
+                            <i class="fa fa-refresh"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="production-list-table-scroll">
+                <table id="tblButtaReport" class="table erp-table table-hover m-0">
+                    <thead>
+                        <tr>
+                            <th>SR NO</th>
+                            <th>CHALLAN NO</th>
+                            <th>DATE</th>
+                            <th>JOBBER (FROM)</th>
+                            <th>PROCESSOR (TO)</th>
+                            <th>JOB TYPE / REMARK</th>
+                            <th>SLIP NO</th>
+                            <th>DESIGN NO</th>
+                            <th>ISSUED PCS</th>
+                            <th>RECEIVED PCS</th>
+                            <th>PENDING PCS</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tblButtaReportBody">
+                        <tr>
+                            <td colspan="13" class="text-center text-muted py-4">
+                                <i class="fa fa-spinner fa-spin me-1"></i> Loading report...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="production-list-footer">
+                <div class="production-list-total">
+                    <span>Records: <strong id="lblRptTotalRecords">0</strong></span>
+                    <span class="summary-pill text-primary">Issued: <span id="lblRptTotalIssued">0</span></span>
+                    <span class="summary-pill text-success">Received: <span id="lblRptTotalReceived">0</span></span>
+                    <span class="summary-pill text-danger">Pending: <span id="lblRptTotalPending">0</span></span>
+                </div>
+                <div id="buttaReportPagination" class="production-list-pagination"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CHALLAN DETAIL MODAL -->
+<div class="modal fade" id="mdlButtaReportDetail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 10px; overflow: hidden;">
+            <div class="modal-header py-3 px-4" style="background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%); color: #fff;">
+                <h6 class="modal-title fw-bold m-0 text-white" id="mdlButtaReportDetailTitle">Challan Detail</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div id="mdlButtaReportDetailContent">
+                    <div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading details...</div>
+                </div>
+            </div>
+            <div class="modal-footer py-2 bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var globalReportRows = [];
+        var currentPage = 1;
+        var pageSize = 25;
+
+        function unwrapResponse(res) {
+            var d = (res && res.d !== undefined) ? res.d : res;
+            if (typeof d === "string") {
+                try { d = JSON.parse(d); } catch (e) { }
+            }
+            return d;
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Convert any server date string (yyyy-MM-dd, dd-MM-yyyy, /Date(...)/, MM/dd/yyyy) to dd/mm/yyyy
+        function formatDateDDMMYYYY(val) {
+            if (!val) return "-";
+            var s = String(val).trim();
+            if (!s || s === "-") return "-";
+
+            // ASP.NET /Date(1733961600000)/
+            var msMatch = s.match(/\/Date\((\d+)\)\//);
+            if (msMatch) {
+                var dt = new Date(parseInt(msMatch[1], 10));
+                if (!isNaN(dt.getTime())) {
+                    var dd = String(dt.getDate()).padStart(2, '0');
+                    var mm = String(dt.getMonth() + 1).padStart(2, '0');
+                    var yyyy = dt.getFullYear();
+                    return dd + '/' + mm + '/' + yyyy;
+                }
+            }
+
+            // Remove time part if present
+            var datePart = s.split('T')[0].split(' ')[0];
+
+            // yyyy-MM-dd or yyyy/MM/dd
+            var isoMatch = datePart.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+            if (isoMatch) {
+                return isoMatch[3].padStart(2, '0') + '/' + isoMatch[2].padStart(2, '0') + '/' + isoMatch[1];
+            }
+
+            // dd-MM-yyyy or dd/MM/yyyy
+            var dmyMatch = datePart.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+            if (dmyMatch) {
+                return dmyMatch[1].padStart(2, '0') + '/' + dmyMatch[2].padStart(2, '0') + '/' + dmyMatch[3];
+            }
+
+            return s;
+        }
+
+        // Parse dd/mm/yyyy string into local Date object (00:00:00)
+        function parseDDMMYYYYToDate(ddmmyyyy) {
+            if (!ddmmyyyy) return null;
+            var s = String(ddmmyyyy).trim();
+            var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (!m) return null;
+            var dd = parseInt(m[1], 10);
+            var mm = parseInt(m[2], 10) - 1;
+            var yyyy = parseInt(m[3], 10);
+            var dt = new Date(yyyy, mm, dd);
+            if (dt.getFullYear() !== yyyy || dt.getMonth() !== mm || dt.getDate() !== dd) return null;
+            dt.setHours(0, 0, 0, 0);
+            return dt;
+        }
+
+        // Convert valid dd/mm/yyyy filter input to yyyy-MM-dd for SQL/WebService
+        function toIsoDateForApi(ddmmyyyy) {
+            var dt = parseDDMMYYYYToDate(ddmmyyyy);
+            if (!dt) return "";
+            var yyyy = dt.getFullYear();
+            var mm = String(dt.getMonth() + 1).padStart(2, '0');
+            var dd = String(dt.getDate()).padStart(2, '0');
+            return yyyy + '-' + mm + '-' + dd;
+        }
+
+        function loadReportDropdowns() {
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/GetGenericProcessFilterDropdowns",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    var jobberList = Array.isArray(d.AllJobbers) ? d.AllJobbers : d.Jobbers;
+                    if (Array.isArray(jobberList)) {
+                        var htmlJ = '<option value="">-- ALL JOBBERS --</option>';
+                        $.each(jobberList, function (i, item) {
+                            htmlJ += '<option value="' + escapeHtml(item.JobberID) + '">' + escapeHtml(item.JobberName) + '</option>';
+                        });
+                        $('#rptFilterJobber').html(htmlJ);
+                    }
+                    if (Array.isArray(d.Processors)) {
+                        var htmlP = '<option value="">-- ALL PROCESSORS --</option>';
+                        $.each(d.Processors, function (i, item) {
+                            var pId = item.ProcessorID || item.JobberID;
+                            var pName = item.ProcessorName || item.JobberName;
+                            htmlP += '<option value="' + escapeHtml(pId) + '">' + escapeHtml(pName) + '</option>';
+                        });
+                        $('#rptFilterProcessor').html(htmlP);
+                    }
+                    loadButtaReport();
+                },
+                error: function () {
+                    loadButtaReport();
+                }
+            });
+        }
+
+        function loadButtaReport() {
+            $('#tblButtaReportBody').html('<tr><td colspan="13" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading report...</td></tr>');
+
+            var fromRaw = ($('#rptFromDate').val() || '').trim(); // yyyy-MM-dd from <input type="date">
+            var toRaw = ($('#rptToDate').val() || '').trim();     // yyyy-MM-dd from <input type="date">
+
+            var req = {
+                fromDate: fromRaw,
+                toDate: toRaw,
+                jobberID: parseInt($('#rptFilterJobber').val(), 10) || 0,
+                processorID: parseInt($('#rptFilterProcessor').val(), 10) || 0,
+                transactionType: $('#rptFilterTxnType').val() || '',
+                status: $('#rptFilterStatus').val() || '',
+                searchNo: $('#rptFilterSearch').val() || ''
+            };
+
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/GetButtaCuttingIssueReceiveReport",
+                data: JSON.stringify(req),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    var rows = [];
+                    if (d.Status && Array.isArray(d.Data)) {
+                        rows = d.Data;
+                    } else if (Array.isArray(d)) {
+                        rows = d;
+                    }
+
+                    var fromDt = parseAnyDateToObj(fromRaw);
+                    var toDt = parseAnyDateToObj(toRaw);
+                    if (fromDt || toDt) {
+                        rows = rows.filter(function (r) {
+                            var rowDateStr = formatDateDDMMYYYY(r.TransactionDate);
+                            var rowDt = parseAnyDateToObj(rowDateStr);
+                            if (!rowDt) return true;
+                            if (fromDt && rowDt < fromDt) return false;
+                            if (toDt && rowDt > toDt) return false;
+                            return true;
+                        });
+                    }
+
+                    globalReportRows = rows;
+                    currentPage = 1;
+                    renderReportTable();
+                },
+                error: function () {
+                    globalReportRows = [];
+                    $('#tblButtaReportBody').html('<tr><td colspan="13" class="text-center text-danger py-4">Failed to load Butta Cutting report.</td></tr>');
+                }
+            });
+        }
+
+        function renderReportTable() {
+            var total = globalReportRows.length;
+            var totalIssued = 0;
+            var totalReceived = 0;
+            var totalPending = 0;
+
+            $.each(globalReportRows, function (i, r) {
+                totalIssued += parseFloat(r.IssuedPCS) || 0;
+                totalReceived += parseFloat(r.ReceivedPCS) || 0;
+                totalPending += parseFloat(r.PendingPCS) || 0;
+            });
+
+            $('#lblRptTotalRecords').text(total);
+            $('#lblRptTotalIssued').text(totalIssued.toFixed(0));
+            $('#lblRptTotalReceived').text(totalReceived.toFixed(0));
+            $('#lblRptTotalPending').text(totalPending.toFixed(0));
+
+            if (total === 0) {
+                $('#tblButtaReportBody').html('<tr><td colspan="13" class="text-center text-muted py-4">No Butta Cutting records found matching criteria.</td></tr>');
+                $('#buttaReportPagination').html('');
+                return;
+            }
+
+            var totalPages = Math.ceil(total / pageSize);
+            if (currentPage > totalPages) currentPage = totalPages;
+            var startIdx = (currentPage - 1) * pageSize;
+            var endIdx = Math.min(startIdx + pageSize, total);
+
+            var html = '';
+            for (var i = startIdx; i < endIdx; i++) {
+                var r = globalReportRows[i];
+                var txId = parseInt(r.ProcessTransactionID, 10) || 0;
+
+                var st = (r.Status || '').toUpperCase();
+                var statusBadge = '<span class="badge-status-received">RECEIVED</span>';
+                if (st === 'PENDING') statusBadge = '<span class="badge-status-pending">PENDING</span>';
+                else if (st === 'PARTIAL') statusBadge = '<span class="badge-status-partial">PARTIAL</span>';
+
+                var formattedDate = formatDateDDMMYYYY(r.TransactionDate);
+
+                html += '<tr>';
+                html += '<td class="text-center">' + (i + 1) + '</td>';
+                html += '<td class="text-center fw-bold">' + escapeHtml(r.ProcessTransactionNo) + '</td>';
+                html += '<td class="text-center">' + escapeHtml(formattedDate) + '</td>';
+                html += '<td>' + escapeHtml(r.FromPartyName) + '</td>';
+                html += '<td>' + escapeHtml(r.ToPartyName) + '</td>';
+                html += '<td>' + escapeHtml(r.Remark || '-') + '</td>';
+                html += '<td class="text-center">' + escapeHtml(r.FirstSlipNo || '-') + (r.ItemCount > 1 ? ' <span class="badge bg-light text-dark border">+' + (r.ItemCount - 1) + '</span>' : '') + '</td>';
+                html += '<td class="text-center">' + escapeHtml(r.FirstDesignNo || '-') + '</td>';
+                html += '<td class="text-end fw-bold">' + (parseFloat(r.IssuedPCS) || 0) + '</td>';
+                html += '<td class="text-end fw-bold text-success">' + (parseFloat(r.ReceivedPCS) || 0) + '</td>';
+                html += '<td class="text-end fw-bold text-danger">' + (parseFloat(r.PendingPCS) || 0) + '</td>';
+                html += '<td class="text-center">' + statusBadge + '</td>';
+                html += '<td class="text-center"><button type="button" class="po-action" onclick="viewReportDetail(' + txId + ')" title="View Details"><i class="fa fa-eye"></i></button></td>';
+                html += '</tr>';
+            }
+
+            $('#tblButtaReportBody').html(html);
+            renderReportPagination(totalPages);
+        }
+
+        function renderReportPagination(totalPages) {
+            if (totalPages <= 1) {
+                $('#buttaReportPagination').html('');
+                return;
+            }
+            var html = '<ul class="pagination pagination-sm">';
+            html += '<li class="page-item ' + (currentPage <= 1 ? 'disabled' : '') + '"><a class="page-link" href="javascript:void(0);" onclick="goReportPage(' + (currentPage - 1) + ')">&laquo;</a></li>';
+            for (var p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)) {
+                    html += '<li class="page-item ' + (p === currentPage ? 'active' : '') + '"><a class="page-link" href="javascript:void(0);" onclick="goReportPage(' + p + ')">' + p + '</a></li>';
+                } else if (p === currentPage - 3 || p === currentPage + 3) {
+                    html += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                }
+            }
+            html += '<li class="page-item ' + (currentPage >= totalPages ? 'disabled' : '') + '"><a class="page-link" href="javascript:void(0);" onclick="goReportPage(' + (currentPage + 1) + ')">&raquo;</a></li>';
+            html += '</ul>';
+            $('#buttaReportPagination').html(html);
+        }
+
+        function goReportPage(p) {
+            var totalPages = Math.ceil(globalReportRows.length / pageSize);
+            if (p < 1 || p > totalPages) return;
+            currentPage = p;
+            renderReportTable();
+        }
+
+        function viewReportDetail(id) {
+            $('#mdlButtaReportDetailTitle').html('<i class="fa fa-file-text-o me-2"></i>Challan Detail');
+            $('#mdlButtaReportDetailContent').html('<div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading details...</div>');
+            $('#mdlButtaReportDetail').modal('show');
+
+            $.ajax({
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/GetProcessIssueBackDetail",
+                data: JSON.stringify({ processTransactionID: id }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = unwrapResponse(res) || {};
+                    if (d.Status && d.Master) {
+                        var m = d.Master;
+                        var modalDate = formatDateDDMMYYYY(m.TransactionDateStr || m.TransactionDate);
+                        $('#mdlButtaReportDetailTitle').html('<i class="fa fa-file-text-o me-2"></i>Challan Detail - ' + escapeHtml(m.ProcessTransactionNo || ''));
+
+                        var html = '<div class="rpt-detail-summary-grid">';
+                        html += '<div class="rpt-detail-summary-item"><span class="rpt-detail-label">Challan No</span><span class="rpt-detail-value text-primary">' + escapeHtml(m.ProcessTransactionNo || '-') + '</span></div>';
+                        html += '<div class="rpt-detail-summary-item"><span class="rpt-detail-label">Date</span><span class="rpt-detail-value">' + escapeHtml(modalDate) + '</span></div>';
+                        html += '<div class="rpt-detail-summary-item"><span class="rpt-detail-label">Process</span><span class="rpt-detail-value">' + escapeHtml(m.ProcessName || 'BUTTA CUTTING') + '</span></div>';
+                        html += '<div class="rpt-detail-summary-item"><span class="rpt-detail-label">Job Type</span><span class="rpt-detail-value">' + escapeHtml(m.JobType || m.Remark || '-') + '</span></div>';
+                        html += '<div class="rpt-detail-summary-item span-2"><span class="rpt-detail-label">Jobber (From)</span><span class="rpt-detail-value">' + escapeHtml(m.JobberName || m.FromPartyName || '-') + '</span></div>';
+                        html += '<div class="rpt-detail-summary-item span-2"><span class="rpt-detail-label">Processor (To)</span><span class="rpt-detail-value">' + escapeHtml(m.ProcessorName || m.ToPartyName || '-') + '</span></div>';
+                        html += '</div>';
+
+                        html += '<div class="rpt-detail-table-wrap">';
+                        html += '<table id="tblModalChallanDetail" class="table table-sm m-0">';
+                        html += '<thead><tr>' +
+                            '<th class="text-center" style="width:55px;">SR</th>' +
+                            '<th class="text-center" style="width:115px;">SLIP NO</th>' +
+                            '<th style="width:130px;">DESIGN</th>' +
+                            '<th>COLOUR MATCHING</th>' +
+                            '<th class="text-center" style="width:90px;">MACHINE</th>' +
+                            '<th class="text-end" style="width:110px;">ISSUED PCS</th>' +
+                            '<th class="text-end" style="width:115px;">RECEIVED PCS</th>' +
+                            '<th class="text-end" style="width:110px;">PENDING PCS</th>' +
+                            '</tr></thead><tbody>';
+
+                        var totIssued = 0;
+                        var totReceived = 0;
+                        var totPending = 0;
+
+                        if (Array.isArray(d.Details) && d.Details.length > 0) {
+                            $.each(d.Details, function (i, det) {
+                                var iss = parseFloat(det.IssueBackPCS || det.IssuePCS || 0);
+                                var rec = parseFloat(det.ReceivePCS || 0);
+                                var pen = Math.max(0, iss - rec);
+
+                                totIssued += iss;
+                                totReceived += rec;
+                                totPending += pen;
+
+                                html += '<tr>';
+                                html += '<td class="text-center fw-semibold">' + (i + 1) + '</td>';
+                                html += '<td class="text-center fw-bold text-primary">' + escapeHtml(det.SlipNo) + '</td>';
+                                html += '<td class="fw-semibold">' + escapeHtml(det.DesignNo) + '</td>';
+                                html += '<td>' + escapeHtml(det.ColourMatchingName || '-') + '</td>';
+                                html += '<td class="text-center">' + escapeHtml(det.MachineNumber || '-') + '</td>';
+                                html += '<td class="text-end fw-bold">' + iss + '</td>';
+                                html += '<td class="text-end fw-bold text-success">' + rec + '</td>';
+                                html += '<td class="text-end fw-bold text-danger">' + pen + '</td>';
+                                html += '</tr>';
+                            });
+                        } else {
+                            html += '<tr><td colspan="8" class="text-center text-muted py-3">No item details found.</td></tr>';
+                        }
+
+                        html += '</tbody>';
+                        if (Array.isArray(d.Details) && d.Details.length > 0) {
+                            html += '<tfoot><tr>' +
+                                '<td colspan="5" class="text-end">TOTAL (' + d.Details.length + ' Items):</td>' +
+                                '<td class="text-end text-primary">' + totIssued + '</td>' +
+                                '<td class="text-end text-success">' + totReceived + '</td>' +
+                                '<td class="text-end text-danger">' + totPending + '</td>' +
+                                '</tr></tfoot>';
+                        }
+                        html += '</table></div>';
+
+                        $('#mdlButtaReportDetailContent').html(html);
+                    } else {
+                        $('#mdlButtaReportDetailContent').html('<div class="text-center text-danger py-3">Unable to load challan details.</div>');
+                    }
+                },
+                error: function () {
+                    $('#mdlButtaReportDetailContent').html('<div class="text-center text-danger py-3">Error loading challan details.</div>');
+                }
+            });
+        }
+
+        function exportReportCsv() {
+            if (!globalReportRows || globalReportRows.length === 0) {
+                alert("No records to export.");
+                return;
+            }
+            var csv = ["SR NO,CHALLAN NO,DATE,JOBBER (FROM),PROCESSOR (TO),JOB TYPE / REMARK,SLIP NO,DESIGN NO,ISSUED PCS,RECEIVED PCS,PENDING PCS,STATUS"];
+            $.each(globalReportRows, function (i, r) {
+                var row = [
+                    i + 1,
+                    r.ProcessTransactionNo || "",
+                    formatDateDDMMYYYY(r.TransactionDate),
+                    r.FromPartyName || "",
+                    r.ToPartyName || "",
+                    r.Remark || "",
+                    r.FirstSlipNo || "",
+                    r.FirstDesignNo || "",
+                    r.IssuedPCS || 0,
+                    r.ReceivedPCS || 0,
+                    r.PendingPCS || 0,
+                    r.Status || ""
+                ].map(function (val) {
+                    return '"' + String(val).replace(/"/g, '""') + '"';
+                });
+                csv.push(row.join(","));
+            });
+            var blob = new Blob([csv.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "ButtaCutting_Issue_Receive_Report.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function initDatePickersDDMMYYYY() {
+            if (!$.fn.datepicker) return;
+
+            $('.date-ddmmyyyy').each(function () {
+                var $inp = $(this);
+                try { $inp.datepicker('destroy'); } catch (e) { }
+
+                // Detect Bootstrap Datepicker vs jQuery UI Datepicker
+                var isBootstrapDp = !!($.fn.datepicker.DPGlobal || $.fn.datepicker.noConflict);
+
+                if (isBootstrapDp) {
+                    $inp.datepicker({
+                        format: 'dd/mm/yyyy',
+                        autoclose: true,
+                        todayHighlight: true,
+                        clearBtn: true
+                    }).on('changeDate', function (e) {
+                        if (e && e.date) {
+                            var dd = String(e.date.getDate()).padStart(2, '0');
+                            var mm = String(e.date.getMonth() + 1).padStart(2, '0');
+                            var yyyy = e.date.getFullYear();
+                            $inp.val(dd + '/' + mm + '/' + yyyy);
+                        }
+                        currentPage = 1;
+                        loadButtaReport();
+                    });
+                } else {
+                    // jQuery UI Datepicker uses 'dd/mm/yy' for 4-digit year
+                    $inp.datepicker({
+                        dateFormat: 'dd/mm/yy',
+                        changeMonth: true,
+                        changeYear: true,
+                        onSelect: function (dateText) {
+                            $inp.val(dateText);
+                            currentPage = 1;
+                            loadButtaReport();
+                        }
+                    });
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            $('body').addClass('fullscreen');
+
+            // Auto-format dd/mm/yyyy on manual typing
+            $('.date-ddmmyyyy').on('input', function () {
+                var v = $(this).val().replace(/\D/g, '').slice(0, 8);
+                if (v.length >= 5) {
+                    v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+                } else if (v.length >= 3) {
+                    v = v.slice(0, 2) + '/' + v.slice(2);
+                }
+                $(this).val(v);
+            });
+
+            initDatePickersDDMMYYYY();
+
+            // Reload report when a complete dd/mm/yyyy date is entered or cleared manually
+            $('.date-ddmmyyyy').on('change', function () {
+                var val = ($(this).val() || '').trim();
+                if (val === '' || /^\d{2}\/\d{2}\/\d{4}$/.test(val)) {
+                    currentPage = 1;
+                    loadButtaReport();
+                }
+            });
+
+            loadReportDropdowns();
+
+            $('#btnSearchButtaReport').on('click', function () {
+                currentPage = 1;
+                loadButtaReport();
+            });
+
+            $('#rptFilterSearch').on('keypress', function (e) {
+                if (e.which === 13) {
+                    currentPage = 1;
+                    loadButtaReport();
+                }
+            });
+
+            $('#btnResetButtaReport').on('click', function () {
+                $('#rptFilterTxnType').val('');
+                $('#rptFilterJobber').val('');
+                $('#rptFilterProcessor').val('');
+                $('#rptFilterStatus').val('');
+                $('#rptFilterSearch').val('');
+                $('#rptFromDate').val('');
+                $('#rptToDate').val('');
+                if ($.fn.datepicker) {
+                    try { $('.date-ddmmyyyy').datepicker('update', ''); } catch (e) { }
+                    try { $('.date-ddmmyyyy').datepicker('setDate', null); } catch (e) { }
+                }
+                currentPage = 1;
+                loadButtaReport();
+            });
+
+            $('#btnExportButtaCsv').on('click', exportReportCsv);
+            $('#rptFromDate, #rptToDate').on('change', function () {
+                currentPage = 1;
+                loadButtaReport();
+            });
+        });
+        function parseAnyDateToObj(val) {
+            if (!val) return null;
+            var s = String(val).trim();
+            var mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (mIso) {
+                var d1 = new Date(parseInt(mIso[1], 10), parseInt(mIso[2], 10) - 1, parseInt(mIso[3], 10));
+                d1.setHours(0, 0, 0, 0);
+                return d1;
+            }
+            var mDmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (mDmy) {
+                var d2 = new Date(parseInt(mDmy[3], 10), parseInt(mDmy[2], 10) - 1, parseInt(mDmy[1], 10));
+                d2.setHours(0, 0, 0, 0);
+                return d2;
+            }
+            return null;
+        }
+    </script>
+}

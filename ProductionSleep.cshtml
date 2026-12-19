@@ -385,6 +385,75 @@
     #btnAddForProduction {
         min-width: 180px;
     }
+
+    /* Hover Zoom In / Zoom Out on Design Thumbnails */
+    .prod-hover-zoom {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        transform-origin: center center;
+        position: relative;
+        z-index: 2;
+    }
+
+        .prod-hover-zoom:hover {
+            transform: scale(3.5);
+            z-index: 9999;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            border-color: #1677ff !important;
+        }
+    .prod-hover-thumb {
+        width: 24px;
+        height: 22px;
+        object-fit: cover;
+        border-radius: 3px;
+        border: 1px solid #aeb9c6;
+        background: #fff;
+        margin-right: 6px;
+        flex-shrink: 0;
+        cursor: zoom-in;
+    }
+
+    .prod-hover-preview-card {
+        display: none;
+        position: fixed;
+        z-index: 99999;
+        width: 440px;
+        max-width: calc(100vw - 24px);
+        background: #ffffff;
+        border: 1px solid #aeb9c6;
+        border-radius: 8px;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28);
+        padding: 8px;
+        pointer-events: none;
+    }
+
+    .prod-hover-preview-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #164f87;
+        padding: 0 4px 6px 4px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .prod-hover-preview-box {
+        width: 100%;
+        height: 360px;
+        max-height: calc(100vh - 80px);
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+        .prod-hover-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
 </style>
 
 <div class="content-wrapper production-page erp-page-wrapper">
@@ -610,7 +679,12 @@
                                     Add For Production
                                 </button>
                             </div>
-
+                            <div id="prodHoverPreviewCard" class="prod-hover-preview-card">
+                                <div id="prodHoverPreviewTitle" class="prod-hover-preview-title">Design Preview</div>
+                                <div class="prod-hover-preview-box">
+                                    <img id="prodHoverPreviewImg" src="" alt="Design Preview" />
+                                </div>
+                            </div>
                         </div>
 
                     </div>
@@ -744,8 +818,8 @@
                     "| Jobber Feeder:", jobberFeeder,
                     "| Total All Data:", list.length,
                     "| Matched Feeder Data:", matched.length,
-        matched
-    );
+                    matched
+                );
                 callback(matched);
             }
 
@@ -2368,7 +2442,7 @@
                     else imgSrc = photoPath;
                 }
                 var imgHtml = imgSrc
-                    ? '<img src="' + escapeHtml(imgSrc) + '" style="width:36px; height:36px; object-fit:cover; border-radius:4px; border:1px solid #c9cfd6; margin-right:6px; cursor:pointer;" onclick="window.open(this.src,\'_blank\')" title="Click to view image" />'
+                    ? '<img src="' + escapeHtml(imgSrc) + '" class="prod-hover-thumb" data-title="' + escapeHtml(designNo + " - " + getColour(item)) + '" onerror="this.style.display=\'none\';" />'
                     : '';
 
                 rows +=
@@ -3056,7 +3130,7 @@
                     else imgSrc = photoPath;
                 }
                 var imgHtml = imgSrc
-                    ? '<img src="' + escapeHtml(imgSrc) + '" style="width:36px; height:36px; object-fit:cover; border-radius:4px; border:1px solid #c9cfd6; margin-right:6px; cursor:pointer;" onclick="window.open(this.src,\'_blank\')" title="Click to view image" />'
+                    ? '<img src="' + escapeHtml(imgSrc) + '" class="prod-hover-zoom" style="width:36px; height:36px; object-fit:cover; border-radius:4px; border:1px solid #c9cfd6; margin-right:6px; cursor:zoom-in;" title="Hover to zoom" />'
                     : '';
 
                 $body.append(
@@ -3284,5 +3358,41 @@
                 }
             });
         }
+        function positionProdHoverCard(e) {
+            var $card = $("#prodHoverPreviewCard");
+            if (!$card.is(":visible")) return;
+
+            var w = $card.outerWidth() || 440;
+            var h = $card.outerHeight() || 405;
+            var offset = 16;
+
+            var left = e.clientX + offset;
+            var top = e.clientY - (h / 2);
+
+            if (left + w > window.innerWidth - 12) left = e.clientX - w - offset;
+            if (left < 12) left = 12;
+            if (top < 12) top = 12;
+            if (top + h > window.innerHeight - 12) top = window.innerHeight - h - 12;
+
+            $card.css({ left: left + "px", top: top + "px" });
+        }
+
+        $(document).on("mouseenter", ".prod-hover-thumb", function (e) {
+            var src = $(this).attr("src");
+            if (!src || $(this).css("display") === "none") return;
+
+            $("#prodHoverPreviewTitle").text($(this).attr("data-title") || "Design Preview");
+            $("#prodHoverPreviewImg").attr("src", src);
+            $("#prodHoverPreviewCard").stop(true, true).fadeIn(100);
+            positionProdHoverCard(e);
+        });
+
+        $(document).on("mousemove", ".prod-hover-thumb", function (e) {
+            positionProdHoverCard(e);
+        });
+
+        $(document).on("mouseleave", ".prod-hover-thumb", function () {
+            $("#prodHoverPreviewCard").stop(true, true).fadeOut(90);
+        });
     </script>
 }

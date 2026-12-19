@@ -3802,6 +3802,7 @@
     <Content Include="JobberToProcessPrint.cshtml" />
     <Content Include="JobberProductionStockReport.cshtml" />
     <Content Include="GodownTransactionReport.cshtml" />
+    <Content Include="ButtaCuttingIssueReceiveReport.cshtml" />
     <None Include="packages.config" />
     <Content Include="packages\BouncyCastle.Cryptography.2.6.2\.signature.p7s" />
     <Content Include="packages\BouncyCastle.Cryptography.2.6.2\BouncyCastle.Cryptography.2.6.2.nupkg" />

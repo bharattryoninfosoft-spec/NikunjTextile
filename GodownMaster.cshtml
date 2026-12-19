@@ -1,6 +1,12 @@
-@{
+﻿@{
     Layout = "/_LayoutPage1.cshtml";
 }
+
+<style>
+    .cursor-pointer {
+        cursor: pointer;
+    }
+</style>
 
 <!-- Content wrapper start -->
 <div class="content-wrapper erp-page-wrapper">
@@ -40,109 +46,113 @@
                     <h5 class="modal-title" id="addNewContactLabel">Add Godown / Warehouse</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
+
                 <div class="modal-body p-4" style="overflow:auto">
-                        <div class="row gutters">
-                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                <div class="row gutters">
-                                    <div class="col-md-5 col-12">
-                                        <div class="field-wrapper mb-3">
-                                            <input type="text" id="GodownTitle" name="GodownTitle" placeholder="Godown / Warehouse" class="form-control clear-field" onfocusout="validate(this)">
-                                            <div class="field-placeholder">Godown / Warehouse Name <span class="text-danger">*</span></div>
-                                            <div class="invalid-feedback">Please Mention Godown Title</div>
-                                        </div>
-                                        <div class="field-wrapper mb-3">
-                                            <input type="text" id="GSTNumber" name="GSTNumber" placeholder="GST Number" class="form-control clear-field" style="text-transform: uppercase;">
-                                            <div class="field-placeholder">GST Number</div>
-                                        </div>
+                    <div class="row gutters">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row gutters">
+                                <div class="col-md-5 col-12">
+                                    <div class="field-wrapper mb-3">
+                                        <input type="text" id="GodownTitle" name="GodownTitle" placeholder="Godown / Warehouse" class="form-control clear-field" onfocusout="validate(this)">
+                                        <div class="field-placeholder">Godown / Warehouse Name <span class="text-danger">*</span></div>
+                                        <div class="invalid-feedback">Please Mention Godown Title</div>
                                     </div>
-
-                                    <div class="col-md-5 col-12">
-                                        <div class="field-wrapper mb-3">
-                                            <textarea class="form-control clear-field" id="GodownAddress" name="GodownAddress" placeholder="Godown Address" rows="1"></textarea>
-                                            <div class="field-placeholder">Godown Address</div>
-                                        </div>
-                                        <div class="field-wrapper mb-3">
-                                            <select id="ddlParty" class="form-select clear-field detail" title="ddlParty">
-                                                <option value="">Select Party</option>
-                                            </select>
-                                            <div class="field-placeholder">Select Party</div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-2 col-12">
-                                        <div class="field-wrapper pt-2">
-                                            <div class="form-check form-switch mb-2">
-                                                <input id="IsActive" class="form-check-input" type="checkbox" value="1" checked style="cursor:pointer;">
-                                                <label class="form-check-label" for="IsActive">Is Active</label>
-                                            </div>
-                                            <div class="form-check form-switch">
-                                                <input id="IsDefault" class="form-check-input" type="checkbox" value="0" style="cursor:pointer;">
-                                                <label class="form-check-label" for="IsDefault">Is Default</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12"><hr /></div>
-
-                            <div class="col-12" id="divLocation">
-                                <div class="row gutters align-items-center">
-                                    <!-- Manual Location Entry Switch -->
-                                    <div class="col-md-3 col-12 mb-2" id="divManuallyOrAuto">
-                                        <div class="field-wrapper pt-2">
-                                            <div class="form-check form-switch">
-                                                <input id="IsManually" class="form-check-input" type="checkbox" value="0" onchange="functionIsManual()" style="cursor:pointer;">
-                                                <label class="form-check-label fw-bold" for="IsManually">Manual Location Entry</label>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Auto Generation Inputs -->
-                                    <div class="col-md-3 col-12 mb-3" id="divNoOfRack">
-                                        <div class="field-wrapper">
-                                            <input type="text" id="NoOfRack" name="NoOfRack" placeholder="No Of Rack" class="form-control clear-field" onfocusout="validate(this)" onkeypress="return (event.charCode>=48 && event.charCode<=57)">
-                                            <div class="field-placeholder">No Of Racks <span class="text-danger">*</span></div>
-                                            <div class="invalid-feedback">Please Mention No Of Racks</div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-3 col-12 mb-3" id="divGoLocation">
-                                        <div class="field-wrapper">
-                                            <input type="text" id="PrefixTitle" name="PrefixTitle" placeholder="Prefix Title (e.g. RACK)" class="form-control clear-field" onfocusout="validate(this)">
-                                            <div class="field-placeholder">Prefix Title <span class="text-danger">*</span></div>
-                                            <div class="invalid-feedback">Please Mention Prefix Title</div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Add Location Button -->
-                                    <div class="col-md-3 col-12 mb-3 text-end" id="divAddLocationBtnWrapper">
-                                        <button id="AddLocationbtn" type="button" class="btn btn-primary" onclick="AddLocationbtn()">
-                                            <i class="fa fa-plus me-1"></i> Add Location
-                                        </button>
-                                    </div>
-
-                                    <!-- Location Table -->
-                                    <div class="col-12 mb-3" id="divTableLocation">
-                                        <div class="table-responsive">
-                                            <table class="table table-bordered m-0" id="tblYarnMaterial">
-                                                <tbody id="tableItemData">
-                                                    <!-- Dynamic Locations Rendered Here -->
-                                                </tbody>
-                                            </table>
-                                        </div>
+                                    <div class="field-wrapper mb-3">
+                                        <input type="text" id="GSTNumber" name="GSTNumber" placeholder="GST Number" class="form-control clear-field" style="text-transform: uppercase;">
+                                        <div class="field-placeholder">GST Number</div>
                                     </div>
                                 </div>
 
-                                <input type="hidden" id="txtDeleteLocationArray" value="" />
-                                <input type="hidden" id="txtLocationArray" value="1|" />
+                                <div class="col-md-5 col-12">
+                                    <div class="field-wrapper mb-3">
+                                        <textarea class="form-control clear-field" id="GodownAddress" name="GodownAddress" placeholder="Godown Address" rows="1"></textarea>
+                                        <div class="field-placeholder">Godown Address</div>
+                                    </div>
+                                    <div class="field-wrapper mb-3">
+                                        <select id="ddlParty" class="form-select clear-field detail" title="ddlParty">
+                                            <option value="">Select Party</option>
+                                        </select>
+                                        <div class="field-placeholder">Select Party</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 col-12">
+                                    <div class="field-wrapper pt-2">
+                                        <div class="form-check form-switch mb-2">
+                                            <input id="IsActive" class="form-check-input" type="checkbox" value="1" checked style="cursor:pointer;">
+                                            <label class="form-check-label" for="IsActive">Is Active</label>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input id="IsDefault" class="form-check-input" type="checkbox" value="0" style="cursor:pointer;">
+                                            <label class="form-check-label" for="IsDefault">Is Default</label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+
+                        <div class="col-12"><hr /></div>
+
+                        <div class="col-12" id="divLocation">
+                            <div class="row gutters align-items-center">
+                                <!-- Manual Location Entry Switch -->
+                                <div class="col-md-3 col-12 mb-2" id="divManuallyOrAuto">
+                                    <div class="field-wrapper pt-2">
+                                        <div class="form-check form-switch">
+                                            <input id="IsManually" class="form-check-input" type="checkbox" value="0" onchange="functionIsManual()" style="cursor:pointer;">
+                                            <label class="form-check-label fw-bold" for="IsManually">Manual Location Entry</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Auto Generation Inputs -->
+                                <div class="col-md-3 col-12 mb-3" id="divNoOfRack">
+                                    <div class="field-wrapper">
+                                        <input type="text" id="NoOfRack" name="NoOfRack" placeholder="No Of Rack" class="form-control clear-field" onfocusout="validate(this)" onkeypress="return (event.charCode>=48 && event.charCode<=57)">
+                                        <div class="field-placeholder">No Of Racks <span class="text-danger">*</span></div>
+                                        <div class="invalid-feedback">Please Mention No Of Racks</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 col-12 mb-3" id="divGoLocation">
+                                    <div class="field-wrapper">
+                                        <input type="text" id="PrefixTitle" name="PrefixTitle" placeholder="Prefix Title (e.g. RACK)" class="form-control clear-field" onfocusout="validate(this)">
+                                        <div class="field-placeholder">Prefix Title <span class="text-danger">*</span></div>
+                                        <div class="invalid-feedback">Please Mention Prefix Title</div>
+                                    </div>
+                                </div>
+
+                                <!-- Add Location Button -->
+                                <div class="col-md-3 col-12 mb-3 text-end" id="divAddLocationBtnWrapper">
+                                    <button id="AddLocationbtn" type="button" class="btn btn-primary" onclick="AddLocationbtn()">
+                                        <i class="fa fa-plus me-1"></i> Add Location
+                                    </button>
+                                </div>
+
+                                <!-- Location Table -->
+                                <div class="col-12 mb-3" id="divTableLocation">
+                                    <div class="small fw-semibold text-muted mb-2">Godown Locations</div>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered m-0" id="tblYarnMaterial">
+                                            <tbody id="tableItemData">
+                                                <!-- Dynamic Locations Rendered Here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input type="hidden" id="txtDeleteLocationArray" value="" />
+                            <input type="hidden" id="txtLocationArray" value="" />
+                        </div>
                     </div>
-                    <input id="edit-id" type="hidden" />
+                </div>
+
+                <input id="edit-id" type="hidden" />
+
                 <div class="modal-footer bg-light py-2 px-4">
                     <button id="saveViewbtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkSaveView()">Save</button>
-                    <button id="savebtn" type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold bg-white" onclick="checkSave()">Save & New</button>
+                    <button id="savebtn" type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold bg-white" onclick="checkSave()">Save &amp; New</button>
                     <button id="editbtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="checkEdit()">Update</button>
                     <button id="cancelbtn" type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold bg-white" data-bs-dismiss="modal">Close</button>
                 </div>
@@ -185,6 +195,7 @@
         </div>
     </div>
 </div>
+
 @section Scripts {
     <script>
         var currentPagePermission = {};
@@ -297,7 +308,7 @@
                                                         <i class='icon-edit1 text-info'></i>
                                                     </a>
                                                     <a href='javascript:void(0)' class='DeleteBtn' title='Delete' onclick='functionYarnDelete(${item.GodownID})'>
-                                                        <i class='icon-x-circle text-danger '></i>
+                                                        <i class='fa fa-trash text-danger'></i>
                                                     </a>
                                                     <a href='javascript:void(0)' title='Toggle Default Status' onclick='functionYarnActive(${item.GodownID})'>
                                                         <i class='icon-verified_user text-primary'></i>
@@ -347,27 +358,28 @@
             var temp = "";
 
             if (isManual) {
-                // --- MANUAL ENTRY MODE: Add single blank row for manual typing ---
                 var currentIndex = nextIndex++;
                 temp = `<tr id="trLocation${currentIndex}">
-                            <td style="width:10%; text-align: end; vertical-align: middle;">
-                                <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${currentIndex}')"></i>
-                            </td>
-                            <td style="width: 90%;">
-                                <div class="field-wrapper m-0">
-                                    <input type="hidden" id="GodownLocationID${currentIndex}" value="0">
-                                    <input type="text" id="GodownLocation${currentIndex}" placeholder="Location Title" class="form-control clear-field" onfocusout="checkManualDuplicate(this)">
-                                    <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
-                                    <div class="invalid-feedback">Please Mention Unique Location Title</div>
-                                </div>
-                            </td>
-                        </tr>`;
+                                <td id="tdLocAction${currentIndex}" style="width:10%; text-align: end; vertical-align: middle;">
+                                    <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${currentIndex}')"></i>
+                                </td>
+                                <td style="width: 75%;">
+                                    <div class="field-wrapper m-0">
+                                        <input type="hidden" id="GodownLocationID${currentIndex}" value="0">
+                                        <input type="text" id="GodownLocation${currentIndex}" placeholder="Location Title" class="form-control clear-field" onfocusout="checkManualDuplicate(this)">
+                                        <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
+                                        <div class="invalid-feedback">Please Mention Unique Location Title</div>
+                                    </div>
+                                </td>
+                                <td id="tdLocStatus${currentIndex}" style="width: 15%; vertical-align: middle; text-align: center;">
+                                    <span class="badge bg-light text-secondary border">Editable</span>
+                                </td>
+                            </tr>`;
                 txtColorArray += currentIndex + "|";
                 $("#tableItemData").append(temp);
                 $("#txtLocationArray").val(txtColorArray);
                 setTimeout(() => { $("#GodownLocation" + currentIndex).focus(); }, 200);
             } else {
-                // --- AUTO GENERATION MODE ---
                 var noOfRack = document.getElementById('NoOfRack');
                 var prefixTitle = document.getElementById('PrefixTitle');
 
@@ -425,18 +437,21 @@
                     var currentIndex = nextIndex++;
 
                     temp += `<tr id="trLocation${currentIndex}">
-                                <td style="width:10%; text-align: end; vertical-align: middle;">
-                                    <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${currentIndex}')"></i>
-                                </td>
-                                <td style="width: 90%;">
-                                    <div class="field-wrapper m-0">
-                                        <input type="hidden" id="GodownLocationID${currentIndex}" value="0">
-                                        <input type="text" id="GodownLocation${currentIndex}" placeholder="Location Title" class="form-control clear-field is-valid" value="${escapeHtml(generatedTitle)}" onfocusout="checkManualDuplicate(this)">
-                                        <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
-                                        <div class="invalid-feedback">Please Mention Unique Location Title</div>
-                                    </div>
-                                </td>
-                            </tr>`;
+                                    <td id="tdLocAction${currentIndex}" style="width:10%; text-align: end; vertical-align: middle;">
+                                        <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${currentIndex}')"></i>
+                                    </td>
+                                    <td style="width: 75%;">
+                                        <div class="field-wrapper m-0">
+                                            <input type="hidden" id="GodownLocationID${currentIndex}" value="0">
+                                            <input type="text" id="GodownLocation${currentIndex}" placeholder="Location Title" class="form-control clear-field is-valid" value="${escapeHtml(generatedTitle)}" onfocusout="checkManualDuplicate(this)">
+                                            <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
+                                            <div class="invalid-feedback">Please Mention Unique Location Title</div>
+                                        </div>
+                                    </td>
+                                    <td id="tdLocStatus${currentIndex}" style="width: 15%; vertical-align: middle; text-align: center;">
+                                        <span class="badge bg-light text-secondary border">Editable</span>
+                                    </td>
+                                </tr>`;
                     txtColorArray += currentIndex + "|";
                 }
 
@@ -449,10 +464,11 @@
         }
 
         function checkManualDuplicate(inputElement) {
+            if ($(inputElement).prop("readonly")) return;
+
             validate(inputElement);
 
             var typedVal = ($(inputElement).val() || "").trim().toUpperCase();
-
             if (typedVal === "") return;
 
             var isDuplicate = false;
@@ -461,7 +477,6 @@
                 if (this === inputElement) return;
 
                 var existingVal = ($(this).val() || "").trim().toUpperCase();
-
                 if (existingVal !== "" && existingVal === typedVal) {
                     isDuplicate = true;
                     return false;
@@ -489,7 +504,6 @@
         function deleteLocationData(abc) {
             var locationId = $("#GodownLocationID" + abc).val() || "0";
 
-            // New location: directly remove
             if (locationId === "0") {
                 removeGodownLocationRow(abc, locationId);
                 return;
@@ -505,7 +519,6 @@
                 dataType: "json",
                 contentType: false,
                 processData: false,
-
                 success: function (response) {
                     response = response.d || response;
 
@@ -516,13 +529,13 @@
                     if (response.Code === 200) {
                         removeGodownLocationRow(abc, locationId);
                     } else {
+                        markLocationAsUsed(abc);
                         Toast.fire({
                             icon: "error",
                             title: response.Message || "This location is already in use."
                         });
                     }
                 },
-
                 error: function () {
                     Toast.fire({
                         icon: "error",
@@ -532,8 +545,17 @@
             });
         }
 
+        function markLocationAsUsed(arrayNo) {
+            $("#tdLocAction" + arrayNo).html('<i class="fa fa-lock text-muted fs-6" title="In Use - Cannot Delete"></i>');
+            $("#GodownLocation" + arrayNo)
+                .prop("readonly", true)
+                .addClass("bg-light text-muted")
+                .removeAttr("onfocusout")
+                .removeClass("is-invalid is-valid");
+            $("#tdLocStatus" + arrayNo).html('<span class="badge bg-light text-muted border">In Use</span>');
+        }
+
         function removeGodownLocationRow(abc, locationId) {
-            // Existing database location ID ko delete list mein add karo
             if (locationId && locationId !== "0") {
                 var deleteArray = $("#txtDeleteLocationArray").val() || "";
                 var deletedIds = deleteArray.split(",").filter(Boolean);
@@ -542,15 +564,11 @@
                     deletedIds.push(locationId.toString());
                 }
 
-                $("#txtDeleteLocationArray").val(
-                    deletedIds.join(",") + ","
-                );
+                $("#txtDeleteLocationArray").val(deletedIds.join(",") + ",");
             }
 
-            // Remove location row
             $("#trLocation" + abc).remove();
 
-            // Update location array
             var locationArray = $("#txtLocationArray").val() || "";
             var locationIds = locationArray.split("|").filter(Boolean);
 
@@ -570,14 +588,13 @@
             $("#savebtn, #saveViewbtn").show();
             $("#editbtn").hide();
             $("#addNewContactLabel").html("Add Godown / Warehouse");
-            $(".clear-field").val("").removeClass("is-valid is-invalid");
+            $(".clear-field").val("").prop("readonly", false).removeClass("is-valid is-invalid bg-light text-muted");
             $("#txtLocationArray").val('');
             $("#txtDeleteLocationArray").val('');
             $('#IsActive').prop('checked', true);
             $('#IsDefault').prop('checked', false);
             $('#IsManually').prop('checked', false);
             functionIsManual();
-
             $("#tableItemData").html("");
         }
 
@@ -696,7 +713,7 @@
                 return;
             }
 
-            var deleteLocations = $("#txtDeleteLocationArray").val();
+            var deleteLocations = $("#txtDeleteLocationArray").val() || "";
             var godownDataObject = {
                 GodownID: id,
                 GodownTitle: $('#GodownTitle').val(),
@@ -776,7 +793,6 @@
                 success: function (response) {
                     if (response.listGodownMaster && response.listGodownMaster.length > 0) {
                         var master = response.listGodownMaster[0];
-                        console.log("getGodownMasterById",master)
                         $("#GodownTitle").val(master.GodownTitle);
                         $("#GodownAddress").val(master.GodownAddress);
                         $("#GSTNumber").val(master.GSTIN);
@@ -797,25 +813,64 @@
                         if (master.listGodownLocationMaster && master.listGodownLocationMaster.length > 0) {
                             $.each(master.listGodownLocationMaster, function (j, loc) {
                                 var ArrayNo = j + 1;
-                                temp += `<tr id="trLocation${ArrayNo}">
-                                                <td style="width:10%; text-align: end; vertical-align: middle;">
+                                var locId = loc.GodownLocationID || 0;
+
+                                temp += `<tr id="trLocation${ArrayNo}" data-loc-id="${locId}">
+                                                <td id="tdLocAction${ArrayNo}" style="width:10%; text-align: end; vertical-align: middle;">
                                                     <i class="fa fa-times text-danger fs-5 cursor-pointer" onclick="deleteLocationData('${ArrayNo}')"></i>
                                                 </td>
-                                                <td style="width: 90%;">
+                                                <td style="width: 75%;">
                                                     <div class="field-wrapper m-0">
-                                                        <input type="hidden" id="GodownLocationID${ArrayNo}" value="${loc.GodownLocationID}">
+                                                        <input type="hidden" id="GodownLocationID${ArrayNo}" value="${locId}">
                                                         <input type="text" id="GodownLocation${ArrayNo}" placeholder="Location Title" class="form-control clear-field" onfocusout="checkManualDuplicate(this)" value="${escapeHtml(loc.LocationTitle)}">
                                                         <div class="field-placeholder">Godown Location <span class="text-danger">*</span></div>
                                                         <div class="invalid-feedback">Please Mention Unique Location Title</div>
                                                     </div>
                                                 </td>
+                                                <td id="tdLocStatus${ArrayNo}" style="width: 15%; vertical-align: middle; text-align: center;">
+                                                    <span class="badge bg-light text-secondary border">Editable</span>
+                                                </td>
                                             </tr>`;
                                 txtColorArray += ArrayNo + "|";
                             });
-                        }
 
-                        $("#tableItemData").html(temp);
-                        $("#txtLocationArray").val(txtColorArray);
+                            $("#tableItemData").html(temp);
+                            $("#txtLocationArray").val(txtColorArray);
+
+                            // Check usage for each existing location in Edit mode
+                            $.each(master.listGodownLocationMaster, function (j, loc) {
+                                var ArrayNo = j + 1;
+                                var locId = loc.GodownLocationID || 0;
+
+                                if (locId && locId !== 0 && locId !== "0") {
+                                    var fd = new FormData();
+                                    fd.append("GodownLocationID", locId);
+
+                                    $.ajax({
+                                        type: "POST",
+                                        url: "/WebServiceNikunjTextile.asmx/CheckGodownLocationDependency",
+                                        data: fd,
+                                        dataType: "json",
+                                        contentType: false,
+                                        processData: false,
+                                        success: function (depRes) {
+                                            var res = depRes.d || depRes;
+                                            if (typeof res === "string") {
+                                                try { res = JSON.parse(res); } catch (e) { }
+                                            }
+
+                                            var isUsed = !(res && (res.Code == 200 || res.Code == "200"));
+                                            if (isUsed) {
+                                                markLocationAsUsed(ArrayNo);
+                                            }
+                                        }
+                                    });
+                                }
+                            });
+                        } else {
+                            $("#tableItemData").html("");
+                            $("#txtLocationArray").val("");
+                        }
                     }
                 }
             });
@@ -842,7 +897,6 @@
                         dataType: 'json',
                         contentType: false,
                         processData: false,
-
                         success: function (response) {
                             response = response.d || response;
 
@@ -864,8 +918,7 @@
                                 });
                             }
                         },
-
-                        error: function (xhr, status, error) {
+                        error: function (xhr) {
                             var errorMessage = 'Problem occurred while deleting Godown.';
 
                             try {
@@ -879,9 +932,7 @@
                                 if (response.Message) {
                                     errorMessage = response.Message;
                                 }
-                            } catch (e) {
-                                // Keep default error message
-                            }
+                            } catch (e) { }
 
                             Toast.fire({
                                 icon: 'error',
@@ -913,12 +964,43 @@
                         contentType: false,
                         processData: false,
                         success: function (response) {
-                            if (response.Code == 1) {
-                                Toast.fire({ icon: 'success', title: 'Default Godown status updated.' });
+                            var res = response && response.d !== undefined ? response.d : response;
+                            if (typeof res === "string") {
+                                try { res = JSON.parse(res); } catch (e) { res = {}; }
+                            }
+
+                            if (res && (res.Code == 1 || res.Code == 200)) {
+                                Toast.fire({
+                                    icon: 'success',
+                                    title: res.Message && res.Message !== "Success"
+                                        ? res.Message
+                                        : 'Default Godown status updated.'
+                                });
                                 displayData(0);
                             } else {
-                                Toast.fire({ icon: 'error', title: 'Problem occurred updating default state.' });
+                                Toast.fire({
+                                    icon: 'error',
+                                    title: (res && res.Message) || 'Unable to update default Godown status.'
+                                });
                             }
+                        },
+                        error: function (xhr) {
+                            var errMsg = 'Problem occurred while updating default status.';
+                            try {
+                                var parsed = JSON.parse(xhr.responseText);
+                                parsed = parsed && parsed.d !== undefined ? parsed.d : parsed;
+                                if (typeof parsed === "string") {
+                                    parsed = JSON.parse(parsed);
+                                }
+                                if (parsed && parsed.Message) {
+                                    errMsg = parsed.Message;
+                                }
+                            } catch (e) { }
+
+                            Toast.fire({
+                                icon: 'error',
+                                title: errMsg
+                            });
                         }
                     });
                 }
@@ -953,6 +1035,8 @@
 
         function validate(code) {
             if (!code || code.value === undefined) return false;
+            if ($(code).prop("readonly")) return true;
+
             code.value = code.value.replace(/\s+/g, ' ').trim();
             var $el = $(code);
 

@@ -1,4 +1,4 @@
-@{
+﻿@{
     Layout = "/_LayoutPage1.cshtml";
 }
 <style>
@@ -291,7 +291,7 @@
 
                         temp += "<td><div class='actions'>";
                         temp += "<a href='javascript:void(0);' class='EditBtn' data-toggle='tooltip' data-placement='top' title='' data-original-title='Edit' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + response.listWarpQualityMaster[i].WarpQualityID + ")'><i class='icon-edit1 text-info'></i></a>&nbsp;&nbsp;";
-                        temp += "<a href='javascript:void(0);' class='DeleteBtn' data-toggle='tooltip' data-placement='top' title='' data-original-title='Delete' onclick='functionYarnDelete(" + response.listWarpQualityMaster[i].WarpQualityID + ")'><i class='icon-x-circle text-danger'></i></a>";
+                        temp += "<a href='javascript:void(0);' class='DeleteBtn' data-toggle='tooltip' data-placement='top' title='' data-original-title='Delete' onclick='functionYarnDelete(" + response.listWarpQualityMaster[i].WarpQualityID + ")'><i class='fa fa-trash text-danger'></i></a>";
                         temp += "</div></td>";
                         temp += "</tr>";
                     }

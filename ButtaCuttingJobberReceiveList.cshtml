@@ -172,7 +172,7 @@
 
     #tblJobberReceiveList {
         width: 100% !important;
-        min-width: 1520px;
+        min-width: 1250px;
         table-layout: fixed !important;
         border-collapse: separate !important;
         border-spacing: 0 !important;
@@ -239,7 +239,7 @@
         }
 
         #tblJobberReceiveList th:nth-child(4), #tblJobberReceiveList td:nth-child(4) {
-            width: 150px !important;
+            width: 155px !important;
             text-align: left !important;
         }
 
@@ -250,48 +250,38 @@
         }
 
         #tblJobberReceiveList th:nth-child(6), #tblJobberReceiveList td:nth-child(6) {
-            width: 150px !important;
+            width: 155px !important;
             text-align: left !important;
         }
 
         #tblJobberReceiveList th:nth-child(7), #tblJobberReceiveList td:nth-child(7) {
-            width: 95px !important;
-            text-align: center !important;
-        }
-
-        #tblJobberReceiveList th:nth-child(8), #tblJobberReceiveList td:nth-child(8) {
-            width: 105px !important;
-            text-align: center !important;
-        }
-
-        #tblJobberReceiveList th:nth-child(9), #tblJobberReceiveList td:nth-child(9) {
             width: 120px !important;
             text-align: right !important;
         }
 
-        #tblJobberReceiveList th:nth-child(10), #tblJobberReceiveList td:nth-child(10) {
+        #tblJobberReceiveList th:nth-child(8), #tblJobberReceiveList td:nth-child(8) {
             width: 110px !important;
             text-align: right !important;
         }
 
-        #tblJobberReceiveList th:nth-child(11), #tblJobberReceiveList td:nth-child(11) {
+        #tblJobberReceiveList th:nth-child(9), #tblJobberReceiveList td:nth-child(9) {
             width: 140px !important;
             text-align: right !important;
             font-weight: 700;
             color: #b91c1c;
         }
 
-        #tblJobberReceiveList th:nth-child(12), #tblJobberReceiveList td:nth-child(12) {
+        #tblJobberReceiveList th:nth-child(10), #tblJobberReceiveList td:nth-child(10) {
             width: 130px !important;
             text-align: center !important;
         }
 
-        #tblJobberReceiveList th:nth-child(13), #tblJobberReceiveList td:nth-child(13) {
+        #tblJobberReceiveList th:nth-child(11), #tblJobberReceiveList td:nth-child(11) {
             width: 165px !important;
             text-align: center !important;
         }
 
-        #tblJobberReceiveList th:nth-child(14), #tblJobberReceiveList td:nth-child(14) {
+        #tblJobberReceiveList th:nth-child(12), #tblJobberReceiveList td:nth-child(12) {
             width: 42px !important;
             text-align: center !important;
         }
@@ -458,47 +448,27 @@
         <div class="card-body p-0">
             <div class="production-list-filter">
                 <div class="row g-2 align-items-end">
-                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
+                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
                         <label>Processor (To)</label>
                         <select id="jrFilterProcessor" class="form-control">
                             <option value="">-- ALL PROCESSORS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
+                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
                         <label>Jobber (From)</label>
                         <select id="jrFilterJobber" class="form-control">
                             <option value="">-- ALL JOBBERS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>SO Number</label>
-                        <input type="text" id="jrFilterSONumber" class="form-control" placeholder="SO No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Slip No</label>
-                        <input type="text" id="jrFilterSlipNo" class="form-control" placeholder="Slip No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Design No</label>
-                        <input type="text" id="jrFilterDesignNo" class="form-control" placeholder="Design No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Machine No</label>
-                        <input type="number" id="jrFilterMachineNo" class="form-control" min="1" placeholder="Machine No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Challan No</label>
-                        <input type="text" id="jrSearchNo" class="form-control" placeholder="Challan No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
                         <label>From Date</label>
                         <input type="date" id="jrFromDate" class="form-control" />
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
                         <label>To Date</label>
                         <input type="date" id="jrToDate" class="form-control" />
                     </div>
-                    <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 text-end ms-auto">
+                    <div class="col-xl-12 col-lg-12 col-md-8 col-sm-12 text-end">
                         <button type="button" id="btnPrintJrPdf" class="btn btn-danger me-1">
                             <i class="fa fa-print me-1"></i> Print / PDF
                         </button>
@@ -522,8 +492,6 @@
                             <th>PROCESSOR (TO)</th>
                             <th>PROCESS</th>
                             <th>JOBBER (FROM)</th>
-                            <th>SLIP NO</th>
-                            <th>DESIGN NO</th>
                             <th>ISSUED PCS</th>
                             <th>RECEIVED PCS</th>
                             <th>PENDING RECEIVE PCS</th>
@@ -534,7 +502,7 @@
                     </thead>
                     <tbody id="tblJobberReceiveListBody">
                         <tr>
-                            <td colspan="14" class="text-center text-muted py-4">
+                            <td colspan="12" class="text-center text-muted py-4">
                                 <i class="fa fa-spinner fa-spin me-1"></i> Loading records...
                             </td>
                         </tr>
@@ -588,7 +556,7 @@
                     <table class="table table-bordered table-sm m-0 align-middle">
                         <thead class="table-light">
                             <tr>
-                                <th class="text-center" style="width: 45px;"><input type="checkbox" id="chkMdlSelectAll" /></th>
+                                <th class="text-center d-none" style="width: 45px;"></th>
                                 <th class="text-center" style="width: 55px;">SR</th>
                                 <th class="text-center">SLIP NO</th>
                                 <th>DESIGN NO</th>
@@ -602,7 +570,7 @@
                         </thead>
                         <tbody id="tblMdlReceiveItemsBody">
                             <tr>
-                                <td colspan="10" class="text-center text-muted py-3">Loading issue items...</td>
+                                <td colspan="9" class="text-center text-muted py-3">Loading issue items...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -665,12 +633,14 @@
     </div>
 </div>
 
-@section Scripts{
+@section Scripts {
     <script>
         var globalJobberReceiveList = [];
         var currentPage = 1;
         var pageSize = 25;
         var buttaCuttingProcessID = 0;
+        var lockedProcessorId = 0;
+        var isCurrentUserAdmin = false;
 
         var activeModalChallanId = 0;
         var activeModalItems = [];
@@ -738,6 +708,25 @@
             return parseInt(urlParams.get('processID'), 10) || 0;
         }
 
+        function applyProcessorLock(partyId, partyName) {
+            var pid = parseInt(partyId, 10) || 0;
+            if (!isCurrentUserAdmin && pid > 0) {
+                lockedProcessorId = pid;
+                if ($('#jrFilterProcessor option[value="' + pid + '"]').length === 0) {
+                    var label = partyName || $('.user-name, .profile-name, .navbar').first().text().trim() || ('Party #' + pid);
+                    $('#jrFilterProcessor').append('<option value="' + escapeHtml(pid) + '">' + escapeHtml(label) + '</option>');
+                }
+                $('#jrFilterProcessor')
+                    .val(String(pid))
+                    .prop('disabled', true)
+                    .css({ 'background-color': '#f1f5f9', 'pointer-events': 'none', 'opacity': '1' });
+            } else {
+                lockedProcessorId = 0;
+                $('#jrFilterProcessor')
+                    .prop('disabled', false)
+                    .css({ 'background-color': '#ffffff', 'pointer-events': 'auto' });
+            }
+        }
         $(document).ready(function () {
             $('body').addClass('fullscreen');
             var qPid = getUrlProcessID();
@@ -808,13 +797,12 @@
             });
 
             $('#btnResetJobberReceiveList').click(function () {
-                if (!$('#jrFilterProcessor').prop('disabled')) $('#jrFilterProcessor').val('');
+                if (lockedProcessorId > 0) {
+                    applyProcessorLock(lockedProcessorId, $('#jrFilterProcessor option[value="' + lockedProcessorId + '"]').text());
+                } else if (!$('#jrFilterProcessor').prop('disabled')) {
+                    $('#jrFilterProcessor').val('');
+                }
                 if (!$('#jrFilterJobber').prop('disabled')) $('#jrFilterJobber').val('');
-                $('#jrFilterSONumber').val('');
-                $('#jrFilterSlipNo').val('');
-                $('#jrFilterDesignNo').val('');
-                $('#jrFilterMachineNo').val('');
-                $('#jrSearchNo').val('');
                 $('#jrFromDate').val('');
                 $('#jrToDate').val('');
                 currentPage = 1;
@@ -853,7 +841,6 @@
                 recalcModalReceiveTotals();
             });
         });
-
         function loadFilterDropdowns() {
             $.ajax({
                 type: "POST",
@@ -883,13 +870,18 @@
                         $('#jrFilterProcessor').html(htmlP);
                     }
 
-                    if (Array.isArray(d.Jobbers)) {
+                    var jobberList = Array.isArray(d.AllJobbers) ? d.AllJobbers : d.Jobbers;
+                    if (Array.isArray(jobberList)) {
                         var htmlJ = '<option value="">-- ALL JOBBERS --</option>';
-                        $.each(d.Jobbers, function (i, item) {
+                        $.each(jobberList, function (i, item) {
                             htmlJ += '<option value="' + escapeHtml(item.JobberID) + '">' + escapeHtml(item.JobberName) + '</option>';
                         });
                         $('#jrFilterJobber').html(htmlJ);
                     }
+
+                    isCurrentUserAdmin = !!d.IsAdmin;
+                    var loggedInPartyId = parseInt(d.LoggedInPartyID, 10) || 0;
+                    applyProcessorLock(loggedInPartyId, d.LoggedInPartyName || '');
 
                     loadJobberReceiveList();
                 },
@@ -898,22 +890,23 @@
                 }
             });
         }
-
         function loadJobberReceiveList() {
-            $('#tblJobberReceiveListBody').html('<tr><td colspan="14" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading records...</td></tr>');
+            $('#tblJobberReceiveListBody').html('<tr><td colspan="12" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading records...</td></tr>');
             $('#chkSelectAllJr').prop('checked', false);
+
+            var procVal = lockedProcessorId > 0 ? lockedProcessorId : (parseInt($('#jrFilterProcessor').val(), 10) || 0);
 
             var req = {
                 fromDate: $('#jrFromDate').val() || '',
                 toDate: $('#jrToDate').val() || '',
                 jobberID: parseInt($('#jrFilterJobber').val(), 10) || 0,
                 processID: buttaCuttingProcessID,
-                processorID: parseInt($('#jrFilterProcessor').val(), 10) || 0,
-                searchNo: $('#jrSearchNo').val() || '',
-                soNumber: $('#jrFilterSONumber').val() || '',
-                slipNo: $('#jrFilterSlipNo').val() || '',
-                designNo: $('#jrFilterDesignNo').val() || '',
-                machineNo: parseInt($('#jrFilterMachineNo').val(), 10) || 0
+                processorID: procVal,
+                searchNo: '',
+                soNumber: '',
+                slipNo: '',
+                designNo: '',
+                machineNo: 0
             };
 
             $.ajax({
@@ -931,22 +924,30 @@
                     } else {
                         globalJobberReceiveList = [];
                     }
+
+                    if (!isCurrentUserAdmin && lockedProcessorId === 0 && globalJobberReceiveList.length > 0) {
+                        var firstProcId = parseInt(globalJobberReceiveList[0].ProcessorID, 10) || 0;
+                        var firstProcName = globalJobberReceiveList[0].ProcessorName || '';
+                        if (firstProcId > 0) {
+                            applyProcessorLock(firstProcId, firstProcName);
+                        }
+                    }
+
                     renderJobberReceiveTable();
                 },
                 error: function (xhr) {
                     console.error(xhr);
-                    $('#tblJobberReceiveListBody').html('<tr><td colspan="14" class="text-center text-danger py-4">Error loading records.</td></tr>');
+                    $('#tblJobberReceiveListBody').html('<tr><td colspan="12" class="text-center text-danger py-4">Error loading records.</td></tr>');
                 }
             });
         }
-
         function renderJobberReceiveTable() {
             var total = globalJobberReceiveList.length;
             $('#lblTotalRecords').text(total);
             $('#chkSelectAllJr').prop('checked', false);
 
             if (total === 0) {
-                $('#tblJobberReceiveListBody').html('<tr><td colspan="14" class="text-center text-muted py-4">No records found.</td></tr>');
+                $('#tblJobberReceiveListBody').html('<tr><td colspan="12" class="text-center text-muted py-4">No records found.</td></tr>');
                 $('#jobberReceivePagination').empty();
                 return;
             }
@@ -983,8 +984,6 @@
                 html += '<td>' + escapeHtml(item.ProcessorName) + '</td>';
                 html += '<td>' + escapeHtml(item.ProcessName || 'BUTTA CUTTING') + '</td>';
                 html += '<td>' + escapeHtml(item.JobberName) + '</td>';
-                html += '<td>' + escapeHtml(item.SlipNo || '-') + '</td>';
-                html += '<td>' + escapeHtml(item.DesignNo || '-') + '</td>';
                 html += '<td>' + issuePcs + '</td>';
                 html += '<td>' + recPcs + '</td>';
                 html += '<td>' + pendPcs + '</td>';
@@ -1003,7 +1002,6 @@
             $('#tblJobberReceiveListBody').html(html);
             renderPaginationControls(totalPages);
         }
-
         function renderPaginationControls(totalPages) {
             if (totalPages <= 1) {
                 $('#jobberReceivePagination').empty();
@@ -1022,12 +1020,10 @@
             html += '<button type="button" onclick="goToPage(' + (currentPage + 1) + ')" ' + (currentPage === totalPages ? 'disabled' : '') + '><i class="fa fa-chevron-right"></i></button>';
             $('#jobberReceivePagination').html(html);
         }
-
         function goToPage(page) {
             currentPage = page;
             renderJobberReceiveTable();
         }
-
         function openAcceptedModal(id) {
             activeModalChallanId = id;
             activeModalItems = [];
@@ -1036,9 +1032,8 @@
             $('#mdlJrProcessorName').val('');
             $('#mdlJrJobberName').val('');
             $('#mdlJrReceiveDate').val(new Date().toISOString().split('T')[0]);
-            $('#tblMdlReceiveItemsBody').html('<tr><td colspan="10" class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin me-1"></i> Loading issue data...</td></tr>');
+            $('#tblMdlReceiveItemsBody').html('<tr><td colspan="9" class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin me-1"></i> Loading issue data...</td></tr>');
             $('#btnConfirmModalReceive').prop('disabled', true);
-            $('#chkMdlSelectAll').prop('checked', false);
             $('#mdlJobberReceiveAccept').modal('show');
 
             $.ajax({
@@ -1050,7 +1045,7 @@
                 success: function (res) {
                     var d = unwrapResponse(res) || {};
                     if (!d.Status || !d.Master) {
-                        $('#tblMdlReceiveItemsBody').html('<tr><td colspan="10" class="text-center text-danger py-3">' + escapeHtml(d.Message || 'Unable to load issue data.') + '</td></tr>');
+                        $('#tblMdlReceiveItemsBody').html('<tr><td colspan="9" class="text-center text-danger py-3">' + escapeHtml(d.Message || 'Unable to load issue data.') + '</td></tr>');
                         $('#btnConfirmModalReceive').prop('disabled', true);
                         return;
                     }
@@ -1069,6 +1064,8 @@
                         var detailId = parseInt(det.ProcessTransactionDetailID || det.DetailID || 0, 10);
                         var issued = parseFloat(det.IssueBackPCS || det.IssuePCS || 0);
                         var alreadyRec = parseFloat(det.ReceivePCS || 0);
+                        if (isNaN(alreadyRec) || alreadyRec < 0) alreadyRec = 0;
+
                         var pending = parseFloat(det.PendingPCS !== undefined ? det.PendingPCS : (issued - alreadyRec));
                         if (isNaN(pending) || pending < 0) pending = 0;
 
@@ -1076,6 +1073,8 @@
                         if (!isAlreadyReceived && pending > 0) {
                             pendingCount++;
                         }
+
+                        var recNowVal = isAlreadyReceived ? 0 : pending;
 
                         var rowObj = {
                             ProcessTransactionDetailID: detailId,
@@ -1086,68 +1085,60 @@
                             IssuedPCS: issued,
                             AlreadyReceivedPCS: alreadyRec,
                             PendingPCS: pending,
-                            ReceiveNow: isAlreadyReceived ? 0 : pending
+                            ReceiveNow: recNowVal,
+                            Selected: !isAlreadyReceived && pending > 0
                         };
                         activeModalItems.push(rowObj);
 
-                        var chkAttr = isAlreadyReceived ? 'checked disabled' : '';
-                        var inputAttr = isAlreadyReceived ? 'disabled' : '';
-
                         html += '<tr>';
-                        html += '<td class="text-center"><input type="checkbox" class="chkMdlItem" data-idx="' + i + '" ' + chkAttr + ' /></td>';
+                        html += '<td class="text-center d-none"><input type="checkbox" class="chkMdlItem" data-idx="' + i + '" ' + (rowObj.Selected ? 'checked' : '') + ' /></td>';
                         html += '<td class="text-center">' + (i + 1) + '</td>';
                         html += '<td class="text-center fw-bold">' + escapeHtml(rowObj.SlipNo) + '</td>';
                         html += '<td>' + escapeHtml(rowObj.DesignNo) + '</td>';
                         html += '<td>' + escapeHtml(rowObj.ColourMatchingName) + '</td>';
                         html += '<td class="text-center">' + escapeHtml(rowObj.MachineNumber) + '</td>';
                         html += '<td class="text-end">' + issued + '</td>';
-                        html += '<td class="text-end">' + alreadyRec + '</td>';
+                        html += '<td class="text-end fw-bold ' + (alreadyRec > 0 ? 'text-success' : '') + '">' + alreadyRec + '</td>';
                         html += '<td class="text-end fw-bold text-danger">' + pending + '</td>';
-                        html += '<td class="text-end"><input type="number" step="0.01" min="0" max="' + pending + '" class="txt-receive-pcs" data-idx="' + i + '" value="' + rowObj.ReceiveNow + '" ' + inputAttr + ' /></td>';
+                        html += '<td class="text-end"><input type="number" step="0.01" min="0" max="' + pending + '" class="txt-receive-pcs bg-light" data-idx="' + i + '" value="' + recNowVal + '" readonly /></td>';
                         html += '</tr>';
                     });
 
                     if (!html) {
-                        html = '<tr><td colspan="10" class="text-center text-muted py-3">No items found.</td></tr>';
+                        html = '<tr><td colspan="9" class="text-center text-muted py-3">No items found.</td></tr>';
                     }
 
                     $('#tblMdlReceiveItemsBody').html(html);
-                    $('#chkMdlSelectAll').prop('checked', false);
                     $('#btnConfirmModalReceive').prop('disabled', pendingCount === 0);
                     recalcModalReceiveTotals();
                 },
                 error: function () {
-                    $('#tblMdlReceiveItemsBody').html('<tr><td colspan="10" class="text-center text-danger py-3">Error loading issue data.</td></tr>');
+                    $('#tblMdlReceiveItemsBody').html('<tr><td colspan="9" class="text-center text-danger py-3">Error loading issue data.</td></tr>');
                     $('#btnConfirmModalReceive').prop('disabled', true);
                 }
             });
         }
-
         function recalcModalReceiveTotals() {
             var totalPending = 0;
             var totalRecNow = 0;
 
             $.each(activeModalItems, function (i, r) {
                 totalPending += (parseFloat(r.PendingPCS) || 0);
-                var $chk = $('.chkMdlItem[data-idx="' + i + '"]');
-                var isChecked = $chk.is(':checked') && !$chk.prop('disabled');
-                var val = parseFloat($('.txt-receive-pcs[data-idx="' + i + '"]').val()) || 0;
+                var val = parseFloat(r.ReceiveNow) || 0;
                 if (isNaN(val) || val < 0) val = 0;
-                r.ReceiveNow = val;
-                if (isChecked && val > 0) totalRecNow += val;
+                if (r.Selected && val > 0) {
+                    totalRecNow += val;
+                }
             });
 
             $('#lblMdlTotalPending').text(totalPending);
             $('#lblMdlTotalReceive').text(totalRecNow);
         }
-
         function submitModalReceive() {
             var selected = [];
             $.each(activeModalItems, function (i, r) {
-                var $chk = $('.chkMdlItem[data-idx="' + i + '"]');
-                var isChecked = $chk.is(':checked') && !$chk.prop('disabled');
-                var val = parseFloat($('.txt-receive-pcs[data-idx="' + i + '"]').val()) || 0;
-                if (isChecked && val > 0) {
+                var val = parseFloat(r.ReceiveNow) || 0;
+                if (r.Selected && val > 0) {
                     selected.push({
                         ProcessTransactionDetailID: r.ProcessTransactionDetailID,
                         ReceivePCS: val
@@ -1157,9 +1148,9 @@
 
             if (selected.length === 0) {
                 if (typeof Swal !== "undefined") {
-                    Swal.fire({ icon: 'warning', title: 'Select Item', text: 'Please check at least one item with Receive Now > 0.' });
+                    Swal.fire({ icon: 'warning', title: 'No Pending Item', text: 'No pending items available to receive.' });
                 } else {
-                    alert('Please check at least one item with Receive Now > 0.');
+                    alert('No pending items available to receive.');
                 }
                 return;
             }
@@ -1229,7 +1220,6 @@
                 }
             });
         }
-
         function viewChallanDetail(id) {
             $('#mdlJobberReceiveDetailContent').html('<div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading details...</div>');
             $('#mdlJobberReceiveViewDetail').modal('show');
@@ -1278,7 +1268,6 @@
                 }
             });
         }
-
         function viewChallanHistory(slipNo, id) {
             $('#mdlJobberReceiveHistoryContent').html('<div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin me-1"></i> Loading history...</div>');
             $('#mdlJobberReceiveHistory').modal('show');

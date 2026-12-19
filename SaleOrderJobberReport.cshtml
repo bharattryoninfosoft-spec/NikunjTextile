@@ -829,7 +829,7 @@
 
                     var editOrderUrl = '/UpdateSaleOrderEntry?id=' + encodeURIComponent(btoa(item.SaleOrderID));
                     var orderActionHtml = (oAllottedPcs === 0 && oPendingPcs > 0)
-                        ? '<a href="' + editOrderUrl + '" target="_blank" class="btn btn-sm btn-light text-primary py-0 px-2 fw-bold" style="font-size: 0.75rem; border-radius: 4px;" title="Edit Sale Order"><i class="fa fa-edit me-1"></i>Edit</a>'
+                        ? '<a href="' + editOrderUrl + '" target="_blank" class="btn btn-sm btn-light text-primary py-0 px-2 fw-bold" style="font-size: 0.75rem; border-radius: 4px;" title="Edit Sale Order"><i class="fa fa-pencil me-1"></i></a>'
                         : '';
 
                     tbody.append('<tr class="order-group-row" data-orderno="' + escapeHtml(orderNo) + '">' +
@@ -873,7 +873,7 @@
                     + (item.ColourName ? ('&highlightColor=' + encodeURIComponent(item.ColourName.trim())) : '')
                     + (designNo ? ('&highlightDesign=' + encodeURIComponent(designNo.trim())) : (item.DesignNo ? ('&highlightDesign=' + encodeURIComponent(item.DesignNo.trim())) : ''));
                 var actionCellHtml = !isAllotted
-                    ? '<a href="' + editItemUrl + '" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" style="font-size: 0.75rem; border-radius: 4px;" title="Edit Sale Order"><i class="fa fa-pencil me-1"></i>Edit</a>'
+                    ? '<a href="' + editItemUrl + '" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" style="font-size: 0.75rem; border-radius: 4px;" title="Edit Sale Order"><i class="fa fa-pencil me-1"></i></a>'
                     : '';
 
                 var rowHtml = '<tr>' +
