@@ -562,8 +562,11 @@ AB.BoxNo";
                                     <button type="button" class="btn btn-outline-secondary px-3 py-1" id="btnFilterAllLocation">
                                         <i class="fa fa-cubes mr-1 me-1"></i> All in Location <span id="countAllLocBadge"></span>
                                     </button>
-                                    <button type="button" class="btn btn-outline-success font-weight-bold px-3 py-1" id="btnExportBoxesExcel" title="Download Excel" style="border-radius: 0 6px 6px 0;">
+                                    <button type="button" class="btn btn-outline-success font-weight-bold px-3 py-1" id="btnExportBoxesExcel" title="Download Excel">
                                         <i class="fa fa-file-excel-o mr-1 me-1"></i> Excel
+                                    </button>
+                                    <button type="button" class="btn btn-outline-primary font-weight-bold px-3 py-1" id="btnPrintSelectedBarcodes" title="Print Selected Barcodes" style="border-radius: 0 6px 6px 0;">
+                                        <i class="fa fa-barcode mr-1 me-1"></i> Print Barcode
                                     </button>
                                 </div>
                             </div>
@@ -584,6 +587,7 @@ AB.BoxNo";
                                         <table class="table table-hover table-striped mb-0 align-middle" id="tblBoxDetailsList" style="font-size: 0.86rem; border-collapse: separate; border-spacing: 0;">
                                             <thead class="sticky-top" style="top: 0; z-index: 10; background: #0f172a !important; color: #ffffff !important;">
                                                 <tr>
+                                                    <th class="text-center py-2" style="width: 38px; border: none; font-weight: 600; font-size: 0.8rem; color: #ffffff !important; background-color: #0f172a !important;"><input type="checkbox" id="chkSelectAllBoxes" /></th>
                                                     <th class="text-center py-2" style="width: 50px; border: none; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.5px; color: #ffffff !important; background-color: #0f172a !important;">SR</th>
                                                     <th class="text-center py-2" style="width: 110px; border: none; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.5px; color: #ffffff !important; background-color: #0f172a !important;">Date</th>
                                                     <th class="py-2" style="border: none; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.5px; color: #ffffff !important; background-color: #0f172a !important;">Material</th>
@@ -596,7 +600,7 @@ AB.BoxNo";
                                             <tbody style="background: #ffffff;"></tbody>
                                             <tfoot class="sticky-bottom font-weight-bold fw-bold" style="bottom: 0; background: #f8fafc; border-top: 2px solid #cbd5e1; box-shadow: 0 -2px 6px rgba(0,0,0,0.03);">
                                                 <tr>
-                                                    <td colspan="4" class="text-right text-end text-muted text-uppercase py-2" style="font-size: 0.8rem; letter-spacing: 0.5px; vertical-align: middle;">Total:</td>
+                                                    <td colspan="5" class="text-right text-end text-muted text-uppercase py-2" style="font-size: 0.8rem; letter-spacing: 0.5px; vertical-align: middle;">Total:</td>
                                                     <td class="text-right text-end font-weight-bold fw-bold text-success py-2" id="tfootTotalWeight" style="font-size: 1.05rem; vertical-align: middle;">0.00 kg</td>
                                                     <td colspan="2" class="text-muted py-2" style="vertical-align: middle;">
                                                         <span class="badge badge-light px-2 py-1 border" style="background:#ffffff; color:#334155; font-size:0.82rem; font-weight: 600;">
@@ -1689,6 +1693,7 @@ AB.BoxNo";
         function renderBoxTable(boxes) {
             var tbody = $("#tblBoxDetailsList tbody");
             tbody.empty();
+            $("#chkSelectAllBoxes").prop("checked", false);
 
             var filterText = ($("#boxSearchInput").val() || '').trim().toLowerCase();
 
@@ -1705,7 +1710,7 @@ AB.BoxNo";
             $("#boxFilterCount").text(filtered.length + ' / ' + (boxes ? boxes.length : 0) + ' boxes');
 
             if (filtered.length === 0) {
-                tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fa fa-info-circle me-1"></i> No matching boxes found.</td></tr>');
+                tbody.html('<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fa fa-info-circle me-1"></i> No matching boxes found.</td></tr>');
                 $("#tfootTotalWeight").html('0.00 <small class="font-weight-normal fw-normal">kg</small>');
                 $("#tfootTotalBoxes").text(0);
                 $("#boxTableWrapper").removeClass("d-none");
@@ -1716,8 +1721,10 @@ AB.BoxNo";
             filtered.forEach(function (b, idx) {
                 var wt = parseFloat(b.NetWeight) || 0;
                 totalWt += wt;
+                var detailId = parseInt(b.YarnInwardDetailID, 10) || 0;
 
                 var rowHtml = '<tr>' +
+                    '<td class="text-center py-2" style="vertical-align:middle;"><input type="checkbox" class="chkBoxBarcode" value="' + detailId + '" /></td>' +
                     '<td class="text-center text-muted font-weight-bold fw-bold py-2" style="vertical-align:middle;">' + (idx + 1) + '</td>' +
                     '<td class="text-center text-muted small py-2" style="vertical-align:middle;">' + formatBoxDate(b.YarnInwardDate) + '</td>' +
                     '<td class="py-2" style="vertical-align:middle; font-weight:500; color:#334155;">' + escapeBoxHtml(b.YarnMaterial || '-') + '</td>' +
@@ -1777,6 +1784,142 @@ AB.BoxNo";
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+        });
+
+        $(document).on("change", "#chkSelectAllBoxes", function () {
+            var checked = $(this).is(":checked");
+            $("#tblBoxDetailsList tbody .chkBoxBarcode").prop("checked", checked);
+        });
+
+        $(document).on("change", ".chkBoxBarcode", function () {
+            var total = $("#tblBoxDetailsList tbody .chkBoxBarcode").length;
+            var checked = $("#tblBoxDetailsList tbody .chkBoxBarcode:checked").length;
+            $("#chkSelectAllBoxes").prop("checked", total > 0 && total === checked);
+        });
+
+        function showBarcodeRecords(YarnInwardDetailID) {
+            $.ajax({
+                type: "GET",
+                url: '/WebServiceNikunjTextile.asmx/getEncryptID?id=' + YarnInwardDetailID,
+                data: "{ 'id':'" + YarnInwardDetailID + "' }",
+                dataType: 'json',
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    if (response && response.listEncryptDecrypt && response.listEncryptDecrypt.length > 0) {
+                        window.open('/YarnBoxBarcode?id=' + response.listEncryptDecrypt[0].DecryptID, '_blank');
+                    }
+                }
+            });
+        }
+
+        $(document).on("click", "#btnPrintSelectedBarcodes", function () {
+            var selectedIds = [];
+            $("#tblBoxDetailsList tbody .chkBoxBarcode:checked").each(function () {
+                var id = parseInt($(this).val(), 10) || 0;
+                if (id > 0) selectedIds.push(id);
+            });
+
+            if (selectedIds.length === 0) {
+                alert("Please select at least one box to print barcode.");
+                return;
+            }
+
+            var printWin = window.open('', '_blank');
+            if (!printWin) {
+                alert("Popup blocked by browser. Please allow popups for this site.");
+                return;
+            }
+            printWin.document.write('<!DOCTYPE html><html><head><title>Yarn Box Barcodes</title></head><body><center><div id="demo">Loading barcodes...</div></center></body></html>');
+            printWin.document.close();
+
+            var encRequests = selectedIds.map(function (id) {
+                return $.ajax({
+                    type: "GET",
+                    url: '/WebServiceNikunjTextile.asmx/getEncryptID?id=' + id,
+                    data: "{ 'id':'" + id + "' }",
+                    dataType: 'json',
+                    contentType: false,
+                    processData: false
+                });
+            });
+
+            $.when.apply($, encRequests).done(function () {
+                var encIds = [];
+                var encArgs = selectedIds.length === 1 ? [arguments] : Array.prototype.slice.call(arguments);
+                for (var i = 0; i < encArgs.length; i++) {
+                    var resp = encArgs[i][0];
+                    if (resp && resp.listEncryptDecrypt && resp.listEncryptDecrypt.length > 0) {
+                        encIds.push(resp.listEncryptDecrypt[0].DecryptID);
+                    }
+                }
+
+                if (encIds.length === 0) {
+                    printWin.document.getElementById('demo').innerHTML = 'No barcode records found.';
+                    return;
+                }
+
+                var detailRequests = encIds.map(function (encId) {
+                    var fd = new FormData();
+                    fd.append('YarnInwardDetailID', encId);
+                    return $.ajax({
+                        type: "POST",
+                        url: '/WebServiceNikunjTextile.asmx/getYarnBarcodeYarnInwardDetailID',
+                        data: fd,
+                        dataType: 'json',
+                        contentType: false,
+                        processData: false
+                    });
+                });
+
+                $.when.apply($, detailRequests).done(function () {
+                    var items = [];
+                    var detArgs = encIds.length === 1 ? [arguments] : Array.prototype.slice.call(arguments);
+                    for (var i = 0; i < detArgs.length; i++) {
+                        var dResp = detArgs[i][0];
+                        if (dResp && Array.isArray(dResp.listYarnInwardMaster) && dResp.listYarnInwardMaster.length > 0) {
+                            items.push(dResp.listYarnInwardMaster[0]);
+                        }
+                    }
+
+                    var html = '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width" /><title>Yarn Box Barcodes</title></head><body><center><div id="demo">';
+                    for (var k = 0; k < items.length; k++) {
+                        var item = items[k];
+                        var comp = (item.CompanyName || '').substring(0, 23);
+                        var mat = (item.YarnMaterial || '').substring(0, 23);
+                        var col = (item.YarnColor || '').substring(0, 23);
+                        var code = (item.ColourCode || item.YarnColorCode || '').substring(0, 23);
+
+                        if (k > 0) html += '<br />';
+                        html += '<div style="border: 1px solid; border-radius: 10px; width: 98%; ' + (k > 0 ? 'margin-top:-10px;' : '') + '">';
+                        html += '<h1 style="clear: both; width: 95%; background-color: #FFFFFF; color: #000000; text-align: center; margin: 2px; margin-top: 15px; font-family: sans-serif;">' + escapeBoxHtml(comp) + '</h1>';
+                        html += '<table style="font-size: x-large;">';
+                        html += '<tr><td style="font-family: system-ui; text-align: end; font-weight: 500;">Yarn Material</td><td>:</td><th style="font-family: system-ui; text-align: start;">' + escapeBoxHtml(mat) + '</th></tr>';
+                        html += '<tr><td style="font-family: system-ui; text-align: end; font-weight: 500;">Yarn Color</td><td>:</td><th style="font-family: system-ui; text-align: start;">' + escapeBoxHtml(col) + '</th></tr>';
+                        html += '<tr><td style="font-family: system-ui; text-align: end; font-weight: 500;">Color Code</td><td>:</td><th style="font-family: system-ui; text-align: start;">' + escapeBoxHtml(code) + '</th></tr>';
+                        html += '</table>';
+                        html += '<div style="display: flex; justify-content: space-between; align-items: center; width: 92%; margin: 6px auto 4px auto; font-size: x-large; font-family: system-ui;">';
+                        html += '<div style="text-align: left;"><span style="font-weight: 500;">Net Weight</span> : <span style="font-weight: bold;">' + escapeBoxHtml(item.NetWeight) + '</span></div>';
+                        html += '<div style="text-align: right;"><span style="font-weight: bold;">Box No: ' + escapeBoxHtml(item.BoxNo || '') + '</span></div>';
+                        html += '</div>';
+                        html += '<center style="border-top: 2px solid black; margin-top: 10px;"><svg id="barcode' + k + '" style="width: 100%;"></svg></center>';
+                        html += '</div>';
+                    }
+                    html += '</div></center>';
+                    html += '<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>';
+                    html += '<script>window.onload = function () {';
+                    for (var m = 0; m < items.length; m++) {
+                        if (items[m].BarcodeNo) {
+                            html += 'JsBarcode("#barcode' + m + '", ' + JSON.stringify(String(items[m].BarcodeNo)) + ', { format: "CODE128", width: 3, height: 50, displayValue: true });';
+                        }
+                    }
+                    html += '};<\/script></body></html>';
+
+                    printWin.document.open();
+                    printWin.document.write(html);
+                    printWin.document.close();
+                });
+            });
         });
     </script>
 
