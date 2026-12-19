@@ -353,7 +353,9 @@
                                 <!--Remark-->
                                 <div class="col-xl-6">
                                     <div class="field-wrapper" style=" margin-top: 0;">
-                                        <input type="text" id="Remark" class="form-control" title="Remark">
+                                        <select id="Remark" name="Remark" title="Remark" class="form-control no-select2" onfocusout="validate(this)">
+                                            <option value="">Select Remark</option>
+                                        </select>
                                         <div class="field-placeholder">Remark</div>
                                         @*<div class="Remark-valid-feedback valid-feedback">Looks good!</div>
                                             <div class="Remark-invalid-feedback invalid-feedback">Mention Remark</div>*@
@@ -687,6 +689,8 @@
 
             FunctionIsLogin();
 
+            loadDesignRemarkDropdown();
+
             getDesignEntryForm();
 
             //getDefaultCompany();
@@ -896,6 +900,53 @@
         var DesingerArrayDetail;
 
 
+        function setDesignRemarkDropdownValue(val) {
+            var cleanVal = (val || '').trim();
+            if (!cleanVal) {
+                $('#Remark').val('');
+                return;
+            }
+            var exists = false;
+            $('#Remark option').each(function () {
+                if ($(this).val() === cleanVal) {
+                    exists = true;
+                    return false;
+                }
+            });
+            if (!exists) {
+                var esc = cleanVal.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                $('#Remark').append('<option value="' + esc + '">' + esc + '</option>');
+            }
+            $('#Remark').val(cleanVal);
+        }
+
+        function loadDesignRemarkDropdown() {
+            $.ajax({
+                type: "POST",
+                url: '/WebServiceNikunjTextile.asmx/GetDesignRemarkMasterList',
+                data: JSON.stringify({ searchText: "" }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = (res && res.d !== undefined) ? res.d : res;
+                    if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { } }
+                    var html = '<option value="">Select Remark</option>';
+                    if (d && d.Status && Array.isArray(d.Data)) {
+                        $.each(d.Data, function (i, item) {
+                            if (item.IsActive) {
+                                var val = String(item.DesignRemark || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                html += '<option value="' + val + '">' + val + '</option>';
+                            }
+                        });
+                    }
+                    $('#Remark').html(html);
+                    var pending = $('#Remark').data('selected-remark');
+                    if (pending !== undefined && pending !== null) {
+                        setDesignRemarkDropdownValue(pending);
+                    }
+                }
+            });
+        }
         function getDesignEntryForm() {
 
             var formData = new FormData();
@@ -1787,7 +1838,9 @@
                         $("#DesignNo").val(response.listDesignEntryForm[i].DesignNo);
                         $("#DesignerCode").val(response.listDesignEntryForm[i].DesignerCode);
 
-                        $("#Remark").val(response.listDesignEntryForm[i].Remark);
+                        var savedRemark = (response.listDesignEntryForm[i].Remark || '').trim();
+                        $('#Remark').data('selected-remark', savedRemark);
+                        setDesignRemarkDropdownValue(savedRemark);
                         $("#PickOnLoom").val(response.listDesignEntryForm[i].PickOnLoom);
                         $("#TotalCard").val(response.listDesignEntryForm[i].TotalCard);
                         $("#AveragePic").val(response.listDesignEntryForm[i].AveragePic);
