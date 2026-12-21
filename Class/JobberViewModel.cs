@@ -54,5 +54,6 @@ namespace NikunjTextile.Class
         public byte IsActiveParty { get; set; } = 1;
         public string JobberSide { get; set; } // <-- Added ("In" or "Out")
         public int Feeder { get; set; }
+        public string DesignRemark { get; set; }
     }
 }

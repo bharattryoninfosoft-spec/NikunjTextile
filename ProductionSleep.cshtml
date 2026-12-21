@@ -760,13 +760,93 @@
             });
         }
 
+        function parseRemarkTokens(raw) {
+            if (!raw) return [];
+            var tokens = [];
+            $.each(String(raw).split(","), function (i, part) {
+                var clean = $.trim(part || "").replace(/\s+/g, " ").toLowerCase();
+                if (clean && $.inArray(clean, tokens) === -1) {
+                    tokens.push(clean);
+                }
+            });
+            return tokens;
+        }
+
+        function doesDesignRemarkMatch(designRemark, jobberRemarks) {
+            if (!jobberRemarks || jobberRemarks.length === 0) return true;
+            var designTokens = parseRemarkTokens(designRemark);
+            if (designTokens.length === 0) return false;
+            for (var i = 0; i < designTokens.length; i++) {
+                if ($.inArray(designTokens[i], jobberRemarks) !== -1) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function getItemDesignRemark(item, callback) {
+            if (!item) {
+                callback("");
+                return;
+            }
+            var dNo = textValue(getDesignNo(item));
+            var dId = getDesignEntryFormIDValue(item) || 0;
+            var cacheKey = getDesignCacheKey(item, dNo);
+
+            if (cacheKey && designRemarkCache[cacheKey] !== undefined) {
+                callback(designRemarkCache[cacheKey]);
+                return;
+            }
+
+            var directRem = extractRemarkText(item);
+            if (directRem) {
+                if (cacheKey) designRemarkCache[cacheKey] = directRem;
+                callback(directRem);
+                return;
+            }
+
+            if (!dId && !dNo) {
+                if (cacheKey) designRemarkCache[cacheKey] = "";
+                callback("");
+                return;
+            }
+
+            var ajaxConfig = {
+                type: "POST",
+                url: "WebServiceNikunjTextile.asmx/getDesignEntryFormDetails",
+                dataType: "text",
+                success: function (response) {
+                    var data = parseDesignDetailsResponse(response);
+                    var rem = extractRemarkText(data) || "";
+                    if (cacheKey) designRemarkCache[cacheKey] = rem;
+                    callback(rem);
+                },
+                error: function () {
+                    if (cacheKey) designRemarkCache[cacheKey] = "";
+                    callback("");
+                }
+            };
+
+            if (dId > 0) {
+                ajaxConfig.data = { DesignEntryFormID: dId };
+            } else {
+                ajaxConfig.contentType = "application/json; charset=utf-8";
+                ajaxConfig.dataType = "json";
+                ajaxConfig.data = JSON.stringify({ designNo: dNo });
+            }
+
+            $.ajax(ajaxConfig);
+        }
+
         function applyFeederWiseFilter(sourceList, callback) {
             jobberFeederFilterToken++;
             var token = jobberFeederFilterToken;
             var jobberVal = $.trim($("#txtJobWorker").val() || "");
             var jobberFeeder = numberValue($("#txtFeeder").val());
+            var jobberRemarkRaw = $.trim($("#txtJobWorker option:selected").attr("data-designremark") || "");
+            var jobberRemarks = parseRemarkTokens(jobberRemarkRaw);
 
-            if (!jobberVal || jobberVal === "0" || jobberFeeder <= 0) {
+            if (!jobberVal || jobberVal === "0" || (jobberFeeder <= 0 && jobberRemarks.length === 0)) {
                 callback([]);
                 return;
             }
@@ -807,31 +887,59 @@
                     var designId = getDesignEntryFormIDValue(item) || 0;
                     var dNo = textValue(getDesignNo(item));
                     var cacheKey = designId + "_" + normalizeText(dNo);
-                    var feederCount = allowedDesignMap[cacheKey];
-                    if (feederCount > 0 && feederCount <= jobberFeeder) {
-                        item.DesignFeeder = feederCount;
+                    var info = allowedDesignMap[cacheKey];
+                    if (!info) return;
+                    var feederOk = (jobberFeeder <= 0) || (info.feeder > 0 && info.feeder <= jobberFeeder);
+                    var remarkOk = (jobberRemarks.length === 0) || doesDesignRemarkMatch(info.remark, jobberRemarks);
+                    if (feederOk && remarkOk) {
+                        if (info.feeder > 0) item.DesignFeeder = info.feeder;
                         matched.push(item);
                     }
                 });
                 console.log(
                     "[JOBBER WISE DATA] Jobber:", $("#txtJobWorker option:selected").text(),
                     "| Jobber Feeder:", jobberFeeder,
+                    "| Jobber Remarks:", jobberRemarkRaw,
                     "| Total All Data:", list.length,
-                    "| Matched Feeder Data:", matched.length,
+                    "| Matched Data:", matched.length,
                     matched
                 );
                 callback(matched);
             }
 
             $.each(uniqueDesigns, function (idx, entry) {
-                getItemFeederCount(entry.sampleItem, function (feederCount) {
+                var pendingChecks = 2;
+                var designInfo = { feeder: 0, remark: "" };
+
+                function onOneDone() {
                     if (token !== jobberFeederFilterToken) return;
-                    allowedDesignMap[entry.key] = feederCount;
-                    remainingDesigns--;
-                    if (remainingDesigns === 0) {
-                        finalizeFilteredItems();
+                    pendingChecks--;
+                    if (pendingChecks === 0) {
+                        allowedDesignMap[entry.key] = designInfo;
+                        remainingDesigns--;
+                        if (remainingDesigns === 0) {
+                            finalizeFilteredItems();
+                        }
                     }
-                });
+                }
+
+                if (jobberFeeder > 0) {
+                    getItemFeederCount(entry.sampleItem, function (feederCount) {
+                        designInfo.feeder = feederCount;
+                        onOneDone();
+                    });
+                } else {
+                    onOneDone();
+                }
+
+                if (jobberRemarks.length > 0) {
+                    getItemDesignRemark(entry.sampleItem, function (remText) {
+                        designInfo.remark = remText;
+                        onOneDone();
+                    });
+                } else {
+                    onOneDone();
+                }
             });
         }
 
@@ -841,6 +949,8 @@
             var prevDesign = $("#filterDesignNo").val();
             var prevParty = $("#filterPartyName").val();
             var prevColor = $("#filterColor").val();
+            var prevWarp = $("#filterWarpQuality").val();
+            var prevWeft = $("#filterWeftQuality").val();
 
             var backup = globalOrderData;
             globalOrderData = items || [];
@@ -852,6 +962,8 @@
             if (prevDesign && $("#filterDesignNo option[value='" + prevDesign + "']").length) $("#filterDesignNo").val(prevDesign);
             if (prevParty && $("#filterPartyName option[value='" + prevParty + "']").length) $("#filterPartyName").val(prevParty);
             if (prevColor && $("#filterColor option[value='" + prevColor + "']").length) $("#filterColor").val(prevColor);
+            if (prevWarp && $("#filterWarpQuality option").filter(function () { return $(this).val() === prevWarp; }).length) $("#filterWarpQuality").val(prevWarp);
+            if (prevWeft && $("#filterWeftQuality option").filter(function () { return $(this).val() === prevWeft; }).length) $("#filterWeftQuality").val(prevWeft);
         }
 
         function showAppNotification(type, message, title, callback) {
@@ -2017,6 +2129,7 @@
             fillFilter("#filterDesignNo", getDesignNo, false);
             fillFilter("#filterPartyName", getPartyName, false);
             fillFilter("#filterColor", getColour, false);
+            populateQualityFilters(globalOrderData);
         }
 
         function fillFilter(selector, getter, dateMode) {
@@ -2063,8 +2176,9 @@
 
             var jobberVal = $.trim($("#txtJobWorker").val() || "");
             var jobberFeeder = numberValue($("#txtFeeder").val());
+            var jobberRemarkRaw = $.trim($selected.attr("data-designremark") || "");
 
-            if (!jobberVal || jobberVal === "0" || jobberFeeder <= 0) {
+            if (!jobberVal || jobberVal === "0" || (jobberFeeder <= 0 && !jobberRemarkRaw)) {
                 populateAllFilters();
                 renderTable(globalOrderData);
                 rebuildProductionReport();
@@ -2098,9 +2212,22 @@
         }
 
         function matchQualityRowToItem(q, item, pColor) {
+            var qColourId = textValue(q.ColourID);
+            var iColourId = textValue(item.ColourMatchingID || item.ColourID);
+            if (qColourId && iColourId && qColourId === iColourId) {
+                var qColById = normalizeText(q.ColourName || q.Colour);
+                var iColById = normalizeText(getColour(item));
+                if (!qColById || !iColById || qColById === iColById) return true;
+            }
+
             var qMatchingId = textValue(q.DesignColorMatchingID || q.DesignColorMatchingFormID);
             var iMatchingId = textValue(item.DesignColorMatchingID || item.DesignColorMatchingFormID);
-            if (qMatchingId && iMatchingId && qMatchingId === iMatchingId) return true;
+            if (qMatchingId && iMatchingId && qMatchingId === iMatchingId) {
+                var qCol = normalizeText(q.ColourName || q.Colour);
+                var iCol = normalizeText(getColour(item));
+                if (!qCol || !iCol || qCol === iCol) return true;
+                return false;
+            }
 
             var qDesign = normalizeText(q.DesignerCode || q.DesignNo);
             var iDesign = normalizeText(getDesignNo(item));
@@ -2283,8 +2410,9 @@
 
             var jobberVal = $.trim($("#txtJobWorker").val() || "");
             var jobberFeeder = numberValue($("#txtFeeder").val());
+            var jobberRemarkRaw = $.trim($("#txtJobWorker option:selected").attr("data-designremark") || "");
 
-            if (jobberVal && jobberVal !== "0" && jobberFeeder > 0) {
+            if (jobberVal && jobberVal !== "0" && (jobberFeeder > 0 || jobberRemarkRaw)) {
                 applyFeederWiseFilter(globalOrderData, function (feederMatchedItems) {
                     renderTable(filterList(feederMatchedItems));
                     rebuildProductionReport();
@@ -2885,6 +3013,7 @@
                         $option.attr("data-feeder", feeder);
                         $option.attr("data-panawidth", item.PanaWidth ?? item.panaWidth ?? "0");
                         $option.attr("data-noofmachines", item.NoOfMachines ?? item.noOfMachines ?? "0");
+                        $option.attr("data-designremark", textValue(item.DesignRemark ?? item.designRemark));
 
                         $select.append($option);
                     });
@@ -2927,12 +3056,89 @@
             });
         }
 
+        function populateQualityFilters(sourceItems) {
+            var data = Array.isArray(globalQualityData) ? globalQualityData : [];
+            if (data.length === 0) return;
+
+            var items = Array.isArray(sourceItems) ? sourceItems : [];
+            var filterByItems = Array.isArray(sourceItems);
+            var $warp = $("#filterWarpQuality");
+            var $weft = $("#filterWeftQuality");
+            var prevWarp = $warp.val() || "";
+            var prevWeft = $weft.val() || "";
+
+            var warpQualities = [];
+            var weftQualities = [];
+            var warpQualityKeys = {};
+            var weftQualityKeys = {};
+
+            $.each(data, function (index, q) {
+                if (q.QualityType === "WARP QUALITY") {
+                    var wId = parseInt(q.DesignEntryWarpID || q.designEntryWarpID || q.WarpNo || q.warpNo || 0, 10);
+                    if (wId > 1) return;
+                    var color = $.trim(q.YarnColor || "");
+                    var yarnMaterial = $.trim(q.YarnMaterial || "");
+                    var warpQuality = $.trim(q.WarpQuality || "");
+                    if (color === "" && yarnMaterial === "" && warpQuality === "") return;
+                    var uniqueKey = color + "|" + yarnMaterial + "|" + warpQuality;
+                    if (warpQualityKeys[uniqueKey]) return;
+                    if (filterByItems && !items.some(function (it) { return matchQualityRowToItem(q, it, normalizeText(color)); })) return;
+                    warpQualityKeys[uniqueKey] = true;
+                    warpQualities.push({ key: uniqueKey, color: color, yarnMaterial: yarnMaterial, quality: warpQuality });
+                } else if (q.QualityType === "WEFT QUALITY") {
+                    var color2 = $.trim(q.YarnColor || "");
+                    var yarnMaterial2 = $.trim(q.YarnMaterial || "");
+                    var spec = $.trim(q.DesignSpecification || "");
+                    if (color2 === "" && yarnMaterial2 === "" && spec === "") return;
+                    var uniqueKey2 = color2 + "|" + yarnMaterial2 + "|" + spec;
+                    if (weftQualityKeys[uniqueKey2]) return;
+                    if (filterByItems && !items.some(function (it) { return matchQualityRowToItem(q, it, normalizeText(color2)); })) return;
+                    weftQualityKeys[uniqueKey2] = true;
+                    weftQualities.push({ key: uniqueKey2, color: color2, yarnMaterial: yarnMaterial2, specification: spec });
+                }
+            });
+
+            $warp.empty().append($("<option>", { value: "", text: "-- ALL WARP QUALITY --" }));
+            $.each(warpQualities, function (index, item) {
+                var displayText = item.color + " - " + item.yarnMaterial + " - " + item.quality;
+                var option = $("<option>", { value: item.key, text: displayText });
+                option.attr("data-color", item.color);
+                option.attr("data-yarn-material", item.yarnMaterial);
+                option.attr("data-warp-quality", item.quality);
+                $warp.append(option);
+            });
+            if (prevWarp && $warp.find("option").filter(function () { return $(this).val() === prevWarp; }).length) {
+                $warp.val(prevWarp);
+            } else {
+                $warp.val("");
+            }
+
+            $weft.empty().append($("<option>", { value: "", text: "-- ALL WEFT QUALITY --" }));
+            $.each(weftQualities, function (index, item) {
+                var displayText = item.color + " - " + item.yarnMaterial + " - " + item.specification;
+                var option = $("<option>", { value: item.key, text: displayText });
+                option.attr("data-color", item.color);
+                option.attr("data-yarn-material", item.yarnMaterial);
+                option.attr("data-design-specification", item.specification);
+                $weft.append(option);
+            });
+            if (prevWeft && $weft.find("option").filter(function () { return $(this).val() === prevWeft; }).length) {
+                $weft.val(prevWeft);
+            } else {
+                $weft.val("");
+            }
+
+            if (typeof $warp.selectpicker === "function") $warp.selectpicker("refresh");
+            if (typeof $weft.selectpicker === "function") $weft.selectpicker("refresh");
+        }
+
         function loadWARPandWEFTQUALITY() {
             $.ajax({
                 type: "POST",
                 url: "WebServiceNikunjTextile.asmx/GetPendingOrdersForProductionsleep",
                 contentType: "application/json; charset=utf-8",
                 dataType: "text",
+                data: "{}",
                 success: function (response) {
                     try {
                         var data = response;
@@ -2951,81 +3157,7 @@
                         }
 
                         globalQualityData = data;
-                        var warpQualities = [];
-
-                        $.each(data, function (index, item) {
-                            if (item.QualityType === "WARP QUALITY") {
-                                var wId = parseInt(item.DesignEntryWarpID || item.designEntryWarpID || item.WarpNo || item.warpNo || 0, 10);
-                                if (wId > 1) return;
-
-                                var color = $.trim(item.YarnColor || "");
-                                var yarnMaterial = $.trim(item.YarnMaterial || "");
-                                var warpQuality = $.trim(item.WarpQuality || "");
-                                if (color === "" && yarnMaterial === "" && warpQuality === "") return;
-
-                                var uniqueKey = color + "|" + yarnMaterial + "|" + warpQuality;
-                                var alreadyExists = warpQualities.some(function (existing) { return existing.key === uniqueKey; });
-
-                                if (!alreadyExists) {
-                                    warpQualities.push({
-                                        key: uniqueKey,
-                                        color: color,
-                                        yarnMaterial: yarnMaterial,
-                                        quality: warpQuality
-                                    });
-                                }
-                            }
-                        });
-
-                        var weftQualities = [];
-                        $.each(data, function (index, item) {
-                            if (item.QualityType === "WEFT QUALITY") {
-                                var color = $.trim(item.YarnColor || "");
-                                var yarnMaterial = $.trim(item.YarnMaterial || "");
-                                var designSpecification = $.trim(item.DesignSpecification || "");
-                                if (color === "" && yarnMaterial === "" && designSpecification === "") return;
-
-                                var uniqueKey = color + "|" + yarnMaterial + "|" + designSpecification;
-                                var alreadyExists = weftQualities.some(function (existing) { return existing.key === uniqueKey; });
-
-                                if (!alreadyExists) {
-                                    weftQualities.push({
-                                        key: uniqueKey,
-                                        color: color,
-                                        yarnMaterial: yarnMaterial,
-                                        specification: designSpecification
-                                    });
-                                }
-                            }
-                        });
-
-                        var $warp = $("#filterWarpQuality");
-                        $warp.empty().append($("<option>", { value: "", text: "-- ALL WARP QUALITY --" }));
-
-                        $.each(warpQualities, function (index, item) {
-                            var displayText = item.color + " - " + item.yarnMaterial + " - " + item.quality;
-                            var option = $("<option>", { value: item.key, text: displayText });
-                            option.attr("data-color", item.color);
-                            option.attr("data-yarn-material", item.yarnMaterial);
-                            option.attr("data-warp-quality", item.quality);
-                            $warp.append(option);
-                        });
-
-                        var $weft = $("#filterWeftQuality");
-                        $weft.empty().append($("<option>", { value: "", text: "-- ALL WEFT QUALITY --" }));
-
-                        $.each(weftQualities, function (index, item) {
-                            var displayText = item.color + " - " + item.yarnMaterial + " - " + item.specification;
-                            var option = $("<option>", { value: item.key, text: displayText });
-                            option.attr("data-color", item.color);
-                            option.attr("data-yarn-material", item.yarnMaterial);
-                            option.attr("data-design-specification", item.specification);
-                            $weft.append(option);
-                        });
-
-                        if (typeof $warp.selectpicker === "function") $warp.selectpicker("refresh");
-                        if (typeof $weft.selectpicker === "function") $weft.selectpicker("refresh");
-
+                        populateQualityFilters(globalOrderData && globalOrderData.length > 0 ? globalOrderData : null);
                         if ($("#filterWarpQuality").val() || $("#filterWeftQuality").val()) {
                             applyFilters();
                         }

@@ -102,18 +102,105 @@
 
 
         $(document).ready(function () {
-
-
-
             setTimeout(function () {
                 $("#loading-wrapper").show();
-                var hashes = window.location.href.slice(window.location.href.indexOf('?') + 1).split('&');
-
-                functionBoxBarcode(hashes[0].split('=')[1]);
-
+                var params = new URLSearchParams(window.location.search);
+                var detailIdsParam = params.get('detailIds');
+                if (detailIdsParam) {
+                    functionBoxMultiByDetailIds(detailIdsParam);
+                } else {
+                    var hashes = window.location.href.slice(window.location.href.indexOf('?') + 1).split('&');
+                    functionBoxBarcode(hashes[0].split('=')[1]);
+                }
             }, 500);
-
         });
+
+        function renderMultiBarcodeStickers(items) {
+            var temp = "";
+            var barcodeList = [];
+
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var comp = (item.CompanyName || '').substring(0, 23);
+                var mat = (item.YarnMaterial || '').substring(0, 23);
+                var col = (item.YarnColor || '').substring(0, 23);
+                var code = (item.ColourCode || item.YarnColorCode || '').substring(0, 23);
+
+                if (i > 0) temp += "<br />";
+                temp += "<div style='border: 1px solid; border-radius: 10px; width: 98%; " + (i > 0 ? "margin-top:-10px;" : "") + "'>";
+                temp += "<h1 style='clear: both; width: 95%; background-color: #FFFFFF; color: #000000; text-align: center; margin: 2px; margin-top: 15px; font-family: sans-serif;'>" + comp + "</h1>";
+                temp += "<table style='font-size: x-large; '>";
+                temp += "<tr>";
+                temp += "<td style=' font-family: system-ui; text-align: end; font-weight: 500;'>Yarn Material</td>";
+                temp += "<td>:</td>";
+                temp += "<th style='font-family: system-ui; text-align: start; '>" + mat + "</th>";
+                temp += "</tr>";
+                temp += "<tr>";
+                temp += "<td style=' font-family: system-ui; text-align: end; font-weight: 500;'>Yarn Color</td>";
+                temp += "<td>:</td>";
+                temp += "<th style='font-family: system-ui; text-align: start; '>" + col + "</th>";
+                temp += "</tr>";
+                temp += "<tr>";
+                temp += "<td style=' font-family: system-ui; text-align: end; font-weight: 500;'>Color Code</td>";
+                temp += "<td>:</td>";
+                temp += "<th style='font-family: system-ui; text-align: start; '>" + code + "</th>";
+                temp += "</tr>";
+                temp += "</table>";
+                temp += "<div style='display: flex; justify-content: space-between; align-items: center; width: 92%; margin: 6px auto 4px auto; font-size: x-large; font-family: system-ui;'>";
+                temp += "<div style='text-align: left;'><span style='font-weight: 500;'>Net Weight</span> : <span style='font-weight: bold;'>" + item.NetWeight + "</span></div>";
+                temp += "<div style='text-align: right;'><span style='font-weight: bold;'>Box No: " + (item.BoxNo || '') + "</span></div>";
+                temp += "</div>";
+                temp += "<center style='border-top: 2px solid black; margin-top: 10px;'>";
+                temp += "<svg id='barcode" + i + "' style='width: 100%;'></svg>";
+                temp += "</center>";
+                temp += "</div>";
+
+                if (item.BarcodeNo) {
+                    barcodeList.push({ selector: "#barcode" + i, value: item.BarcodeNo });
+                }
+            }
+
+            $("#demo").html(temp);
+
+            for (var j = 0; j < barcodeList.length; j++) {
+                JsBarcode(barcodeList[j].selector, barcodeList[j].value, {
+                    format: "CODE128",
+                    width: 3,
+                    height: 50,
+                    displayValue: true
+                });
+            }
+        }
+
+        function functionBoxMultiByDetailIds(detailIdsParam) {
+            var encIds = detailIdsParam.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+            if (encIds.length === 0) return;
+
+            var requests = encIds.map(function (encId) {
+                var fd = new FormData();
+                fd.append('YarnInwardDetailID', encId);
+                return $.ajax({
+                    type: "POST",
+                    url: '/WebServiceNikunjTextile.asmx/getYarnBarcodeYarnInwardDetailID',
+                    data: fd,
+                    dataType: 'json',
+                    contentType: false,
+                    processData: false
+                });
+            });
+
+            $.when.apply($, requests).done(function () {
+                var allItems = [];
+                var args = encIds.length === 1 ? [arguments] : Array.prototype.slice.call(arguments);
+                for (var i = 0; i < args.length; i++) {
+                    var resp = args[i][0];
+                    if (resp && Array.isArray(resp.listYarnInwardMaster) && resp.listYarnInwardMaster.length > 0) {
+                        allItems.push(resp.listYarnInwardMaster[0]);
+                    }
+                }
+                renderMultiBarcodeStickers(allItems);
+            });
+        }
 
 
 
@@ -136,93 +223,9 @@
                 success: function (response) {
                     console.log(response);
 
-                    //alert(response.listYarnInwardMaster.length);
-                    var userTable = $('#TblUser');
-                    var temp = "";
-                    for (var i = 0; i < response.listYarnInwardMaster.length; i++) {
-
-                        //$('#BarcodeTitle').val(response.listYarnInwardMaster[i].BarcodeTitle);
-                        //$('#ItemServiceName').val(response.listYarnInwardMaster[i].ItemServiceName);
-                        //$('#ItemServiceCode').val(response.listYarnInwardMaster[i].ItemServiceCode);
-                        //$('#ItemServiceDetaultQty').val(response.listYarnInwardMaster[i].ItemServiceDetaultQty);
-
-                        if (i == 0) {
-                            temp += "<div style='border: 1px solid; border-radius: 10px; width: 98%; '>";
-                            temp += "<h1 style='clear: both; width: 95%; background-color: #FFFFFF; color: #000000; text-align: center; margin: 2px; margin-top: 15px; font-family: sans-serif;'>" + response.listYarnInwardMaster[i].CompanyName.substring(0, 23) + "</h1>";
-                            temp += "<table style='font-size: x-large; '>";
-                            temp += "<tr>";
-                            temp += "<td style=' font-family: system-ui; text-align: end; font-weight: 500;'>Yarn Material</td>";
-                            temp += "<td>:</td>";
-                            temp += "<th style='font-family: system-ui; text-align: start; '>" + response.listYarnInwardMaster[i].YarnMaterial.substring(0, 23) + "</th>";
-                            temp += "</tr>";
-                            temp += "<tr>";
-                            temp += "<td style=' font-family: system-ui; text-align: end; font-weight: 500;'>Yarn Color</td>";
-                            temp += "<td>:</td>";
-                            temp += "<th style='font-family: system-ui; text-align: start; '>" + response.listYarnInwardMaster[i].YarnColor.substring(0, 23) + "</th>";
-                            temp += "</tr>";
-                            temp += "<tr>";
-                            temp += "<td style=' font-family: system-ui; text-align: end; font-weight: 500;'>Color Code</td>";
-                            temp += "<td>:</td>";
-                            temp += "<th style='font-family: system-ui; text-align: start; '>" + (response.listYarnInwardMaster[i].ColourCode || response.listYarnInwardMaster[i].YarnColorCode || '').substring(0, 23) + "</th>";
-                            temp += "</tr>";
-                            temp += "</table>";
-                            temp += "<div style='display: flex; justify-content: space-between; align-items: center; width: 92%; margin: 6px auto 4px auto; font-size: x-large; font-family: system-ui;'>";
-                            temp += "<div style='text-align: left;'><span style='font-weight: 500;'>Net Weight</span> : <span style='font-weight: bold;'>" + response.listYarnInwardMaster[i].NetWeight + "</span></div>";
-                            temp += "<div style='text-align: right;'><span style='font-weight: bold;'>Box No: " + (response.listYarnInwardMaster[i].BoxNo || '') + "</span></div>";
-                            temp += "</div>";
-                            //temp += "<hr />";
-                            temp += "<center style='border-top: 2px solid black; margin-top: 10px;'>";
-                            temp += "<svg id='barcode" + i + "' style='width: 100%;'></svg>";
-                            temp += "</center>";
-                            temp += "</div>";
-                            temp += "";
-                            barcode += response.listYarnInwardMaster[i].BarcodeNo + "|" + i + ",";
-
-                        }
-                        else
-                        {
-                            
-
-                            temp += "<br />";
-                            temp += "<div style='border: 1px solid; border-radius: 10px; width: 98%; margin-top:-10px; '>";
-                            temp += "<h1 style='clear: both; width: 95%; background-color: #FFFFFF; color: #000000; text-align: center; margin: 2px; margin-top: 15px; font-family: sans-serif;'>" + response.listYarnInwardMaster[i].CompanyName.substring(0, 23) + "</h1>";
-                            temp += "<table style='font-size: x-large; '>";
-                            temp += "<tr>";
-                            temp += "<td style=' font-family: system-ui; text-align: end; font-weight: 500;'>Yarn Material</td>";
-                            temp += "<td>:</td>";
-                            temp += "<th style='font-family: system-ui; text-align: start; '>" + response.listYarnInwardMaster[i].YarnMaterial.substring(0, 23) + "</th>";
-                            temp += "</tr>";
-                            temp += "<tr>";
-                            temp += "<td style=' font-family: system-ui; text-align: end; font-weight: 500;'>Yarn Color</td>";
-                            temp += "<td>:</td>";
-                            temp += "<th style='font-family: system-ui; text-align: start; '>" + response.listYarnInwardMaster[i].YarnColor.substring(0, 23) + "</th>";
-                            temp += "</tr>";
-                            temp += "<tr>";
-                            temp += "<td style=' font-family: system-ui; text-align: end; font-weight: 500;'>Color Code</td>";
-                            temp += "<td>:</td>";
-                            temp += "<th style='font-family: system-ui; text-align: start; '>" + (response.listYarnInwardMaster[i].ColourCode || response.listYarnInwardMaster[i].YarnColorCode || '').substring(0, 23) + "</th>";
-                            temp += "</tr>";
-                            temp += "</table>";
-                            temp += "<div style='display: flex; justify-content: space-between; align-items: center; width: 92%; margin: 6px auto 4px auto; font-size: x-large; font-family: system-ui;'>";
-                            temp += "<div style='text-align: left;'><span style='font-weight: 500;'>Net Weight</span> : <span style='font-weight: bold;'>" + response.listYarnInwardMaster[i].NetWeight + "</span></div>";
-                            temp += "<div style='text-align: right;'><span style='font-weight: bold;'>Box No: " + (response.listYarnInwardMaster[i].BoxNo || '') + "</span></div>";
-                            temp += "</div>";
-                            //temp += "<hr />";
-                            temp += "<center style='border-top: 2px solid black; margin-top: 10px;'>";
-                            temp += "<svg id='barcode" + i + "' style='width: 100%;'></svg>";
-                            temp += "</center>";
-                            temp += "</div>";
-                            temp += "";
-                            barcode += response.listYarnInwardMaster[i].BarcodeNo + "|" + i + ",";
-
-                        }
-
-                        
+                    if (response && Array.isArray(response.listYarnInwardMaster)) {
+                        renderMultiBarcodeStickers(response.listYarnInwardMaster);
                     }
-
-
-                   // alert(barcode);
-                    $("#demo").html(temp);
                 },
                 error: function (request, status, error) {
 
@@ -237,72 +240,6 @@
 
 
         }
-
-
-
-
-
-
-
-
-        setTimeout(function () {
-
-            //1767179264273|0,1767179438319|1,1767179444335|2,1767179448871|3,
-            //1767179264273|0
-
-            //var barcode = "1767179264273|0,1767179438319|1,1767179444335|2,1767179448871|3,";
-
-            // split by comma
-            var brcode = barcode.slice(0, -1).split(',');
-           // alert(brcode.length);
-            //console.log(brcode);
-            //var brcode = barcode.split(",");
-            for (var i = 0; i < brcode.length; i++)
-            {
-                //alert(brcode[i]);
-                var BarCD= brcode[i].split("|")[0];
-                var BarName = "#barcode" + brcode[i].split("|")[1];
-
-                //alert(BarName + " " + BarCD);
-
-                $(function () {
-                    JsBarcode(BarName, BarCD, {
-                        format: "CODE128",
-                        width: 3,
-                        height: 50,
-                        displayValue: true
-                    });
-                });
-
-
-
-                // $(function () {
-                //     JsBarcode("#barcode0", "1767179264273", {
-                //        format: "CODE128",
-                //        width: 3,
-                //        height: 50,
-                //        displayValue: true
-                //    });
-                //});
-            }
-
-            //$(function () {
-            //    JsBarcode("#barcode", barcode, {
-            //        format: "CODE128",
-            //        width: 3,
-            //        height: 50,
-            //        displayValue: true
-            //    });
-            //});
-
-        }, 1000);
-
-
-
-
-
-
-
     </script>
 
 

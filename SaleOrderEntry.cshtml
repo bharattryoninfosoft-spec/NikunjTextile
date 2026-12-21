@@ -975,7 +975,7 @@
 
                             <!-- GST Section -->
                             <div class="summary-row d-flex align-items-center justify-content-between py-2 border-top">
-                                <span class="fw-semibold text-secondary">GST</span>
+                                <span class="fw-semibold text-secondary">GST <sup style="color:red;">*</sup></span>
                                 <div class="d-flex gap-2 align-items-center">
                                     <select id="GSTSLABId" class="form-select form-control form-control-sm no-select2" style="width: 130px;"></select>
                                     <input type="text" id="gstPercent" class="form-control" hidden>
@@ -3582,14 +3582,24 @@
                         $(this).remove();
                     });
                     if ($("#GSTSLABId").data("select2")) { $("#GSTSLABId").select2("destroy"); }
-                    appendTemp = "<option value='0' selected>Select GST</option>";
+                    appendTemp = "<option value='0'>Select GST</option>";
                     $('#GSTSLABId').append(appendTemp);
+                    var defaultFivePercentId = null;
                     for (var i = 0; i < jsonData.length; i++) {
                         admin = jsonData[i];
+                        var slabPercent = parseFloat(String(admin.GSTSLABName || "").replace(/[^\d.]/g, ""));
+                        if (defaultFivePercentId === null && slabPercent === 5) {
+                            defaultFivePercentId = String(admin.GSTSLABId);
+                        }
                         appendTemp = `<option value="${admin.GSTSLABId}">
                                 ${admin.GSTSLABName}
                               </option>`;
                         $('#GSTSLABId').append(appendTemp);
+                    }
+                    if (defaultFivePercentId !== null) {
+                        $('#GSTSLABId').val(defaultFivePercentId).trigger('change');
+                    } else {
+                        $('#GSTSLABId').val('0').trigger('change');
                     }
                 },
                 error: function (request, status, error) {
@@ -4333,6 +4343,15 @@
                 isValid = false;
             } else {
                 party.addClass("is-valid").removeClass("is-invalid");
+            }
+
+            let gstSlab = $("#GSTSLABId");
+            if (!gstSlab.val() || gstSlab.val() === "0" || gstSlab.val() === "-1") {
+                gstSlab.addClass("is-invalid").removeClass("is-valid");
+                showToast("error", "Please select GST");
+                isValid = false;
+            } else {
+                gstSlab.addClass("is-valid").removeClass("is-invalid");
             }
 
             if (!SaleOrderDetails || SaleOrderDetails.length === 0) {

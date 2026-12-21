@@ -52,36 +52,74 @@
     }
 
     .row-input-date {
-        width: 135px !important;
-        min-width: 135px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 2px 3px !important;
+        font-size: 0.7rem !important;
     }
 
     .row-input-machine {
-        width: 85px !important;
-        min-width: 85px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 2px 3px !important;
+        font-size: 0.7rem !important;
     }
 
     .row-input-pcs {
-        width: 95px !important;
-        min-width: 95px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 2px 3px !important;
+        font-size: 0.7rem !important;
     }
 
     .col-party {
-        width: 170px !important;
-        min-width: 150px !important;
-        max-width: 170px !important;
+        width: 105px !important;
+        min-width: 95px !important;
+        max-width: 110px !important;
         white-space: normal !important;
         word-wrap: break-word !important;
-        line-height: 1.25 !important;
+        line-height: 1.18 !important;
+    }
+
+    .col-jobworker {
+        width: 78px !important;
+        min-width: 72px !important;
+        max-width: 85px !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        line-height: 1.18 !important;
+    }
+
+    .col-colour-matching {
+        width: 112px !important;
+        min-width: 105px !important;
+        max-width: 118px !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        line-height: 1.18 !important;
+    }
+
+    .col-wrap {
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        line-height: 1.18 !important;
+    }
+
+    #tblJobProductionOrderList {
+        width: 100% !important;
+        table-layout: fixed;
     }
 
     #tblJobProductionOrderList th,
     #tblJobProductionOrderList td {
         border-bottom: 1px solid #e6ebf1 !important;
         border-right: 1px solid #e6ebf1 !important;
-        padding: 7px 10px !important;
+        padding: 4px 4px !important;
         vertical-align: middle !important;
-        white-space: nowrap;
+        font-size: 0.72rem !important;
+        white-space: normal;
+        word-wrap: break-word;
+        line-height: 1.18;
     }
 
         #tblJobProductionOrderList th:first-child,
@@ -118,11 +156,14 @@
         font-weight: 700;
         color: #0d6efd;
         background: #e7f1ff;
-        padding: 3px 8px;
+        padding: 2px 4px;
         border-radius: 4px;
         border: 1px solid #b6d4fe;
         display: inline-block;
-        font-size: 0.75rem;
+        font-size: 0.7rem;
+        white-space: normal;
+        word-break: break-all;
+        line-height: 1.15;
     }
 
     .btn-print-slip {
@@ -373,9 +414,9 @@
                         <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12">
                             <div class="field-wrapper">
                                 <select id="filterSO" class="form-control select-single detail" style="height: 38px; font-size: 0.8rem;">
-                                    <option value="">All SO Number</option>
+                                    <option value="">All Prod Order</option>
                                 </select>
-                                <div class="field-placeholder">SO Number</div>
+                                <div class="field-placeholder">Prod Order</div>
                             </div>
                         </div>
 
@@ -451,6 +492,9 @@
                             <button type="button" id="btnBulkSave" class="btn btn-success fw-bold px-4 py-2" onclick="saveBulkMachineDetails()">
                                 <i class="fa fa-save me-1"></i> Add for Production
                             </button>
+                            <button type="button" id="btnBulkDelete" class="btn btn-danger fw-bold px-4 py-2" style="display:none;" onclick="deleteBulkSubDetailRows()">
+                                <i class="fa fa-trash me-1"></i> Delete Selected
+                            </button>
                         </div>
                     </div>
 
@@ -459,23 +503,23 @@
                         <table id="tblJobProductionOrderList" class="table erp-table align-middle mb-0">
                             <thead id="tblJobProductionOrderListHead">
                                 <tr>
-                                    <th class="text-center" style="width: 38px;"><input id="selectAllSlip" type="checkbox" /></th>
-                                    <th class="text-center" style="width: 50px;">SR NO</th>
-                                    <th class="col-party">PARTY</th>
-                                    <th class="text-center" style="width: 100px;">ORDER <br /> DATE</th>
-                                    <th>JOB WORKER</th>
-                                    <th class="text-center" style="width: 110px;">SO <br /> NUMBER</th>
-                                    <th class="text-center" style="width: 120px;">SLIP <br /> NO</th>
-                                    <th class="text-center" style="width: 110px;">DESIGN <br /> NO</th>
-                                    <th>COLOUR MATCHING</th>
-                                    <th class="text-end" style="width: 85px;">ORDER <br /> PCS</th>
-                                    <th class="text-end" style="width: 90px;">ALLOTTED <br /> PCS</th>
-                                    <th class="text-end" style="width: 90px;">PENDING</th>
-                                    <th class="text-end" style="width: 95px;">JOB RATE</th>
-                                    <th class="text-center" style="width: 80px;">REPEAT</th>
-                                    <th class="text-center" style="width: 135px;">DATE</th>
-                                    <th class="text-center" style="width: 85px;">MACHINE <br /> NO</th>
-                                    <th class="text-center" style="width: 95px;">ALLOTTED <br /> REPEAT</th>
+                                    <th class="text-center" style="width: 32px;">SR NO</th>
+                                    <th class="col-party" style="width: 100px;">PARTY</th>
+                                    <th class="text-center" style="width: 66px;">ORDER <br /> DATE</th>
+                                    <th class="col-jobworker" style="width: 76px;">JOB <br /> WORKER</th>
+                                    <th class="text-center col-wrap" style="width: 60px;">PROD <br /> ORDER</th>
+                                    <th class="text-center col-wrap" style="width: 60px;">SLIP <br /> NO</th>
+                                    <th class="text-center col-wrap" style="width: 60px;">DESIGN <br /> NO</th>
+                                    <th class="col-colour-matching" style="width: 108px;">COLOUR <br /> MATCHING</th>
+                                    <th class="text-end" style="width: 44px;">ORDER <br /> PCS</th>
+                                    <th class="text-end" style="width: 54px;">ALLOTTED <br /> PCS</th>
+                                    <th class="text-end" style="width: 50px;">PENDING</th>
+                                    <th class="text-end" style="width: 50px;">JOB <br /> RATE</th>
+                                    <th class="text-center" style="width: 44px;">REPEAT</th>
+                                    <th class="text-center" style="width: 104px;">DATE</th>
+                                    <th class="text-center" style="width: 52px;">MACHINE <br /> NO</th>
+                                    <th class="text-center" style="width: 56px;">ALLOTTED <br /> REPEAT</th>
+                                    <th class="text-center" style="width: 28px;"><input id="selectAllSlip" type="checkbox" /></th>
                                 </tr>
                             </thead>
                             <tbody id="tblJobProductionOrderListBody">
@@ -632,14 +676,17 @@
                 $("#tab-pending-btn").addClass("active btn-warning text-dark").removeClass("btn-outline-secondary");
                 $("#btnGeneratePDF").addClass("d-none").hide();
                 $("#btnBulkSave").show();
+                $("#btnBulkDelete").hide();
             } else if (currentTab === 'allotted') {
                 $("#tab-allotted-btn").addClass("active btn-info text-white").removeClass("btn-outline-secondary");
                 $("#btnGeneratePDF").removeClass("d-none").show();
                 $("#btnBulkSave").hide();
+                $("#btnBulkDelete").show();
             } else if (currentTab === 'completed') {
                 $("#tab-completed-btn").addClass("active btn-success text-white").removeClass("btn-outline-secondary");
                 $("#btnGeneratePDF").removeClass("d-none").show();
                 $("#btnBulkSave").hide();
+                $("#btnBulkDelete").hide();
             }
             loadProductionOrderSlips(true);
         }
@@ -806,7 +853,7 @@
                 $(".production-list-table-container").scrollTop(0);
                 $("#selectAllSlip").prop("checked", false);
                 renderTableHeader();
-                var colSpan = (currentTab === 'pending') ? 17 : (currentTab === 'allotted' ? 16 : 14);
+                var colSpan = (currentTab === 'pending') ? 17 : 16;
                 $("#tblJobProductionOrderListBody").html('<tr><td colspan="' + colSpan + '" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-2"></i> Loading ' + currentTab + ' slips...</td></tr>');
             }
 
@@ -867,7 +914,7 @@
                     isLoadingData = false;
                     console.error("Error loading job production order slips:", xhr.responseText);
                     if (reset) {
-                        var colSpan = (currentTab === 'pending') ? 17 : (currentTab === 'allotted' ? 16 : 14);
+                        var colSpan = (currentTab === 'pending') ? 17 : 16;
                         $("#tblJobProductionOrderListBody").html('<tr><td colspan="' + colSpan + '" class="text-center text-danger py-4">Failed to load job production order slips.</td></tr>');
                     }
                 }
@@ -928,7 +975,8 @@
             if (!data) return;
             if (data.PartyList) populateDropdownFromList("#filterParty", data.PartyList, "Party Name");
             if (data.JobberList) populateDropdownFromList("#filterJobber", data.JobberList, "Jobber / Job Worker");
-            if (data.SOList) populateDropdownFromList("#filterSO", data.SOList, "SO Number");
+            if (data.ProdOrderList) populateDropdownFromList("#filterSO", data.ProdOrderList, "Prod Order");
+            else if (data.SOList) populateDropdownFromList("#filterSO", data.SOList, "Prod Order");
             if (data.SlipList) populateDropdownFromList("#filterSlipNo", data.SlipList, "Slip No");
             if (data.DesignList) populateDropdownFromList("#filterDesignNo", data.DesignList, "Design No");
             if (data.ColourList) populateDropdownFromList("#filterColour", data.ColourList, "Colour Matching");
@@ -980,61 +1028,61 @@
             var $thead = $("#tblJobProductionOrderListHead");
             if (currentTab === 'pending') {
                 $thead.html('<tr>' +
-                    '<th class="text-center" style="width: 38px;"><input id="selectAllSlip" type="checkbox" /></th>' +
-                    '<th class="text-center" style="width: 50px;">SR NO</th>' +
-                    '<th class="col-party">PARTY</th>' +
-                    '<th class="text-center" style="width: 100px;">ORDER <br/> DATE</th>' +
-                    '<th>JOB WORKER</th>' +
-                    '<th class="text-center" style="width: 110px;">SO <br/> NUMBER</th>' +
-                    '<th class="text-center" style="width: 120px;">SLIP <br/> NO</th>' +
-                    '<th class="text-center" style="width: 110px;">DESIGN <br/> NO</th>' +
-                    '<th>COLOUR MATCHING</th>' +
-                    '<th class="text-end" style="width: 85px;">ORDER <br/> PCS</th>' +
-                    '<th class="text-end" style="width: 90px;">ALLOTTED <br/> PCS</th>' +
-                    '<th class="text-end" style="width: 90px;">PENDING</th>' +
-                    '<th class="text-end" style="width: 95px;">JOB RATE</th>' +
-                    '<th class="text-center" style="width: 80px;">REPEAT</th>' +
-                    '<th class="text-center" style="width: 135px;">DATE</th>' +
-                    '<th class="text-center" style="width: 85px;">MACHINE <br/> NO</th>' +
-                    '<th class="text-center" style="width: 95px;">ALLOTTED <br/> REPEAT</th>' +
+                    '<th class="text-center" style="width: 32px;">SR NO</th>' +
+                    '<th class="col-party" style="width: 100px;">PARTY</th>' +
+                    '<th class="text-center" style="width: 66px;">ORDER <br/> DATE</th>' +
+                    '<th class="col-jobworker" style="width: 76px;">JOB <br/> WORKER</th>' +
+                    '<th class="text-center col-wrap" style="width: 60px;">PROD <br/> ORDER</th>' +
+                    '<th class="text-center col-wrap" style="width: 60px;">SLIP <br/> NO</th>' +
+                    '<th class="text-center col-wrap" style="width: 60px;">DESIGN <br/> NO</th>' +
+                    '<th class="col-colour-matching" style="width: 108px;">COLOUR <br/> MATCHING</th>' +
+                    '<th class="text-end" style="width: 44px;">ORDER <br/> PCS</th>' +
+                    '<th class="text-end" style="width: 54px;">ALLOTTED <br/> PCS</th>' +
+                    '<th class="text-end" style="width: 50px;">PENDING</th>' +
+                    '<th class="text-end" style="width: 50px;">JOB <br/> RATE</th>' +
+                    '<th class="text-center" style="width: 44px;">REPEAT</th>' +
+                    '<th class="text-center" style="width: 104px;">DATE</th>' +
+                    '<th class="text-center" style="width: 52px;">MACHINE <br/> NO</th>' +
+                    '<th class="text-center" style="width: 56px;">ALLOTTED <br/> REPEAT</th>' +
+                    '<th class="text-center" style="width: 28px;"><input id="selectAllSlip" type="checkbox" /></th>' +
                     '</tr>');
             } else if (currentTab === 'allotted') {
                 $thead.html('<tr>' +
-                    '<th class="text-center" style="width: 38px;"><input id="selectAllSlip" type="checkbox" /></th>' +
-                    '<th class="text-center" style="width: 50px;">SR NO</th>' +
-                    '<th class="col-party">PARTY</th>' +
-                    '<th class="text-center" style="width: 100px;">ORDER <br/> DATE</th>' +
-                    '<th>JOB WORKER</th>' +
-                    '<th class="text-center" style="width: 110px;">SO <br/>NUMBER</th>' +
-                    '<th class="text-center" style="width: 120px;">SLIP <br/>NO</th>' +
-                    '<th class="text-center" style="width: 110px;">DESIGN <br/> NO</th>' +
-                    '<th>COLOUR MATCHING</th>' +
-                    '<th class="text-end" style="width: 85px;">ORDER <br/> PCS</th>' +
-                    '<th class="text-end" style="width: 95px;">ALLOTTED <br/> PCS</th>' +
-                    '<th class="text-center" style="width: 90px;">PROD <br/> DATE</th>' +
-                    '<th class="text-center" style="width: 85px;">MACHINE <br/> NO</th>' +
-                    '<th class="text-end" style="width: 95px;">JOB RATE</th>' +
-                    '<th class="text-center" style="width: 80px;">REPEAT</th>' +
-                    '<th class="text-center" style="width: 100px;">ACTION</th>' +
+                    '<th class="text-center" style="width: 32px;">SR NO</th>' +
+                    '<th class="col-party" style="width: 105px;">PARTY</th>' +
+                    '<th class="text-center" style="width: 68px;">ORDER <br/> DATE</th>' +
+                    '<th class="col-jobworker" style="width: 78px;">JOB <br/> WORKER</th>' +
+                    '<th class="text-center col-wrap" style="width: 62px;">PROD <br/> ORDER</th>' +
+                    '<th class="text-center col-wrap" style="width: 62px;">SLIP <br/> NO</th>' +
+                    '<th class="text-center col-wrap" style="width: 62px;">DESIGN <br/> NO</th>' +
+                    '<th class="col-colour-matching" style="width: 112px;">COLOUR <br/> MATCHING</th>' +
+                    '<th class="text-end" style="width: 46px;">ORDER <br/> PCS</th>' +
+                    '<th class="text-end" style="width: 58px;">ALLOTTED <br/> PCS</th>' +
+                    '<th class="text-center" style="width: 68px;">PROD <br/> DATE</th>' +
+                    '<th class="text-center" style="width: 50px;">MACHINE <br/> NO</th>' +
+                    '<th class="text-end" style="width: 52px;">JOB <br/> RATE</th>' +
+                    '<th class="text-center" style="width: 46px;">REPEAT</th>' +
+                    '<th class="text-center" style="width: 70px;">ACTION</th>' +
+                    '<th class="text-center" style="width: 28px;"><input id="selectAllSlip" type="checkbox" /></th>' +
                     '</tr>');
             } else {
                 $thead.html('<tr>' +
-                    '<th class="text-center" style="width: 38px;"><input id="selectAllSlip" type="checkbox" /></th>' +
-                    '<th class="text-center" style="width: 50px;">SR NO</th>' +
-                    '<th class="col-party">PARTY</th>' +
-                    '<th class="text-center" style="width: 100px;">ORDER <br/> DATE</th>' +
-                    '<th>JOB WORKER</th>' +
-                    '<th class="text-center" style="width: 110px;">SO <br/>NUMBER</th>' +
-                    '<th class="text-center" style="width: 120px;">SLIP <br/>NO</th>' +
-                    '<th class="text-center" style="width: 110px;">DESIGN <br/> NO</th>' +
-                    '<th>COLOUR MATCHING</th>' +
-                    '<th class="text-end" style="width: 85px;">ORDER <br/> PCS</th>' +
-                    '<th class="text-end" style="width: 95px;">COMPLETED <br/> PCS</th>' +
-                    '<th class="text-center" style="width: 90px;">PROD <br/> DATE</th>' +
-                    '<th class="text-center" style="width: 85px;">MACHINE <br/> NO</th>' +
-                    '<th class="text-end" style="width: 95px;">JOB RATE</th>' +
-                    '<th class="text-center" style="width: 80px;">REPEAT</th>' +
-                    '<th class="text-center" style="width: 100px;">ACTION</th>' +
+                    '<th class="text-center" style="width: 32px;">SR NO</th>' +
+                    '<th class="col-party" style="width: 105px;">PARTY</th>' +
+                    '<th class="text-center" style="width: 68px;">ORDER <br/> DATE</th>' +
+                    '<th class="col-jobworker" style="width: 78px;">JOB <br/> WORKER</th>' +
+                    '<th class="text-center col-wrap" style="width: 62px;">PROD <br/> ORDER</th>' +
+                    '<th class="text-center col-wrap" style="width: 62px;">SLIP <br/> NO</th>' +
+                    '<th class="text-center col-wrap" style="width: 62px;">DESIGN <br/> NO</th>' +
+                    '<th class="col-colour-matching" style="width: 112px;">COLOUR <br/> MATCHING</th>' +
+                    '<th class="text-end" style="width: 46px;">ORDER <br/> PCS</th>' +
+                    '<th class="text-end" style="width: 60px;">COMPLETED <br/> PCS</th>' +
+                    '<th class="text-center" style="width: 68px;">PROD <br/> DATE</th>' +
+                    '<th class="text-center" style="width: 50px;">MACHINE <br/> NO</th>' +
+                    '<th class="text-end" style="width: 52px;">JOB <br/> RATE</th>' +
+                    '<th class="text-center" style="width: 46px;">REPEAT</th>' +
+                    '<th class="text-center" style="width: 44px;">ACTION</th>' +
+                    '<th class="text-center" style="width: 28px;"><input id="selectAllSlip" type="checkbox" /></th>' +
                     '</tr>');
             }
         }
@@ -1044,7 +1092,7 @@
             $tbody.empty();
             loadedCount = 0;
 
-            var colSpan = (currentTab === 'pending') ? 17 : (currentTab === 'allotted' ? 16 : 14);
+            var colSpan = (currentTab === 'pending') ? 17 : 16;
 
             if (!list || list.length === 0) {
                 $tbody.html('<tr><td colspan="' + colSpan + '" class="text-center text-muted py-4">No ' + currentTab + ' records found matching filters.</td></tr>');
@@ -1120,7 +1168,7 @@
             var imgHtml = imgSrc
                 ? '<img src="' + escapeHtml(imgSrc) + '" class="jpo-hover-thumb" data-title="' + escapeHtml(previewTitle || 'Design Preview') + '" onerror="this.style.display=\'none\';" />'
                 : '';
-            var colourTd = '<td><div style="display:flex; align-items:center;">' + imgHtml + '<span class="fw-semibold">' + escapeHtml(item.ColourMatchingName || '--') + '</span></div></td>';
+            var colourTd = '<td class="col-colour-matching"><div style="display:flex; align-items:center;">' + imgHtml + '<span class="fw-semibold">' + escapeHtml(item.ColourMatchingName || '--') + '</span></div></td>';
 
             if (currentTab === 'pending') {
                 var maxRepeatInput = 0;
@@ -1142,14 +1190,13 @@
                 }
 
                 return '<tr>' +
-                    '<td class="text-center"><input type="checkbox" class="chk-select-slip" value="' + detailId + '" data-detailid="' + detailId + '" data-orderid="' + orderId + '" /></td>' +
                     '<td class="text-center fw-bold">' + (actualIndex + 1) + '</td>' +
                     '<td class="col-party"><strong class="text-dark">' + escapeHtml(item.PartyName || '--') + '</strong></td>' +
                     '<td class="text-center fw-semibold text-secondary">' + escapeHtml(item.OrderDate || '--') + '</td>' +
-                    '<td><strong class="text-secondary">' + escapeHtml(item.JobWorkerName || item.PartyName || '--') + '</strong></td>' +
-                    '<td class="text-center fw-semibold text-primary">' + escapeHtml(displaySO) + '</td>' +
+                    '<td class="col-jobworker"><strong class="text-secondary">' + escapeHtml(item.JobWorkerName || item.PartyName || '--') + '</strong></td>' +
+                    '<td class="text-center fw-semibold text-primary col-wrap">' + escapeHtml(item.ProductionOrderNo || '--') + '</td>' +
                     '<td class="text-center"><span class="slip-code-badge">' + escapeHtml(item.SlipNo || '--') + '</span></td>' +
-                    '<td class="text-center fw-bold text-secondary">' + escapeHtml(item.DesignNo || '--') + '</td>' +
+                    '<td class="text-center fw-bold text-secondary col-wrap">' + escapeHtml(item.DesignNo || '--') + '</td>' +
                     colourTd +
                     '<td class="text-end fw-bold text-dark">' + totalPcs + '</td>' +
                     '<td class="text-end fw-bold text-info">' + completedPcs.toFixed(2) + '</td>' +
@@ -1159,6 +1206,7 @@
                     '<td class="p-1"><input type="date" id="rowDate_' + detailId + '" class="form-control form-control-sm row-input-date" value="' + defaultDate + '" /></td>' +
                     '<td class="p-1"><input type="number" id="rowMachineNo_' + detailId + '" class="form-control form-control-sm row-input-machine" placeholder="No" min="1" ' + (noOfMachines > 0 ? ('max="' + noOfMachines + '" ') : '') + 'step="1" data-detailid="' + detailId + '" data-noofmachines="' + noOfMachines + '" /></td>' +
                     '<td class="p-1"><input type="number" id="rowPCS_' + detailId + '" class="form-control form-control-sm row-input-pcs" placeholder="' + (panaRepeat > 0 ? 'Repeat' : 'PCS') + '" min="' + pcsMin + '" max="' + maxRepeatInput + '" step="' + pcsStep + '" value="' + defaultInputVal + '" data-detailid="' + detailId + '" data-orderpcs="' + totalPcs + '" data-panarepeat="' + panaRepeat + '" data-maxrepeat="' + maxRepeatInput + '" data-completedpcs="' + completedPcs + '" data-remainingpcs="' + remainingPcs + '" /></td>' +
+                    '<td class="text-center"><input type="checkbox" class="chk-select-slip" value="' + detailId + '" data-detailid="' + detailId + '" data-orderid="' + orderId + '" /></td>' +
                     '</tr>';
             } else if (currentTab === 'allotted') {
                 var subDetailId = item.ProductionOrderSubDetailID || detailId;
@@ -1173,14 +1221,13 @@
                 }
 
                 return '<tr>' +
-                    '<td class="text-center"><input type="checkbox" class="chk-select-slip" value="' + subDetailId + '" data-detailid="' + detailId + '" /></td>' +
                     '<td class="text-center fw-bold">' + (actualIndex + 1) + '</td>' +
                     '<td class="col-party"><strong class="text-dark">' + escapeHtml(item.PartyName || '--') + '</strong></td>' +
                     '<td class="text-center fw-semibold text-secondary">' + escapeHtml(item.OrderDate || '--') + '</td>' +
-                    '<td><strong class="text-secondary">' + escapeHtml(item.JobWorkerName || item.PartyName || '--') + '</strong></td>' +
-                    '<td class="text-center fw-semibold text-primary">' + escapeHtml(displaySO) + '</td>' +
+                    '<td class="col-jobworker"><strong class="text-secondary">' + escapeHtml(item.JobWorkerName || item.PartyName || '--') + '</strong></td>' +
+                    '<td class="text-center fw-semibold text-primary col-wrap">' + escapeHtml(item.ProductionOrderNo || '--') + '</td>' +
                     '<td class="text-center"><span class="slip-code-badge">' + escapeHtml(item.SlipNo || '--') + '</span></td>' +
-                    '<td class="text-center fw-bold text-secondary">' + escapeHtml(item.DesignNo || '--') + '</td>' +
+                    '<td class="text-center fw-bold text-secondary col-wrap">' + escapeHtml(item.DesignNo || '--') + '</td>' +
                     colourTd +
                     '<td class="text-end fw-bold text-dark">' + totalPcs + '</td>' +
                     '<td class="text-end fw-bold text-info">' + allottedPcs.toFixed(2) + '</td>' +
@@ -1190,12 +1237,13 @@
                     '<td class="text-center fw-bold text-info">' + allottedRepeatVal + '</td>' +
                     '<td class="text-center p-1">' +
                     '<button type="button" class="btn btn-sm btn-outline-primary me-1" title="Print Slip" onclick="ExportProductionSlipPDF([' + subDetailId + '])">' +
-                    '<i class="fa fa-print me-1"></i> Print' +
+                    '<i class="fa fa-print"></i>' +
                     '</button>' +
                     '<button type="button" class="btn btn-sm btn-outline-danger" title="Delete Sub Detail Entry" onclick="deleteSubDetailRow(' + subDetailId + ')">' +
                     '<i class="fa fa-trash"></i>' +
                     '</button>' +
                     '</td>' +
+                    '<td class="text-center"><input type="checkbox" class="chk-select-slip" value="' + subDetailId + '" data-detailid="' + detailId + '" /></td>' +
                     '</tr>';
             } else {
                 var subDetailId = item.ProductionOrderSubDetailID || detailId;
@@ -1210,14 +1258,13 @@
                 }
 
                 return '<tr>' +
-                    '<td class="text-center"><input type="checkbox" class="chk-select-slip" value="' + subDetailId + '" data-detailid="' + detailId + '" /></td>' +
                     '<td class="text-center fw-bold">' + (actualIndex + 1) + '</td>' +
                     '<td class="col-party"><strong class="text-dark">' + escapeHtml(item.PartyName || '--') + '</strong></td>' +
                     '<td class="text-center fw-semibold text-secondary">' + escapeHtml(item.OrderDate || '--') + '</td>' +
-                    '<td><strong class="text-secondary">' + escapeHtml(item.JobWorkerName || item.PartyName || '--') + '</strong></td>' +
-                    '<td class="text-center fw-semibold text-primary">' + escapeHtml(displaySO) + '</td>' +
+                    '<td class="col-jobworker"><strong class="text-secondary">' + escapeHtml(item.JobWorkerName || item.PartyName || '--') + '</strong></td>' +
+                    '<td class="text-center fw-semibold text-primary col-wrap">' + escapeHtml(item.ProductionOrderNo || '--') + '</td>' +
                     '<td class="text-center"><span class="slip-code-badge">' + escapeHtml(item.SlipNo || '--') + '</span></td>' +
-                    '<td class="text-center fw-bold text-secondary">' + escapeHtml(item.DesignNo || '--') + '</td>' +
+                    '<td class="text-center fw-bold text-secondary col-wrap">' + escapeHtml(item.DesignNo || '--') + '</td>' +
                     colourTd +
                     '<td class="text-end fw-bold text-dark">' + totalPcs + '</td>' +
                     '<td class="text-end fw-bold text-success">' + completedRowPcs.toFixed(2) + '</td>' +
@@ -1227,9 +1274,10 @@
                     '<td class="text-center fw-bold text-info">' + completedRepeatVal + '</td>' +
                     '<td class="text-center p-1">' +
                     '<button type="button" class="btn btn-sm btn-outline-primary" title="Print Slip" onclick="ExportProductionSlipPDF([' + subDetailId + '])">' +
-                    '<i class="fa fa-print me-1"></i> Print' +
+                    '<i class="fa fa-print"></i>' +
                     '</button>' +
                     '</td>' +
+                    '<td class="text-center"><input type="checkbox" class="chk-select-slip" value="' + subDetailId + '" data-detailid="' + detailId + '" /></td>' +
                     '</tr>';
             }
         }
@@ -1562,6 +1610,86 @@
                 });
             } else if (confirm("Are you sure you want to delete this completed machine allocation record?")) {
                 doDelete();
+            }
+        }
+
+        function deleteBulkSubDetailRows() {
+            if (currentTab !== 'allotted') return;
+
+            var ids = [];
+            var seen = {};
+            $("#tblJobProductionOrderListBody .chk-select-slip:checked").each(function () {
+                var val = parseInt($(this).val(), 10);
+                if (!isNaN(val) && val > 0 && !seen[val]) {
+                    seen[val] = true;
+                    ids.push(val);
+                }
+            });
+
+            if (ids.length === 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({ icon: 'warning', title: 'Warning', text: 'Please select at least one allotted slip to delete.' });
+                } else {
+                    alert('Please select at least one allotted slip to delete.');
+                }
+                return;
+            }
+
+            var doBulkDelete = function () {
+                var $btn = $("#btnBulkDelete");
+                $btn.prop("disabled", true);
+
+                $.ajax({
+                    type: "POST",
+                    url: "WebServiceNikunjTextile.asmx/DeleteBulkProductionOrderSubDetails",
+                    data: JSON.stringify({ productionOrderSubDetailIDs: ids }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+                        var res = response && response.d !== undefined ? response.d : response;
+                        if (typeof res === "string") {
+                            try { res = JSON.parse(res); } catch (e) { }
+                        }
+                        if (res && res.Status) {
+                            if (typeof toastr !== 'undefined') toastr.success(res.Message || "Selected allotted slips deleted successfully.");
+                            else if (typeof Swal !== 'undefined') Swal.fire({ icon: 'success', title: 'Deleted', text: res.Message || "Selected allotted slips deleted successfully." });
+                            $("#selectAllSlip").prop("checked", false);
+                            loadProductionOrderSlips(true);
+                        } else {
+                            var errorMsg = (res ? res.Message : '') || 'Failed to delete selected allotted slips.';
+                            if (typeof Swal !== 'undefined') Swal.fire({ icon: 'error', title: 'Error', text: errorMsg });
+                            else alert(errorMsg);
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error("Error bulk deleting sub details:", xhr);
+                        if (typeof Swal !== 'undefined') Swal.fire({ icon: 'error', title: 'Error', text: 'An error occurred while deleting selected slips.' });
+                        else alert("An error occurred while deleting selected slips.");
+                    },
+                    complete: function () {
+                        $btn.prop("disabled", false);
+                    }
+                });
+            };
+
+            var confirmMsg = "Are you sure you want to delete " + ids.length + " selected allotted slip(s)?";
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Delete Selected Slips?',
+                    text: confirmMsg,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: '<i class="fa fa-trash me-1"></i> Delete (' + ids.length + ')',
+                    cancelButtonText: 'Cancel'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        doBulkDelete();
+                    }
+                });
+            } else if (confirm(confirmMsg)) {
+                doBulkDelete();
             }
         }
 

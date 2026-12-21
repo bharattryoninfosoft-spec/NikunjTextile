@@ -68,6 +68,13 @@
     .btn-delete-jobber {
         color: #dc3545;
     }
+
+    #ddlDesignRemark + .select2-container .select2-selection--multiple {
+        min-height: 38px;
+        border: 1px solid #e1e6f0;
+        border-radius: 4px;
+        padding: 2px 6px;
+    }
 </style>
 
 <!-- Content wrapper start -->
@@ -195,6 +202,14 @@
                                         <div class="field-wrapper">
                                             <input id="txtCity" placeholder="Enter City" type="text" class="form-control clear-field detail">
                                             <div class="field-placeholder">City</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3">
+                                        <div class="field-wrapper">
+                                            <select id="ddlDesignRemark" class="form-control clear-field detail" multiple="multiple">
+                                            </select>
+                                            <div class="field-placeholder">Design Remark <sup style="color:red;">*</sup></div>
                                         </div>
                                     </div>
                                 </div>
@@ -383,9 +398,80 @@
 
         $(document).ready(function () {
             getStates("0");
+            loadDesignRemarksDropdown();
             displayData(0);
             toggleMachineSection();
         });
+
+        function initDesignRemarkSelect2() {
+            if (typeof $.fn.select2 !== "function") return;
+            var $ddl = $("#ddlDesignRemark");
+            if ($ddl.data("select2")) {
+                $ddl.select2("destroy");
+            }
+            $ddl.select2({
+                width: "100%",
+                placeholder: "Select Design Remark",
+                allowClear: true,
+                closeOnSelect: false,
+                dropdownParent: $("#addNewContact")
+            });
+        }
+
+        function setJobberDesignRemarkValue(val) {
+            var raw = (val || '').trim();
+            if (!raw) {
+                $("#ddlDesignRemark").val(null).trigger("change.select2");
+                return;
+            }
+            var parts = $.map(raw.split(','), function (item) {
+                var s = (item || '').trim();
+                return s ? s : null;
+            });
+            $.each(parts, function (i, cleanVal) {
+                var exists = false;
+                $("#ddlDesignRemark option").each(function () {
+                    if ($(this).val() === cleanVal) {
+                        exists = true;
+                        return false;
+                    }
+                });
+                if (!exists) {
+                    var esc = cleanVal.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    $("#ddlDesignRemark").append('<option value="' + esc + '">' + esc + '</option>');
+                }
+            });
+            $("#ddlDesignRemark").val(parts).trigger("change.select2");
+        }
+
+        function loadDesignRemarksDropdown() {
+            $.ajax({
+                type: "POST",
+                url: "/WebServiceNikunjTextile.asmx/GetDesignRemarkMasterList",
+                data: JSON.stringify({ searchText: "" }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var d = (res && res.d !== undefined) ? res.d : res;
+                    if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { } }
+                    var html = '';
+                    if (d && d.Status && Array.isArray(d.Data)) {
+                        $.each(d.Data, function (i, item) {
+                            if (item.IsActive) {
+                                var val = String(item.DesignRemark || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                html += '<option value="' + val + '">' + val + '</option>';
+                            }
+                        });
+                    }
+                    $("#ddlDesignRemark").html(html);
+                    initDesignRemarkSelect2();
+                    var pending = $("#ddlDesignRemark").data("selected-remark");
+                    if (pending !== undefined && pending !== null) {
+                        setJobberDesignRemarkValue(pending);
+                    }
+                }
+            });
+        }
 
         const Toast = Swal.mixin({
             toast: true,
@@ -419,6 +505,7 @@
             $(".clear-field,.form-control").val("");
             $("#ddlJobberType").val("Weaving");
             $("#ddlPlaceOfSupply").val("0");
+            $("#ddlDesignRemark").data("selected-remark", "").val(null).trigger("change.select2");
             $("#txtRPM, #txtPanaRepeat, #txtPanaWidth, #txtNoOfMachines, #txtFeeder").val(0);
             toggleMachineSection();
         }
@@ -522,12 +609,23 @@
         }
 
         function validate(code) {
-            if (!code || !code.value) {
-                if (code) { $(code).addClass("is-invalid").removeClass("is-valid"); }
+            if (!code) return false;
+            var $el = $(code);
+            if ($el.is("select")) {
+                var selVal = $el.val();
+                var hasSel = Array.isArray(selVal) ? selVal.length > 0 : !!(selVal && selVal !== "0");
+                if (!hasSel) {
+                    $el.addClass("is-invalid").removeClass("is-valid");
+                    return false;
+                }
+                $el.addClass("is-valid").removeClass("is-invalid");
+                return true;
+            }
+            if (!code.value) {
+                $el.addClass("is-invalid").removeClass("is-valid");
                 return false;
             }
             code.value = code.value.replace(/\s+/g, ' ').trim();
-            var $el = $(code);
 
             if (code.id === "txtGSTIN") {
                 if (code.value.length === 15) {
@@ -685,9 +783,23 @@
             var name = $("#txtPartyName").val();
             var phone = $("#txtMobileNumber").val();
             var jobberType = $("#ddlJobberType").val();
+            var selectedRemarks = $("#ddlDesignRemark").val() || [];
+            if (!Array.isArray(selectedRemarks)) {
+                selectedRemarks = selectedRemarks ? [selectedRemarks] : [];
+            }
+            selectedRemarks = $.map(selectedRemarks, function (v) {
+                var s = (v || "").trim();
+                return s ? s : null;
+            });
+            var designRemark = selectedRemarks.join(", ");
 
             if (!name || !phone) {
                 Toast.fire({ icon: 'warning', title: 'Please provide Party Name and Mobile Number.' });
+                return;
+            }
+            if (!designRemark) {
+                Toast.fire({ icon: 'warning', title: 'Please select Design Remark.' });
+                $("#ddlDesignRemark").select2("open");
                 return;
             }
 
@@ -705,6 +817,7 @@
                 City: $("#txtCity").val(),
                 Pincode: $("#txtPincode").val(),
                 PlaceOfSupply: $("#ddlPlaceOfSupply").val() === "0" ? "" : $("#ddlPlaceOfSupply").val(),
+                DesignRemark: designRemark,
                 BankHolderName: $("#txtBankHolderName").val(),
                 BankAcNo: $("#txtBankAcNo").val(),
                 BankIfsc: $("#txtBankIFSC").val(),
@@ -726,10 +839,14 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: 'json',
                 success: function (response) {
-                    Toast.fire({ icon: 'success', title: 'Saved successfully!' });
-                    clearAll();
-                    displayData(0);
-                    if (closeModal) $("#cancelbtn").click();
+                    if (response && response.d === true) {
+                        Toast.fire({ icon: 'success', title: 'Saved successfully!' });
+                        clearAll();
+                        displayData(0);
+                        if (closeModal) $("#cancelbtn").click();
+                    } else {
+                        Toast.fire({ icon: 'error', title: 'Failed to save record. Please check Prefix or required fields.' });
+                    }
                 },
                 error: function (xhr) {
                     Toast.fire({ icon: 'error', title: 'Error saving record.' });
@@ -776,6 +893,10 @@
                     } else {
                         $("#ddlPlaceOfSupply").val("0");
                     }
+
+                    var savedDesignRemark = (jobber.DesignRemark || "").trim();
+                    $("#ddlDesignRemark").data("selected-remark", savedDesignRemark);
+                    setJobberDesignRemarkValue(savedDesignRemark);
 
                     $("#txtBankHolderName").val(jobber.BankHolderName || "");
                     $("#txtBankAcNo").val(jobber.BankAcNo || "");

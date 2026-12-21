@@ -19,6 +19,7 @@ namespace NikunjTextile.Class
 
         public string NoOfMachines { get; set; }
         public string Feeder { get; set; }
+        public string DesignRemark { get; set; }
     }
     public class ProductionDesignFormWarp
     {

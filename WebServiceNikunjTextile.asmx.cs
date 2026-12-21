@@ -43679,6 +43679,7 @@ ORDER BY
                       WHERE POD.SalesOrderID = SO.SaleOrderID
                         AND POD.SalesOrderDetailID = SD.DetailID
                         AND POD.DesignNo = SD.DesignNo
+                        AND ISNULL(POD.IsActive, 1) = 1
                   )
             )
 
@@ -43688,6 +43689,7 @@ ORDER BY
                 SELECT 1
                 FROM ProductionOrderDetail POD
                 WHERE POD.SalesOrderID = SO.SaleOrderID
+                  AND ISNULL(POD.IsActive, 1) = 1
                   AND NOT EXISTS
                   (
                       SELECT 1
@@ -45982,7 +45984,8 @@ ORDER BY
                                 PanaRepeat = reader["PanaRepeat"] != DBNull.Value ? Convert.ToInt32(reader["PanaRepeat"]) : 0,
                                 PanaWidth = reader["PanaWidth"] != DBNull.Value ? Convert.ToInt32(reader["PanaWidth"]) : 0,
                                 NoOfMachines = reader["NoOfMachines"] != DBNull.Value ? Convert.ToInt32(reader["NoOfMachines"]) : 0,
-                                Feeder = reader["Feeder"] != DBNull.Value ? Convert.ToInt32(reader["Feeder"]) : 0
+                                Feeder = reader["Feeder"] != DBNull.Value ? Convert.ToInt32(reader["Feeder"]) : 0,
+                                DesignRemark = reader["DesignRemark"] != DBNull.Value ? reader["DesignRemark"].ToString() : ""
                             };
                         }
                     }
@@ -45996,6 +45999,7 @@ ORDER BY
         public bool SaveJobber(JobberViewModel model)
         {
             if (model == null) return false;
+            if (string.IsNullOrWhiteSpace(model.DesignRemark)) return false;
 
             // Extract UserAccountId and CompanyId safely from Cookies
             model.UserAccountId = Convert.ToInt32(Context.Request.Cookies["UserIDs"].Value.Split('=')[1]);
@@ -46014,13 +46018,14 @@ ORDER BY
             using (SqlConnection con = new SqlConnection(connString))
             {
                 con.Open();
+                SqlTransaction tran = con.BeginTransaction();
                 try
                 {
                     // --- CHECK DUPLICATE PREFIX ---
                     if (!string.IsNullOrEmpty(model.Prefix))
                     {
                         string checkQuery = "SELECT COUNT(1) FROM JobberMaster WHERE CompanyId = @CompanyId AND LTRIM(RTRIM(UPPER(Prefix))) = LTRIM(RTRIM(UPPER(@Prefix))) AND Id <> @Id";
-                        using (SqlCommand checkCmd = new SqlCommand(checkQuery, con))
+                        using (SqlCommand checkCmd = new SqlCommand(checkQuery, con, tran))
                         {
                             checkCmd.Parameters.AddWithValue("@CompanyId", model.CompanyId);
                             checkCmd.Parameters.AddWithValue("@Prefix", model.Prefix.Trim());
@@ -46029,91 +46034,61 @@ ORDER BY
                             int existingCount = Convert.ToInt32(checkCmd.ExecuteScalar());
                             if (existingCount > 0)
                             {
+                                tran.Rollback();
                                 return false;
                             }
                         }
                     }
 
                     long savedJobberId = model.Id;
+                    object oldValue = null;
 
                     if (model.Id == 0)
                     {
                         // --- INSERT LOGIC ---
                         string insertQuery = @"INSERT INTO JobberMaster 
-                (CompanyId, UserAccountId, DateAndTime, JobberType, Gstin, PanNo, PartyName, Prefix, MobileNumber, AlternateNumber, Email, PlaceOfSupply, Pincode, City, BankHolderName, BankAcNo, BankName, BankIfsc, BankBranch, BillingAddress, MachineType, Rpm, PanaRepeat, PanaWidth, NoOfMachines, CreatedAt, IsActiveParty, JobberSide, Feeder)
+                (CompanyId, UserAccountId, DateAndTime, JobberType, Gstin, PanNo, PartyName, Prefix, MobileNumber, AlternateNumber, Email, PlaceOfSupply, Pincode, City, BankHolderName, BankAcNo, BankName, BankIfsc, BankBranch, BillingAddress, MachineType, Rpm, PanaRepeat, PanaWidth, NoOfMachines, CreatedAt, IsActiveParty, JobberSide, Feeder, DesignRemark)
                 OUTPUT INSERTED.Id
                 VALUES 
-                (@CompanyId, @UserAccountId, GETDATE(), @JobberType, @Gstin, @PanNo, @PartyName, @Prefix, @MobileNumber, @AlternateNumber, @Email, @PlaceOfSupply, @Pincode, @City, @BankHolderName, @BankAcNo, @BankName, @BankIfsc, @BankBranch, @BillingAddress, @MachineType, @Rpm, @PanaRepeat, @PanaWidth, @NoOfMachines, GETDATE(), @IsActiveParty, @JobberSide, @Feeder)";
+                (@CompanyId, @UserAccountId, GETDATE(), @JobberType, @Gstin, @PanNo, @PartyName, @Prefix, @MobileNumber, @AlternateNumber, @Email, @PlaceOfSupply, @Pincode, @City, @BankHolderName, @BankAcNo, @BankName, @BankIfsc, @BankBranch, @BillingAddress, @MachineType, @Rpm, @PanaRepeat, @PanaWidth, @NoOfMachines, GETDATE(), @IsActiveParty, @JobberSide, @Feeder, @DesignRemark)";
 
-                        using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                        using (SqlCommand cmd = new SqlCommand(insertQuery, con, tran))
                         {
                             AddJobberParameters(cmd, model);
                             savedJobberId = Convert.ToInt64(cmd.ExecuteScalar());
                         }
 
-                        // --- JOBBER USER ACCOUNT CREATION (INSERT) ---
-                        if (savedJobberId > 0)
+                        if (savedJobberId <= 0)
                         {
-                            string checkUserQuery = @"SELECT COUNT(1) FROM UserAccountMaster 
-                                              WHERE CompanyId = @CompanyId 
-                                              AND (PartyId = @PartyId OR (UserAccountMobileNo = @MobileNo AND @MobileNo IS NOT NULL AND @MobileNo <> ''))";
-                            int userExists = 0;
-
-                            using (SqlCommand cmdCheckUser = new SqlCommand(checkUserQuery, con))
-                            {
-                                cmdCheckUser.Parameters.AddWithValue("@CompanyId", model.CompanyId);
-                                cmdCheckUser.Parameters.AddWithValue("@PartyId", savedJobberId);
-                                cmdCheckUser.Parameters.AddWithValue("@MobileNo", string.IsNullOrEmpty(model.MobileNumber) ? (object)DBNull.Value : model.MobileNumber.Trim());
-                                userExists = Convert.ToInt32(cmdCheckUser.ExecuteScalar());
-                            }
-
-                            if (userExists > 0)
-                            {
-                                string updateUserQuery = @"
-                                UPDATE UserAccountMaster 
-                                SET UserAccountName = @UserAccountName, 
-                                    UserAccountMobileNo = @MobileNo,
-                                    UserAccountEmail = @Email,
-                                    UserRole = 'Job Work',
-                                    PartyId = @PartyId
-                                WHERE CompanyId = @CompanyId 
-                                AND (PartyId = @PartyId OR (UserAccountMobileNo = @MobileNo AND @MobileNo IS NOT NULL AND @MobileNo <> ''))";
-
-                                using (SqlCommand cmdUserUpdate = new SqlCommand(updateUserQuery, con))
-                                {
-                                    cmdUserUpdate.Parameters.AddWithValue("@CompanyId", model.CompanyId);
-                                    cmdUserUpdate.Parameters.AddWithValue("@UserAccountName", model.PartyName ?? (object)DBNull.Value);
-                                    cmdUserUpdate.Parameters.AddWithValue("@MobileNo", string.IsNullOrEmpty(model.MobileNumber) ? (object)DBNull.Value : model.MobileNumber.Trim());
-                                    cmdUserUpdate.Parameters.AddWithValue("@Email", string.IsNullOrWhiteSpace(model.Email) ? ("jobber_" + savedJobberId + "@noemail.local") : model.Email.Trim());
-                                    cmdUserUpdate.Parameters.AddWithValue("@PartyId", savedJobberId);
-
-                                    cmdUserUpdate.ExecuteNonQuery();
-                                }
-                            }
-                            else
-                            {
-                                string insertUserQuery = @"
-                            INSERT INTO UserAccountMaster
-                            (UserAccountDateAndTime, CompanyId, UserAccountName, UserRole, UserAccountMobileNo, UserAccountEmail, UserAccountPassword, AllowLogin, PartyId)
-                            VALUES
-                            (GETDATE(), @CompanyId, @UserAccountName, 'Job Work', @MobileNo, @Email, @Password, 1, @PartyId)";
-
-                                using (SqlCommand cmdUser = new SqlCommand(insertUserQuery, con))
-                                {
-                                    cmdUser.Parameters.AddWithValue("@CompanyId", model.CompanyId);
-                                    cmdUser.Parameters.AddWithValue("@UserAccountName", model.PartyName ?? (object)DBNull.Value);
-                                    cmdUser.Parameters.AddWithValue("@MobileNo", string.IsNullOrEmpty(model.MobileNumber) ? (object)DBNull.Value : model.MobileNumber.Trim());
-                                    cmdUser.Parameters.AddWithValue("@Password", getMd5Hash(string.IsNullOrEmpty(model.MobileNumber) ? "123456" : model.MobileNumber.Trim()));
-                                    cmdUser.Parameters.AddWithValue("@Email", string.IsNullOrWhiteSpace(model.Email) ? ("jobber_" + savedJobberId + "@noemail.local") : model.Email.Trim());
-                                    cmdUser.Parameters.AddWithValue("@PartyId", savedJobberId);
-
-                                    cmdUser.ExecuteNonQuery();
-                                }
-                            }
+                            throw new Exception("Insert into JobberMaster failed.");
                         }
                     }
                     else
                     {
+                        // --- FETCH OLD VALUES FOR AUDIT ---
+                        using (SqlCommand oldCmd = new SqlCommand("SELECT * FROM JobberMaster WHERE Id = @Id", con, tran))
+                        {
+                            oldCmd.Parameters.AddWithValue("@Id", model.Id);
+                            using (SqlDataReader r = oldCmd.ExecuteReader())
+                            {
+                                if (r.Read())
+                                {
+                                    var dict = new Dictionary<string, object>();
+                                    for (int i = 0; i < r.FieldCount; i++)
+                                    {
+                                        dict[r.GetName(i)] = r.IsDBNull(i) ? null : r.GetValue(i);
+                                    }
+                                    oldValue = dict;
+                                }
+                            }
+                        }
+
+                        if (oldValue == null)
+                        {
+                            tran.Rollback();
+                            return false;
+                        }
+
                         // --- UPDATE LOGIC ---
                         string updateQuery = @"UPDATE JobberMaster SET CompanyId=@CompanyId, UserAccountId=@UserAccountId,
                 JobberType=@JobberType, Gstin=@Gstin, PanNo=@PanNo, PartyName=@PartyName, Prefix=@Prefix, 
@@ -46121,73 +46096,23 @@ ORDER BY
                 Pincode=@Pincode, City=@City, BankHolderName=@BankHolderName, BankAcNo=@BankAcNo, 
                 BankName=@BankName, BankIfsc=@BankIfsc, BankBranch=@BankBranch, BillingAddress=@BillingAddress,
                 MachineType=@MachineType, Rpm=@Rpm, PanaRepeat=@PanaRepeat, PanaWidth=@PanaWidth, NoOfMachines=@NoOfMachines,
-                IsActiveParty=@IsActiveParty, JobberSide=@JobberSide, Feeder=@Feeder
+                IsActiveParty=@IsActiveParty, JobberSide=@JobberSide, Feeder=@Feeder, DesignRemark=@DesignRemark
                 WHERE Id=@Id";
 
-                        using (SqlCommand cmd = new SqlCommand(updateQuery, con))
+                        using (SqlCommand cmd = new SqlCommand(updateQuery, con, tran))
                         {
                             AddJobberParameters(cmd, model);
                             cmd.Parameters.AddWithValue("@Id", model.Id);
-                            cmd.ExecuteNonQuery();
-                        }
-
-                        // --- JOBBER USER ACCOUNT SYNC (UPDATE / INSERT IF MISSING) ---
-                        string checkUserQuery = @"SELECT COUNT(1) FROM UserAccountMaster 
-                                          WHERE CompanyId = @CompanyId 
-                                          AND (PartyId = @PartyId OR (UserAccountMobileNo = @MobileNo AND @MobileNo IS NOT NULL AND @MobileNo <> ''))";
-                        int userExists = 0;
-
-                        using (SqlCommand cmdCheckUser = new SqlCommand(checkUserQuery, con))
-                        {
-                            cmdCheckUser.Parameters.AddWithValue("@CompanyId", model.CompanyId);
-                            cmdCheckUser.Parameters.AddWithValue("@PartyId", model.Id);
-                            cmdCheckUser.Parameters.AddWithValue("@MobileNo", string.IsNullOrEmpty(model.MobileNumber) ? (object)DBNull.Value : model.MobileNumber.Trim());
-                            userExists = Convert.ToInt32(cmdCheckUser.ExecuteScalar());
-                        }
-
-                        if (userExists > 0)
-                        {
-                            string updateUserQuery = @"
-                    UPDATE UserAccountMaster 
-                    SET UserAccountName = @UserAccountName, 
-                        UserAccountMobileNo = @MobileNo, 
-                        UserAccountEmail = @Email,
-                        UserRole = 'Job Work',
-                        PartyId = @PartyId 
-                    WHERE CompanyId = @CompanyId 
-                    AND (PartyId = @PartyId OR (UserAccountMobileNo = @MobileNo AND @MobileNo IS NOT NULL AND @MobileNo <> ''))";
-
-                            using (SqlCommand cmdUserUpdate = new SqlCommand(updateUserQuery, con))
+                            int rowsAffected = cmd.ExecuteNonQuery();
+                            if (rowsAffected <= 0)
                             {
-                                cmdUserUpdate.Parameters.AddWithValue("@CompanyId", model.CompanyId);
-                                cmdUserUpdate.Parameters.AddWithValue("@UserAccountName", model.PartyName ?? (object)DBNull.Value);
-                                cmdUserUpdate.Parameters.AddWithValue("@MobileNo", string.IsNullOrEmpty(model.MobileNumber) ? (object)DBNull.Value : model.MobileNumber.Trim());
-                                cmdUserUpdate.Parameters.AddWithValue("@Email", string.IsNullOrWhiteSpace(model.Email) ? ("jobber_" + model.Id + "@noemail.local") : model.Email.Trim());
-                                cmdUserUpdate.Parameters.AddWithValue("@PartyId", model.Id);
-
-                                cmdUserUpdate.ExecuteNonQuery();
-                            }
-                        }
-                        else
-                        {
-                            string insertUserQuery = @"
-                        INSERT INTO UserAccountMaster
-                        (UserAccountDateAndTime, CompanyId, UserAccountName, UserRole, UserAccountMobileNo, UserAccountEmail, UserAccountPassword, AllowLogin, PartyId)
-                        VALUES
-                        (GETDATE(), @CompanyId, @UserAccountName, 'Job Work', @MobileNo, @Email, @Password, 1, @PartyId)";
-
-                            using (SqlCommand cmdUser = new SqlCommand(insertUserQuery, con))
-                            {
-                                cmdUser.Parameters.AddWithValue("@CompanyId", model.CompanyId);
-                                cmdUser.Parameters.AddWithValue("@UserAccountName", model.PartyName ?? (object)DBNull.Value);
-                                cmdUser.Parameters.AddWithValue("@MobileNo", string.IsNullOrEmpty(model.MobileNumber) ? (object)DBNull.Value : model.MobileNumber.Trim());
-                                cmdUser.Parameters.AddWithValue("@Password", getMd5Hash(string.IsNullOrEmpty(model.MobileNumber) ? "123456" : model.MobileNumber.Trim()));
-                                cmdUser.Parameters.AddWithValue("@Email", string.IsNullOrWhiteSpace(model.Email) ? (model.PartyName + "@noemail.local") : model.Email.Trim());
-                                cmdUser.Parameters.AddWithValue("@PartyId", model.Id);
-                                cmdUser.ExecuteNonQuery();
+                                throw new Exception("Update on JobberMaster affected 0 rows.");
                             }
                         }
                     }
+
+                    // --- JOBBER USER ACCOUNT SYNC (SAFE AGAINST DUPLICATE MOBILE / NON-JOBBER ACCOUNTS) ---
+                    SyncJobberUserAccount(con, tran, model, savedJobberId);
 
                     AuditLogHelper.Log(
                         module: "Jobber Master",
@@ -46195,15 +46120,94 @@ ORDER BY
                         tableName: "JobberMaster",
                         recordId: savedJobberId.ToString(),
                         description: $"{(model.Id == 0 ? "Created" : "Updated")} Jobber: {model.PartyName}",
+                        oldValue: oldValue,
                         newValue: model,
-                        existingConn: con
+                        existingConn: con,
+                        existingTran: tran
                     );
 
+                    tran.Commit();
                     return true;
                 }
                 catch (Exception ex)
                 {
+                    try { tran.Rollback(); } catch { }
+                    AuditLogHelper.LogError("Jobber Master", "SaveJobber", ex);
                     return false;
+                }
+            }
+        }
+
+        private void SyncJobberUserAccount(SqlConnection con, SqlTransaction tran, JobberViewModel model, long jobberId)
+        {
+            string trimmedMobile = string.IsNullOrWhiteSpace(model.MobileNumber) ? null : model.MobileNumber.Trim();
+            string email = string.IsNullOrWhiteSpace(model.Email) ? ("jobber_" + jobberId + "@noemail.local") : model.Email.Trim();
+
+            int jobberUserExists = 0;
+            using (SqlCommand cmdCheck = new SqlCommand(
+                "SELECT COUNT(1) FROM UserAccountMaster WHERE CompanyId = @CompanyId AND PartyId = @PartyId AND UserRole = 'Job Work'", con, tran))
+            {
+                cmdCheck.Parameters.AddWithValue("@CompanyId", model.CompanyId);
+                cmdCheck.Parameters.AddWithValue("@PartyId", jobberId);
+                jobberUserExists = Convert.ToInt32(cmdCheck.ExecuteScalar());
+            }
+
+            bool mobileTakenByOther = false;
+            if (trimmedMobile != null)
+            {
+                using (SqlCommand cmdMob = new SqlCommand(
+                    "SELECT COUNT(1) FROM UserAccountMaster WHERE UserAccountMobileNo = @MobileNo AND NOT (CompanyId = @CompanyId AND PartyId = @PartyId AND UserRole = 'Job Work')", con, tran))
+                {
+                    cmdMob.Parameters.AddWithValue("@CompanyId", model.CompanyId);
+                    cmdMob.Parameters.AddWithValue("@PartyId", jobberId);
+                    cmdMob.Parameters.AddWithValue("@MobileNo", trimmedMobile);
+                    mobileTakenByOther = Convert.ToInt32(cmdMob.ExecuteScalar()) > 0;
+                }
+            }
+
+            if (jobberUserExists > 0)
+            {
+                string updateSql = (!mobileTakenByOther && trimmedMobile != null)
+                    ? @"UPDATE UserAccountMaster
+                        SET UserAccountName = @UserAccountName,
+                            UserAccountMobileNo = @MobileNo,
+                            UserAccountEmail = @Email
+                        WHERE CompanyId = @CompanyId AND PartyId = @PartyId AND UserRole = 'Job Work'"
+                    : @"UPDATE UserAccountMaster
+                        SET UserAccountName = @UserAccountName,
+                            UserAccountEmail = @Email
+                        WHERE CompanyId = @CompanyId AND PartyId = @PartyId AND UserRole = 'Job Work'";
+
+                using (SqlCommand cmdUpdate = new SqlCommand(updateSql, con, tran))
+                {
+                    cmdUpdate.Parameters.AddWithValue("@CompanyId", model.CompanyId);
+                    cmdUpdate.Parameters.AddWithValue("@PartyId", jobberId);
+                    cmdUpdate.Parameters.AddWithValue("@UserAccountName", (object)model.PartyName ?? DBNull.Value);
+                    cmdUpdate.Parameters.AddWithValue("@Email", email);
+                    if (!mobileTakenByOther && trimmedMobile != null)
+                    {
+                        cmdUpdate.Parameters.AddWithValue("@MobileNo", trimmedMobile);
+                    }
+                    cmdUpdate.ExecuteNonQuery();
+                }
+            }
+            else if (!mobileTakenByOther)
+            {
+                string insertSql = @"
+                    INSERT INTO UserAccountMaster
+                    (UserAccountDateAndTime, CompanyId, UserAccountName, UserRole, UserAccountMobileNo, UserAccountEmail, UserAccountPassword, AllowLogin, PartyId)
+                    VALUES
+                    (GETDATE(), @CompanyId, @UserAccountName, 'Job Work', @MobileNo, @Email, @Password, 1, @PartyId)";
+
+                using (SqlCommand cmdInsert = new SqlCommand(insertSql, con, tran))
+                {
+                    cmdInsert.Parameters.AddWithValue("@CompanyId", model.CompanyId);
+                    cmdInsert.Parameters.AddWithValue("@UserAccountName", (object)model.PartyName ?? DBNull.Value);
+                    cmdInsert.Parameters.AddWithValue("@MobileNo", (object)trimmedMobile ?? DBNull.Value);
+                    cmdInsert.Parameters.AddWithValue("@Password", getMd5Hash(trimmedMobile ?? "123456"));
+                    cmdInsert.Parameters.AddWithValue("@Email", email);
+                    cmdInsert.Parameters.AddWithValue("@PartyId", jobberId);
+                    cmdInsert.ExecuteNonQuery();
                 }
             }
         }
@@ -46236,6 +46240,7 @@ ORDER BY
             cmd.Parameters.AddWithValue("@IsActiveParty", model.IsActiveParty);
             cmd.Parameters.AddWithValue("@JobberSide", string.IsNullOrEmpty(model.JobberSide) ? "In" : model.JobberSide);
             cmd.Parameters.AddWithValue("@Feeder", model.Feeder);
+            cmd.Parameters.AddWithValue("@DesignRemark", string.IsNullOrWhiteSpace(model.DesignRemark) ? (object)DBNull.Value : model.DesignRemark.Trim());
         }
         // 4. DELETE RECORD
         [WebMethod]
@@ -46459,7 +46464,8 @@ ORDER BY
                     PanaRepeat,
                     PanaWidth,
                     NoOfMachines,
-                    Feeder
+                    Feeder,
+                    DesignRemark
                 FROM JobberMaster
                 WHERE ISNULL(IsActiveParty, 1) = 1 AND JobberType='Weaving'
                 ORDER BY PartyName
@@ -46507,6 +46513,11 @@ ORDER BY
                                 rdr["Feeder"] == DBNull.Value
                                     ? "0"
                                     : rdr["Feeder"].ToString();
+
+                            item.DesignRemark =
+                                rdr["DesignRemark"] == DBNull.Value
+                                    ? ""
+                                    : rdr["DesignRemark"].ToString();
 
                             list.Add(item);
                         }
@@ -49480,6 +49491,7 @@ WHERE ProductionOrderDetailID = @ProductionOrderDetailID;";
             var partyList = new List<string>();
             var jobberList = new List<string>();
             var soList = new List<string>();
+            var prodOrderList = new List<string>();
             var slipList = new List<string>();
             var designList = new List<string>();
             var colourList = new List<string>();
@@ -49564,6 +49576,12 @@ WHERE ProductionOrderDetailID = @ProductionOrderDetailID;";
                     LEFT JOIN ProductionOrderMaster POM ON POD.ProductionOrderID = POM.ProductionOrderID
                     WHERE ISNULL(POD.IsActive, 1) = 1 AND POD.ColourMatchingName IS NOT NULL AND LTRIM(RTRIM(POD.ColourMatchingName)) <> '' " + filterClause + @"
                     ORDER BY Val;
+
+                    SELECT DISTINCT LTRIM(RTRIM(POM.ProductionOrderNo)) AS Val
+                    FROM ProductionOrderMaster POM
+                    LEFT JOIN ProductionOrderDetail POD ON POD.ProductionOrderID = POM.ProductionOrderID
+                    WHERE ISNULL(POD.IsActive, 1) = 1 AND POM.ProductionOrderNo IS NOT NULL AND LTRIM(RTRIM(POM.ProductionOrderNo)) <> '' " + filterClause + @"
+                    ORDER BY Val;
                 ";
 
                 using (SqlCommand cmd = new SqlCommand(sql, con))
@@ -49581,6 +49599,7 @@ WHERE ProductionOrderDetailID = @ProductionOrderDetailID;";
                         if (dr.NextResult()) while (dr.Read()) slipList.Add(dr["Val"].ToString());
                         if (dr.NextResult()) while (dr.Read()) designList.Add(dr["Val"].ToString());
                         if (dr.NextResult()) while (dr.Read()) colourList.Add(dr["Val"].ToString());
+                        if (dr.NextResult()) while (dr.Read()) prodOrderList.Add(dr["Val"].ToString());
                     }
                 }
             }
@@ -49590,6 +49609,7 @@ WHERE ProductionOrderDetailID = @ProductionOrderDetailID;";
                 PartyList = partyList,
                 JobberList = jobberList,
                 SOList = soList,
+                ProdOrderList = prodOrderList,
                 SlipList = slipList,
                 DesignList = designList,
                 ColourList = colourList
@@ -49752,7 +49772,7 @@ WHERE ProductionOrderDetailID = @ProductionOrderDetailID;";
                     if (isJobWork && partyId > 0) whereSub += " AND (POD.PartyID = @PartyId OR POM.JobWorkerID = @PartyId) ";
                     if (!string.IsNullOrEmpty(party)) whereSub += " AND (POD.PartyName LIKE @Party OR POM.Traders LIKE @Party) ";
                     if (!string.IsNullOrEmpty(jobber)) whereSub += " AND (POM.JobWorkerName LIKE @Jobber OR POD.PartyName LIKE @Jobber) ";
-                    if (!string.IsNullOrEmpty(so)) whereSub += " AND (POD.SalesOrderNo LIKE @SO OR REPLACE(POD.SalesOrderNo, 'SO', '') LIKE @SO) ";
+                    if (!string.IsNullOrEmpty(so)) whereSub += " AND (POM.ProductionOrderNo LIKE @SO OR POD.SalesOrderNo LIKE @SO OR REPLACE(POD.SalesOrderNo, 'SO', '') LIKE @SO) ";
                     if (!string.IsNullOrEmpty(slipNo)) whereSub += " AND POD.SlipNo LIKE @SlipNo ";
                     if (!string.IsNullOrEmpty(designNo)) whereSub += " AND POD.DesignNo LIKE @DesignNo ";
                     if (!string.IsNullOrEmpty(colour)) whereSub += " AND POD.ColourMatchingName LIKE @Colour ";
@@ -49915,7 +49935,7 @@ WHERE ProductionOrderDetailID = @ProductionOrderDetailID;";
                     if (isJobWork && partyId > 0) wherePOD += " AND (POD.PartyID = @PartyId OR POM.JobWorkerID = @PartyId) ";
                     if (!string.IsNullOrEmpty(party)) wherePOD += " AND (POD.PartyName LIKE @Party OR POM.Traders LIKE @Party) ";
                     if (!string.IsNullOrEmpty(jobber)) wherePOD += " AND (POM.JobWorkerName LIKE @Jobber OR POD.PartyName LIKE @Jobber) ";
-                    if (!string.IsNullOrEmpty(so)) wherePOD += " AND (POD.SalesOrderNo LIKE @SO OR REPLACE(POD.SalesOrderNo, 'SO', '') LIKE @SO) ";
+                    if (!string.IsNullOrEmpty(so)) wherePOD += " AND (POM.ProductionOrderNo LIKE @SO OR POD.SalesOrderNo LIKE @SO OR REPLACE(POD.SalesOrderNo, 'SO', '') LIKE @SO) ";
                     if (!string.IsNullOrEmpty(slipNo)) wherePOD += " AND POD.SlipNo LIKE @SlipNo ";
                     if (!string.IsNullOrEmpty(designNo)) wherePOD += " AND POD.DesignNo LIKE @DesignNo ";
                     if (!string.IsNullOrEmpty(colour)) wherePOD += " AND POD.ColourMatchingName LIKE @Colour ";
@@ -50090,7 +50110,7 @@ WHERE ProductionOrderDetailID = @ProductionOrderDetailID;";
                 string sql = @"
 ;WITH OrderData AS
 (
-    SELECT
+    SELECT DISTINCT
         SOD.DesignNo,
         SOD.DesignColorMatchingID,
         SOSD.ColourID,
@@ -50150,6 +50170,7 @@ QualityData AS
     LEFT JOIN DesignColorMatchingDetails DCM
         ON DCM.DesignColorMatchingFormID =
            OD.DesignColorMatchingFormID
+       AND (OD.ColourID IS NULL OR DCM.DesignColorMatchingDetailsID = OD.ColourID)
 
     LEFT JOIN WarpQualityMaster WQM
         ON WQM.WarpQualityID = DEFM.WarpQualityID
@@ -50157,9 +50178,20 @@ QualityData AS
     LEFT JOIN YarnColorMaster YCM
         ON YCM.YarnColorID = DCM.Warp1
 
-    LEFT JOIN DesignFormWarpData DFWD
+    LEFT JOIN
+    (
+        SELECT
+            DFWD.*,
+            ROW_NUMBER() OVER
+            (
+                PARTITION BY DFWD.DesignEntryFormID
+                ORDER BY DFWD.DesignEntryWarpID
+            ) AS WarpNo
+
+        FROM DesignFormWarpData DFWD
+    ) DFWD
         ON DFWD.DesignEntryFormID = DEFM.DesignEntryFormID
-       AND ISNULL(DFWD.DesignEntryWarpID, 1) = 1
+       AND DFWD.WarpNo = 1
 
     LEFT JOIN YarnMaterialMaster YQM
         ON YQM.YarnMaterialID = DFWD.YarnQualityMaterialID
@@ -50202,6 +50234,7 @@ QualityData AS
     LEFT JOIN DesignColorMatchingDetails DCM
         ON DCM.DesignColorMatchingFormID =
            OD.DesignColorMatchingFormID
+       AND (OD.ColourID IS NULL OR DCM.DesignColorMatchingDetailsID = OD.ColourID)
 
     CROSS APPLY
     (
@@ -50263,8 +50296,7 @@ QualityData AS
         ON DSM.DesignSpecificationID = DEWD.DesignSpecificationID
 
     WHERE
-        ISNULL(DEFM.DesignEntryFormID, 0) <> 0
-        OR ISNULL(F.YarnColorID, 0) <> 0
+        ISNULL(F.YarnColorID, 0) <> 0
 )
 
 SELECT
@@ -50740,6 +50772,151 @@ ORDER BY
             catch (Exception ex)
             {
                 return new { Status = false, Message = ex.Message };
+            }
+        }
+
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public object DeleteBulkProductionOrderSubDetails(List<long> productionOrderSubDetailIDs)
+        {
+            if (productionOrderSubDetailIDs == null || productionOrderSubDetailIDs.Count == 0)
+            {
+                return new { Status = false, Message = "Please select at least one allotted slip to delete." };
+            }
+
+            List<long> uniqueIds = productionOrderSubDetailIDs
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+
+            if (uniqueIds.Count == 0)
+            {
+                return new { Status = false, Message = "No valid allotted slip IDs were provided." };
+            }
+
+            try
+            {
+                string connectionString = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    EnsureProductionOrderSubDetailTableExists(con);
+
+                    using (SqlTransaction tran = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            bool hasJobberOutwardCol = false;
+                            bool hasProcessTxCol = false;
+
+                            using (SqlCommand cmdMeta = new SqlCommand(@"
+                                SELECT
+                                    CASE WHEN COL_LENGTH('JobberOutwardDetail', 'ProductionOrderSubDetailID') IS NOT NULL THEN 1 ELSE 0 END AS HasJod,
+                                    CASE WHEN COL_LENGTH('ProcessTransactionDetail', 'ProductionOrderSubDetailID') IS NOT NULL THEN 1 ELSE 0 END AS HasPtd", con, tran))
+                            {
+                                using (SqlDataReader metaRdr = cmdMeta.ExecuteReader())
+                                {
+                                    if (metaRdr.Read())
+                                    {
+                                        hasJobberOutwardCol = Convert.ToInt32(metaRdr["HasJod"]) == 1;
+                                        hasProcessTxCol = Convert.ToInt32(metaRdr["HasPtd"]) == 1;
+                                    }
+                                }
+                            }
+
+                            int blockedJobberOutward = 0;
+                            int blockedProcessTx = 0;
+                            int blockedTotal = 0;
+
+                            if (hasJobberOutwardCol || hasProcessTxCol)
+                            {
+                                string depSql = @"
+                                    SELECT
+                                        " + (hasJobberOutwardCol ? "(SELECT COUNT(1) FROM JobberOutwardDetail WHERE ProductionOrderSubDetailID = @SubDetailID)" : "0") + @" AS JobberOutwardCount,
+                                        " + (hasProcessTxCol ? "(SELECT COUNT(1) FROM ProcessTransactionDetail WHERE ProductionOrderSubDetailID = @SubDetailID)" : "0") + @" AS ProcessTxCount";
+
+                                using (SqlCommand cmdCheck = new SqlCommand(depSql, con, tran))
+                                {
+                                    SqlParameter pId = cmdCheck.Parameters.Add("@SubDetailID", SqlDbType.BigInt);
+
+                                    foreach (long subDetailId in uniqueIds)
+                                    {
+                                        pId.Value = subDetailId;
+                                        using (SqlDataReader rdr = cmdCheck.ExecuteReader())
+                                        {
+                                            if (rdr.Read())
+                                            {
+                                                int jCount = Convert.ToInt32(rdr["JobberOutwardCount"]);
+                                                int pCount = Convert.ToInt32(rdr["ProcessTxCount"]);
+                                                if (jCount > 0 || pCount > 0)
+                                                {
+                                                    blockedTotal++;
+                                                    blockedJobberOutward += jCount;
+                                                    blockedProcessTx += pCount;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (blockedTotal > 0)
+                            {
+                                tran.Rollback();
+                                return new
+                                {
+                                    Status = false,
+                                    Message = string.Format(
+                                        "{0} selected slip(s) cannot be deleted because they are linked to existing transactions (JobberOutwardDetail: {1}, ProcessTransactionDetail: {2}).",
+                                        blockedTotal,
+                                        blockedJobberOutward,
+                                        blockedProcessTx)
+                                };
+                            }
+
+                            int deletedCount = 0;
+                            string deleteSql = @"
+                                UPDATE ProductionOrderSubDetail
+                                SET IsActive = 0
+                                WHERE ProductionOrderSubDetailID = @SubDetailID
+                                  AND ISNULL(IsActive, 1) = 1";
+
+                            using (SqlCommand cmdDel = new SqlCommand(deleteSql, con, tran))
+                            {
+                                SqlParameter pDelId = cmdDel.Parameters.Add("@SubDetailID", SqlDbType.BigInt);
+                                foreach (long subDetailId in uniqueIds)
+                                {
+                                    pDelId.Value = subDetailId;
+                                    deletedCount += cmdDel.ExecuteNonQuery();
+                                }
+                            }
+
+                            if (deletedCount == 0)
+                            {
+                                tran.Rollback();
+                                return new { Status = false, Message = "No matching active allotted slips were found to delete." };
+                            }
+
+                            tran.Commit();
+                            return new
+                            {
+                                Status = true,
+                                DeletedCount = deletedCount,
+                                Message = string.Format("{0} allotted slip(s) deleted successfully!", deletedCount)
+                            };
+                        }
+                        catch
+                        {
+                            try { tran.Rollback(); } catch { }
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return new { Status = false, Message = "An error occurred while deleting selected allotted slips." };
             }
         }
 
@@ -67342,7 +67519,6 @@ FROM NumericNos;";
                 if (reader != null) reader.Close();
             }
         }
-
         private static float GetActualContentBottomY(iTextSharp.text.pdf.PdfReader reader, int pageNum, float pageHeight)
         {
             try
@@ -67362,7 +67538,6 @@ FROM NumericNos;";
                 return pageHeight * 0.45f;
             }
         }
-
         private static float GetActualContentTopY(iTextSharp.text.pdf.PdfReader reader, int pageNum, float pageHeight)
         {
             try
@@ -67383,8 +67558,6 @@ FROM NumericNos;";
             }
         }
         #endregion
-
-
         [WebMethod]
         [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
         public object GetDesignCutByDesignNo(string designNo)
@@ -68042,10 +68215,6 @@ FROM NumericNos;";
             js.MaxJsonLength = Int32.MaxValue;
             Context.Response.Write(js.Serialize(response));
         }
-
-
-
-
         private string GetJobberSide(SqlConnection con, SqlTransaction tran, long jobberId)
         {
             if (jobberId <= 0 || !DoesColumnExist(con, tran, "JobberMaster", "JobberSide"))
@@ -68065,34 +68234,9 @@ FROM NumericNos;";
 
             return "In";
         }
-
-        private void InsertOutSideReceiveHistoryForDetail(
-       SqlConnection con,
-       SqlTransaction tran,
-       long masterID,
-       long detailID,
-       long prodOrderID,
-       long prodOrderDetailID,
-       long prodOrderSubDetailID,
-       int processID,
-       DateTime txDate,
-       decimal qty,
-       decimal shortQty,
-       decimal excessQty,
-       decimal cutVal,
-       decimal mtrVal,
-       int machineNumber,
-       string slipNo,
-       long barcode,
-       long jobberID,
-       string jobberName,
-       long fromPartyID,
-       string fromPartyName,
-       long toPartyID,
-       string toPartyName,
-       string remark,
-       long companyId,
-       long userAccountId)        
+        private void InsertOutSideReceiveHistoryForDetail(SqlConnection con,SqlTransaction tran,long masterID,long detailID,long prodOrderID,long prodOrderDetailID,
+       long prodOrderSubDetailID,int processID,DateTime txDate,decimal qty,decimal shortQty,decimal excessQty,decimal cutVal,decimal mtrVal,int machineNumber, string slipNo,long barcode,long jobberID,string jobberName,long fromPartyID,string fromPartyName,long toPartyID,string toPartyName,string remark,long companyId,
+       long userAccountId)
             {
             string sqlHistOut = @"
         INSERT INTO ProcessTransactionHistory 
@@ -68182,7 +68326,6 @@ FROM NumericNos;";
         }
 
         #region ButtaCuttingIssueReceiveReport.cshtml (Butta Cutting Issue / Receive Report)
-
         [WebMethod(EnableSession = true)]
         public object GetButtaCuttingIssueReceiveReport(string fromDate, string toDate, long jobberID, long processorID, string transactionType, string status, string searchNo)
         {
@@ -68382,7 +68525,6 @@ FROM NumericNos;";
                 return new { Status = false, Message = ex.Message };
             }
         }
-
         #endregion
 
         #region DesignRemarkMaster.cshtml (Design Entry Remark Master)
@@ -68714,7 +68856,6 @@ FROM NumericNos;";
                 return new { Status = false, Message = "Unable to delete Design Remark." };
             }
         }
-
         #endregion
 
     }
