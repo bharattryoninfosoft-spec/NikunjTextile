@@ -2211,22 +2211,22 @@
             return digits ? parseInt(digits, 10).toString() : "";
         }
 
-        function matchQualityRowToItem(q, item, pColor) {
+        function matchQualityRowToItem(q, item) {
+            var qCol = normalizeText(q.ColourName || q.Colour);
+            var iCol = normalizeText(getColour(item));
+
             var qColourId = textValue(q.ColourID);
-            var iColourId = textValue(item.ColourMatchingID || item.ColourID);
-            if (qColourId && iColourId && qColourId === iColourId) {
-                var qColById = normalizeText(q.ColourName || q.Colour);
-                var iColById = normalizeText(getColour(item));
-                if (!qColById || !iColById || qColById === iColById) return true;
+            var iColourId = textValue(getColourMatchingID(item));
+            if (qColourId && iColourId) {
+                if (qColourId !== iColourId) return false;
+                return !qCol || !iCol || qCol === iCol;
             }
 
             var qMatchingId = textValue(q.DesignColorMatchingID || q.DesignColorMatchingFormID);
             var iMatchingId = textValue(item.DesignColorMatchingID || item.DesignColorMatchingFormID);
-            if (qMatchingId && iMatchingId && qMatchingId === iMatchingId) {
-                var qCol = normalizeText(q.ColourName || q.Colour);
-                var iCol = normalizeText(getColour(item));
-                if (!qCol || !iCol || qCol === iCol) return true;
-                return false;
+            if (qMatchingId && iMatchingId) {
+                if (qMatchingId !== iMatchingId) return false;
+                return !qCol || !iCol || qCol === iCol;
             }
 
             var qDesign = normalizeText(q.DesignerCode || q.DesignNo);
@@ -2236,46 +2236,15 @@
             var qDigits = getDesignDigits(q.DesignerCode || q.DesignNo);
             var iDigits = getDesignDigits(getDesignNo(item));
 
-            var designMatch = false;
-            if (qDesign && iDesign) {
-                if (qDesign === iDesign || qCleanDesign === iCleanDesign) designMatch = true;
-                else if (qDigits && iDigits && qDigits === iDigits) designMatch = true;
-                else if (qCleanDesign && iCleanDesign && (iCleanDesign.indexOf(qCleanDesign) >= 0 || qCleanDesign.indexOf(iCleanDesign) >= 0)) designMatch = true;
-            } else {
-                designMatch = true;
-            }
-
+            if (!qDesign || !iDesign) return false;
+            var designMatch = (qDesign === iDesign || qCleanDesign === iCleanDesign || (qDigits && iDigits && qDigits === iDigits));
             if (!designMatch) return false;
 
-            var qColour = normalizeText(q.ColourName || q.Colour);
-            var qYarnColor = normalizeText(q.YarnColor);
-            var iColour = normalizeText(getColour(item));
-            var targetColor = normalizeText(pColor || "");
-
-            if (!iColour) return true;
-
-            var colourMatch = false;
-            if (qColour && (qColour === iColour || iColour.indexOf(qColour) >= 0 || qColour.indexOf(iColour) >= 0)) colourMatch = true;
-            if (!colourMatch && qYarnColor && (qYarnColor === iColour || iColour.indexOf(qYarnColor) >= 0 || qYarnColor.indexOf(iColour) >= 0)) colourMatch = true;
-            if (!colourMatch && targetColor && (targetColor === iColour || iColour.indexOf(targetColor) >= 0 || targetColor.indexOf(iColour) >= 0)) colourMatch = true;
-
-            if (!colourMatch) {
-                var searchColors = [qColour, qYarnColor, targetColor].filter(Boolean);
-                for (var s = 0; s < searchColors.length; s++) {
-                    var sc = searchColors[s];
-                    var qTokens = sc.split(/[\/\-\s]+/);
-                    for (var k = 0; k < qTokens.length; k++) {
-                        var tok = qTokens[k].trim();
-                        if (tok.length > 2 && iColour.indexOf(tok) >= 0) {
-                            colourMatch = true;
-                            break;
-                        }
-                    }
-                    if (colourMatch) break;
-                }
+            if (qCol && iCol) {
+                return qCol === iCol;
             }
 
-            return colourMatch;
+            return false;
         }
 
         function matchWarpQualityFilter(item, fWarpKey) {
@@ -2294,14 +2263,14 @@
                         var warpQuality = $.trim(q.WarpQuality || "");
                         var key = color + "|" + yarnMaterial + "|" + warpQuality;
                         if (key === fWarpKey || (normalizeText(color) === pColor && normalizeText(yarnMaterial) === pMat && normalizeText(warpQuality) === pQual)) {
-                            if (matchQualityRowToItem(q, item, pColor)) {
+                            if (matchQualityRowToItem(q, item)) {
                                 found = true;
                                 return false;
                             }
                         }
                     }
                 });
-                if (found) return true;
+                return found;
             }
 
             var itemWarp = normalizeText(item.WarpQuality || "");
@@ -2330,14 +2299,14 @@
                         var spec = $.trim(q.DesignSpecification || "");
                         var key = color + "|" + yarnMaterial + "|" + spec;
                         if (key === fWeftKey || (normalizeText(color) === pColor && normalizeText(yarnMaterial) === pMat && normalizeText(spec) === pSpec)) {
-                            if (matchQualityRowToItem(q, item, pColor)) {
+                            if (matchQualityRowToItem(q, item)) {
                                 found = true;
                                 return false;
                             }
                         }
                     }
                 });
-                if (found) return true;
+                return found;
             }
 
             var itemWeft = normalizeText(item.WeftQuality || "");

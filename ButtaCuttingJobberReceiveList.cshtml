@@ -448,27 +448,40 @@
         <div class="card-body p-0">
             <div class="production-list-filter">
                 <div class="row g-2 align-items-end">
-                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Processor (To)</label>
                         <select id="jrFilterProcessor" class="form-control">
                             <option value="">-- ALL PROCESSORS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Jobber (From)</label>
                         <select id="jrFilterJobber" class="form-control">
                             <option value="">-- ALL JOBBERS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <label>Challan No</label>
+                        <input type="text" id="jrSearchNo" class="form-control" placeholder="Challan No..." />
+                    </div>
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <label>Status</label>
+                        <select id="jrFilterStatus" class="form-control">
+                            <option value="">-- ALL --</option>
+                            <option value="PENDING">PENDING</option>
+                            <option value="PARTIAL">PARTIAL</option>
+                            <option value="RECEIVED">RECEIVED</option>
+                        </select>
+                    </div>
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>From Date</label>
                         <input type="date" id="jrFromDate" class="form-control" />
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>To Date</label>
                         <input type="date" id="jrToDate" class="form-control" />
                     </div>
-                    <div class="col-xl-12 col-lg-12 col-md-8 col-sm-12 text-end">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 text-end">
                         <button type="button" id="btnPrintJrPdf" class="btn btn-danger me-1">
                             <i class="fa fa-print me-1"></i> Print / PDF
                         </button>
@@ -796,6 +809,18 @@
                 loadJobberReceiveList();
             });
 
+            $('#jrFilterStatus').on('change', function () {
+                currentPage = 1;
+                renderJobberReceiveTable();
+            });
+
+            $('#jrSearchNo').on('keypress', function (e) {
+                if (e.which === 13) {
+                    currentPage = 1;
+                    renderJobberReceiveTable();
+                }
+            });
+
             $('#btnResetJobberReceiveList').click(function () {
                 if (lockedProcessorId > 0) {
                     applyProcessorLock(lockedProcessorId, $('#jrFilterProcessor option[value="' + lockedProcessorId + '"]').text());
@@ -803,6 +828,8 @@
                     $('#jrFilterProcessor').val('');
                 }
                 if (!$('#jrFilterJobber').prop('disabled')) $('#jrFilterJobber').val('');
+                $('#jrSearchNo').val('');
+                $('#jrFilterStatus').val('');
                 $('#jrFromDate').val('');
                 $('#jrToDate').val('');
                 currentPage = 1;
@@ -942,7 +969,25 @@
             });
         }
         function renderJobberReceiveTable() {
-            var total = globalJobberReceiveList.length;
+            var searchNo = $.trim($('#jrSearchNo').val() || '').toUpperCase();
+            var statusFilter = $.trim($('#jrFilterStatus').val() || '').toUpperCase();
+
+            var filteredList = (globalJobberReceiveList || []).filter(function (item) {
+                if (searchNo) {
+                    var challan = String(item.IssueChallanNo || item.ProcessTransactionNo || item.ChallanNo || '').toUpperCase();
+                    var txNo = String(item.ProcessTransactionNo || '').toUpperCase();
+                    if (challan.indexOf(searchNo) === -1 && txNo.indexOf(searchNo) === -1) return false;
+                }
+                if (statusFilter) {
+                    var recPcs = parseFloat(item.TotalJobberReceivePCS) || 0;
+                    var pendPcs = parseFloat(item.PendingJobberReceivePCS) || 0;
+                    var rowStatus = recPcs === 0 ? 'PENDING' : (pendPcs > 0 ? 'PARTIAL' : 'RECEIVED');
+                    if (rowStatus !== statusFilter) return false;
+                }
+                return true;
+            });
+
+            var total = filteredList.length;
             $('#lblTotalRecords').text(total);
             $('#chkSelectAllJr').prop('checked', false);
 
@@ -958,7 +1003,7 @@
 
             var startIdx = (currentPage - 1) * pageSize;
             var endIdx = Math.min(startIdx + pageSize, total);
-            var pageItems = globalJobberReceiveList.slice(startIdx, endIdx);
+            var pageItems = filteredList.slice(startIdx, endIdx);
 
             var html = '';
             $.each(pageItems, function (i, item) {

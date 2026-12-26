@@ -6,8 +6,93 @@
 @using System.Web.Script.Serialization;
 
 @{
+    // Resolve logged-in user security context (Admin vs Jobber)
+    bool isAdminUser = false;
+    bool isJobberUser = false;
+    long loggedInJobberId = 0;
+
+    {
+        long loggedInUserAccountId = 0;
+        var userCookie = Request.Cookies["UserIDs"];
+        if (userCookie != null && !string.IsNullOrEmpty(userCookie.Value))
+        {
+            string rawUid = userCookie["UserIDs"] ?? userCookie.Value ?? "";
+            if (rawUid.Contains("="))
+            {
+                var parts = rawUid.Split('=');
+                rawUid = parts[parts.Length - 1];
+            }
+            long.TryParse(rawUid.Trim(), out loggedInUserAccountId);
+        }
+
+        if (loggedInUserAccountId > 0)
+        {
+            string secConnStr = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+            using (SqlConnection secCon = new SqlConnection(secConnStr))
+            {
+                secCon.Open();
+                using (SqlCommand secCmd = new SqlCommand(@"
+                    SELECT UA.UserAccountId, ISNULL(UA.UserRole, '') AS UserRole, ISNULL(UA.PartyId, 0) AS PartyId
+                    FROM dbo.UserAccountMaster UA WITH (NOLOCK)
+                    WHERE UA.UserAccountId = @UserAccountId AND ISNULL(UA.AllowLogin, 1) = 1", secCon))
+                {
+                    secCmd.Parameters.Add("@UserAccountId", SqlDbType.BigInt).Value = loggedInUserAccountId;
+                    using (SqlDataReader secDr = secCmd.ExecuteReader())
+                    {
+                        if (secDr.Read())
+                        {
+                            string userRole = secDr["UserRole"] != DBNull.Value ? secDr["UserRole"].ToString().Trim() : "";
+                            long partyId = secDr["PartyId"] != DBNull.Value ? Convert.ToInt64(secDr["PartyId"]) : 0;
+
+                            if (userRole.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                            {
+                                isAdminUser = true;
+                                isJobberUser = false;
+                                loggedInJobberId = 0;
+                            }
+                            else if (partyId > 0)
+                            {
+                                isJobberUser = true;
+                                isAdminUser = false;
+                                loggedInJobberId = partyId;
+                            }
+                        }
+                    }
+                }
+
+                if (!isAdminUser && !isJobberUser)
+                {
+                    using (SqlCommand mobCmd = new SqlCommand(@"
+                        SELECT TOP 1 JM.Id
+                        FROM dbo.JobberMaster JM WITH (NOLOCK)
+                        INNER JOIN dbo.UserAccountMaster UA WITH (NOLOCK) ON UA.UserAccountMobileNo = JM.MobileNumber
+                        WHERE UA.UserAccountId = @UserAccountId AND ISNULL(UA.AllowLogin, 1) = 1", secCon))
+                    {
+                        mobCmd.Parameters.Add("@UserAccountId", SqlDbType.BigInt).Value = loggedInUserAccountId;
+                        object resJobberId = mobCmd.ExecuteScalar();
+                        if (resJobberId != null && resJobberId != DBNull.Value)
+                        {
+                            isJobberUser = true;
+                            isAdminUser = false;
+                            loggedInJobberId = Convert.ToInt64(resJobberId);
+                        }
+                    }
+                }
+
+                if (loggedInJobberId <= 0 && !isJobberUser)
+                {
+                    isAdminUser = true;
+                }
+            }
+        }
+        else
+        {
+            isAdminUser = true;
+        }
+    }
+
     // Handler 1: Material Quality Wise Stock Report
-    // JobberInwardMaster = ISSUE | JobberOutwardMaster = ACCEPTED | Balance = ISSUE - ACCEPTED (No Returned)
+    // YarnOutwardMaster (SundryPartyID = 3) = ISSUED TO JOBBER | JobberInwardMaster = ACCEPTED BY JOBBER | Balance = ISSUED - ACCEPTED
     if (Request["handler"] == "GetMaterialReport" || Request["handler"] == "GetMaterialQualityStockReport")
     {
         Response.ContentType = "application/json";
@@ -21,6 +106,12 @@
 
             long filterJobberId = 0;
             long.TryParse(jobberIdStr, out filterJobberId);
+
+            // Enforce server-side jobber restriction when a jobber is logged in
+            if (isJobberUser && loggedInJobberId > 0)
+            {
+                filterJobberId = loggedInJobberId;
+            }
 
             Func<string, DateTime?> parseDate = (str) =>
             {
@@ -52,14 +143,19 @@
 
             var inHouseStockMap = new Dictionary<string, decimal>();
             var issueList = new List<Dictionary<string, object>>();
-            var acceptedByJobberMap = new Dictionary<long, decimal>();
+            var acceptedByJobberMatMap = new Dictionary<string, decimal>();
+            var jobberOutwardByJobberMap = new Dictionary<string, decimal>();
+            var godownSummaryList = new List<object>();
+            var godownTransferList = new List<object>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
 
-                // 1. In-House Stock from Godown
-                string inHouseSql = @"
+                // 1. In-House Stock from Godown (Company Godown stock - Admin only, not exposed to Jobber logins)
+                if (!(isJobberUser && loggedInJobberId > 0))
+                {
+                    string inHouseSql = @"
         SELECT
             ISNULL(YMM.YarnMaterial, 'Other') AS YarnMaterial,
             ISNULL(YCM.YarnColor, '') AS YarnColor,
@@ -70,46 +166,57 @@
         LEFT JOIN dbo.YarnColorMaster YCM WITH (NOLOCK) ON YCM.YarnColorID = YIM.YarnColorID
         WHERE ISNULL(YID.BoxNo, '') <> ''
           AND NOT EXISTS (
+              SELECT 1 FROM dbo.YarnOutwardScanMasterDetails YOSD WITH (NOLOCK) WHERE YOSD.BarcodeNo = YID.BarcodeNo
+          )
+          AND NOT EXISTS (
               SELECT 1 FROM dbo.JobberOutwardDetail JOD WITH (NOLOCK) WHERE JOD.BarcodeNo = YID.BarcodeNo
           )
         GROUP BY YMM.YarnMaterial, YCM.YarnColor";
 
-                using (SqlCommand cmdInHouse = new SqlCommand(inHouseSql, con))
-                {
-                    using (SqlDataReader dr = cmdInHouse.ExecuteReader())
+                    using (SqlCommand cmdInHouse = new SqlCommand(inHouseSql, con))
                     {
-                        while (dr.Read())
+                        using (SqlDataReader dr = cmdInHouse.ExecuteReader())
                         {
-                            string mat = dr["YarnMaterial"].ToString().Trim();
-                            string col = dr["YarnColor"].ToString().Trim();
-                            decimal qty = Convert.ToDecimal(dr["InHouseQty"]);
-                            string key = (mat + "|" + col).ToUpper();
-                            inHouseStockMap[key] = qty;
+                            while (dr.Read())
+                            {
+                                string mat = dr["YarnMaterial"].ToString().Trim();
+                                string col = dr["YarnColor"].ToString().Trim();
+                                decimal qty = Convert.ToDecimal(dr["InHouseQty"]);
+                                string key = (mat + "|" + col).ToUpper();
+                                inHouseStockMap[key] = qty;
+                            }
                         }
                     }
                 }
 
-                // 2. ISSUE = JobberInwardMaster + JobberInwardDetail (Strictly JobberMaster)
+                // 2. ISSUE = YarnOutwardMaster (SundryPartyID = 3 -> JobberMaster) + JobberOutwardMaster (Jobber -> Jobber) grouped by Challan + Jobber + Material + Color
                 string issueSql = @"
         SELECT
-            JIM.JobberInwardId AS IssueID,
-            CAST(ISNULL(JIM.ChallanNo, CAST(JIM.JobberInwardId AS VARCHAR(50))) AS VARCHAR(50)) AS ChallanNo,
-            JIM.DateAndTime AS IssueDate,
-            CONVERT(VARCHAR(10), JIM.DateAndTime, 103) AS IssueDateFormatted,
+            'ISSUE' AS SourceType,
+            'YOM_' + CAST(YOM.YarnOutwardID AS VARCHAR(20)) AS IssueKey,
+            YOM.YarnOutwardID AS IssueID,
+            CAST(ISNULL(YOM.OutwardListNo, CAST(YOM.YarnOutwardID AS VARCHAR(50))) AS VARCHAR(50)) AS ChallanNo,
+            YOM.OutwardListDate AS IssueDate,
+            CONVERT(VARCHAR(10), YOM.OutwardListDate, 103) AS IssueDateFormatted,
             JM.Id AS JobberID,
             LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) AS JobberName,
-            ISNULL(YMM.YarnMaterial, 'Unknown Material') AS YarnMaterial,
-            ISNULL(YCM.YarnColor, '') AS YarnColor,
-            CAST(ISNULL(JID.NetWeight, JIM.TotalWeight) AS DECIMAL(18,2)) AS IssueWeight,
-            ISNULL(JID.BarcodeNo, '') AS BarcodeNo
-        FROM dbo.JobberInwardMaster JIM WITH (NOLOCK)
-        INNER JOIN dbo.JobberMaster JM WITH (NOLOCK) ON JM.Id = JIM.PartyId
-        LEFT JOIN dbo.JobberInwardDetail JID WITH (NOLOCK) ON JID.JobberInwardID = JIM.JobberInwardId
-        LEFT JOIN dbo.YarnInwardDetail YID WITH (NOLOCK) ON YID.BarcodeNo = JID.BarcodeNo
-        LEFT JOIN dbo.YarnInwardMaster YIM WITH (NOLOCK) ON YIM.YarnInwardID = YID.YarnInwardID
-        LEFT JOIN dbo.YarnMaterialMaster YMM WITH (NOLOCK) ON YMM.YarnMaterialID = YIM.YarnMaterialID
-        LEFT JOIN dbo.YarnColorMaster YCM WITH (NOLOCK) ON YCM.YarnColorID = YIM.YarnColorID
-        WHERE LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) <> ''";
+            ISNULL(GM.GodownTitle, 'Main Godown') AS FromGodownName,
+            ISNULL(YMM.YarnMaterial, ISNULL(YMM_D.YarnMaterial, 'Unknown Material')) AS YarnMaterial,
+            ISNULL(YCM.YarnColor, ISNULL(YCM_D.YarnColor, '')) AS YarnColor,
+            CAST(SUM(ISNULL(YOSD.NetWeight, 0)) AS DECIMAL(18,2)) AS IssueWeight
+        FROM dbo.YarnOutwardMaster YOM WITH (NOLOCK)
+        INNER JOIN dbo.JobberMaster JM WITH (NOLOCK) ON JM.Id = YOM.PartyId
+        LEFT JOIN dbo.GodownMaster GM WITH (NOLOCK) ON GM.GodownID = YOM.GodownID
+        LEFT JOIN dbo.YarnOutwardScanMaster YOSM WITH (NOLOCK) ON YOSM.YarnOutwardID = YOM.YarnOutwardID
+        LEFT JOIN dbo.YarnOutwardScanMasterDetails YOSD WITH (NOLOCK) ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
+        LEFT JOIN dbo.YarnMaterialMaster YMM WITH (NOLOCK) ON YMM.YarnMaterialID = YOSD.YarnMaterial
+        LEFT JOIN dbo.YarnColorMaster YCM WITH (NOLOCK) ON YCM.YarnColorID = YOSD.YarnColour
+        LEFT JOIN dbo.YarnOutwardDetail YOD WITH (NOLOCK) ON YOD.YarnOutwardID = YOM.YarnOutwardID AND YOSD.YarnOutwardScanID IS NULL
+        LEFT JOIN dbo.YarnMaterialMaster YMM_D WITH (NOLOCK) ON YMM_D.YarnMaterialID = YOD.YarnMaterialID
+        LEFT JOIN dbo.YarnColorMaster YCM_D WITH (NOLOCK) ON YCM_D.YarnColorID = YOD.YarnColorID
+        WHERE ISNULL(YOM.SundryPartyID, 0) = 3
+          AND LTRIM(RTRIM(ISNULL(JM.JobberType, ''))) = 'Weaving'
+          AND LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) <> ''";
 
                 if (filterJobberId > 0)
                 {
@@ -117,12 +224,80 @@
                 }
                 if (parsedDateFrom.HasValue)
                 {
-                    issueSql += " AND JIM.DateAndTime >= @DateFrom";
+                    issueSql += " AND YOM.OutwardListDate >= @DateFrom";
                 }
                 if (parsedDateTo.HasValue)
                 {
-                    issueSql += " AND JIM.DateAndTime <= @DateTo";
+                    issueSql += " AND YOM.OutwardListDate <= @DateTo";
                 }
+
+                issueSql += @"
+        GROUP BY
+            YOM.YarnOutwardID,
+            YOM.OutwardListNo,
+            YOM.OutwardListDate,
+            JM.Id,
+            JM.PartyName,
+            GM.GodownTitle,
+            ISNULL(YMM.YarnMaterial, ISNULL(YMM_D.YarnMaterial, 'Unknown Material')),
+            ISNULL(YCM.YarnColor, ISNULL(YCM_D.YarnColor, ''))
+
+        UNION ALL
+
+        SELECT
+            'JOBBER' AS SourceType,
+            'JOM_' + CAST(JOM.JobberOutwardID AS VARCHAR(20)) AS IssueKey,
+            JOM.JobberOutwardID AS IssueID,
+            CAST(ISNULL(JOM.OutwardListNo, CAST(JOM.JobberOutwardID AS VARCHAR(50))) AS VARCHAR(50)) AS ChallanNo,
+            JOM.OutwardListDate AS IssueDate,
+            CONVERT(VARCHAR(10), JOM.OutwardListDate, 103) AS IssueDateFormatted,
+            JM_TO.Id AS JobberID,
+            LTRIM(RTRIM(ISNULL(JM_TO.PartyName, ''))) AS JobberName,
+            ISNULL(GM_FROM.GodownTitle, ISNULL(JM_UFROM.PartyName, ISNULL(U_FROM.UserAccountName, 'Jobber Godown'))) AS FromGodownName,
+            ISNULL(YMM.YarnMaterial, 'Unknown Material') AS YarnMaterial,
+            ISNULL(YCM.YarnColor, '') AS YarnColor,
+            CAST(SUM(ISNULL(JOD.NetWeight, 0)) AS DECIMAL(18,2)) AS IssueWeight
+        FROM dbo.JobberOutwardMaster JOM WITH (NOLOCK)
+        INNER JOIN dbo.JobberOutwardDetail JOD WITH (NOLOCK) ON JOD.JobberOutwardID = JOM.JobberOutwardID
+        INNER JOIN dbo.JobberMaster JM_TO WITH (NOLOCK) ON JM_TO.Id = JOM.PartyId
+        LEFT JOIN dbo.UserAccountMaster U_FROM WITH (NOLOCK) ON U_FROM.UserAccountId = JOM.UserAccountId AND ISNULL(JOM.GodownID, 0) = 0
+        LEFT JOIN dbo.JobberMaster JM_UFROM WITH (NOLOCK) ON (
+            U_FROM.UserAccountEmail = 'jobber_' + CAST(JM_UFROM.Id AS VARCHAR(20)) + '@noemail.local'
+            OR LTRIM(RTRIM(ISNULL(JM_UFROM.PartyName, ''))) = LTRIM(RTRIM(ISNULL(U_FROM.UserAccountName, '')))
+        )
+        LEFT JOIN dbo.GodownMaster GM_FROM WITH (NOLOCK) ON (
+            GM_FROM.GodownID = JOM.GodownID
+            OR (ISNULL(JOM.GodownID, 0) = 0 AND GM_FROM.PartyId = JM_UFROM.Id AND ISNULL(GM_FROM.IsActive, 1) = 1)
+        )
+        LEFT JOIN dbo.YarnMaterialMaster YMM WITH (NOLOCK) ON YMM.YarnMaterialID = JOD.YarnMaterialID
+        LEFT JOIN dbo.YarnColorMaster YCM WITH (NOLOCK) ON YCM.YarnColorID = JOD.YarnColorID
+        WHERE LTRIM(RTRIM(ISNULL(JM_TO.JobberType, ''))) = 'Weaving'
+          AND LTRIM(RTRIM(ISNULL(JM_TO.PartyName, ''))) <> ''";
+
+                if (filterJobberId > 0)
+                {
+                    issueSql += " AND JM_TO.Id = @JobberID";
+                }
+                if (parsedDateFrom.HasValue)
+                {
+                    issueSql += " AND JOM.OutwardListDate >= @DateFrom";
+                }
+                if (parsedDateTo.HasValue)
+                {
+                    issueSql += " AND JOM.OutwardListDate <= @DateTo";
+                }
+
+                issueSql += @"
+        GROUP BY
+            JOM.JobberOutwardID,
+            JOM.OutwardListNo,
+            JOM.OutwardListDate,
+            JM_TO.Id,
+            JM_TO.PartyName,
+            ISNULL(GM_FROM.GodownTitle, ISNULL(JM_UFROM.PartyName, ISNULL(U_FROM.UserAccountName, 'Jobber Godown'))),
+            ISNULL(YMM.YarnMaterial, 'Unknown Material'),
+            ISNULL(YCM.YarnColor, '')
+        ORDER BY IssueDate DESC, IssueID DESC, YarnMaterial, YarnColor";
 
                 using (SqlCommand cmdIss = new SqlCommand(issueSql, con))
                 {
@@ -145,30 +320,38 @@
                         {
                             issueList.Add(new Dictionary<string, object>
                     {
-                                { "SourceType", "ISSUE" },
+                                { "SourceType", dr["SourceType"].ToString().Trim() },
+                                { "IssueKey", dr["IssueKey"].ToString().Trim() },
                                 { "IssueID", dr["IssueID"] },
                                 { "ChallanNo", dr["ChallanNo"].ToString().Trim() },
                                 { "IssueDate", dr["IssueDateFormatted"].ToString().Trim() },
                                 { "JobberID", Convert.ToInt64(dr["JobberID"]) },
                                 { "JobberName", dr["JobberName"].ToString().Trim() },
+                                { "FromGodownName", dr["FromGodownName"].ToString().Trim() },
                                 { "YarnMaterial", dr["YarnMaterial"].ToString().Trim() },
                                 { "YarnColor", dr["YarnColor"].ToString().Trim() },
-                                { "IssueWeight", Convert.ToDecimal(dr["IssueWeight"]) },
-                                { "BarcodeNo", dr["BarcodeNo"].ToString().Trim() }
+                                { "IssueWeight", Convert.ToDecimal(dr["IssueWeight"]) }
                             });
                         }
                     }
                 }
 
-                // 3. ACCEPTED = JobberOutwardMaster + JobberOutwardDetail (Strictly JobberMaster)
+                // 3. ACCEPTED = JobberInwardMaster + JobberInwardDetail (matched by Jobber + Material + Color)
                 string acceptedSql = @"
         SELECT
             JM.Id AS JobberID,
-            CAST(ISNULL(JOD.NetWeight, 0) AS DECIMAL(18,2)) AS AcceptedWeight
-        FROM dbo.JobberOutwardMaster JOM WITH (NOLOCK)
-        INNER JOIN dbo.JobberOutwardDetail JOD WITH (NOLOCK) ON JOD.JobberOutwardID = JOM.JobberOutwardID
-        INNER JOIN dbo.JobberMaster JM WITH (NOLOCK) ON JM.Id = JOM.PartyId
-        WHERE LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) <> ''";
+            ISNULL(YMM.YarnMaterial, 'Unknown Material') AS YarnMaterial,
+            ISNULL(YCM.YarnColor, '') AS YarnColor,
+            CAST(ISNULL(JID.NetWeight, 0) AS DECIMAL(18,2)) AS AcceptedWeight
+        FROM dbo.JobberInwardMaster JIM WITH (NOLOCK)
+        INNER JOIN dbo.JobberInwardDetail JID WITH (NOLOCK) ON JID.JobberInwardID = JIM.JobberInwardId
+        INNER JOIN dbo.JobberMaster JM WITH (NOLOCK) ON JM.Id = JIM.PartyId
+        LEFT JOIN dbo.YarnInwardDetail YID WITH (NOLOCK) ON YID.BarcodeNo = JID.BarcodeNo
+        LEFT JOIN dbo.YarnInwardMaster YIM WITH (NOLOCK) ON YIM.YarnInwardID = YID.YarnInwardID
+        LEFT JOIN dbo.YarnMaterialMaster YMM WITH (NOLOCK) ON YMM.YarnMaterialID = YIM.YarnMaterialID
+        LEFT JOIN dbo.YarnColorMaster YCM WITH (NOLOCK) ON YCM.YarnColorID = YIM.YarnColorID
+        WHERE LTRIM(RTRIM(ISNULL(JM.JobberType, ''))) = 'Weaving'
+          AND LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) <> ''";
 
                 if (filterJobberId > 0)
                 {
@@ -176,11 +359,11 @@
                 }
                 if (parsedDateFrom.HasValue)
                 {
-                    acceptedSql += " AND JOM.OutwardListDate >= @DateFrom";
+                    acceptedSql += " AND JIM.DateAndTime >= @DateFrom";
                 }
                 if (parsedDateTo.HasValue)
                 {
-                    acceptedSql += " AND JOM.OutwardListDate <= @DateTo";
+                    acceptedSql += " AND JIM.DateAndTime <= @DateTo";
                 }
 
                 using (SqlCommand cmdAcc = new SqlCommand(acceptedSql, con))
@@ -203,13 +386,291 @@
                         while (dr.Read())
                         {
                             long jId = Convert.ToInt64(dr["JobberID"]);
+                            string mat = dr["YarnMaterial"].ToString().Trim();
+                            string col = dr["YarnColor"].ToString().Trim();
                             decimal accWt = Convert.ToDecimal(dr["AcceptedWeight"]);
+                            string accKey = (jId + "|" + mat + "|" + col).ToUpper();
 
-                            if (!acceptedByJobberMap.ContainsKey(jId))
+                            if (!acceptedByJobberMatMap.ContainsKey(accKey))
                             {
-                                acceptedByJobberMap[jId] = 0m;
+                                acceptedByJobberMatMap[accKey] = 0m;
                             }
-                            acceptedByJobberMap[jId] += accWt;
+                            acceptedByJobberMatMap[accKey] += accWt;
+                        }
+                    }
+                }
+
+                // 3b. JOBBER OUTWARD = JobberOutwardMaster + JobberOutwardDetail (Used / Dispatched by Weaving Jobber)
+                string jobberOutSql = @"
+        SELECT
+            JM.Id AS JobberID,
+            LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) AS JobberName,
+            CAST(SUM(ISNULL(JOD.NetWeight, 0)) AS DECIMAL(18,2)) AS OutwardWeight
+        FROM dbo.JobberOutwardMaster JOM WITH (NOLOCK)
+        INNER JOIN dbo.JobberOutwardDetail JOD WITH (NOLOCK) ON JOD.JobberOutwardID = JOM.JobberOutwardID
+        INNER JOIN dbo.JobberMaster JM WITH (NOLOCK) ON JM.Id = JOM.PartyId
+        WHERE LTRIM(RTRIM(ISNULL(JM.JobberType, ''))) = 'Weaving'
+          AND LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) <> ''";
+
+                if (filterJobberId > 0)
+                {
+                    jobberOutSql += " AND JM.Id = @JobberID";
+                }
+                if (parsedDateFrom.HasValue)
+                {
+                    jobberOutSql += " AND JOM.OutwardListDate >= @DateFrom";
+                }
+                if (parsedDateTo.HasValue)
+                {
+                    jobberOutSql += " AND JOM.OutwardListDate <= @DateTo";
+                }
+                jobberOutSql += " GROUP BY JM.Id, JM.PartyName";
+
+                using (SqlCommand cmdJOut = new SqlCommand(jobberOutSql, con))
+                {
+                    if (filterJobberId > 0)
+                    {
+                        cmdJOut.Parameters.Add("@JobberID", SqlDbType.BigInt).Value = filterJobberId;
+                    }
+                    if (parsedDateFrom.HasValue)
+                    {
+                        cmdJOut.Parameters.Add("@DateFrom", SqlDbType.DateTime).Value = parsedDateFrom.Value.Date;
+                    }
+                    if (parsedDateTo.HasValue)
+                    {
+                        cmdJOut.Parameters.Add("@DateTo", SqlDbType.DateTime).Value = parsedDateTo.Value.Date.AddDays(1).AddTicks(-1);
+                    }
+
+                    using (SqlDataReader dr = cmdJOut.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            string jName = dr["JobberName"].ToString().Trim();
+                            decimal outWt = Convert.ToDecimal(dr["OutwardWeight"]);
+                            jobberOutwardByJobberMap[jName] = outWt;
+                        }
+                    }
+                }
+
+                // 3c. GODOWN-WISE STOCK & MOVEMENT (GodownMaster)
+                string godownSql = @"
+        SELECT
+            GM.GodownID,
+            LTRIM(RTRIM(ISNULL(GM.GodownTitle, ''))) AS GodownTitle,
+            ISNULL(GM.PartyId, 0) AS PartyId,
+            ISNULL(JM.PartyName, '') AS PartyName,
+            CASE WHEN ISNULL(GM.PartyId, 0) = 0 THEN 'Company Godown' ELSE 'Jobber Godown' END AS GodownType,
+            CASE
+                WHEN ISNULL(GM.PartyId, 0) = 0 THEN
+                    ISNULL((SELECT SUM(ISNULL(YID2.NetWeight, 0))
+                            FROM dbo.YarnInwardMaster YIM2 WITH (NOLOCK)
+                            INNER JOIN dbo.YarnInwardDetail YID2 WITH (NOLOCK) ON YID2.YarnInwardID = YIM2.YarnInwardID
+                            WHERE YIM2.GodownID = GM.GodownID), 0)
+                ELSE
+                    ISNULL((SELECT SUM(ISNULL(JID2.NetWeight, 0))
+                            FROM dbo.JobberInwardMaster JIM2 WITH (NOLOCK)
+                            INNER JOIN dbo.JobberInwardDetail JID2 WITH (NOLOCK) ON JID2.JobberInwardID = JIM2.JobberInwardId
+                            WHERE (JIM2.GodownID = GM.GodownID OR (ISNULL(JIM2.GodownID, 0) = 0 AND JIM2.PartyId = GM.PartyId))), 0)
+            END AS InWeight,
+            CASE
+                WHEN ISNULL(GM.PartyId, 0) = 0 THEN
+                    ISNULL((SELECT SUM(ISNULL(YOSD2.NetWeight, 0))
+                            FROM dbo.YarnOutwardMaster YOM2 WITH (NOLOCK)
+                            INNER JOIN dbo.YarnOutwardScanMaster YOSM2 WITH (NOLOCK) ON YOSM2.YarnOutwardID = YOM2.YarnOutwardID
+                            INNER JOIN dbo.YarnOutwardScanMasterDetails YOSD2 WITH (NOLOCK) ON YOSD2.YarnOutwardScanID = YOSM2.YarnOutwardScanID
+                            WHERE YOM2.GodownID = GM.GodownID), 0)
+                ELSE
+                    ISNULL((SELECT SUM(ISNULL(JOD2.NetWeight, 0))
+                            FROM dbo.JobberOutwardMaster JOM2 WITH (NOLOCK)
+                            INNER JOIN dbo.JobberOutwardDetail JOD2 WITH (NOLOCK) ON JOD2.JobberOutwardID = JOM2.JobberOutwardID
+                            WHERE (
+                                JOM2.GodownID = GM.GodownID
+                                OR (
+                                    ISNULL(JOM2.GodownID, 0) = 0
+                                    AND EXISTS (
+                                        SELECT 1
+                                        FROM dbo.UserAccountMaster U_FROM WITH (NOLOCK)
+                                        WHERE U_FROM.UserAccountId = JOM2.UserAccountId
+                                          AND (
+                                              U_FROM.UserAccountEmail = 'jobber_' + CAST(GM.PartyId AS VARCHAR(20)) + '@noemail.local'
+                                              OR LTRIM(RTRIM(ISNULL(U_FROM.UserAccountName, ''))) = LTRIM(RTRIM(ISNULL(JM.PartyName, '')))
+                                          )
+                                    )
+                                )
+                            )), 0)
+            END AS OutWeight
+        FROM dbo.GodownMaster GM WITH (NOLOCK)
+        LEFT JOIN dbo.JobberMaster JM WITH (NOLOCK) ON JM.Id = GM.PartyId
+        WHERE ISNULL(GM.IsActive, 1) = 1
+          AND (ISNULL(GM.PartyId, 0) = 0 OR LTRIM(RTRIM(ISNULL(JM.JobberType, ''))) = 'Weaving')";
+
+                if (isJobberUser && loggedInJobberId > 0)
+                {
+                    godownSql += " AND GM.PartyId = @JobberID";
+                }
+
+                godownSql += " ORDER BY CASE WHEN ISNULL(GM.PartyId, 0) = 0 THEN 0 ELSE 1 END, GM.GodownTitle";
+
+                using (SqlCommand cmdG = new SqlCommand(godownSql, con))
+                {
+                    if (isJobberUser && loggedInJobberId > 0)
+                    {
+                        cmdG.Parameters.Add("@JobberID", SqlDbType.BigInt).Value = loggedInJobberId;
+                    }
+                    using (SqlDataReader dr = cmdG.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            decimal inW = Math.Round(Convert.ToDecimal(dr["InWeight"]), 2);
+                            decimal outW = Math.Round(Convert.ToDecimal(dr["OutWeight"]), 2);
+                            decimal balW = Math.Round(Math.Max(0m, inW - outW), 2);
+                            long pId = Convert.ToInt64(dr["PartyId"]);
+                            string flowDesc = pId == 0
+                                ? "Supplier Inward -> Outward to Jobbers"
+                                : "From Main Godown (YarnOutward) -> Jobber Production";
+
+                            godownSummaryList.Add(new
+                            {
+                                GodownID = Convert.ToInt64(dr["GodownID"]),
+                                GodownTitle = dr["GodownTitle"].ToString(),
+                                GodownType = dr["GodownType"].ToString(),
+                                PartyId = pId,
+                                PartyName = dr["PartyName"].ToString(),
+                                InWeight = inW,
+                                OutWeight = outW,
+                                BalanceWeight = balW,
+                                FlowDescription = flowDesc
+                            });
+                        }
+                    }
+                }
+
+                // 3d. GODOWN-TO-GODOWN TRANSFER (All Godowns: Main -> Jobber AND Jobber -> Jobber)
+                string gdTransferSql = @"
+        ;WITH AllTransfers AS
+        (
+            -- 1. Main Godown (YarnOutwardMaster, SundryPartyID = 3) -> Jobber Godown
+            SELECT
+                ISNULL(GM_FROM.GodownTitle, 'Main Godown') AS FromGodown,
+                ISNULL(GM_TO.GodownTitle, JM.PartyName) AS ToGodown,
+                LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) AS JobberName,
+                YOM.YarnOutwardID AS TxKey,
+                CAST(ISNULL(YOSD.NetWeight, 0) AS DECIMAL(18,2)) AS IssuedWeight,
+                CAST(ISNULL((
+                    SELECT TOP 1 ISNULL(JID2.NetWeight, 0)
+                    FROM dbo.JobberInwardMaster JIM2 WITH (NOLOCK)
+                    INNER JOIN dbo.JobberInwardDetail JID2 WITH (NOLOCK) ON JID2.JobberInwardID = JIM2.JobberInwardId
+                    WHERE JIM2.PartyId = JM.Id
+                      AND ISNULL(YOSD.BarcodeNo, '') <> ''
+                      AND JID2.BarcodeNo = YOSD.BarcodeNo
+                ), 0) AS DECIMAL(18,2)) AS AcceptedWeight
+            FROM dbo.YarnOutwardMaster YOM WITH (NOLOCK)
+            INNER JOIN dbo.JobberMaster JM WITH (NOLOCK) ON JM.Id = YOM.PartyId
+            LEFT JOIN dbo.GodownMaster GM_FROM WITH (NOLOCK) ON GM_FROM.GodownID = YOM.GodownID
+            LEFT JOIN dbo.GodownMaster GM_TO WITH (NOLOCK) ON GM_TO.PartyId = JM.Id AND ISNULL(GM_TO.IsActive, 1) = 1
+            LEFT JOIN dbo.YarnOutwardScanMaster YOSM WITH (NOLOCK) ON YOSM.YarnOutwardID = YOM.YarnOutwardID
+            LEFT JOIN dbo.YarnOutwardScanMasterDetails YOSD WITH (NOLOCK) ON YOSD.YarnOutwardScanID = YOSM.YarnOutwardScanID
+            WHERE ISNULL(YOM.SundryPartyID, 0) = 3
+              AND LTRIM(RTRIM(ISNULL(JM.JobberType, ''))) = 'Weaving'
+              AND LTRIM(RTRIM(ISNULL(JM.PartyName, ''))) <> ''";
+
+                if (filterJobberId > 0)
+                {
+                    gdTransferSql += " AND JM.Id = @JobberID";
+                }
+                if (parsedDateFrom.HasValue)
+                {
+                    gdTransferSql += " AND YOM.OutwardListDate >= @DateFrom";
+                }
+                if (parsedDateTo.HasValue)
+                {
+                    gdTransferSql += " AND YOM.OutwardListDate <= @DateTo";
+                }
+
+                gdTransferSql += @"
+
+            UNION ALL
+
+            -- 2. Jobber Godown (JobberOutwardMaster) -> Jobber Godown
+            SELECT
+                ISNULL(GM_FROM.GodownTitle, ISNULL(JM_UFROM.PartyName, ISNULL(U_FROM.UserAccountName, 'Jobber Godown'))) AS FromGodown,
+                ISNULL(GM_TO.GodownTitle, JM_TO.PartyName) AS ToGodown,
+                LTRIM(RTRIM(ISNULL(JM_TO.PartyName, ''))) AS JobberName,
+                JOM.JobberOutwardID AS TxKey,
+                CAST(ISNULL(JOD.NetWeight, 0) AS DECIMAL(18,2)) AS IssuedWeight,
+                CAST(ISNULL((
+                    SELECT TOP 1 ISNULL(JID2.NetWeight, 0)
+                    FROM dbo.JobberInwardMaster JIM2 WITH (NOLOCK)
+                    INNER JOIN dbo.JobberInwardDetail JID2 WITH (NOLOCK) ON JID2.JobberInwardID = JIM2.JobberInwardId
+                    WHERE JIM2.PartyId = JM_TO.Id
+                      AND ISNULL(JOD.BarcodeNo, '') <> ''
+                      AND JID2.BarcodeNo = JOD.BarcodeNo
+                ), 0) AS DECIMAL(18,2)) AS AcceptedWeight
+            FROM dbo.JobberOutwardMaster JOM WITH (NOLOCK)
+            INNER JOIN dbo.JobberOutwardDetail JOD WITH (NOLOCK) ON JOD.JobberOutwardID = JOM.JobberOutwardID
+            INNER JOIN dbo.JobberMaster JM_TO WITH (NOLOCK) ON JM_TO.Id = JOM.PartyId
+            LEFT JOIN dbo.UserAccountMaster U_FROM WITH (NOLOCK) ON U_FROM.UserAccountId = JOM.UserAccountId AND ISNULL(JOM.GodownID, 0) = 0
+            LEFT JOIN dbo.JobberMaster JM_UFROM WITH (NOLOCK) ON (
+                U_FROM.UserAccountEmail = 'jobber_' + CAST(JM_UFROM.Id AS VARCHAR(20)) + '@noemail.local'
+                OR LTRIM(RTRIM(ISNULL(JM_UFROM.PartyName, ''))) = LTRIM(RTRIM(ISNULL(U_FROM.UserAccountName, '')))
+            )
+            LEFT JOIN dbo.GodownMaster GM_FROM WITH (NOLOCK) ON (
+                GM_FROM.GodownID = JOM.GodownID
+                OR (ISNULL(JOM.GodownID, 0) = 0 AND GM_FROM.PartyId = JM_UFROM.Id AND ISNULL(GM_FROM.IsActive, 1) = 1)
+            )
+            LEFT JOIN dbo.GodownMaster GM_TO WITH (NOLOCK) ON GM_TO.PartyId = JM_TO.Id AND ISNULL(GM_TO.IsActive, 1) = 1
+            WHERE LTRIM(RTRIM(ISNULL(JM_TO.JobberType, ''))) = 'Weaving'
+              AND LTRIM(RTRIM(ISNULL(JM_TO.PartyName, ''))) <> ''";
+
+                if (filterJobberId > 0)
+                {
+                    gdTransferSql += " AND (JM_TO.Id = @JobberID OR ISNULL(GM_FROM.PartyId, ISNULL(JM_UFROM.Id, 0)) = @JobberID)";
+                }
+                if (parsedDateFrom.HasValue)
+                {
+                    gdTransferSql += " AND JOM.OutwardListDate >= @DateFrom";
+                }
+                if (parsedDateTo.HasValue)
+                {
+                    gdTransferSql += " AND JOM.OutwardListDate <= @DateTo";
+                }
+
+                gdTransferSql += @"
+        )
+        SELECT
+            FromGodown,
+            ToGodown,
+            JobberName,
+            COUNT(DISTINCT TxKey) AS ChallanCount,
+            CAST(SUM(IssuedWeight) AS DECIMAL(18,2)) AS IssuedWeight,
+            CAST(SUM(AcceptedWeight) AS DECIMAL(18,2)) AS AcceptedWeight
+        FROM AllTransfers
+        GROUP BY FromGodown, ToGodown, JobberName
+        ORDER BY FromGodown, ToGodown";
+
+                using (SqlCommand cmdGT = new SqlCommand(gdTransferSql, con))
+                {
+                    if (filterJobberId > 0) { cmdGT.Parameters.Add("@JobberID", SqlDbType.BigInt).Value = filterJobberId; }
+                    if (parsedDateFrom.HasValue) { cmdGT.Parameters.Add("@DateFrom", SqlDbType.DateTime).Value = parsedDateFrom.Value.Date; }
+                    if (parsedDateTo.HasValue) { cmdGT.Parameters.Add("@DateTo", SqlDbType.DateTime).Value = parsedDateTo.Value.Date.AddDays(1).AddTicks(-1); }
+
+                    using (SqlDataReader dr = cmdGT.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            decimal issW = Math.Round(Convert.ToDecimal(dr["IssuedWeight"]), 2);
+                            decimal accW = Math.Round(Convert.ToDecimal(dr["AcceptedWeight"]), 2);
+                            decimal pendW = Math.Round(Math.Max(0m, issW - accW), 2);
+                            godownTransferList.Add(new
+                            {
+                                FromGodown = dr["FromGodown"].ToString(),
+                                ToGodown = dr["ToGodown"].ToString(),
+                                JobberName = dr["JobberName"].ToString(),
+                                ChallanCount = Convert.ToInt32(dr["ChallanCount"]),
+                                IssuedWeight = issW,
+                                AcceptedWeight = accW,
+                                PendingWeight = pendW
+                            });
                         }
                     }
                 }
@@ -242,7 +703,7 @@
                     };
                 }
 
-                var remainingAcceptedByJobber = new Dictionary<long, decimal>(acceptedByJobberMap);
+                var remainingAcceptedMap = new Dictionary<string, decimal>(acceptedByJobberMatMap);
                 var detailedTransactionRows = new List<object>();
 
                 foreach (var tx in issueList)
@@ -258,14 +719,15 @@
                     long jId = Convert.ToInt64(tx["JobberID"]);
                     string jobber = tx["JobberName"].ToString().Trim();
                     string challan = tx["ChallanNo"].ToString().Trim();
+                    string accKey = (jId + "|" + mat + "|" + col).ToUpper();
 
-                    decimal availAcc = remainingAcceptedByJobber.ContainsKey(jId) ? remainingAcceptedByJobber[jId] : 0m;
+                    decimal availAcc = remainingAcceptedMap.ContainsKey(accKey) ? remainingAcceptedMap[accKey] : 0m;
                     decimal acceptedWt = availAcc >= issWt ? issWt : availAcc;
                     if (acceptedWt < 0m)
                     {
                         acceptedWt = 0m;
                     }
-                    remainingAcceptedByJobber[jId] = Math.Max(0m, availAcc - acceptedWt);
+                    remainingAcceptedMap[accKey] = Math.Max(0m, availAcc - acceptedWt);
 
                     decimal returnWt = 0m;
                     decimal balanceWt = Math.Max(0m, issWt - acceptedWt);
@@ -273,9 +735,12 @@
 
                     detailedTransactionRows.Add(new
                     {
-                        SourceType = "ISSUE",
+                        SourceType = tx["SourceType"],
+                        IssueKey = tx["IssueKey"],
+                        IssueID = tx["IssueID"],
                         ChallanNo = challan,
                         OutwardDate = tx["IssueDate"],
+                        FromGodownName = tx["FromGodownName"],
                         JobberName = jobber,
                         MaterialQuality = mat,
                         YarnColor = col,
@@ -339,6 +804,11 @@
                     grandTotalReturned += returned;
                     grandTotalBalance += balance;
 
+                    if (filterJobberId > 0 && given == 0m && accepted == 0m)
+                    {
+                        continue;
+                    }
+
                     materialReportList.Add(new
                     {
                         MaterialQuality = m["MaterialQuality"],
@@ -365,6 +835,9 @@
                 {
                     status = "success",
                     data = materialReportList,
+                    godownSummary = godownSummaryList,
+                    godownTransfers = godownTransferList,
+                    jobberOutwardMap = jobberOutwardByJobberMap,
                     detailedTransactions = detailedTransactionRows,
                     kpi = new
                     {
@@ -406,11 +879,25 @@
         SELECT Id, LTRIM(RTRIM(PartyName)) AS PartyName
         FROM dbo.JobberMaster WITH (NOLOCK)
         WHERE PartyName IS NOT NULL
-          AND LTRIM(RTRIM(PartyName)) <> ''
-        ORDER BY PartyName";
+          AND LTRIM(RTRIM(PartyName)) <> ''";
+
+                if (isJobberUser && loggedInJobberId > 0)
+                {
+                    sql += " AND Id = @JobberID";
+                }
+                else
+                {
+                    sql += " AND LTRIM(RTRIM(ISNULL(JobberType, ''))) = 'Weaving'";
+                }
+                sql += " ORDER BY PartyName";
 
                 using (SqlCommand cmd = new SqlCommand(sql, con))
                 {
+                    if (isJobberUser && loggedInJobberId > 0)
+                    {
+                        cmd.Parameters.Add("@JobberID", SqlDbType.BigInt).Value = loggedInJobberId;
+                    }
+
                     using (SqlDataReader dr = cmd.ExecuteReader())
                     {
                         while (dr.Read())
@@ -426,7 +913,13 @@
             }
 
             var serializer = new JavaScriptSerializer();
-            Response.Write(serializer.Serialize(new { status = "success", jobbers = listJobbers }));
+            Response.Write(serializer.Serialize(new
+            {
+                status = "success",
+                isJobber = isJobberUser,
+                loggedInJobberId = loggedInJobberId,
+                jobbers = listJobbers
+            }));
         }
         catch (Exception ex)
         {
@@ -656,21 +1149,27 @@
             </div>
         </div>
 
-        <!-- 5 Key KPI Summary Stat Cards -->
+        <!-- 4 Key KPI Summary Stat Cards -->
+        @{
+            string kpiColClass = (isJobberUser && loggedInJobberId > 0) ? "col-lg-4 col-md-4 col-sm-12 col-12 mb-2" : "col-lg-3 col-md-6 col-sm-6 col-12 mb-2";
+        }
         <div class="row g-2 mb-3" id="reportKpiRow">
-            <div class="col-lg col-md-4 col-sm-6 col-12 mb-2">
-                <div class="kpi-stat-box" style="background: #eff6ff; border: 1px solid #bfdbfe;">
-                    <div class="kpi-label" style="color: #1e40af;">
-                        <i class="fa fa-home"></i> 1. In-House Stock
+            @if (!(isJobberUser && loggedInJobberId > 0))
+            {
+                <div class="col-lg-3 col-md-6 col-sm-6 col-12 mb-2">
+                    <div class="kpi-stat-box" style="background: #eff6ff; border: 1px solid #bfdbfe;">
+                        <div class="kpi-label" style="color: #1e40af;">
+                            <i class="fa fa-home"></i> 1. In-House Stock
+                        </div>
+                        <div class="kpi-number" style="color: #1d4ed8;">
+                            <span id="kpiInHouseStock">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
+                        </div>
+                        <div class="kpi-desc" style="color: #3b82f6;">Available Godown Stock</div>
                     </div>
-                    <div class="kpi-number" style="color: #1d4ed8;">
-                        <span id="kpiInHouseStock">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
-                    </div>
-                    <div class="kpi-desc" style="color: #3b82f6;">Available Godown Stock</div>
                 </div>
-            </div>
+            }
 
-            <div class="col-lg col-md-4 col-sm-6 col-12 mb-2">
+            <div class="@kpiColClass">
                 <div class="kpi-stat-box" style="background: #f5f3ff; border: 1px solid #ddd6fe;">
                     <div class="kpi-label" style="color: #5b21b6;">
                         <i class="fa fa-paper-plane"></i> 2. Issued to Jobber
@@ -678,11 +1177,11 @@
                     <div class="kpi-number" style="color: #6d28d9;">
                         <span id="kpiGivenToJobber">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
                     </div>
-                    <div class="kpi-desc" style="color: #8b5cf6;">Issued (JobberInward)</div>
+                    <div class="kpi-desc" style="color: #8b5cf6;">Issued (YarnOutward)</div>
                 </div>
             </div>
 
-            <div class="col-lg col-md-4 col-sm-6 col-12 mb-2">
+            <div class="@kpiColClass">
                 <div class="kpi-stat-box" style="background: #f0fdf4; border: 1px solid #bbf7d0;">
                     <div class="kpi-label" style="color: #166534;">
                         <i class="fa fa-check-circle"></i> 3. Accepted by Jobber
@@ -690,31 +1189,19 @@
                     <div class="kpi-number" style="color: #15803d;">
                         <span id="kpiAcceptedByJobber">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
                     </div>
-                    <div class="kpi-desc" style="color: #22c55e;">Accepted (JobberOutward)</div>
+                    <div class="kpi-desc" style="color: #22c55e;">Accepted (JobberInward)</div>
                 </div>
             </div>
 
-            <div class="col-lg col-md-6 col-sm-6 col-12 mb-2">
-                <div class="kpi-stat-box" style="background: #fffbeb; border: 1px solid #fde68a;">
-                    <div class="kpi-label" style="color: #92400e;">
-                        <i class="fa fa-undo"></i> 4. Returned by Jobber
-                    </div>
-                    <div class="kpi-number" style="color: #b45309;">
-                        <span id="kpiReturnedByJobber">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
-                    </div>
-                    <div class="kpi-desc" style="color: #d97706;">Not Used (Balance = Issue - Accepted)</div>
-                </div>
-            </div>
-
-            <div class="col-lg col-md-6 col-sm-12 col-12 mb-2">
+            <div class="@kpiColClass">
                 <div class="kpi-stat-box" style="background: #fef2f2; border: 1px solid #fecaca;">
                     <div class="kpi-label" style="color: #991b1b;">
-                        <i class="fa fa-balance-scale"></i> 5. Balance with Jobber
+                        <i class="fa fa-balance-scale"></i> 4. Balance with Jobber
                     </div>
                     <div class="kpi-number" style="color: #dc2626;">
                         <span id="kpiBalanceWithJobber">0</span> <small style="font-size: 0.8rem; font-weight: 600;">KG</small>
                     </div>
-                    <div class="kpi-desc" style="color: #ef4444;">Issue - Accepted</div>
+                    <div class="kpi-desc" style="color: #ef4444;">Issued - Accepted</div>
                 </div>
             </div>
         </div>
@@ -732,8 +1219,11 @@
                 </div>
                 <div class="col-lg-4 col-md-4 col-sm-6">
                     <div class="filter-label">Jobber</div>
-                    <select id="filterJobber" class="form-control form-control-sm">
-                        <option value="ALL">-- All Jobbers --</option>
+                    <select id="filterJobber" class="form-control form-control-sm" @(isJobberUser && loggedInJobberId > 0 ? "disabled=\"disabled\"" : "")>
+                        @if (!(isJobberUser && loggedInJobberId > 0))
+                        {
+                            <option value="ALL">-- All Jobbers --</option>
+                        }
                     </select>
                 </div>
                 <div class="col-lg-4 col-md-12 col-sm-12 text-end">
@@ -752,6 +1242,16 @@
             <li class="nav-item">
                 <a class="nav-link active" id="tab-jobber-summary" data-toggle="tab" data-bs-toggle="tab" href="#pane-jobber-summary" role="tab">
                     <i class="fa fa-th-large mr-1 me-1"></i> Jobber-Wise Summary (<span id="countJobbersSummary">0</span>)
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="tab-material-summary" data-toggle="tab" data-bs-toggle="tab" href="#pane-material-summary" role="tab">
+                    <i class="fa fa-cubes mr-1 me-1"></i> Material Quality-Wise Stock (<span id="countMaterialsSummary">0</span>)
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="tab-godown-summary" data-toggle="tab" data-bs-toggle="tab" href="#pane-godown-summary" role="tab">
+                    <i class="fa fa-building mr-1 me-1"></i> Godown-Wise Stock (<span id="countGodownSummary">0</span>)
                 </a>
             </li>
             <li class="nav-item">
@@ -790,14 +1290,13 @@
                                 <th class="text-center">Challan Count</th>
                                 <th class="text-right text-end" style="color: #c4b5fd !important;">Total Issued (KG)</th>
                                 <th class="text-right text-end" style="color: #86efac !important;">Total Accepted (KG)</th>
-                                <th class="text-right text-end" style="color: #fde047 !important;">Total Returned (KG)</th>
                                 <th class="text-right text-end" style="color: #fca5a5 !important; font-weight: 800;">Balance With Jobber (KG)</th>
                                 <th class="text-center">Accepted %</th>
                             </tr>
                         </thead>
                         <tbody id="tblJobberSummaryBody">
                             <tr>
-                                <td colspan="8" class="text-center py-4 text-muted">
+                                <td colspan="7" class="text-center py-4 text-muted">
                                     <i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading jobber summary...
                                 </td>
                             </tr>
@@ -808,7 +1307,6 @@
                                 <td class="text-center font-weight-bold" style="vertical-align: middle;" id="ftJobberTotalCount">0</td>
                                 <td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; font-size: 0.95rem; vertical-align: middle;" id="ftJobberGiven">0 KG</td>
                                 <td class="text-right text-end font-weight-bold" style="color: #15803d !important; font-size: 0.95rem; vertical-align: middle;" id="ftJobberAccepted">0 KG</td>
-                                <td class="text-right text-end font-weight-bold" style="color: #b45309 !important; font-size: 0.95rem; vertical-align: middle;" id="ftJobberReturned">0 KG</td>
                                 <td class="text-right text-end" style="vertical-align: middle;">
                                     <span style="background: #fee2e2 !important; color: #991b1b !important; border: 1px solid #f87171 !important; font-weight: 800; font-size: 1rem; padding: 3px 12px; border-radius: 6px; display: inline-block;" id="ftJobberBalance">0 KG</span>
                                 </td>
@@ -819,10 +1317,118 @@
                 </div>
             </div>
 
-            <!-- TAB 2: Detailed Challan & Transaction List -->
+            <!-- TAB 2: Material Quality-Wise Stock Table -->
+            <div class="tab-pane fade" id="pane-material-summary" role="tabpanel">
+                <div class="erp-table-container report-table-scroll shadow-sm">
+                    <table class="table erp-table table-hover table-striped mb-0" id="tblMaterialSummary" style="width: 100%; min-width: 1050px;">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 50px;">#</th>
+                                <th>Material Quality</th>
+                                <th>Yarn Color</th>
+                                <th class="text-right text-end" style="color: #93c5fd !important;">In-House Stock (KG)</th>
+                                <th class="text-right text-end" style="color: #c4b5fd !important;">Issued (KG)</th>
+                                <th class="text-right text-end" style="color: #86efac !important;">Accepted (KG)</th>
+                                <th class="text-right text-end" style="color: #fca5a5 !important; font-weight: 800;">Balance With Jobber (KG)</th>
+                                <th>Jobbers</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblMaterialSummaryBody">
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    <i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading material quality summary...
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot id="tblMaterialSummaryFoot">
+                            <tr>
+                                <td colspan="3" class="text-right text-end text-uppercase font-weight-bold" style="vertical-align: middle;">Totals:</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #1d4ed8 !important; vertical-align: middle;" id="ftMatInHouse">0 KG</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; vertical-align: middle;" id="ftMatGiven">0 KG</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #15803d !important; vertical-align: middle;" id="ftMatAccepted">0 KG</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #dc2626 !important; vertical-align: middle;" id="ftMatBalance">0 KG</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: Godown-Wise Stock & Movement Table -->
+            <div class="tab-pane fade" id="pane-godown-summary" role="tabpanel">
+                <div class="erp-table-container report-table-scroll shadow-sm">
+                    <table class="table erp-table table-hover table-striped mb-0" id="tblGodownSummary" style="width: 100%; min-width: 1000px;">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 50px;">#</th>
+                                <th>Godown Name</th>
+                                <th class="text-center">Type</th>
+                                <th class="text-right text-end" style="color: #93c5fd !important;">Material In (KG)</th>
+                                <th class="text-right text-end" style="color: #c4b5fd !important;">Material Out (KG)</th>
+                                <th class="text-right text-end" style="color: #fca5a5 !important; font-weight: 800;">Current Stock (KG)</th>
+                                <th>Flow (From -&gt; To)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblGodownSummaryBody">
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    <i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading godown stock...
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot id="tblGodownSummaryFoot">
+                            <tr>
+                                <td colspan="3" class="text-right text-end text-uppercase font-weight-bold" style="vertical-align: middle;">Totals:</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #1d4ed8 !important; vertical-align: middle;" id="ftGdIn">0 KG</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; vertical-align: middle;" id="ftGdOut">0 KG</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #dc2626 !important; vertical-align: middle;" id="ftGdBal">0 KG</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Godown-to-Godown Transfer Breakdown -->
+                <div class="mt-3 mb-2 font-weight-bold text-dark" style="font-size: 0.92rem;">
+                    <i class="fa fa-exchange text-primary mr-1 me-1"></i> Godown-to-Godown Transfer (From Godown -&gt; To Jobber Godown)
+                </div>
+                <div class="erp-table-container report-table-scroll shadow-sm">
+                    <table class="table erp-table table-hover table-striped mb-0" id="tblGodownTransfer" style="width: 100%; min-width: 950px;">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 50px;">#</th>
+                                <th>From Godown</th>
+                                <th>To Godown (Jobber)</th>
+                                <th class="text-center">Challans</th>
+                                <th class="text-right text-end" style="color: #c4b5fd !important;">Issued(KG)</th>
+                                <th class="text-right text-end" style="color: #86efac !important;">Accepted(KG)</th>
+                                <th class="text-right text-end" style="color: #fca5a5 !important; font-weight: 800;">Pending (KG)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblGodownTransferBody">
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    <i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading godown transfers...
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot id="tblGodownTransferFoot">
+                            <tr>
+                                <td colspan="3" class="text-right text-end text-uppercase font-weight-bold" style="vertical-align: middle;">Totals:</td>
+                                <td class="text-center font-weight-bold" style="vertical-align: middle;" id="ftGtCount">0</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; vertical-align: middle;" id="ftGtIss">0 KG</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #15803d !important; vertical-align: middle;" id="ftGtAcc">0 KG</td>
+                                <td class="text-right text-end font-weight-bold" style="color: #dc2626 !important; vertical-align: middle;" id="ftGtPend">0 KG</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 4: Detailed Challan & Transaction List -->
             <div class="tab-pane fade" id="pane-transactions" role="tabpanel">
                 <div class="erp-table-container report-table-scroll shadow-sm">
-                    <table class="table erp-table table-hover table-striped mb-0" id="tblTransactions" style="min-width: 1200px;">
+                    <table class="table erp-table table-hover table-striped mb-0" id="tblTransactions" style="min-width: 1100px;">
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 50px;">#</th>
@@ -834,14 +1440,13 @@
                                 <th style="width: 150px;">Yarn Color</th>
                                 <th class="text-right text-end" style="width: 140px; color: #c4b5fd !important;">Issued (KG)</th>
                                 <th class="text-right text-end" style="width: 140px; color: #86efac !important;">Accepted (KG)</th>
-                                <th class="text-right text-end" style="width: 140px; color: #fde047 !important;">Returned (KG)</th>
                                 <th class="text-right text-end" style="width: 150px; color: #fca5a5 !important; font-weight: 800;">Balance (KG)</th>
                                 <th class="text-center" style="width: 110px;">Status</th>
                             </tr>
                         </thead>
                         <tbody id="tblTransactionsBody">
                             <tr>
-                                <td colspan="12" class="text-center py-4 text-muted">
+                                <td colspan="11" class="text-center py-4 text-muted">
                                     <i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading transaction history...
                                 </td>
                             </tr>
@@ -851,7 +1456,6 @@
                                 <td colspan="7" class="text-right text-end text-uppercase font-weight-bold" style="vertical-align: middle;">TOTALS:</td>
                                 <td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important;" id="ftTxGiven">0 KG</td>
                                 <td class="text-right text-end font-weight-bold" style="color: #15803d !important;" id="ftTxAccepted">0 KG</td>
-                                <td class="text-right text-end font-weight-bold" style="color: #b45309 !important;" id="ftTxReturned">0 KG</td>
                                 <td class="text-right text-end font-weight-bold" style="color: #dc2626 !important;" id="ftTxBalance">0 KG</td>
                                 <td></td>
                             </tr>
@@ -866,27 +1470,22 @@
 
 @section Scripts {
     <script>
+        var isJobberUser = @(isJobberUser ? "true" : "false");
+        var loggedInJobberId = @loggedInJobberId;
         var rawTransactionsData = [];
         var filteredTransactionsData = [];
+        var rawMaterialData = [];
+        var filteredMaterialData = [];
+        var rawGodownData = [];
+        var filteredGodownData = [];
+        var rawGodownTransferData = [];
+        var filteredGodownTransferData = [];
 
         $(document).ready(function () {
             $('body').addClass('fullscreen');
 
-            var today = new Date();
-            var dd = String(today.getDate()).padStart(2, '0');
-            var mm = String(today.getMonth() + 1).padStart(2, '0');
-            var yyyy = today.getFullYear();
-            var todayStr = yyyy + "-" + mm + "-" + dd;
-
-            var pastDate = new Date();
-            pastDate.setDate(pastDate.getDate() - 90);
-            var pdd = String(pastDate.getDate()).padStart(2, '0');
-            var pmm = String(pastDate.getMonth() + 1).padStart(2, '0');
-            var pyyyy = pastDate.getFullYear();
-            var pastStr = pyyyy + "-" + pmm + "-" + pdd;
-
-            $("#filterFromDate").val(pastStr);
-            $("#filterToDate").val(todayStr);
+            $("#filterFromDate").val('');
+            $("#filterToDate").val('');
 
             $(document).on("shown.bs.tab", "#stockReportTabs a", function () {
                 updateCounterBadge();
@@ -914,24 +1513,38 @@
                 success: function (res) {
                     if (res && res.status === 'success' && Array.isArray(res.jobbers)) {
                         var $ddl = $("#filterJobber");
-                        $ddl.empty().append($('<option>', { value: 'ALL', text: '-- All Jobbers --' }));
-                        res.jobbers.forEach(function (j) {
-                            if (j && j.Id != null && j.Name) {
-                                $ddl.append($('<option>', { value: j.Id, text: j.Name }));
-                            }
-                        });
+                        if (res.isJobber && res.loggedInJobberId > 0) {
+                            isJobberUser = true;
+                            loggedInJobberId = res.loggedInJobberId;
+                            $ddl.empty();
+                            res.jobbers.forEach(function (j) {
+                                if (j && j.Id != null && j.Name) {
+                                    $ddl.append($('<option>', { value: j.Id, text: j.Name }));
+                                }
+                            });
+                            $ddl.val(String(loggedInJobberId)).prop('disabled', true).trigger('change.select2');
+                        } else {
+                            $ddl.empty().append($('<option>', { value: 'ALL', text: '-- All Jobbers --' }));
+                            res.jobbers.forEach(function (j) {
+                                if (j && j.Id != null && j.Name) {
+                                    $ddl.append($('<option>', { value: j.Id, text: j.Name }));
+                                }
+                            });
+                            $ddl.prop('disabled', false).trigger('change.select2');
+                        }
                     }
                 }
             });
         }
 
         function loadMaterialReportData() {
-            $("#tblTransactionsBody").html('<tr><td colspan="12" class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading transaction history...</td></tr>');
-            $("#tblJobberSummaryBody").html('<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading jobber summary...</td></tr>');
+            $("#tblTransactionsBody").html('<tr><td colspan="11" class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading transaction history...</td></tr>');
+            $("#tblMaterialSummaryBody").html('<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading material quality summary...</td></tr>');
+            $("#tblJobberSummaryBody").html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin mr-1 me-1"></i> Loading jobber summary...</td></tr>');
 
             var fromDate = $("#filterFromDate").val();
             var toDate = $("#filterToDate").val();
-            var jobberId = $("#filterJobber").val() || 'ALL';
+            var jobberId = (isJobberUser && loggedInJobberId > 0) ? String(loggedInJobberId) : ($("#filterJobber").val() || 'ALL');
 
             $.ajax({
                 url: '/jobberproductionStockReport.cshtml?handler=GetMaterialReport',
@@ -945,26 +1558,38 @@
                 success: function (res) {
                     if (res && res.status === 'success') {
                         rawTransactionsData = res.detailedTransactions || [];
+                        rawMaterialData = res.data || [];
+                        rawGodownData = res.godownSummary || [];
+                        rawGodownTransferData = res.godownTransfers || [];
 
                         if (res.kpi) {
                             $("#kpiInHouseStock").text(formatNum(res.kpi.inHouseStock));
                             $("#kpiGivenToJobber").text(formatNum(res.kpi.givenToJobber));
                             $("#kpiAcceptedByJobber").text(formatNum(res.kpi.acceptedByJobber));
-                            $("#kpiReturnedByJobber").text(formatNum(res.kpi.returnedByJobber));
                             $("#kpiBalanceWithJobber").text(formatNum(res.kpi.balanceWithJobber));
                         }
 
                         applyQuickSearch();
                     } else {
                         rawTransactionsData = [];
+                        rawMaterialData = [];
+                        rawGodownData = [];
+                        rawGodownTransferData = [];
                         renderJobberSummaryTable([]);
+                        renderMaterialSummaryTable([]);
+                        renderGodownSummaryTable([]);
+                        renderGodownTransferTable([]);
                         renderTransactionsTable([]);
                     }
                 },
                 error: function () {
                     rawTransactionsData = [];
-                    $("#tblJobberSummaryBody").html('<tr><td colspan="8" class="text-center text-danger py-4"><i class="fa fa-exclamation-triangle mr-1 me-1"></i> Error loading report. Please retry.</td></tr>');
-                    $("#tblTransactionsBody").html('<tr><td colspan="12" class="text-center text-danger py-4"><i class="fa fa-exclamation-triangle mr-1 me-1"></i> Error loading transactions. Please retry.</td></tr>');
+                    rawMaterialData = [];
+                    rawGodownData = [];
+                    $("#tblJobberSummaryBody").html('<tr><td colspan="7" class="text-center text-danger py-4"><i class="fa fa-exclamation-triangle mr-1 me-1"></i> Error loading report. Please retry.</td></tr>');
+                    $("#tblMaterialSummaryBody").html('<tr><td colspan="8" class="text-center text-danger py-4"><i class="fa fa-exclamation-triangle mr-1 me-1"></i> Error loading material summary. Please retry.</td></tr>');
+                    $("#tblGodownSummaryBody").html('<tr><td colspan="7" class="text-center text-danger py-4"><i class="fa fa-exclamation-triangle mr-1 me-1"></i> Error loading godown summary. Please retry.</td></tr>');
+                    $("#tblTransactionsBody").html('<tr><td colspan="11" class="text-center text-danger py-4"><i class="fa fa-exclamation-triangle mr-1 me-1"></i> Error loading transactions. Please retry.</td></tr>');
                 }
             });
         }
@@ -974,6 +1599,9 @@
 
             if (!q) {
                 filteredTransactionsData = rawTransactionsData.slice();
+                filteredMaterialData = rawMaterialData.slice();
+                filteredGodownData = rawGodownData.slice();
+                filteredGodownTransferData = rawGodownTransferData.slice();
             } else {
                 filteredTransactionsData = rawTransactionsData.filter(function (tx) {
                     var ch = String(tx.ChallanNo || '').toLowerCase();
@@ -984,11 +1612,38 @@
                     var st = String(tx.Status || '').toLowerCase();
                     return ch.indexOf(q) >= 0 || jb.indexOf(q) >= 0 || mat.indexOf(q) >= 0 || col.indexOf(q) >= 0 || src.indexOf(q) >= 0 || st.indexOf(q) >= 0;
                 });
+
+                filteredMaterialData = rawMaterialData.filter(function (m) {
+                    var mat = String(m.MaterialQuality || '').toLowerCase();
+                    var col = String(m.YarnColor || '').toLowerCase();
+                    var part = String(m.Particular || '').toLowerCase();
+                    var jbs = String(m.Jobbers || '').toLowerCase();
+                    return mat.indexOf(q) >= 0 || col.indexOf(q) >= 0 || part.indexOf(q) >= 0 || jbs.indexOf(q) >= 0;
+                });
+
+                filteredGodownData = rawGodownData.filter(function (g) {
+                    var gt = String(g.GodownTitle || '').toLowerCase();
+                    var gtype = String(g.GodownType || '').toLowerCase();
+                    var flow = String(g.FlowDescription || '').toLowerCase();
+                    return gt.indexOf(q) >= 0 || gtype.indexOf(q) >= 0 || flow.indexOf(q) >= 0;
+                });
+
+                filteredGodownTransferData = rawGodownTransferData.filter(function (t) {
+                    var fg = String(t.FromGodown || '').toLowerCase();
+                    var tg = String(t.ToGodown || '').toLowerCase();
+                    var jb = String(t.JobberName || '').toLowerCase();
+                    return fg.indexOf(q) >= 0 || tg.indexOf(q) >= 0 || jb.indexOf(q) >= 0;
+                });
             }
 
             $("#countTransactions").text(formatNum(filteredTransactionsData.length));
+            $("#countMaterialsSummary").text(formatNum(filteredMaterialData.length));
+            $("#countGodownSummary").text(formatNum(filteredGodownData.length));
 
             renderJobberSummaryTable(filteredTransactionsData);
+            renderMaterialSummaryTable(filteredMaterialData);
+            renderGodownSummaryTable(filteredGodownData);
+            renderGodownTransferTable(filteredGodownTransferData);
             renderTransactionsTable(filteredTransactionsData);
             updateCounterBadge();
         }
@@ -1003,6 +1658,7 @@
                 if (!jobberMap[jName]) {
                     jobberMap[jName] = {
                         name: jName,
+                        challanKeys: {},
                         challanCount: 0,
                         given: 0,
                         accepted: 0,
@@ -1010,7 +1666,11 @@
                         balance: 0
                     };
                 }
-                jobberMap[jName].challanCount++;
+                var cKey = tx.IssueKey || (tx.IssueID != null ? ('ID_' + tx.IssueID) : ('NO_' + (tx.ChallanNo || '')));
+                if (!jobberMap[jName].challanKeys[cKey]) {
+                    jobberMap[jName].challanKeys[cKey] = true;
+                    jobberMap[jName].challanCount++;
+                }
                 jobberMap[jName].given += (parseFloat(tx.GivenWeight) || 0);
                 jobberMap[jName].accepted += (parseFloat(tx.AcceptedWeight) || 0);
                 jobberMap[jName].returned = 0;
@@ -1021,22 +1681,20 @@
             $("#countJobbersSummary").text(jobberList.length);
 
             if (jobberList.length === 0) {
-                tbody.html('<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fa fa-info-circle mr-1 me-1"></i> No jobber summary data available.</td></tr>');
+                tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fa fa-info-circle mr-1 me-1"></i> No jobber summary data available.</td></tr>');
                 $("#ftJobberTotalCount").text('0');
                 $("#ftJobberGiven").text('0 KG');
                 $("#ftJobberAccepted").text('0 KG');
-                $("#ftJobberReturned").text('0 KG');
                 $("#ftJobberBalance").text('0 KG');
                 $("#ftJobberPercent").text('0%');
                 return;
             }
 
-            var sumGiven = 0, sumAccepted = 0, sumReturned = 0, sumBalance = 0, sumCount = 0;
+            var sumGiven = 0, sumAccepted = 0, sumBalance = 0, sumCount = 0;
 
             jobberList.forEach(function (j, idx) {
                 sumGiven += j.given;
                 sumAccepted += j.accepted;
-                sumReturned = 0;
                 sumBalance += j.balance;
                 sumCount += j.challanCount;
 
@@ -1063,7 +1721,6 @@
                     '</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; font-size: 0.92rem; vertical-align:middle;">' + formatNum(j.given) + ' KG</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #15803d !important; font-size: 0.92rem; vertical-align:middle;">' + formatNum(j.accepted) + ' KG</td>' +
-                    '<td class="text-right text-end font-weight-bold" style="color: #b45309 !important; font-size: 0.92rem; vertical-align:middle;">' + formatNum(0) + ' KG</td>' +
                     '<td class="text-right text-end" style="vertical-align:middle;">' + balanceHtml + '</td>' +
                     '<td class="text-center" style="vertical-align:middle;">' + progressBadge + '</td>' +
                     '</tr>';
@@ -1074,11 +1731,146 @@
             $("#ftJobberTotalCount").text(formatNum(sumCount));
             $("#ftJobberGiven").text(formatNum(sumGiven) + ' KG');
             $("#ftJobberAccepted").text(formatNum(sumAccepted) + ' KG');
-            $("#ftJobberReturned").text(formatNum(sumReturned) + ' KG');
             $("#ftJobberBalance").text(formatNum(sumBalance) + ' KG');
 
             var totalPct = sumGiven > 0 ? Math.min(100, Math.round((sumAccepted / sumGiven) * 100)) : 0;
             $("#ftJobberPercent").text(totalPct + '%');
+        }
+
+        function renderMaterialSummaryTable(data) {
+            var tbody = $("#tblMaterialSummaryBody");
+            tbody.empty();
+
+            if (!data || data.length === 0) {
+                tbody.html('<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fa fa-info-circle mr-1 me-1"></i> No material quality stock data available.</td></tr>');
+                $("#ftMatInHouse").text('0 KG');
+                $("#ftMatGiven").text('0 KG');
+                $("#ftMatAccepted").text('0 KG');
+                $("#ftMatBalance").text('0 KG');
+                return;
+            }
+
+            var sumInHouse = 0, sumGiven = 0, sumAccepted = 0, sumBalance = 0;
+
+            data.forEach(function (m, idx) {
+                var inHouse = parseFloat(m.InHouseStock) || 0;
+                var given = parseFloat(m.GivenToJobber) || 0;
+                var accepted = parseFloat(m.AcceptedByJobber) || 0;
+                var balance = parseFloat(m.BalanceWithJobber) || 0;
+
+                sumInHouse += inHouse;
+                sumGiven += given;
+                sumAccepted += accepted;
+                sumBalance += balance;
+
+                var html = '<tr>' +
+                    '<td class="text-center text-muted font-weight-bold" style="vertical-align:middle;">' + (idx + 1) + '</td>' +
+                    '<td class="font-weight-bold text-dark text-truncate" style="vertical-align:middle;">' + escapeHtml(m.MaterialQuality || '-') + '</td>' +
+                    '<td class="text-truncate" style="vertical-align:middle;">' + escapeHtml(m.YarnColor || '-') + '</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #1d4ed8 !important; vertical-align:middle;">' + formatNum(inHouse) + ' KG</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; vertical-align:middle;">' + formatNum(given) + ' KG</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #15803d !important; vertical-align:middle;">' + formatNum(accepted) + ' KG</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #dc2626 !important; vertical-align:middle;">' + formatNum(balance) + ' KG</td>' +
+                    '<td class="text-truncate text-muted small" style="vertical-align:middle;" title="' + escapeHtml(m.Jobbers || '') + '">' + escapeHtml(m.Jobbers || '-') + '</td>' +
+                    '</tr>';
+
+                tbody.append(html);
+            });
+
+            $("#ftMatInHouse").text(formatNum(sumInHouse) + ' KG');
+            $("#ftMatGiven").text(formatNum(sumGiven) + ' KG');
+            $("#ftMatAccepted").text(formatNum(sumAccepted) + ' KG');
+            $("#ftMatBalance").text(formatNum(sumBalance) + ' KG');
+        }
+
+        function renderGodownSummaryTable(data) {
+            var tbody = $("#tblGodownSummaryBody");
+            tbody.empty();
+
+            if (!data || data.length === 0) {
+                tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fa fa-info-circle mr-1 me-1"></i> No godown stock data available.</td></tr>');
+                $("#ftGdIn").text('0 KG');
+                $("#ftGdOut").text('0 KG');
+                $("#ftGdBal").text('0 KG');
+                return;
+            }
+
+            var sumIn = 0, sumOut = 0, sumBal = 0;
+
+            data.forEach(function (g, idx) {
+                var inW = parseFloat(g.InWeight) || 0;
+                var outW = parseFloat(g.OutWeight) || 0;
+                var balW = parseFloat(g.BalanceWeight) || 0;
+
+                sumIn += inW;
+                sumOut += outW;
+                sumBal += balW;
+
+                var typeBadge = g.PartyId === 0
+                    ? '<span style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">Company Godown</span>'
+                    : '<span style="background:#f3e8ff; color:#6b21a8; border:1px solid #d8b4fe; padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;">Jobber Godown</span>';
+
+                var html = '<tr>' +
+                    '<td class="text-center text-muted font-weight-bold" style="vertical-align:middle;">' + (idx + 1) + '</td>' +
+                    '<td class="font-weight-bold text-dark text-truncate" style="vertical-align:middle;"><i class="fa fa-building text-primary mr-1 me-1"></i>' + escapeHtml(g.GodownTitle || '-') + '</td>' +
+                    '<td class="text-center" style="vertical-align:middle;">' + typeBadge + '</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #1d4ed8 !important; vertical-align:middle;">' + formatNum(inW) + ' KG</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; vertical-align:middle;">' + formatNum(outW) + ' KG</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #dc2626 !important; vertical-align:middle;">' + formatNum(balW) + ' KG</td>' +
+                    '<td class="text-muted small text-truncate" style="vertical-align:middle;">' + escapeHtml(g.FlowDescription || '-') + '</td>' +
+                    '</tr>';
+
+                tbody.append(html);
+            });
+
+            $("#ftGdIn").text(formatNum(sumIn) + ' KG');
+            $("#ftGdOut").text(formatNum(sumOut) + ' KG');
+            $("#ftGdBal").text(formatNum(sumBal) + ' KG');
+        }
+
+        function renderGodownTransferTable(data) {
+            var tbody = $("#tblGodownTransferBody");
+            tbody.empty();
+
+            if (!data || data.length === 0) {
+                tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fa fa-info-circle mr-1 me-1"></i> No godown-to-godown transfers found.</td></tr>');
+                $("#ftGtCount").text('0');
+                $("#ftGtIss").text('0 KG');
+                $("#ftGtAcc").text('0 KG');
+                $("#ftGtPend").text('0 KG');
+                return;
+            }
+
+            var sumCnt = 0, sumIss = 0, sumAcc = 0, sumPend = 0;
+
+            data.forEach(function (t, idx) {
+                var cnt = parseInt(t.ChallanCount) || 0;
+                var iss = parseFloat(t.IssuedWeight) || 0;
+                var acc = parseFloat(t.AcceptedWeight) || 0;
+                var pend = parseFloat(t.PendingWeight) || 0;
+
+                sumCnt += cnt;
+                sumIss += iss;
+                sumAcc += acc;
+                sumPend += pend;
+
+                var html = '<tr>' +
+                    '<td class="text-center text-muted font-weight-bold" style="vertical-align:middle;">' + (idx + 1) + '</td>' +
+                    '<td class="font-weight-bold text-dark text-truncate" style="vertical-align:middle;"><i class="fa fa-home text-primary mr-1 me-1"></i>' + escapeHtml(t.FromGodown || '-') + '</td>' +
+                    '<td class="font-weight-bold text-dark text-truncate" style="vertical-align:middle;"><i class="fa fa-arrow-right text-success mr-1 me-1"></i>' + escapeHtml(t.ToGodown || '-') + '</td>' +
+                    '<td class="text-center font-weight-bold" style="vertical-align:middle;">' + formatNum(cnt) + '</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; vertical-align:middle;">' + formatNum(iss) + ' KG</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #15803d !important; vertical-align:middle;">' + formatNum(acc) + ' KG</td>' +
+                    '<td class="text-right text-end font-weight-bold" style="color: #dc2626 !important; vertical-align:middle;">' + formatNum(pend) + ' KG</td>' +
+                    '</tr>';
+
+                tbody.append(html);
+            });
+
+            $("#ftGtCount").text(formatNum(sumCnt));
+            $("#ftGtIss").text(formatNum(sumIss) + ' KG');
+            $("#ftGtAcc").text(formatNum(sumAcc) + ' KG');
+            $("#ftGtPend").text(formatNum(sumPend) + ' KG');
         }
 
         function renderTransactionsTable(data) {
@@ -1086,25 +1878,22 @@
             tbody.empty();
 
             if (!data || data.length === 0) {
-                tbody.html('<tr><td colspan="12" class="text-center py-4 text-muted"><i class="fa fa-info-circle mr-1 me-1"></i> No challan transactions found.</td></tr>');
+                tbody.html('<tr><td colspan="11" class="text-center py-4 text-muted"><i class="fa fa-info-circle mr-1 me-1"></i> No challan transactions found.</td></tr>');
                 $("#ftTxGiven").text('0 KG');
                 $("#ftTxAccepted").text('0 KG');
-                $("#ftTxReturned").text('0 KG');
                 $("#ftTxBalance").text('0 KG');
                 return;
             }
 
-            var sumGiven = 0, sumAccepted = 0, sumReturned = 0, sumBalance = 0;
+            var sumGiven = 0, sumAccepted = 0, sumBalance = 0;
 
             data.forEach(function (tx, idx) {
                 var given = parseFloat(tx.GivenWeight) || 0;
                 var accepted = parseFloat(tx.AcceptedWeight) || 0;
-                var returned = 0;
                 var balance = Math.max(0, given - accepted);
 
                 sumGiven += given;
                 sumAccepted += accepted;
-                sumReturned = 0;
                 sumBalance += balance;
 
                 var badgeClass = balance <= 0 ? 'badge-completed' : 'badge-with-jobber';
@@ -1120,7 +1909,6 @@
                     '<td class="text-truncate" style="vertical-align:middle;">' + escapeHtml(tx.YarnColor || '-') + '</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #6d28d9 !important; vertical-align:middle;">' + formatNum(given) + ' KG</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #15803d !important; vertical-align:middle;">' + formatNum(accepted) + ' KG</td>' +
-                    '<td class="text-right text-end font-weight-bold" style="color: #b45309 !important; vertical-align:middle;">' + formatNum(0) + ' KG</td>' +
                     '<td class="text-right text-end font-weight-bold" style="color: #dc2626 !important; vertical-align:middle;">' + formatNum(balance) + ' KG</td>' +
                     '<td class="text-center" style="vertical-align:middle;"><span class="' + badgeClass + '">' + escapeHtml(statusText) + '</span></td>' +
                     '</tr>';
@@ -1130,7 +1918,6 @@
 
             $("#ftTxGiven").text(formatNum(sumGiven) + ' KG');
             $("#ftTxAccepted").text(formatNum(sumAccepted) + ' KG');
-            $("#ftTxReturned").text(formatNum(sumReturned) + ' KG');
             $("#ftTxBalance").text(formatNum(sumBalance) + ' KG');
         }
 
@@ -1139,6 +1926,12 @@
             if (activeTab === 'tab-jobber-summary') {
                 var jobberCount = $("#countJobbersSummary").text() || '0';
                 $("#tableShowingCount").html('<i class="fa fa-users mr-1 me-1"></i> Showing ' + jobberCount + ' Jobbers');
+            } else if (activeTab === 'tab-material-summary') {
+                var matCount = $("#countMaterialsSummary").text() || '0';
+                $("#tableShowingCount").html('<i class="fa fa-cubes mr-1 me-1"></i> Showing ' + matCount + ' Materials');
+            } else if (activeTab === 'tab-godown-summary') {
+                var gdCount = $("#countGodownSummary").text() || '0';
+                $("#tableShowingCount").html('<i class="fa fa-building mr-1 me-1"></i> Showing ' + gdCount + ' Godowns');
             } else {
                 var txCount = $("#countTransactions").text() || '0';
                 $("#tableShowingCount").html('<i class="fa fa-list mr-1 me-1"></i> Showing ' + txCount + ' Transactions');
@@ -1146,22 +1939,13 @@
         }
 
         function resetFilters() {
-            var today = new Date();
-            var dd = String(today.getDate()).padStart(2, '0');
-            var mm = String(today.getMonth() + 1).padStart(2, '0');
-            var yyyy = today.getFullYear();
-            var todayStr = yyyy + "-" + mm + "-" + dd;
-
-            var pastDate = new Date();
-            pastDate.setDate(pastDate.getDate() - 90);
-            var pdd = String(pastDate.getDate()).padStart(2, '0');
-            var pmm = String(pastDate.getMonth() + 1).padStart(2, '0');
-            var pyyyy = pastDate.getFullYear();
-            var pastStr = pyyyy + "-" + pmm + "-" + pdd;
-
-            $("#filterFromDate").val(pastStr);
-            $("#filterToDate").val(todayStr);
-            $("#filterJobber").val('ALL');
+            $("#filterFromDate").val('');
+            $("#filterToDate").val('');
+            if (isJobberUser && loggedInJobberId > 0) {
+                $("#filterJobber").val(String(loggedInJobberId)).prop('disabled', true).trigger('change.select2');
+            } else {
+                $("#filterJobber").val('ALL').prop('disabled', false).trigger('change.select2');
+            }
             $("#tableQuickSearch").val('');
             reloadAllReportData();
         }
@@ -1187,8 +1971,28 @@
 
             if (activeTab === 'tab-jobber-summary') {
                 fileName = "Jobber_Wise_Material_Stock_Summary.csv";
-                csv = "SrNo,JobberName,ChallanCount,TotalIssuedKG,TotalAcceptedKG,TotalReturnedKG,BalanceWithJobberKG,AcceptedPct\n";
+                csv = "SrNo,JobberName,ChallanCount,TotalIssuedKG,TotalAcceptedKG,BalanceWithJobberKG,AcceptedPct\n";
                 $("#tblJobberSummary tbody tr").each(function () {
+                    var cols = [];
+                    $(this).find('td').each(function () {
+                        cols.push('"' + $(this).text().trim().replace(/"/g, '""') + '"');
+                    });
+                    if (cols.length > 1) csv += cols.join(",") + "\n";
+                });
+            } else if (activeTab === 'tab-material-summary') {
+                fileName = "Material_Quality_Wise_Stock_Summary.csv";
+                csv = "SrNo,MaterialQuality,YarnColor,InHouseStockKG,IssuedKG,AcceptedKG,BalanceWithJobberKG,Jobbers\n";
+                $("#tblMaterialSummary tbody tr").each(function () {
+                    var cols = [];
+                    $(this).find('td').each(function () {
+                        cols.push('"' + $(this).text().trim().replace(/"/g, '""') + '"');
+                    });
+                    if (cols.length > 1) csv += cols.join(",") + "\n";
+                });
+            } else if (activeTab === 'tab-godown-summary') {
+                fileName = "Godown_Wise_Stock_Movement.csv";
+                csv = "SrNo,GodownName,Type,MaterialInKG,MaterialOutKG,CurrentStockKG,Flow\n";
+                $("#tblGodownSummary tbody tr").each(function () {
                     var cols = [];
                     $(this).find('td').each(function () {
                         cols.push('"' + $(this).text().trim().replace(/"/g, '""') + '"');
@@ -1197,7 +2001,7 @@
                 });
             } else {
                 fileName = "Jobber_Challan_Transactions_Report.csv";
-                csv = "SrNo,Source,ChallanNo,Date,JobberName,MaterialQuality,YarnColor,IssuedKG,AcceptedKG,ReturnedKG,BalanceKG,Status\n";
+                csv = "SrNo,Source,ChallanNo,Date,JobberName,MaterialQuality,YarnColor,IssuedKG,AcceptedKG,BalanceKG,Status\n";
                 $("#tblTransactions tbody tr").each(function () {
                     var cols = [];
                     $(this).find('td').each(function () {

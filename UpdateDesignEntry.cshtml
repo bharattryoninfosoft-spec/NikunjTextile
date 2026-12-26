@@ -354,9 +354,9 @@
                                 <div class="col-xl-6">
                                     <div class="field-wrapper" style=" margin-top: 0;">
                                         <select id="Remark" name="Remark" title="Remark" class="form-control no-select2" onfocusout="validate(this)">
-                                            <option value="">Select Remark</option>
+                                            <option value="">Select Jala Pattern</option>
                                         </select>
-                                        <div class="field-placeholder">Remark</div>
+                                        <div class="field-placeholder">Jala Pattern</div>
                                         @*<div class="Remark-valid-feedback valid-feedback">Looks good!</div>
                                             <div class="Remark-invalid-feedback invalid-feedback">Mention Remark</div>*@
                                     </div>
@@ -906,18 +906,20 @@
                 $('#Remark').val('');
                 return;
             }
-            var exists = false;
+            var matchedVal = null;
+            var cleanLower = cleanVal.toLowerCase();
             $('#Remark option').each(function () {
-                if ($(this).val() === cleanVal) {
-                    exists = true;
+                if (String($(this).val() || '').trim().toLowerCase() === cleanLower) {
+                    matchedVal = $(this).val();
                     return false;
                 }
             });
-            if (!exists) {
+            if (matchedVal === null) {
                 var esc = cleanVal.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 $('#Remark').append('<option value="' + esc + '">' + esc + '</option>');
+                matchedVal = cleanVal;
             }
-            $('#Remark').val(cleanVal);
+            $('#Remark').val(matchedVal);
         }
 
         function loadDesignRemarkDropdown() {
@@ -930,7 +932,7 @@
                 success: function (res) {
                     var d = (res && res.d !== undefined) ? res.d : res;
                     if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { } }
-                    var html = '<option value="">Select Remark</option>';
+                    var html = '<option value="">Select Jala Pattern</option>';
                     if (d && d.Status && Array.isArray(d.Data)) {
                         $.each(d.Data, function (i, item) {
                             if (item.IsActive) {

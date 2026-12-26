@@ -3,175 +3,220 @@
 }
 
 <style>
-    .production-list-page {
-        width: 100%;
-        padding: 0;
+    :root {
+        --erp-primary: #1a56db;
+        --erp-primary-hover: #1e429f;
+        --erp-navy: #1e3a5f;
+        --erp-navy-dark: #132843;
+        --erp-border: #e2e8f0;
+        --erp-bg-subtle: #f8fafc;
+        --erp-text-main: #1e293b;
+        --erp-text-muted: #64748b;
     }
 
-    .production-list-header {
-        background: #e5f0fc;
-        color: #222;
-        font-size: 14px;
-        font-weight: 700;
-        padding: 8px 12px;
-        border-radius: 2px 2px 0 0;
-        margin-bottom: 0;
+    .erp-page-wrapper {
+        padding: 12px 14px;
+        width: 100%;
+    }
+
+    .erp-hero-header {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .erp-hero-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .erp-hero-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+        flex-shrink: 0;
+    }
+
+    .erp-hero-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .erp-hero-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    .erp-hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .erp-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--erp-primary);
+        color: #ffffff !important;
+        border: 1px solid var(--erp-primary);
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+        .erp-btn-primary:hover {
+            background: var(--erp-primary-hover);
+            border-color: var(--erp-primary-hover);
+        }
+
+    .erp-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
     }
 
     .production-list-filter {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #fff;
-        padding: 10px 12px;
+        padding: 12px 16px;
+        background: var(--erp-bg-subtle);
+        border-bottom: 1px solid var(--erp-border);
     }
 
         .production-list-filter label {
             display: block;
-            color: #164f87;
+            color: #334155;
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            margin-bottom: 3px;
+            letter-spacing: 0.25px;
+            margin-bottom: 4px;
         }
 
         .production-list-filter .form-control,
         .production-list-filter select {
-            height: 31px !important;
-            min-height: 31px !important;
-            padding: 4px 8px !important;
-            font-size: 12px !important;
-            border: 1px solid #c7cdd4 !important;
-            border-radius: 2px !important;
+            height: 34px !important;
+            min-height: 34px !important;
+            padding: 5px 9px !important;
+            font-size: 12.5px !important;
+            color: var(--erp-text-main);
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
             box-shadow: none !important;
         }
 
         .production-list-filter .btn {
-            height: 31px;
-            min-width: 82px;
+            height: 34px;
+            min-width: 84px;
             font-size: 12px;
-            padding: 4px 12px;
-            border-radius: 2px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 7px;
         }
 
     .production-list-table-scroll {
         width: 100%;
-        max-height: 570px;
+        max-height: 560px;
         overflow: auto;
-        border: 1px solid #bfc7d1;
-        background: #fff;
+        background: #ffffff;
     }
 
     #tblChallanList {
         width: 100% !important;
-        min-width: 1360px;
+        min-width: 1300px;
         table-layout: fixed !important;
-        border-collapse: collapse !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
         margin: 0 !important;
-        font-size: 12px !important;
+        font-size: 12.5px !important;
     }
-
-        #tblChallanList th,
-        #tblChallanList td {
-            border: 1px solid #c9cfd6 !important;
-            padding: 4px 6px !important;
-            height: 32px !important;
-            line-height: 20px !important;
-            vertical-align: middle !important;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
 
         #tblChallanList thead th {
             position: sticky;
             top: 0;
             z-index: 20;
-            background: #e4eef9 !important;
-            color: #202020 !important;
+            background: var(--erp-navy) !important;
+            color: #ffffff !important;
             font-size: 11px !important;
-            font-weight: 700 !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+            padding: 9px 8px !important;
+            height: 36px !important;
+            border-bottom: 1px solid var(--erp-navy-dark) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
             text-align: center !important;
-            height: 34px !important;
-            border: 1px solid #aeb9c6 !important;
-        }
-
-        /* 12 Column Widths Properly Aligned (Checkbox in last column) */
-        #tblChallanList th:nth-child(1), #tblChallanList td:nth-child(1) {
-            width: 50px !important;
-            text-align: center !important;
-        }
-
-        #tblChallanList th:nth-child(2), #tblChallanList td:nth-child(2) {
-            width: 115px !important;
-            text-align: center !important;
-        }
-
-        #tblChallanList th:nth-child(3), #tblChallanList td:nth-child(3) {
-            width: 95px !important;
-            text-align: center !important;
-        }
-
-        #tblChallanList th:nth-child(4), #tblChallanList td:nth-child(4) {
-            width: 165px !important;
-            text-align: left !important;
-        }
-
-        #tblChallanList th:nth-child(5), #tblChallanList td:nth-child(5) {
-            width: 165px !important;
-            text-align: left !important;
-        }
-
-        #tblChallanList th:nth-child(6), #tblChallanList td:nth-child(6) {
-            width: 185px !important;
-            text-align: left !important;
-        }
-
-        #tblChallanList th:nth-child(7), #tblChallanList td:nth-child(7) {
-            width: 95px !important;
-            text-align: right !important;
-        }
-
-        #tblChallanList th:nth-child(8), #tblChallanList td:nth-child(8) {
-            width: 105px !important;
-            text-align: right !important;
-        }
-
-        #tblChallanList th:nth-child(9), #tblChallanList td:nth-child(9) {
-            width: 95px !important;
-            text-align: right !important;
-        }
-
-        #tblChallanList th:nth-child(10), #tblChallanList td:nth-child(10) {
-            width: 110px !important;
-            text-align: center !important;
-        }
-
-        #tblChallanList th:nth-child(11), #tblChallanList td:nth-child(11) {
-            width: 135px !important;
-            text-align: center !important;
-            overflow: visible !important;
-        }
-
-        #tblChallanList th:nth-child(12), #tblChallanList td:nth-child(12) {
-            width: 38px !important;
-            text-align: center !important;
-        }
-
-        #tblChallanList tbody tr:hover td {
-            background: #f7f9fb !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         #tblChallanList tbody td {
-            color: #30343b;
-            background: #fff;
+            border-bottom: 1px solid #e2e8f0 !important;
+            border-right: 1px solid #f1f5f9 !important;
+            padding: 6px 8px !important;
+            height: 34px !important;
+            line-height: 20px !important;
+            vertical-align: middle !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--erp-text-main);
+            background: #ffffff;
         }
+
+        #tblChallanList tbody tr:nth-child(even) td {
+            background: #fafbfc;
+        }
+
+        #tblChallanList tbody tr:hover td {
+            background: #eff6ff !important;
+        }
+
+        /* 12 Column Widths Properly Aligned (Checkbox in last column) */
+        #tblChallanList th:nth-child(1), #tblChallanList td:nth-child(1) { width: 50px !important; text-align: center !important; }
+        #tblChallanList th:nth-child(2), #tblChallanList td:nth-child(2) { width: 115px !important; text-align: center !important; }
+        #tblChallanList th:nth-child(3), #tblChallanList td:nth-child(3) { width: 95px !important; text-align: center !important; }
+        #tblChallanList th:nth-child(4), #tblChallanList td:nth-child(4) { width: 165px !important; text-align: left !important; }
+        #tblChallanList th:nth-child(5), #tblChallanList td:nth-child(5) { width: 165px !important; text-align: left !important; }
+        #tblChallanList th:nth-child(6), #tblChallanList td:nth-child(6) { width: 185px !important; text-align: left !important; }
+        #tblChallanList th:nth-child(7), #tblChallanList td:nth-child(7) { width: 95px !important; text-align: right !important; }
+        #tblChallanList th:nth-child(8), #tblChallanList td:nth-child(8) { width: 105px !important; text-align: right !important; }
+        #tblChallanList th:nth-child(9), #tblChallanList td:nth-child(9) { width: 95px !important; text-align: right !important; }
+        #tblChallanList th:nth-child(10), #tblChallanList td:nth-child(10) { width: 110px !important; text-align: center !important; }
+        #tblChallanList th:nth-child(11), #tblChallanList td:nth-child(11) { width: 135px !important; text-align: center !important; overflow: visible !important; }
+        #tblChallanList th:nth-child(12), #tblChallanList td:nth-child(12) { width: 38px !important; text-align: center !important; }
 
     .po-number {
         font-weight: 700;
-        color: #164f87;
+        color: #1d4ed8;
     }
 
     .po-status {
@@ -185,63 +230,67 @@
     }
 
         .po-status.issued {
-            background: #fff8e6;
-            color: #b76e00;
-            border: 1px solid #ffe58f;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
         }
 
         .po-status.partial {
-            background: #e6f7ff;
-            color: #0958d9;
-            border: 1px solid #91caff;
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
         }
 
         .po-status.received {
-            background: #f6ffed;
-            color: #389e0d;
-            border: 1px solid #b7eb8f;
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
         }
 
     .po-action {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 26px;
-        height: 24px;
+        padding: 3px 8px;
         margin: 0 1px;
-        border: 1px solid #b9c2cc;
-        background: #fff;
-        color: #333;
-        border-radius: 2px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 6px;
         cursor: pointer;
         font-size: 11px;
+        font-weight: 600;
         text-decoration: none !important;
+        transition: all 0.15s ease;
     }
 
         .po-action:hover {
-            background: #eef5fb;
-            color: #164f87;
+            background: #f1f5f9;
+            color: #0f172a;
+            border-color: #94a3b8;
         }
 
         .po-action.delete:hover {
-            background: #fff1f0;
-            color: #d93025;
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fca5a5;
         }
 
     .production-list-footer {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #fff;
-        padding: 7px 10px;
+        border-top: 1px solid var(--erp-border);
+        background: #ffffff;
+        padding: 10px 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12.5px;
     }
 
     .production-list-total {
         font-weight: 700;
-        color: #333;
+        color: #334155;
     }
 
     .production-list-pagination {
@@ -254,16 +303,18 @@
             min-width: 30px;
             height: 28px;
             padding: 2px 7px;
-            border: 1px solid #c4cbd3;
+            border: 1px solid #cbd5e1;
             background: #fff;
-            color: #333;
-            border-radius: 2px;
+            color: #334155;
+            border-radius: 6px;
             font-size: 12px;
+            font-weight: 600;
         }
 
             .production-list-pagination button.active {
-                background: #e4eef9;
-                border-color: #9eb8d2;
+                background: #dbeafe;
+                border-color: #93c5fd;
+                color: #1e40af;
                 font-weight: 700;
             }
 
@@ -372,42 +423,50 @@
     }
 </style>
 
-<div class="content-wrapper production-list-page">
+<div class="content-wrapper erp-page-wrapper production-list-page">
     <div id="notes"></div>
 
-    <div class="card border-0">
-        <div class="card-body p-0">
-
-            <!-- PAGE HEADER WITH ACTION BUTTON -->
-            <div class="production-list-header">
-                <span>Butta Cutting Issue List </span>
-                <div>
-                    <a href="~/JobberToButtaCutting.cshtml" class="btn btn-primary btn-sm px-3">
-                        <i class="fa fa-plus me-1"></i> Butta Cutting Issue
-                    </a>
-                </div>
+    <!-- HERO HEADER -->
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="fa fa-share"></i>
             </div>
+            <div>
+                <h4 class="erp-hero-title">Butta Cutting Issue List</h4>
+                <p class="erp-hero-subtitle">Manage jobber to processor butta cutting issue challans</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions">
+            <a href="~/JobberToButtaCutting.cshtml" class="erp-btn-primary">
+                <i class="fa fa-plus"></i> Butta Cutting Issue
+            </a>
+        </div>
+    </div>
+
+    <div class="card erp-card border-0">
+        <div class="card-body p-0">
 
             <!-- FILTERS SECTION (With STATUS Filter) -->
             <div class="production-list-filter">
                 <div class="row g-2 align-items-end">
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Jobber (From)</label>
                         <select id="listFilterJobber" class="form-control">
                             <option value="">-- ALL JOBBERS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Processor (To)</label>
                         <select id="listFilterProcessor" class="form-control">
                             <option value="">-- ALL PROCESSORS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Transaction / Slip No</label>
-                        <input type="text" id="listSearchNo" class="form-control" placeholder="Search No / Slip..." />
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <label>Challan No</label>
+                        <input type="text" id="listSearchNo" class="form-control" placeholder="Challan No..." />
                     </div>
-                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Status</label>
                         <select id="listFilterStatus" class="form-control">
                             <option value="">-- ALL --</option>
@@ -416,19 +475,19 @@
                             <option value="RECEIVED">RECEIVED</option>
                         </select>
                     </div>
-                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>From Date</label>
                         <input type="date" id="listFromDate" class="form-control" />
                     </div>
-                    <div class="col-xl-1 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>To Date</label>
                         <input type="date" id="listToDate" class="form-control" />
                     </div>
-                    <div class="col-xl-3 col-lg-12 col-md-6 col-sm-6">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 text-end">
                         <button type="button" id="btnSearchList" class="btn btn-primary me-1">
                             <i class="fa fa-search me-1"></i> Search
                         </button>
-                        <button type="button" id="btnResetList" class="btn btn-outline-secondary me-1">
+                        <button type="button" id="btnResetList" class="btn btn-outline-secondary bg-white me-1">
                             <i class="fa fa-refresh me-1"></i> Reset
                         </button>
                         <button type="button" id="btnPrintList" class="btn btn-danger">

@@ -3804,6 +3804,7 @@
     <Content Include="GodownTransactionReport.cshtml" />
     <Content Include="ButtaCuttingIssueReceiveReport.cshtml" />
     <Content Include="DesignRemarkMaster.cshtml" />
+    <Content Include="JobberUserAccount.cshtml" />
     <None Include="packages.config" />
     <Content Include="packages\BouncyCastle.Cryptography.2.6.2\.signature.p7s" />
     <Content Include="packages\BouncyCastle.Cryptography.2.6.2\BouncyCastle.Cryptography.2.6.2.nupkg" />
@@ -5101,7 +5102,6 @@
     <Content Include="PhotoOfDesign\rrnjnxshopping %281%29.webp" />
     <Content Include="PhotoOfDesign\xcxfbtshopping %281%29.webp" />
     <Content Include="ProcessIssueBack.cshtml" />
-    <Content Include="ProcessIssueBackList.cshtml" />
     <Content Include="ProcessManagementHistory.cshtml" />
     <Content Include="ProcessReceive.cshtml" />
     <Content Include="ProcessReceiveList.cshtml" />

@@ -3,159 +3,278 @@
 }
 
 <style>
-    .production-list-page {
-        width: 100%;
-        padding: 0;
+    :root {
+        --erp-primary: #1a56db;
+        --erp-primary-hover: #1e429f;
+        --erp-navy: #1e3a5f;
+        --erp-navy-dark: #132843;
+        --erp-border: #e2e8f0;
+        --erp-bg-subtle: #f8fafc;
+        --erp-text-main: #1e293b;
+        --erp-text-muted: #64748b;
     }
 
-    .production-list-header {
-        background: #e5f0fc;
-        color: #222;
-        font-size: 14px;
-        font-weight: 700;
-        padding: 8px 12px;
-        border-radius: 2px 2px 0 0;
-        margin-bottom: 0;
+    .erp-page-wrapper {
+        padding: 12px 14px;
+        width: 100%;
+    }
+
+    .erp-hero-header {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .erp-hero-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .erp-hero-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+        flex-shrink: 0;
+    }
+
+    .erp-hero-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .erp-hero-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    .erp-hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .erp-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        color: #334155 !important;
+        border: 1px solid #cbd5e1;
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+    .erp-btn-outline:hover {
+        background: #f1f5f9;
+        color: #0f172a !important;
+        border-color: #94a3b8;
+    }
+
+    .erp-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--erp-primary);
+        color: #ffffff !important;
+        border: 1px solid var(--erp-primary);
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+    .erp-btn-primary:hover {
+        background: var(--erp-primary-hover);
+        border-color: var(--erp-primary-hover);
+    }
+
+    .erp-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
     }
 
     .production-list-filter {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #fff;
-        padding: 10px 12px;
+        padding: 12px 16px;
+        background: var(--erp-bg-subtle);
+        border-bottom: 1px solid var(--erp-border);
     }
 
     .production-list-filter label {
         display: block;
-        color: #164f87;
+        color: #334155;
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        margin-bottom: 3px;
+        letter-spacing: 0.25px;
+        margin-bottom: 4px;
     }
 
     .production-list-filter .form-control,
     .production-list-filter select {
-        height: 31px !important;
-        min-height: 31px !important;
-        padding: 4px 8px !important;
-        font-size: 12px !important;
-        border: 1px solid #c7cdd4 !important;
-        border-radius: 2px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 5px 9px !important;
+        font-size: 12.5px !important;
+        color: var(--erp-text-main);
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 7px !important;
         box-shadow: none !important;
     }
 
     .production-list-filter .btn {
-        height: 31px;
-        min-width: 82px;
+        height: 34px;
+        min-width: 84px;
         font-size: 12px;
-        padding: 4px 12px;
-        border-radius: 2px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 7px;
     }
 
     .production-list-table-scroll {
         width: 100%;
-        max-height: 570px;
+        max-height: 560px;
         overflow: auto;
-        border: 1px solid #bfc7d1;
-        background: #fff;
+        background: #ffffff;
     }
 
     #tblIssueBackList {
         width: 100% !important;
-        min-width: 1350px;
+        min-width: 1150px;
         table-layout: fixed !important;
-        border-collapse: collapse !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
         margin: 0 !important;
-        font-size: 12px !important;
-    }
-
-    #tblIssueBackList th,
-    #tblIssueBackList td {
-        border: 1px solid #c9cfd6 !important;
-        padding: 4px 6px !important;
-        height: 32px !important;
-        line-height: 20px !important;
-        vertical-align: middle !important;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 12.5px !important;
     }
 
     #tblIssueBackList thead th {
         position: sticky;
         top: 0;
         z-index: 20;
-        background: #e4eef9 !important;
-        color: #202020 !important;
+        background: var(--erp-navy) !important;
+        color: #ffffff !important;
         font-size: 11px !important;
-        font-weight: 700 !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.35px;
+        text-transform: uppercase;
+        padding: 9px 8px !important;
+        height: 36px !important;
+        border-bottom: 1px solid var(--erp-navy-dark) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
         text-align: center !important;
-        height: 34px !important;
-        border: 1px solid #aeb9c6 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    /* Column Widths */
-    #tblIssueBackList th:nth-child(1), #tblIssueBackList td:nth-child(1) { width: 45px !important; text-align: center !important; }
-    #tblIssueBackList th:nth-child(2), #tblIssueBackList td:nth-child(2) { width: 130px !important; text-align: center !important; font-weight: 700; color: #0d6efd; }
-    #tblIssueBackList th:nth-child(3), #tblIssueBackList td:nth-child(3) { width: 95px !important; text-align: center !important; }
-    #tblIssueBackList th:nth-child(4), #tblIssueBackList td:nth-child(4) { width: 120px !important; text-align: center !important; font-weight: 700; }
-    #tblIssueBackList th:nth-child(5), #tblIssueBackList td:nth-child(5) { width: 150px !important; text-align: left !important; }
-    #tblIssueBackList th:nth-child(6), #tblIssueBackList td:nth-child(6) { width: 150px !important; text-align: left !important; }
-    #tblIssueBackList th:nth-child(7), #tblIssueBackList td:nth-child(7) { width: 90px !important; text-align: center !important; }
-    #tblIssueBackList th:nth-child(8), #tblIssueBackList td:nth-child(8) { width: 100px !important; text-align: center !important; }
-    #tblIssueBackList th:nth-child(9), #tblIssueBackList td:nth-child(9) { width: 100px !important; text-align: right !important; font-weight: 700; color: #198754; }
-    #tblIssueBackList th:nth-child(10), #tblIssueBackList td:nth-child(10) { width: 110px !important; text-align: center !important; }
-    #tblIssueBackList th:nth-child(11), #tblIssueBackList td:nth-child(11) { width: 125px !important; text-align: center !important; }
+    #tblIssueBackList tbody td {
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-right: 1px solid #f1f5f9 !important;
+        padding: 6px 8px !important;
+        height: 34px !important;
+        line-height: 20px !important;
+        vertical-align: middle !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--erp-text-main);
+        background: #ffffff;
+    }
 
-    #tblIssueBackList tbody tr:hover td { background: #f7f9fb !important; }
-    #tblIssueBackList tbody td { color: #30343b; background: #fff; }
+    #tblIssueBackList tbody tr:nth-child(even) td { background: #fafbfc; }
+    #tblIssueBackList tbody tr:hover td { background: #eff6ff !important; }
+
+    /* Column Widths (10 columns) */
+    #tblIssueBackList th:nth-child(1), #tblIssueBackList td:nth-child(1) { width: 55px !important; text-align: center !important; }
+    #tblIssueBackList th:nth-child(2), #tblIssueBackList td:nth-child(2) { width: 135px !important; text-align: center !important; font-weight: 700; color: #0f766e; }
+    #tblIssueBackList th:nth-child(3), #tblIssueBackList td:nth-child(3) { width: 135px !important; text-align: center !important; font-weight: 700; color: #1d4ed8; }
+    #tblIssueBackList th:nth-child(4), #tblIssueBackList td:nth-child(4) { width: 100px !important; text-align: center !important; }
+    #tblIssueBackList th:nth-child(5), #tblIssueBackList td:nth-child(5) { width: 130px !important; text-align: center !important; font-weight: 700; }
+    #tblIssueBackList th:nth-child(6), #tblIssueBackList td:nth-child(6) { width: 175px !important; text-align: left !important; }
+    #tblIssueBackList th:nth-child(7), #tblIssueBackList td:nth-child(7) { width: 175px !important; text-align: left !important; }
+    #tblIssueBackList th:nth-child(8), #tblIssueBackList td:nth-child(8) { width: 120px !important; text-align: right !important; font-weight: 700; color: #15803d; }
+    #tblIssueBackList th:nth-child(9), #tblIssueBackList td:nth-child(9) { width: 115px !important; text-align: center !important; }
+    #tblIssueBackList th:nth-child(10), #tblIssueBackList td:nth-child(10) { width: 125px !important; text-align: center !important; }
 
     .po-status {
         display: inline-block;
-        min-width: 90px;
+        min-width: 96px;
         padding: 2px 8px;
         border-radius: 12px;
         font-size: 11px;
         font-weight: 700;
         text-align: center;
     }
-    .po-status.issuedback { background: #e6f7ff; color: #0958d9; border: 1px solid #91caff; }
+    .po-status.issuedback { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+    .po-status.partial { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .po-status.received { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
 
     .po-action {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 26px;
-        height: 24px;
+        padding: 3px 8px;
         margin: 0 1px;
-        border: 1px solid #b9c2cc;
-        background: #fff;
-        color: #333;
-        border-radius: 2px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 6px;
         cursor: pointer;
         font-size: 11px;
+        font-weight: 600;
         text-decoration: none !important;
+        transition: all 0.15s ease;
     }
-    .po-action:hover { background: #eef5fb; color: #164f87; }
+    .po-action:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
 
     .production-list-footer {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #fff;
-        padding: 7px 10px;
+        border-top: 1px solid var(--erp-border);
+        background: #ffffff;
+        padding: 10px 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12.5px;
     }
 
     .production-list-total {
         font-weight: 700;
-        color: #333;
+        color: #334155;
     }
 
     .production-list-pagination {
@@ -167,15 +286,17 @@
         min-width: 30px;
         height: 28px;
         padding: 2px 7px;
-        border: 1px solid #c4cbd3;
+        border: 1px solid #cbd5e1;
         background: #fff;
-        color: #333;
-        border-radius: 2px;
+        color: #334155;
+        border-radius: 6px;
         font-size: 12px;
+        font-weight: 600;
     }
     .production-list-pagination button.active {
-        background: #e4eef9;
-        border-color: #9eb8d2;
+        background: #dbeafe;
+        border-color: #93c5fd;
+        color: #1e40af;
         font-weight: 700;
     }
     .production-list-pagination button:disabled { opacity: .45; cursor: not-allowed; }
@@ -194,66 +315,59 @@
             </div>
         </div>
         <div class="erp-hero-actions">
-            <a href="~/ButtaCuttingStockList.cshtml" class="btn erp-btn-outline">
-                <i class="fa fa-cubes me-1"></i> Butta Cutting Stock
+            <a href="~/ButtaCuttingStockList.cshtml" class="erp-btn-outline">
+                <i class="fa fa-cubes"></i> Butta Cutting Stock
             </a>
-            <a href="~/ProcessIssueBack.cshtml?process=BUTTA_CUTTING" class="btn erp-btn-primary">
-                <i class="fa fa-plus me-1"></i> New Issue Back
+            <a href="~/ProcessIssueBack.cshtml?process=BUTTA_CUTTING" class="erp-btn-primary">
+                <i class="fa fa-plus"></i> New Issue Back
             </a>
         </div>
     </div>
 
-    <div class="erp-card">
+    <div class="card erp-card border-0">
         <div class="card-body p-0">
 
             <!-- FILTERS SECTION (Process Filter Internal To BUTTA CUTTING) -->
-            <div class="erp-filter-toolbar production-list-filter">
+            <div class="production-list-filter">
                 <div class="row g-2 align-items-end">
-                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Processor (From)</label>
                         <select id="ibFilterProcessor" class="form-control">
                             <option value="">-- ALL PROCESSORS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Jobber (To)</label>
                         <select id="ibFilterJobber" class="form-control">
                             <option value="">-- ALL JOBBERS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>SO Number</label>
-                        <input type="text" id="ibFilterSONumber" class="form-control" placeholder="SO No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Slip No</label>
-                        <input type="text" id="ibFilterSlipNo" class="form-control" placeholder="Slip No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Design No</label>
-                        <input type="text" id="ibFilterDesignNo" class="form-control" placeholder="Design No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Machine No</label>
-                        <input type="number" id="ibFilterMachineNo" class="form-control" min="1" placeholder="Machine No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Challan No</label>
                         <input type="text" id="ibSearchNo" class="form-control" placeholder="Challan No..." />
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <label>Status</label>
+                        <select id="ibFilterStatus" class="form-control">
+                            <option value="">-- ALL --</option>
+                            <option value="ISSUED BACK">ISSUED BACK</option>
+                            <option value="PARTIAL RECEIVED">PARTIAL RECEIVED</option>
+                            <option value="RECEIVED">COMPLETED</option>
+                        </select>
+                    </div>
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>From Date</label>
                         <input type="date" id="ibFromDate" class="form-control" />
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>To Date</label>
                         <input type="date" id="ibToDate" class="form-control" />
                     </div>
-                    <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 text-end ms-auto">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 text-end">
                         <button type="button" id="btnSearchIssueBackList" class="btn btn-primary me-1">
                             <i class="fa fa-search me-1"></i> Search
                         </button>
-                        <button type="button" id="btnResetIssueBackList" class="btn btn-outline-secondary">
+                        <button type="button" id="btnResetIssueBackList" class="btn btn-outline-secondary bg-white">
                             <i class="fa fa-refresh me-1"></i> Reset
                         </button>
                     </div>
@@ -266,13 +380,12 @@
                     <thead>
                         <tr>
                             <th>SR NO</th>
+                            <th>ISSUE CHALLAN NO</th>
                             <th>ISSUE BACK NO</th>
                             <th>DATE</th>
                             <th>PROCESS</th>
                             <th>PROCESSOR (FROM)</th>
                             <th>JOBBER (TO)</th>
-                            <th>SLIP NO</th>
-                            <th>DESIGN NO</th>
                             <th>ISSUED BACK PCS</th>
                             <th>STATUS</th>
                             <th>ACTION</th>
@@ -280,7 +393,7 @@
                     </thead>
                     <tbody id="tblIssueBackListBody">
                         <tr>
-                            <td colspan="11" class="text-center text-muted py-4">
+                            <td colspan="10" class="text-center text-muted py-4">
                                 <i class="fa fa-spinner fa-spin me-1"></i> Loading Butta Cutting issue back records...
                             </td>
                         </tr>
@@ -363,6 +476,11 @@
             loadIssueBackList();
         });
 
+        $('#ibFilterStatus').on('change', function () {
+            currentPage = 1;
+            renderIssueBackTable();
+        });
+
         $('#btnResetIssueBackList').click(function () {
             $('#ibFilterProcessor').val('');
             $('#ibFilterJobber').val('');
@@ -371,6 +489,7 @@
             $('#ibFilterDesignNo').val('');
             $('#ibFilterMachineNo').val('');
             $('#ibSearchNo').val('');
+            $('#ibFilterStatus').val('');
             $('#ibFromDate').val('');
             $('#ibToDate').val('');
             currentPage = 1;
@@ -395,9 +514,10 @@
                     });
                     if (bProc) { buttaCuttingProcessID = bProc.ProcessID; }
                 }
-                if (d.Jobbers) {
+                var jobberList = (d.AllJobbers && d.AllJobbers.length > 0) ? d.AllJobbers : (d.Jobbers || []);
+                if (jobberList.length > 0) {
                     var htmlJ = '<option value="">-- ALL JOBBERS --</option>';
-                    $.each(d.Jobbers, function (i, item) {
+                    $.each(jobberList, function (i, item) {
                         htmlJ += '<option value="' + item.JobberID + '">' + item.JobberName + '</option>';
                     });
                     $('#ibFilterJobber').html(htmlJ);
@@ -420,7 +540,7 @@
     }
 
     function loadIssueBackList() {
-        $('#tblIssueBackListBody').html('<tr><td colspan="11" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading Butta Cutting issue back records...</td></tr>');
+        $('#tblIssueBackListBody').html('<tr><td colspan="10" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading Butta Cutting issue back records...</td></tr>');
 
         var req = {
             fromDate: $('#ibFromDate').val() || '',
@@ -429,10 +549,10 @@
             processID: buttaCuttingProcessID, // Strictly locked to BUTTA CUTTING
             jobberID: parseInt($('#ibFilterJobber').val()) || 0,
             searchNo: $('#ibSearchNo').val() || '',
-            soNumber: $('#ibFilterSONumber').val() || '',
-            slipNo: $('#ibFilterSlipNo').val() || '',
-            designNo: $('#ibFilterDesignNo').val() || '',
-            machineNo: parseInt($('#ibFilterMachineNo').val()) || 0
+            soNumber: '',
+            slipNo: '',
+            designNo: '',
+            machineNo: 0
         };
 
         $.ajax({
@@ -453,17 +573,37 @@
             },
             error: function (xhr) {
                 console.error(xhr);
-                $('#tblIssueBackListBody').html('<tr><td colspan="11" class="text-center text-danger py-4">Error loading Butta Cutting issue back records.</td></tr>');
+                $('#tblIssueBackListBody').html('<tr><td colspan="10" class="text-center text-danger py-4">Error loading Butta Cutting issue back records.</td></tr>');
             }
         });
     }
 
     function renderIssueBackTable() {
-        var total = globalIssueBackList.length;
+        var searchNo = $.trim($('#ibSearchNo').val() || '').toUpperCase();
+        var statusFilter = $.trim($('#ibFilterStatus').val() || '').toUpperCase();
+
+        var filteredList = (globalIssueBackList || []).filter(function (item) {
+            if (searchNo) {
+                var challan = String(item.IssueChallanNo || '').toUpperCase();
+                var txNo = String(item.ProcessTransactionNo || '').toUpperCase();
+                if (challan.indexOf(searchNo) === -1 && txNo.indexOf(searchNo) === -1) return false;
+            }
+            if (statusFilter) {
+                var st = (item.Status || 'ISSUED BACK').toUpperCase();
+                if (statusFilter === 'RECEIVED' || statusFilter === 'COMPLETED') {
+                    if (st !== 'RECEIVED' && st !== 'COMPLETED') return false;
+                } else if (st !== statusFilter) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        var total = filteredList.length;
         $('#lblTotalRecords').text(total);
 
         if (total === 0) {
-            $('#tblIssueBackListBody').html('<tr><td colspan="11" class="text-center text-muted py-4">No Butta Cutting issue back transactions found.</td></tr>');
+            $('#tblIssueBackListBody').html('<tr><td colspan="10" class="text-center text-muted py-4">No Butta Cutting issue back transactions found.</td></tr>');
             $('#issueBackPagination').empty();
             return;
         }
@@ -474,22 +614,27 @@
 
         var startIdx = (currentPage - 1) * pageSize;
         var endIdx = Math.min(startIdx + pageSize, total);
-        var pageItems = globalIssueBackList.slice(startIdx, endIdx);
+        var pageItems = filteredList.slice(startIdx, endIdx);
 
         var html = '';
         $.each(pageItems, function (i, item) {
             var srNo = startIdx + i + 1;
+            var statusText = (item.Status || 'ISSUED BACK').toUpperCase();
             var statusBadge = '<span class="po-status issuedback">ISSUED BACK</span>';
+            if (statusText === 'RECEIVED' || statusText === 'COMPLETED') {
+                statusBadge = '<span class="po-status received">COMPLETED</span>';
+            } else if (statusText === 'PARTIAL RECEIVED') {
+                statusBadge = '<span class="po-status partial">PARTIAL RECEIVED</span>';
+            }
 
             html += '<tr>';
             html += '<td class="text-center">' + srNo + '</td>';
+            html += '<td class="text-center font-weight-bold">' + (item.IssueChallanNo || '-') + '</td>';
             html += '<td class="text-center font-weight-bold text-primary">' + item.ProcessTransactionNo + '</td>';
             html += '<td class="text-center">' + item.TransactionDate + '</td>';
             html += '<td class="text-center font-weight-bold text-primary">' + (item.ProcessName || 'BUTTA CUTTING') + '</td>';
             html += '<td>' + item.ProcessorName + '</td>';
             html += '<td>' + item.JobberName + '</td>';
-            html += '<td class="text-center">' + (item.SlipNo || '-') + '</td>';
-            html += '<td class="text-center">' + (item.DesignNo || '-') + '</td>';
             html += '<td class="text-end font-weight-bold text-success">' + item.TotalIssuedBackPCS + '</td>';
             html += '<td class="text-center">' + statusBadge + '</td>';
             html += '<td class="text-center">';
@@ -584,7 +729,7 @@
         $.ajax({
             type: "POST",
             url: "WebServiceNikunjTextile.asmx/GetProcessTransactionHistoryLog",
-            data: JSON.stringify({ slipNo: slipNo || '', productionOrderDetailID: 0 }),
+            data: JSON.stringify({ slipNo: slipNo || '', productionOrderDetailID: 0, processTransactionID: id || 0 }),
             contentType: "application/json; charset=utf-8",
             dataType: "json",
             success: function (res) {
@@ -613,6 +758,10 @@
                 } else {
                     $('#mdlIssueBackHistoryContent').html('<div class="alert alert-danger">' + (d.Message || 'Failed to load history') + '</div>');
                 }
+            },
+            error: function (xhr) {
+                console.error(xhr);
+                $('#mdlIssueBackHistoryContent').html('<div class="alert alert-danger">Error loading movement history.</div>');
             }
         });
     }

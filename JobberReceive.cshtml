@@ -3,115 +3,215 @@
 }
 
 <style>
-    .production-entry-page {
-        width: 100%;
-        padding: 0;
+    :root {
+        --erp-primary: #1a56db;
+        --erp-primary-hover: #1e429f;
+        --erp-navy: #1e3a5f;
+        --erp-navy-dark: #132843;
+        --erp-border: #e2e8f0;
+        --erp-bg-subtle: #f8fafc;
+        --erp-text-main: #1e293b;
+        --erp-text-muted: #64748b;
     }
 
-    .production-card-header {
-        background: #e5f0fc;
-        color: #222;
-        font-size: 14px;
-        font-weight: 700;
-        padding: 8px 12px;
-        border-radius: 2px 2px 0 0;
-        margin-bottom: 0;
+    .erp-page-wrapper {
+        padding: 12px 14px;
+        width: 100%;
+    }
+
+    .erp-hero-header {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .erp-hero-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .erp-hero-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 3px 8px rgba(26, 86, 219, 0.25);
+        flex-shrink: 0;
+    }
+
+    .erp-hero-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .erp-hero-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--erp-text-muted);
+    }
+
+    .erp-hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .erp-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        color: #334155 !important;
+        border: 1px solid #cbd5e1;
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+
+    .erp-btn-outline:hover {
+        background: #f1f5f9;
+        color: #0f172a !important;
+        border-color: #94a3b8;
+    }
+
+    .erp-card {
+        background: #ffffff;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
     }
 
     .production-form-section {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #fff;
-        padding: 12px 14px;
+        background: var(--erp-bg-subtle);
+        border-bottom: 1px solid var(--erp-border);
+        padding: 12px 16px;
     }
 
     .production-form-section label {
         display: block;
-        color: #164f87;
+        color: #334155;
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        margin-bottom: 3px;
+        letter-spacing: 0.25px;
+        margin-bottom: 4px;
     }
 
     .production-form-section .form-control,
     .production-form-section select {
-        height: 31px !important;
-        min-height: 31px !important;
-        padding: 4px 8px !important;
-        font-size: 12px !important;
-        border: 1px solid #c7cdd4 !important;
-        border-radius: 2px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 5px 9px !important;
+        font-size: 12.5px !important;
+        color: var(--erp-text-main);
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 7px !important;
         box-shadow: none !important;
+    }
+
+    .production-form-section .form-control[readonly] {
+        background-color: #f1f5f9 !important;
+        color: #475569;
     }
 
     .production-table-scroll {
         width: 100%;
         max-height: 480px;
         overflow: auto;
-        border: 1px solid #bfc7d1;
-        background: #fff;
-        margin-top: 8px;
+        background: #ffffff;
     }
 
     #tblJobberReceiveDetail {
         width: 100% !important;
-        min-width: 1350px;
+        min-width: 1200px;
         table-layout: fixed !important;
-        border-collapse: collapse !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
         margin: 0 !important;
-        font-size: 12px !important;
-    }
-
-    #tblJobberReceiveDetail th,
-    #tblJobberReceiveDetail td {
-        border: 1px solid #c9cfd6 !important;
-        padding: 4px 6px !important;
-        height: 32px !important;
-        line-height: 20px !important;
-        vertical-align: middle !important;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 12.5px !important;
     }
 
     #tblJobberReceiveDetail thead th {
         position: sticky;
         top: 0;
         z-index: 20;
-        background: #e4eef9 !important;
-        color: #202020 !important;
+        background: var(--erp-navy) !important;
+        color: #ffffff !important;
         font-size: 11px !important;
-        font-weight: 700 !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.35px;
+        text-transform: uppercase;
+        padding: 9px 8px !important;
+        height: 36px !important;
+        border-bottom: 1px solid var(--erp-navy-dark) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
         text-align: center !important;
-        height: 34px !important;
-        border: 1px solid #aeb9c6 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    /* Table Column Widths */
+    #tblJobberReceiveDetail tbody td {
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-right: 1px solid #f1f5f9 !important;
+        padding: 6px 8px !important;
+        height: 34px !important;
+        line-height: 20px !important;
+        vertical-align: middle !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--erp-text-main);
+        background: #ffffff;
+    }
+
+    #tblJobberReceiveDetail tbody tr:nth-child(even) td { background: #fafbfc; }
+    #tblJobberReceiveDetail tbody tr:hover td { background: #eff6ff !important; }
+
+    /* Table Column Widths (10 columns) */
     #tblJobberReceiveDetail th:nth-child(1), #tblJobberReceiveDetail td:nth-child(1) { width: 38px !important; text-align: center !important; }
-    #tblJobberReceiveDetail th:nth-child(2), #tblJobberReceiveDetail td:nth-child(2) { width: 110px !important; text-align: center !important; }
+    #tblJobberReceiveDetail th:nth-child(2), #tblJobberReceiveDetail td:nth-child(2) { width: 115px !important; text-align: center !important; font-weight: 700; color: #1d4ed8; }
     #tblJobberReceiveDetail th:nth-child(3), #tblJobberReceiveDetail td:nth-child(3) { width: 110px !important; text-align: center !important; }
     #tblJobberReceiveDetail th:nth-child(4), #tblJobberReceiveDetail td:nth-child(4) { width: 85px !important; text-align: center !important; }
-    #tblJobberReceiveDetail th:nth-child(5), #tblJobberReceiveDetail td:nth-child(5) { width: 130px !important; text-align: left !important; }
-    #tblJobberReceiveDetail th:nth-child(6), #tblJobberReceiveDetail td:nth-child(6) { width: 120px !important; text-align: center !important; }
-    #tblJobberReceiveDetail th:nth-child(7), #tblJobberReceiveDetail td:nth-child(7) { width: 95px !important; text-align: right !important; }
-    #tblJobberReceiveDetail th:nth-child(8), #tblJobberReceiveDetail td:nth-child(8) { width: 100px !important; text-align: right !important; }
-    #tblJobberReceiveDetail th:nth-child(9), #tblJobberReceiveDetail td:nth-child(9) { width: 110px !important; text-align: right !important; font-weight: 700; color: #d93025; }
-    #tblJobberReceiveDetail th:nth-child(10), #tblJobberReceiveDetail td:nth-child(10) { width: 110px !important; text-align: center !important; }
-    #tblJobberReceiveDetail th:nth-child(11), #tblJobberReceiveDetail td:nth-child(11) { width: 140px !important; text-align: left !important; }
+    #tblJobberReceiveDetail th:nth-child(5), #tblJobberReceiveDetail td:nth-child(5) { width: 150px !important; text-align: left !important; }
+    #tblJobberReceiveDetail th:nth-child(6), #tblJobberReceiveDetail td:nth-child(6) { width: 130px !important; text-align: center !important; }
+    #tblJobberReceiveDetail th:nth-child(7), #tblJobberReceiveDetail td:nth-child(7) { width: 105px !important; text-align: right !important; }
+    #tblJobberReceiveDetail th:nth-child(8), #tblJobberReceiveDetail td:nth-child(8) { width: 105px !important; text-align: right !important; }
+    #tblJobberReceiveDetail th:nth-child(9), #tblJobberReceiveDetail td:nth-child(9) { width: 115px !important; text-align: right !important; font-weight: 700; color: #dc2626; }
+    #tblJobberReceiveDetail th:nth-child(10), #tblJobberReceiveDetail td:nth-child(10) { width: 120px !important; text-align: center !important; }
 
     .input-qty {
         width: 100% !important;
-        height: 26px !important;
-        padding: 2px 4px !important;
+        height: 28px !important;
+        padding: 2px 6px !important;
         font-size: 12px !important;
         text-align: right !important;
-        border: 1px solid #0d6efd !important;
-        border-radius: 2px !important;
+        border: 1px solid #2563eb !important;
+        border-radius: 6px !important;
         font-weight: 700;
     }
     .input-qty.invalid {
@@ -121,27 +221,37 @@
     }
 
     .production-summary-footer {
-        border: 1px solid #c9cfd6;
-        border-top: 0;
-        background: #f8fafc;
-        padding: 10px 14px;
+        border-top: 1px solid var(--erp-border);
+        background: var(--erp-bg-subtle);
+        padding: 10px 16px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .production-summary-footer .btn {
+        height: 34px;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 7px;
+        padding: 5px 16px;
     }
 
     .stat-badge {
         display: inline-block;
-        padding: 4px 10px;
-        border-radius: 3px;
-        background: #e9ecef;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background: #e2e8f0;
+        color: #334155;
         font-size: 12px;
         font-weight: 600;
         margin-right: 8px;
     }
-    .stat-badge span { font-weight: 700; color: #0d6efd; }
-    .stat-badge.pending span { color: #d93025; }
-    .stat-badge.receive span { color: #198754; }
+    .stat-badge span { font-weight: 700; color: #1d4ed8; }
+    .stat-badge.pending span { color: #dc2626; }
+    .stat-badge.receive span { color: #15803d; }
 </style>
 
 <div class="content-wrapper production-entry-page erp-page-wrapper">
@@ -162,9 +272,6 @@
             <a href="~/JobberReceiveList.cshtml" class="erp-btn-outline">
                 <i class="fa fa-arrow-left"></i> Back to List
             </a>
-            <button type="button" id="btnSaveJobberReceive" class="erp-btn-primary">
-                <i class="fa fa-save"></i> Save Jobber Receive
-            </button>
         </div>
     </div>
 
@@ -196,21 +303,17 @@
                         <input type="text" id="txtJobberName" class="form-control" readonly style="background:#e9ecef; font-weight:700;" />
                     </div>
 
-                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
+                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6">
                         <label>Jobber Receive Challan No</label>
-                        <input type="text" id="txtJobberReceiveChallanNo" class="form-control" readonly style="background:#e9ecef; font-weight:700; color:#198754;" placeholder="Auto-generated" />
+                        <input type="text" id="txtJobberReceiveChallanNo" class="form-control" readonly style="font-weight:700; color:#15803d;" placeholder="Auto-generated" />
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-4 col-sm-6">
+                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6">
                         <label>Receive Date</label>
                         <input type="date" id="txtReceiveDate" class="form-control" />
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
+                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6">
                         <label>Job Type</label>
-                        <input type="text" id="txtJobType" class="form-control" readonly style="background:#e9ecef;" />
-                    </div>
-                    <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12">
-                        <label>Remark</label>
-                        <input type="text" id="txtRemark" class="form-control" placeholder="Optional receive remark..." />
+                        <input type="text" id="txtJobType" class="form-control" readonly />
                     </div>
                 </div>
             </div>
@@ -230,12 +333,11 @@
                             <th>ALREADY REC</th>
                             <th>PENDING REC</th>
                             <th>RECEIVE PCS</th>
-                            <th>REMARK</th>
                         </tr>
                     </thead>
                     <tbody id="tblJobberReceiveDetailBody">
                         <tr>
-                            <td colspan="11" class="text-center text-muted py-4">
+                            <td colspan="10" class="text-center text-muted py-4">
                                 <i class="fa fa-spinner fa-spin me-1"></i> Loading issue back detail items...
                             </td>
                         </tr>
@@ -303,7 +405,7 @@
     }
 
     function loadIssueBackChallanDetail(issueBackID) {
-        $('#tblJobberReceiveDetailBody').html('<tr><td colspan="11" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading issue back detail items...</td></tr>');
+        $('#tblJobberReceiveDetailBody').html('<tr><td colspan="10" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading issue back detail items...</td></tr>');
 
         $.ajax({
             type: "POST",
@@ -342,7 +444,7 @@
 
     function renderDetailTable() {
         if (!globalDetailItems || globalDetailItems.length === 0) {
-            $('#tblJobberReceiveDetailBody').html('<tr><td colspan="11" class="text-center text-muted py-4">No pending items found for this issue back challan.</td></tr>');
+            $('#tblJobberReceiveDetailBody').html('<tr><td colspan="10" class="text-center text-muted py-4">No pending items found for this issue back challan.</td></tr>');
             calculateTotals();
             return;
         }
@@ -360,7 +462,6 @@
             html += '<td class="text-end">' + item.AlreadyJobberReceivePCS + '</td>';
             html += '<td class="text-end font-weight-bold text-danger cell-pending">' + item.PendingJobberReceivePCS + '</td>';
             html += '<td class="text-center"><input type="number" class="input-qty input-rec-pcs" value="' + item.PendingJobberReceivePCS + '" min="0" max="' + item.PendingJobberReceivePCS + '" data-idx="' + i + '" oninput="validateRowQty(' + i + ')" /></td>';
-            html += '<td><input type="text" class="form-control form-control-sm input-remark" data-idx="' + i + '" style="height:26px !important; font-size:11px;" placeholder="Remark..." /></td>';
             html += '</tr>';
         });
 
@@ -416,7 +517,7 @@
         var processID = parseInt($('#hdnProcessID').val()) || 0;
         var processorID = parseInt($('#hdnProcessorID').val()) || 0;
         var receiveDate = $('#txtReceiveDate').val() || '';
-        var remark = $('#txtRemark').val() || '';
+        var remark = '';
 
         if (issueBackID <= 0) {
             alert('Invalid Issue Back Challan Reference.');
@@ -433,10 +534,9 @@
                 var idx = parseInt(chk.attr('data-idx'));
                 var item = globalDetailItems[idx];
                 var recInput = $(this).find('.input-rec-pcs');
-                var remInput = $(this).find('.input-remark');
 
                 var recVal = parseFloat(recInput.val()) || 0;
-                var rowRemark = remInput.val() || '';
+                var rowRemark = '';
 
                 if (recVal <= 0) {
                     isValid = false;
