@@ -1,0 +1,471 @@
+@{
+    Layout = "/_LayoutPage1.cshtml";
+}
+
+<style>
+    :root {
+        --erp-navy: #1E3A5F;
+        --erp-blue: #2563EB;
+        --erp-bg: #F5F7FA;
+        --erp-border: #E2E8F0;
+        --erp-text-main: #1E293B;
+        --erp-text-muted: #64748B;
+        --erp-shadow: 0 4px 12px rgba(30, 58, 95, 0.06);
+    }
+    body, .content-wrapper { background-color: var(--erp-bg); color: var(--erp-text-main); }
+    .erp-hero-header {
+        background: #FFFFFF;
+        border: 1px solid var(--erp-border);
+        border-radius: 12px;
+        padding: 18px 24px;
+        box-shadow: var(--erp-shadow);
+        margin-bottom: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .erp-hero-title-group { display: flex; align-items: center; gap: 14px; }
+    .erp-hero-icon {
+        width: 46px; height: 46px; border-radius: 10px;
+        background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);
+        color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+        font-size: 20px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    .erp-hero-title { font-size: 20px; font-weight: 700; color: var(--erp-navy); margin: 0; }
+    .erp-hero-subtitle { font-size: 13px; color: var(--erp-text-muted); margin: 3px 0 0 0; }
+    .erp-card {
+        background: #FFFFFF;
+        border: 1px solid var(--erp-border);
+        border-radius: 12px;
+        box-shadow: var(--erp-shadow);
+    }
+    .erp-btn-primary {
+        background: var(--erp-blue) !important;
+        border: 1px solid var(--erp-blue) !important;
+        color: #FFFFFF !important;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    .erp-btn-primary:hover { background: #1D4ED8 !important; transform: translateY(-1px); color: #FFFFFF !important; }
+    .erp-btn-secondary {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        color: var(--erp-navy) !important;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    .erp-btn-secondary:hover { background: #F8FAFC !important; border-color: var(--erp-navy) !important; color: var(--erp-navy) !important; }
+    .erp-table-container {
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        overflow-x: auto;
+        background: #FFFFFF;
+    }
+    #tblSalesChallanList {
+        width: 100% !important;
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    #tblSalesChallanList thead th, #tblViewChallanDetails thead th {
+        background-color: var(--erp-navy) !important;
+        color: #fff !important;
+        font-weight: 600 !important;
+        font-size: 12px !important;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        white-space: nowrap !important;
+        border: none !important;
+        padding: 12px 12px !important;
+    }
+    #tblSalesChallanList tbody td {
+        font-size: 13px;
+        vertical-align: middle;
+        white-space: nowrap;
+        border: none !important;
+        border-top: 1px solid #F1F5F9 !important;
+        padding: 11px 12px !important;
+    }
+    #tblSalesChallanList tbody tr:hover td {
+        background-color: #F8FAFC !important;
+    }
+    .erp-qty-badge {
+        background: #EFF6FF;
+        color: var(--erp-navy);
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        display: inline-block;
+        border: 1px solid #DBEAFE;
+    }
+    .sc-act-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        border: 1px solid transparent;
+    }
+    .sc-act-edit { background: #EFF6FF; color: #2563EB; border-color: #DBEAFE; }
+    .sc-act-pdf { background: #ECFDF5; color: #059669; border-color: #D1FAE5; }
+    .sc-act-del { background: #FEF2F2; color: #DC2626; border-color: #FEE2E2; }
+</style>
+
+<div class="content-wrapper erp-page-wrapper">
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="bi bi-receipt-cutoff"></i></div>
+            <div>
+                <h4 class="erp-hero-title">Sales Challan</h4>
+                <p class="erp-hero-subtitle">Manage Sale Order based Sales Challans, company-wise series, and PDF copies</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions d-flex align-items-center gap-2">
+            <a href="/SalesChallanPendingReport" class="erp-btn-secondary">
+                <i class="bi bi-file-earmark-spreadsheet"></i> SO Pending Report
+            </a>
+            <a href="/SalesChallanEntry" class="erp-btn-primary">
+                <i class="fa fa-plus"></i> New Sales Challan
+            </a>
+        </div>
+    </div>
+
+    <div class="card erp-card mb-3">
+        <div class="card-body p-3">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-2">
+                    <div class="field-wrapper mb-0">
+                        <select id="fltCompany" class="form-control no-select2"></select>
+                        <div class="field-placeholder">Company Name</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="field-wrapper mb-0">
+                        <select id="fltParty" class="form-control no-select2"></select>
+                        <div class="field-placeholder">Party Name</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="field-wrapper mb-0">
+                        <input type="text" id="fltSONo" class="form-control" placeholder="Search SO No..." />
+                        <div class="field-placeholder">SO No</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="field-wrapper mb-0">
+                        <input type="text" id="fltChallanNo" class="form-control" placeholder="Search Challan No..." />
+                        <div class="field-placeholder">Challan No</div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="field-wrapper mb-0">
+                        <input type="date" id="fltFromDate" class="form-control" />
+                        <div class="field-placeholder">From</div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="field-wrapper mb-0">
+                        <input type="date" id="fltToDate" class="form-control" />
+                        <div class="field-placeholder">To</div>
+                    </div>
+                </div>
+                <div class="col-md-1 d-flex gap-1">
+                    <button type="button" id="btnSearchChallan" class="erp-btn-primary justify-content-center w-100" style="padding: 9px 10px;" title="Filter">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <button type="button" id="btnResetChallan" class="erp-btn-secondary justify-content-center" style="padding: 9px 10px;" title="Reset">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card erp-card">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" id="btnGeneratePDF" class="btn btn-danger fw-semibold d-inline-flex align-items-center gap-2" style="border-radius: 8px; padding: 7px 14px;">
+                        <span id="btnText"><i class="bi bi-file-earmark-pdf"></i> Export PDF</span>
+                        <span id="btnLoader" style="display:none;"><span class="spinner-border spinner-border-sm me-1"></span> Generating...</span>
+                    </button>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold" style="color: var(--erp-navy);">Sales Challan Records</span>
+                        <span class="badge bg-light text-primary border px-2 py-1" id="lblChallanCount">0</span>
+                    </div>
+                </div>
+                <div class="position-relative" style="min-width: 280px;">
+                    <i class="bi bi-search position-absolute top-50 translate-middle-y text-muted" style="left: 12px;"></i>
+                    <input type="text" id="txtQuickSearch" class="form-control ps-5" placeholder="Search Challan No / SO No / Party Name..." style="border-radius: 8px;" />
+                </div>
+            </div>
+            <div class="erp-table-container">
+                <table id="tblSalesChallanList" class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width:40px" class="text-center"><input type="checkbox" id="selectAll" class="form-check-input" title="Select All" /></th>
+                            <th>Challan No</th>
+                            <th>Date</th>
+                            <th>Company</th>
+                            <th>SO No</th>
+                            <th>Party Name</th>
+                            <th>Broker</th>
+                            <th>Transport</th>
+                            <th class="text-center">Total Pcs</th>
+                            <th class="text-end">Total Amount</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+<script>
+    var dtSalesChallan = null;
+
+    $(document).ready(function () {
+        loadDropdowns(function () {
+            loadSalesChallanList();
+        });
+
+        $("#txtQuickSearch").on("input", function () {
+            var q = ($(this).val() || "").toLowerCase().trim();
+            var visible = 0;
+            $("#tblSalesChallanList tbody tr.sc-data-row").each(function () {
+                var show = !q || $(this).text().toLowerCase().indexOf(q) !== -1;
+                $(this).toggle(show);
+                if (show) visible++;
+            });
+            $("#lblChallanCount").text(visible);
+        });
+
+        $("#btnSearchChallan").on("click", loadSalesChallanList);
+        $("#selectAll").on("change", function () {
+            var checked = $(this).is(":checked");
+            $("#tblSalesChallanList tbody .row-checkbox:visible").prop("checked", checked);
+        });
+        $(document).on("change", "#tblSalesChallanList tbody .row-checkbox", function () {
+            var total = $("#tblSalesChallanList tbody .row-checkbox:visible").length;
+            var checked = $("#tblSalesChallanList tbody .row-checkbox:visible:checked").length;
+            $("#selectAll").prop("checked", total > 0 && total === checked);
+        });
+        $("#btnGeneratePDF").on("click", function () {
+            var ids = [];
+            $("#tblSalesChallanList tbody .row-checkbox:checked").each(function () {
+                var id = parseInt($(this).val() || "0", 10);
+                if (id > 0) ids.push(id);
+            });
+            if (ids.length === 0) {
+                Swal.fire("Warning", "Please select at least one Sales Challan.", "warning");
+                return;
+            }
+            $("#btnText").hide();
+            $("#btnLoader").show();
+            $("#btnGeneratePDF").prop("disabled", true);
+            $.ajax({
+                type: "POST",
+                url: "/WebServiceNikunjTextile.asmx/SalesChallanReport",
+                data: JSON.stringify({ salesChallanID: ids }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    var result = parseWs(res);
+                    $("#btnText").show();
+                    $("#btnLoader").hide();
+                    $("#btnGeneratePDF").prop("disabled", false);
+                    if (result && result.Status && result.FilePath) {
+                        window.open(result.FilePath, "_blank");
+                    } else {
+                        Swal.fire("Notice", (result && result.Message) || "PDF not generated.", "warning");
+                    }
+                },
+                error: function () {
+                    $("#btnText").show();
+                    $("#btnLoader").hide();
+                    $("#btnGeneratePDF").prop("disabled", false);
+                    Swal.fire("Error", "An error occurred while generating the PDF.", "error");
+                }
+            });
+        });
+        $("#btnResetChallan").on("click", function () {
+            $("#fltCompany").val("0").trigger("change");
+            $("#fltParty").val("0").trigger("change");
+            $("#fltSONo").val("");
+            $("#fltChallanNo").val("");
+            $("#fltFromDate").val("");
+            $("#fltToDate").val("");
+            loadSalesChallanList();
+        });
+    });
+
+    function parseWs(res) {
+        var d = (res && res.d !== undefined) ? res.d : res;
+        if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { } }
+        return d;
+    }
+
+    function loadDropdowns(cb) {
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GetSalesChallanDropdowns",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: "{}",
+            success: function (res) {
+                var d = parseWs(res);
+                var cHtml = '<option value="0">All Companies</option>';
+                var pHtml = '<option value="0">All Parties</option>';
+                if (d && d.Status) {
+                    $.each(d.Companies || [], function (i, c) {
+                        cHtml += '<option value="' + c.CompanyId + '">' + escHtml(c.CompanyName) + '</option>';
+                    });
+                    $.each(d.Parties || [], function (i, p) {
+                        pHtml += '<option value="' + p.PartyId + '">' + escHtml(p.PartyName) + '</option>';
+                    });
+                }
+                $("#fltCompany").html(cHtml);
+                $("#fltParty").html(pHtml);
+                if (typeof cb === "function") cb();
+            },
+            error: function () {
+                if (typeof cb === "function") cb();
+            }
+        });
+    }
+
+    function loadSalesChallanList() {
+        var payload = {
+            companyId: parseInt($("#fltCompany").val() || "0", 10),
+            partyId: parseInt($("#fltParty").val() || "0", 10),
+            soNo: $("#fltSONo").val() || "",
+            challanNo: $("#fltChallanNo").val() || "",
+            fromDate: $("#fltFromDate").val() || "",
+            toDate: $("#fltToDate").val() || ""
+        };
+
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GetSalesChallanList",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify(payload),
+            success: function (res) {
+                var d = parseWs(res);
+                var tbody = $("#tblSalesChallanList tbody");
+                tbody.empty();
+
+                $("#selectAll").prop("checked", false);
+                if (d && d.Status && Array.isArray(d.Data) && d.Data.length > 0) {
+                    $("#lblChallanCount").text(d.Data.length);
+                    $.each(d.Data, function (idx, r) {
+                        var tr = '<tr class="sc-data-row">' +
+                            '<td class="text-center"><input type="checkbox" class="form-check-input row-checkbox" value="' + r.SalesChallanID + '" /></td>' +
+                            '<td class="fw-bold text-dark">' + escHtml(r.ChallanNo) + '</td>' +
+                            '<td><i class="bi bi-calendar3 text-muted me-1"></i>' + escHtml(r.ChallanDate) + '</td>' +
+                            '<td>' + escHtml(r.CompanyName) + '</td>' +
+                            '<td><span class="erp-qty-badge">' + escHtml(r.OrderNo) + '</span></td>' +
+                            '<td class="fw-semibold">' + escHtml(r.PartyName) + '</td>' +
+                            '<td>' + escHtml(r.BrokerName) + '</td>' +
+                            '<td>' + escHtml(r.TransportName) + '</td>' +
+                            '<td class="text-center"><span class="erp-qty-badge">' + Number(r.TotalPcs || 0).toFixed(0) + '</span></td>' +
+                            '<td class="text-end fw-bold">Rs. ' + Number(r.TotalAmount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
+                            '<td class="text-center">' +
+                                '<div class="d-inline-flex gap-1">' +
+                                    '<a href="/SalesChallanEntry?id=' + r.SalesChallanID + '" class="sc-act-btn sc-act-edit" title="Edit"><i class="bi bi-pencil"></i></a>' +
+                                    '<a href="/SalesChallanEntry?id=' + r.SalesChallanID + '&mode=view" class="sc-act-btn sc-act-pdf" title="View"><i class="bi bi-eye"></i></a>' +
+                                    '<button type="button" class="sc-act-btn sc-act-del" onclick="deleteSalesChallan(' + r.SalesChallanID + ', \'' + escJs(r.ChallanNo) + '\')" title="Delete"><i class="bi bi-trash"></i></button>' +
+                                '</div>' +
+                            '</td>' +
+                        '</tr>';
+                        tbody.append(tr);
+                    });
+                } else {
+                    $("#lblChallanCount").text(0);
+                    tbody.append('<tr><td colspan="11" class="text-center text-muted py-4">No Sales Challans found.</td></tr>');
+                }
+            }
+        });
+    }
+
+    function printSalesChallanPdf(id) {
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GenerateSalesChallanPdf",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify({ salesChallanId: id }),
+            success: function (res) {
+                var d = parseWs(res);
+                if (d && d.Status && d.PdfBase64) {
+                    var byteChars = atob(d.PdfBase64);
+                    var byteNums = new Array(byteChars.length);
+                    for (var i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
+                    var blob = new Blob([new Uint8Array(byteNums)], { type: "application/pdf" });
+                    var url = URL.createObjectURL(blob);
+                    window.open(url, "_blank");
+                } else {
+                    Swal.fire("Error", (d && d.Message) || "Failed to generate PDF.", "error");
+                }
+            }
+        });
+    }
+
+    function deleteSalesChallan(id, challanNo) {
+        Swal.fire({
+            title: "Delete Sales Challan?",
+            text: "Are you sure you want to delete Challan " + challanNo + "?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            confirmButtonText: "Yes, Delete"
+        }).then(function (result) {
+            if (!result.isConfirmed) return;
+            $.ajax({
+                type: "POST",
+                url: "/WebServiceNikunjTextile.asmx/DeleteSalesChallan",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify({ salesChallanId: id }),
+                success: function (res) {
+                    var d = parseWs(res);
+                    if (d && d.Status) {
+                        Swal.fire("Deleted", d.Message, "success");
+                        loadSalesChallanList();
+                    } else {
+                        Swal.fire("Error", (d && d.Message) || "Delete failed.", "error");
+                    }
+                }
+            });
+        });
+    }
+
+    function escHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escJs(s) {
+        return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+</script>
+}

@@ -1,0 +1,822 @@
+@{
+    Layout = "/_LayoutPage1.cshtml";
+}
+<style>
+    .dt-buttons, #copy-print-csv_filter, #copy-print-csv_info, #copy-print-csv_paginate {
+        display: none;
+    }
+
+    .alert {
+        display: none;
+    }
+
+    .is-valid {
+        border-color: rgba(25,135,84,.9) !important;
+        padding-right: calc(1.5em + 0.75rem);
+        background-image: url(data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e);
+        background-repeat: no-repeat;
+        background-position: right calc(0.375em + 0.1875rem) center;
+        background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    }
+
+    .is-invalid {
+        padding-right: calc(1.5em + 0.75rem);
+        background-image: url(data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e);
+        background-repeat: no-repeat;
+        background-position: right calc(0.375em + 0.1875rem) center;
+        background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        border-color: rgba(220,53,69,.9) !important;
+    }
+
+    .view-more-styl-class {
+        text-align: center;
+    }
+</style>
+
+<div class="content-wrapper erp-page-wrapper">
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon">
+                <i class="bi bi-building-check"></i>
+            </div>
+            <div>
+                <h4 class="erp-hero-title">Challan Company Master</h4>
+                <p class="erp-hero-subtitle">Manage default challan company profile, branding, and challan company directory</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="erp-card p-3">
+        <div class="custom-tabs-container">
+            <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link active fw-semibold" id="second-tab" data-bs-toggle="tab" href="#second" role="tab" aria-controls="second" aria-selected="true">Challan Company List</a>
+                </li>
+            </ul>
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="second" role="tabpanel">
+                    <input type="hidden" id="rowStartCount" value="0" />
+                    <div class="card-header-lg">
+                        <div class="d-flex justify-content-end mb-3">
+                            <button id="AddCompayModel" type="button" class="erp-btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContact" onclick="clearAll()">
+                                <i class="fa fa-plus"></i> Add Challan Company
+                            </button>
+                        </div>
+                        <div class="modal fade" id="addNewContact" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addNewContactLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                                <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+                                    <div class="modal-header erp-modal-header py-3 px-4">
+                                        <h5 class="modal-title" id="addNewContactLabel">Add Challan Company</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body" style="overflow:auto;">
+                                        <div id="add-alert" class="alert alert-success" role="alert">
+                                            Record has been saved Successfully.
+                                        </div>
+                                        <br />
+                                        <div class="row gutters">
+                                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+                                                <div class="mb-3 image-upload-clear-image">
+                                                    <div class="dropzone needsclick dz-clickable">
+                                                        <input type="file" id="upload-image" style="display:none;" onchange="saveImage(this)" accept="image/*" />
+                                                        <input type="hidden" id="upload-image-temp" value="" />
+                                                        <div class="dz-message needsclick" style="text-align: center; margin-top: 54px;"><label id="upload-image-preview" for="upload-image">Upload Company Logo.</label></div>
+                                                    </div>
+                                                    <div style="text-align:center;padding-top:10px;">
+                                                        <button type="button" id="clearLogoBtn" class="btn btn-outline-primary" onclick="clearImage(false)">Clear Logo</button>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3 image-upload-clear-image">
+                                                    <div class="dropzone needsclick dz-clickable">
+                                                        <input type="file" id="upload-sign" style="display:none;" onchange="saveImage(this)" accept="image/*" />
+                                                        <input type="hidden" id="upload-sign-temp" value="" />
+                                                        <div class="dz-message needsclick" style="text-align: center; margin-top: 54px;"><label id="upload-sign-preview" for="upload-sign">Upload Signature.</label></div>
+                                                    </div>
+                                                    <div style="text-align:center;padding-top:10px;">
+                                                        <button type="button" id="clearSignBtn" class="btn btn-outline-primary" onclick="clearSignature(false)">Clear Signature</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-xl-8 col-lg-8 col-md-8 col-sm-8 col-12">
+                                                <div class="row gutters">
+                                                    <div class="col-6">
+                                                        <div class="field-wrapper">
+                                                            <input id="company-name" type="text" class="form-control clear-field" onfocusout="validate(this)">
+                                                            <div class="field-placeholder">Company Name <sup style="color:red;">*</sup></div>
+                                                            <div class="company-name-valid-feedback valid-feedback">Looks good!</div>
+                                                            <div class="company-name-invalid-feedback invalid-feedback">Please Provide Company Name</div>
+                                                        </div>
+                                                        <div class="field-wrapper">
+                                                            <input id="phone" type="tel" class="form-control clear-field" onfocusout="validate(this)" maxlength="10" onkeypress="return (event.charCode>=48 && event.charCode<=57)">
+                                                            <div class="field-placeholder">Phone <sup style="color:red;">*</sup></div>
+                                                            <div class="phone-valid-feedback valid-feedback">Looks good!</div>
+                                                            <div class="phone-invalid-feedback invalid-feedback">Please Provide Phone Number</div>
+                                                            <div class="phone-less-feedback invalid-feedback">Invalid Number</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="field-wrapper">
+                                                            <input id="email" onfocusout="validateEmail(this.value,this)" type="text" class="form-control clear-field" onkeypress="return ((event.charCode >= 46 && event.charCode <= 57) && event.charCode != 47 || (event.charCode >= 64 && event.charCode <= 90) || (event.charCode >= 97 && event.charCode <= 122))">
+                                                            <div class="field-placeholder">Email <sup style="color:red;">*</sup></div>
+                                                            <div class="email-valid-feedback valid-feedback">Looks good!</div>
+                                                            <div class="email-invalid-feedback invalid-feedback">Please Provide Proper Email</div>
+                                                        </div>
+                                                        <div class="field-wrapper">
+                                                            <div class="form-check form-check-inline">
+                                                                <br />
+                                                                <input id="setDefault" class="form-check-input" type="checkbox" value="1">
+                                                                <label class="form-check-label" for="setDefault">Set As Default</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="field-wrapper">
+                                                            <input id="alt-phone" type="tel" class="form-control clear-field" maxlength="10" onkeypress="return (event.charCode>=48 && event.charCode<=57)">
+                                                            <div class="field-placeholder">Alternate Phone</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="field-wrapper">
+                                                            <select id="state" class="select-single js-states clear-field" title="Select State" data-live-search="true" onfocusout="validate(this)">
+                                                                <option value="-1">-- Select State --</option>
+                                                            </select>
+                                                            <div class="field-placeholder">State <sup style="color:red;">*</sup></div>
+                                                            <div class="state-valid-feedback valid-feedback">Looks good!</div>
+                                                            <div class="state-invalid-feedback invalid-feedback">Please Select State</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="field-wrapper">
+                                                            <textarea id="address" class="form-control clear-field" onfocusout="validate(this)" placeholder="Company Address"></textarea>
+                                                            <div class="field-placeholder">Address <sup style="color:red;">*</sup></div>
+                                                            <div class="address-valid-feedback valid-feedback">Looks good!</div>
+                                                            <div class="address-invalid-feedback invalid-feedback">Please Provide Address</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="field-wrapper">
+                                                            <input id="bank-name" type="text" class="form-control clear-field" onfocusout="validate(this)">
+                                                            <div class="field-placeholder">Bank Name <sup style="color:red;">*</sup></div>
+                                                            <div class="bank-name-valid-feedback valid-feedback">Looks good!</div>
+                                                            <div class="bank-name-invalid-feedback invalid-feedback">Please Provide Bank Name</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="field-wrapper">
+                                                            <input id="ifsc" type="text" class="form-control clear-field" maxlength="11" onfocusout="checkIFSC(this.value, false)" onkeypress="return ((event.charCode >= 65 && event.charCode <= 90) || (event.charCode >= 97 && event.charCode <= 122) || (event.charCode>=48 && event.charCode<=57) || event.charCode == 32)">
+                                                            <div class="field-placeholder">IFSC <sup style="color:red;">*</sup></div>
+                                                            <div class="ifsc-valid-feedback valid-feedback">Looks good!</div>
+                                                            <div class="ifsc-invalid-feedback invalid-feedback">Opps! Invalid IFSC Code.</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="field-wrapper">
+                                                            <input id="acNumber" type="text" class="form-control clear-field" onfocusout="validate(this)" onkeypress="return ((event.charCode >= 65 && event.charCode <= 90) || (event.charCode >= 97 && event.charCode <= 122) || (event.charCode>=48 && event.charCode<=57) || event.charCode == 32)">
+                                                            <div class="field-placeholder">Account Number <sup style="color:red;">*</sup></div>
+                                                            <div class="acNumber-valid-feedback valid-feedback">Looks good!</div>
+                                                            <div class="acNumber-invalid-feedback invalid-feedback">Please Provide Account Number</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="field-wrapper">
+                                                            <input id="prefix" type="text" class="form-control clear-field" maxlength="20" placeholder="e.g. KF, WL" style="text-transform:uppercase;">
+                                                            <div class="field-placeholder">Challan Prefix</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="field-wrapper">
+                                                            <label>Are you GST Registered?</label>
+                                                            &nbsp;&nbsp;&nbsp;&nbsp;
+                                                            <div class="form-check form-check-inline">
+                                                                <input id="gstStat" class="form-check-input" type="checkbox" value="1" checked onclick="checkGST()" style="cursor:pointer;">
+                                                                <label class="form-check-label" for="gstStat">Yes</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12 gst-clear">
+                                                        <div class="field-wrapper">
+                                                            <input id="gst" type="text" class="form-control clear-field detail" placeholder="ex: 20XXXXX9438X1XX" min="15" maxlength="15" onkeyup="validate(this)" onkeypress="return ((event.charCode >= 65 && event.charCode <= 90) || (event.charCode >= 97 && event.charCode <= 122) || (event.charCode>=48 && event.charCode<=57))">
+                                                            <div class="field-placeholder">GSTIN</div>
+                                                            <div class="gst-valid-feedback valid-feedback">Looks good!</div>
+                                                            <div class="gst-invalid-feedback invalid-feedback" id="GSTError">Please Provide Valid GSTIN Number</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input id="edit-id" type="hidden" />
+                                    <div class="modal-footer">
+                                        <button id="cancelbtn" type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                                        <button id="savebtn" type="button" class="btn btn-primary" onclick="checkSave()">Save</button>
+                                        <button id="editbtn" type="button" class="btn btn-primary" onclick="checkEdit()">Update</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="float:none;clear:both;"><br /></div>
+                    <div class="erp-table-container table-responsive border rounded-2">
+                        <table id="copy-print-csv" class="table erp-table table-hover align-middle m-0">
+                            <thead>
+                                <tr>
+                                    <th>Company Name</th>
+                                    <th>Prefix</th>
+                                    <th>Mobile No</th>
+                                    <th>Email</th>
+                                    <th>State</th>
+                                    <th>Is Default</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="erp-footer-bar view-more-styl-class">
+                        <button type="button" class="erp-btn-primary view-more-btn-style" id="view-more-btn" onclick="displayData(1)">
+                            <i class="fa fa-chevron-down"></i> View More
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script>
+        $('body').addClass('fullscreen');
+        $(document).ready(function () {
+            displayData(0);
+            getStates("-1");
+            $(document).keydown(function (key) {
+                if (parseInt(key.which, 10) === 27) {
+                    $("#cancelbtn").click();
+                }
+            });
+        });
+
+        function showToast(type, msg) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: type,
+                title: msg,
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            });
+        }
+
+        function longfunctionfirst(callback) {
+            setTimeout(function () {
+                if (typeof callback == 'function') callback();
+            }, 10);
+        }
+
+        function checkIFSC(code, isDefaultCtx) {
+            var suffix = isDefaultCtx ? "-default" : "";
+            if (code.length == 11) {
+                $.ajax({
+                    type: "GET",
+                    url: "https://ifsc.razorpay.com/" + code,
+                    success: function (response) {
+                        if (response && response.BANK) {
+                            $("#bank-name" + suffix).val(response.BANK.replace(/"|'/g, ''));
+                            $(".ifsc" + suffix + "-invalid-feedback").hide();
+                            $(".ifsc" + suffix + "-valid-feedback").show();
+                            $("#ifsc" + suffix).addClass("is-valid").removeClass("is-invalid");
+                        } else {
+                            handleInvalidIFSC("Invalid IFSC Code.", suffix);
+                        }
+                    },
+                    error: function () {
+                        handleInvalidIFSC("Invalid IFSC Code.", suffix);
+                    }
+                });
+            } else {
+                handleInvalidIFSC("Please mention valid 11-digit IFSC code.", suffix);
+            }
+        }
+
+        function handleInvalidIFSC(msg, suffix) {
+            $(".ifsc" + suffix + "-invalid-feedback").html(msg).show();
+            $(".ifsc" + suffix + "-valid-feedback").hide();
+            $("#bank-name" + suffix).val('');
+            $("#ifsc" + suffix).addClass("is-invalid").removeClass("is-valid");
+        }
+
+        function handleImagePreview(input, previewSelector, errorMsg) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var imgStr = "<img src='" + e.target.result + "' style='height:200px;width:200px;margin-top:-54px; object-fit: cover;'>";
+                    $(previewSelector).html(imgStr).css('color', 'initial');
+                };
+                reader.readAsDataURL(input.files[0]);
+                return true;
+            } else {
+                $(previewSelector).html(errorMsg).css('color', 'red');
+                return false;
+            }
+        }
+
+        function saveImage(input) {
+            let type = input.id.includes('sign') ? 'Signature' : 'Company Logo';
+            let previewSel = "#" + input.id + "-preview";
+            return handleImagePreview(input, previewSel, type + " Is Needed.");
+        }
+
+        function clearImage(isDefault = false) {
+            let suffix = isDefault ? '-default' : '';
+            $("#upload-image" + suffix + "-preview").html("Upload Company Logo.").css('color', 'initial');
+            $("#upload-image" + suffix).val("");
+            if (!isDefault) $("#upload-image-temp").val("");
+            else $("#upload-image-temp-default").val("");
+        }
+
+        function clearSignature(isDefault = false) {
+            let suffix = isDefault ? '-default' : '';
+            $("#upload-sign" + suffix + "-preview").html("Upload Signature.").css('color', 'initial');
+            $("#upload-sign" + suffix).val("");
+            if (!isDefault) $("#upload-sign-temp").val("");
+            else $("#upload-sign-temp-default").val("");
+        }
+
+        function getStates(StateCode) {
+            $.ajax({
+                type: "POST",
+                url: '/WebServiceNikunjTextile.asmx/getStates',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    var rawData = data.hasOwnProperty('d') ? data.d : data;
+                    var jsonData = typeof rawData === 'string' ? JSON.parse(rawData) : rawData;
+                    $("#state option[value]").remove();
+                    $('#state').append("<option value='-1'> -- Select -- </option>");
+                    for (var i = 0; i < jsonData.length; i++) {
+                        var st = jsonData[i];
+                        var sel = (st.GSTStateCode == StateCode) ? " selected" : "";
+                        $('#state').append("<option value='" + st.GSTStateCode + "'" + sel + ">" + st.GSTStateCode + "-" + st.StateTitle + "</option>");
+                    }
+                }
+            });
+        }
+
+        function checkGST() {
+            if ($("#gstStat").prop("checked")) $(".gst-clear").show();
+            else $(".gst-clear").hide();
+        }
+
+        function displayData(rowStartCheck) {
+            var rowStart = 0;
+            if (rowStartCheck != 0) {
+                rowStart = parseInt($("#rowStartCount").val(), 10) + 10;
+                $("#rowStartCount").val(rowStart);
+            } else {
+                rowStart = 0;
+                $("#rowStartCount").val("0");
+            }
+
+            $.ajax({
+                type: "GET",
+                url: '/WebServiceNikunjTextile.asmx/getChallanCompanyMaster?startFrom=' + rowStart,
+                dataType: 'json',
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    var res = response.hasOwnProperty('d') ? response.d : response;
+                    if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e) { } }
+
+                    var currentPerm = {};
+                    var permission = getCookie("PagePermission");
+                    if (permission != null && permission != "") {
+                        try { currentPerm = JSON.parse(permission); } catch (e) { }
+                    }
+                    var canAdd = currentPerm.Add === undefined || currentPerm.Add === true || currentPerm.Add === "true";
+                    var canEdit = currentPerm.Edit === undefined || currentPerm.Edit === true || currentPerm.Edit === "true";
+                    var canDelete = currentPerm.Delete === undefined || currentPerm.Delete === true || currentPerm.Delete === "true";
+
+                    if (!canAdd) $("#AddCompayModel").hide();
+                    else $("#AddCompayModel").show();
+
+                    var tbody = $('#copy-print-csv tbody');
+                    if (rowStart == 0) tbody.empty();
+
+                    if (!res || !res.listChallanCompanyMaster) return;
+
+                    if (res.listChallanCompanyMaster.length < 10) $("#view-more-btn").hide();
+                    else $("#view-more-btn").show();
+
+                    var temp = "";
+                    for (var i = 0; i < res.listChallanCompanyMaster.length; i++) {
+                        var item = res.listChallanCompanyMaster[i];
+                        var isDef = (item.is_default == "1" || item.is_default == 1);
+                        var operation = isDef ? "<span class='badge bg-success'>Yes</span>" : "<span class='badge bg-danger'>No</span>";
+                        var logoSrc = item.CompanyLogo || "";
+
+                        temp += "<tr>";
+                        temp += "<td><div class='media-box'><img style='width:40px;height:40px; object-fit: cover;' src='" + logoSrc + "' class='media-avatar' alt='Logo'><div class='media-box-body'><a href='javascript:void(0);' class='text-truncate' onclick='showRecords(" + item.ChallanCompanyId + ", true)'>" + item.CompanyName + "</a></div></div></td>";
+                        temp += "<td><span class='badge bg-info text-dark'>" + (item.Prefix || "-") + "</span></td>";
+                        temp += "<td>" + item.MobileNo + "</td>";
+                        temp += "<td>" + item.Email + "</td>";
+                        temp += "<td>" + item.StateTitle + "</td>";
+                        temp += "<td>" + operation + "</td>";
+                        temp += "<td><div class='actions'>";
+                        temp += "<a href='javascript:void(0);' title='View' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + item.ChallanCompanyId + ", true)'><i class='fa fa-eye text-primary'></i></a>&nbsp;";
+                        if (canEdit) {
+                            temp += "<a href='javascript:void(0);' title='Edit' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + item.ChallanCompanyId + ", false)'><i class='icon-edit1 text-info'></i></a>&nbsp;";
+                        }
+                        if (!isDef && canDelete) {
+                            temp += "<a href='javascript:void(0);' title='Delete' onclick='functionCompanyDelete(" + item.ChallanCompanyId + ")'><i class='fa fa-trash text-danger'></i></a>";
+                        }
+                        temp += "</div></td></tr>";
+                    }
+                    tbody.append(temp);
+                },
+                error: function () {
+                    showToast('error', 'Failed to load challan company records.');
+                }
+            });
+        }
+
+        function setModalReadOnly(isReadOnly) {
+            $("#addNewContact input:not([type='hidden']), #addNewContact textarea, #addNewContact select").prop("disabled", isReadOnly);
+            if (isReadOnly) {
+                $("#clearLogoBtn, #clearSignBtn, #savebtn, #editbtn").hide();
+            } else {
+                $("#clearLogoBtn, #clearSignBtn").show();
+            }
+        }
+
+        function showRecords(id, isViewOnly) {
+            clearAll();
+            $("#upload-image-temp").val("");
+            $("#upload-sign-temp").val("");
+            $("#upload-image").val("");
+            $("#upload-sign").val("");
+            $("#edit-id").val(id);
+            $("#savebtn").hide();
+            if (isViewOnly) {
+                $("#editbtn").hide();
+                $("#addNewContactLabel").html("View Challan Company");
+            } else {
+                $("#editbtn").show();
+                $("#addNewContactLabel").html("Edit Challan Company");
+            }
+
+            $.ajax({
+                type: "GET",
+                url: '/WebServiceNikunjTextile.asmx/getChallanCompanyMasterById?id=' + id,
+                dataType: 'json',
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    var res = response.hasOwnProperty('d') ? response.d : response;
+                    if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e) { } }
+
+                    if (res && (res.Code == 200 || res.Code == "200")) {
+                        if (res.listChallanCompanyMaster && res.listChallanCompanyMaster.length > 0) {
+                            var c = res.listChallanCompanyMaster[0];
+                            $("#company-name").val(c.CompanyName);
+                            $('#email').val(c.Email);
+                            $('#phone').val(c.MobileNo);
+                            $('#alt-phone').val(c.AlterMobileNo);
+                            longfunctionfirst(getStates(c.State));
+                            $('#address').val(c.BusinessAddress);
+                            $('#bank-name').val(c.BankName);
+                            $('#ifsc').val(c.IFSC);
+                            $('#acNumber').val(c.ACNo);
+                            $('#prefix').val(c.Prefix || "");
+
+                            if (!c.GSTIN) {
+                                $("#gstStat").prop('checked', false);
+                                $('#gst').val("");
+                                $('.gst-clear').hide();
+                            } else {
+                                $("#gstStat").prop('checked', true);
+                                $('#gst').val(c.GSTIN);
+                                $('.gst-clear').show();
+                            }
+
+                            if (c.is_default == "1") {
+                                $("#setDefault").prop('checked', true).attr('disabled', true);
+                            } else {
+                                $("#setDefault").prop('checked', false).attr('disabled', false);
+                            }
+
+                            var logoPath = c.CompanyLogo;
+                            $("#upload-image-temp").val(logoPath);
+                            if (logoPath) {
+                                $("#upload-image-preview").html("<img src='" + logoPath + "' style='height:200px;width:200px;margin-top:-54px; object-fit: cover;'>").css('color', 'initial');
+                            } else {
+                                $("#upload-image-preview").html("Upload Company Logo.").css('color', 'initial');
+                            }
+
+                            var signPath = c.Sign;
+                            $("#upload-sign-temp").val(signPath);
+                            if (signPath) {
+                                $("#upload-sign-preview").html("<img src='" + signPath + "' style='height:200px;width:200px;margin-top:-54px; object-fit: cover;'>").css('color', 'initial');
+                            } else {
+                                $("#upload-sign-preview").html("Upload Signature.").css('color', 'initial');
+                            }
+
+                            setModalReadOnly(!!isViewOnly);
+                        }
+                    } else {
+                        $("#add-alert").removeClass("alert-success").addClass("alert-danger").html(res ? res.Message : "Error").show();
+                    }
+                }
+            });
+        }
+
+        function clearAll() {
+            setModalReadOnly(false);
+            $("#savebtn").show();
+            $("#editbtn").hide();
+            $("#edit-id").val("");
+            $("#addNewContactLabel").html("Add Challan Company");
+            $("#add-alert").hide();
+            $("#setDefault").prop('checked', false).attr('disabled', false);
+            $("#company-name, #email, #phone, #alt-phone, #address, #bank-name, #ifsc, #acNumber, #gst, #prefix").val('');
+            $('#state').val('-1');
+            $("#gstStat").prop("checked", true);
+            $('.gst-clear').show();
+            $(".clear-field").removeClass("is-valid is-invalid");
+            $(".invalid-feedback, .valid-feedback").hide();
+            $("#upload-image-preview").html("Upload Company Logo.").css('color', 'initial');
+            $("#upload-sign-preview").html("Upload Signature.").css('color', 'initial');
+            $("#upload-image, #upload-sign, #upload-image-temp, #upload-sign-temp").val("");
+        }
+
+        function checkSave() {
+            var image = document.getElementById('upload-image');
+            var sign = document.getElementById('upload-sign');
+            var name = document.getElementById('company-name');
+            var bname = document.getElementById('bank-name');
+            var ifsc = document.getElementById('ifsc');
+            var email = document.getElementById('email');
+            var phone = document.getElementById('phone');
+            var address = document.getElementById('address');
+            var accNo = document.getElementById('acNumber');
+            var state = document.getElementById('state');
+            var gst = document.getElementById('gst');
+            var isGstChecked = $("#gstStat").prop("checked");
+
+            let areFieldsValid = validate(name) && validate(phone) && validateEmail(email.value, email) &&
+                validate(state) && validate(address) && validate(bname) &&
+                validate(ifsc) && validate(accNo);
+
+            if (isGstChecked && gst.value === "") {
+                validate(gst);
+                areFieldsValid = false;
+            }
+            if (!areFieldsValid) return;
+
+            var formData = new FormData();
+            formData.append('CompanyNames', name.value);
+            formData.append('Email', email.value);
+            formData.append('AlterMobileNo', $("#alt-phone").val());
+            formData.append('MobileNo', phone.value);
+            formData.append('is_default', $("#setDefault").prop("checked") ? "1" : "0");
+            formData.append('State', state.value);
+            formData.append('BusinessAddress', address.value);
+            formData.append('BusinessType', '1');
+            formData.append('BusinessCategory', '1');
+            formData.append('BusinessDescription', '');
+            formData.append('BankName', bname.value);
+            formData.append('IFSC', ifsc.value);
+            formData.append('ACNo', accNo.value);
+            formData.append('Prefix', ($("#prefix").val() || "").trim().toUpperCase());
+            formData.append('GSTIN', isGstChecked ? gst.value : "");
+            if (sign.files[0]) formData.append('Sign', sign.files[0]);
+            if (image.files[0]) formData.append('CompanyLogo', image.files[0]);
+
+            $.ajax({
+                type: "POST",
+                url: '/WebServiceNikunjTextile.asmx/insertChallanCompanyMaster',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    var res = response.hasOwnProperty('d') ? response.d : response;
+                    if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e) { } }
+
+                    if (res && (res.Code == 201 || res.Code == "201")) {
+                        clearAll();
+                        $('#addNewContact').modal('hide');
+                        showToast('success', res.Message);
+                        displayData(0);
+                    } else {
+                        showToast('error', res ? res.Message : "Error saving record.");
+                    }
+                },
+                error: function () {
+                    showToast('error', 'An error occurred while submitting your data.');
+                }
+            });
+        }
+
+        function checkEdit() {
+            var id = $("#edit-id").val();
+            var image = document.getElementById('upload-image');
+            var sign = document.getElementById('upload-sign');
+            var name = document.getElementById('company-name');
+            var bname = document.getElementById('bank-name');
+            var ifsc = document.getElementById('ifsc');
+            var email = document.getElementById('email');
+            var phone = document.getElementById('phone');
+            var address = document.getElementById('address');
+            var accNo = document.getElementById('acNumber');
+            var state = document.getElementById('state');
+            var gst = document.getElementById('gst');
+            var isGstChecked = $("#gstStat").prop("checked");
+
+            let areFieldsValid = validate(name) && validate(phone) && validateEmail(email.value, email) &&
+                validate(state) && validate(address) && validate(bname) && validate(ifsc) && validate(accNo);
+
+            if (isGstChecked && gst.value === "") {
+                validate(gst);
+                areFieldsValid = false;
+            }
+            if (!areFieldsValid) return;
+
+            var formData = new FormData();
+            formData.append('ChallanCompanyIds', id);
+            formData.append('CompanyNames', name.value);
+            formData.append('Email', email.value);
+            formData.append('AlterMobileNo', $("#alt-phone").val());
+            formData.append('MobileNo', phone.value);
+            formData.append('is_default', $("#setDefault").prop("checked") ? "1" : "0");
+            formData.append('State', state.value);
+            formData.append('BusinessAddress', address.value);
+            formData.append('BankName', bname.value);
+            formData.append('IFSC', ifsc.value);
+            formData.append('ACNo', accNo.value);
+            formData.append('Prefix', ($("#prefix").val() || "").trim().toUpperCase());
+            formData.append('GSTIN', isGstChecked ? gst.value : "");
+            formData.append('CompanyLogo', image.files[0] ? image.files[0] : $("#upload-image-temp").val());
+            formData.append('Sign', sign.files[0] ? sign.files[0] : $("#upload-sign-temp").val());
+
+            submitEditAjax(formData, false);
+        }
+
+        function submitEditAjax(formData, isDefaultContext) {
+            $.ajax({
+                type: "POST",
+                url: '/WebServiceNikunjTextile.asmx/editChallanCompanyMaster',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    var res = response.hasOwnProperty('d') ? response.d : response;
+                    if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e) { } }
+
+                    if (res && (res.Code == 200 || res.Code == 201 || res.Code == "200" || res.Code == "201")) {
+                        showToast('success', res.Message);
+                        clearAll();
+                        $('#addNewContact').modal('hide');
+                        displayData(0);
+                    } else {
+                        showToast('error', res ? res.Message : "Error updating record.");
+                    }
+                },
+                error: function () {
+                    showToast('error', 'An error occurred while updating your data.');
+                }
+            });
+        }
+
+        function functionCompanyDelete(id) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to delete this Challan Company record?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    var formData = new FormData();
+                    formData.append('ChallanCompanyIds', id);
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/WebServiceNikunjTextile.asmx/DeleteChallanCompanyMaster',
+                        data: formData,
+                        contentType: false,
+                        processData: false,
+                        success: function (response) {
+                            var res = response.hasOwnProperty('d') ? response.d : response;
+                            if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e) { } }
+
+                            if (res && (res.Code == 200 || res.Code == "200")) {
+                                Swal.fire({ icon: 'success', title: 'Deleted!', text: res.Message || 'Challan Company deleted successfully.', timer: 2000, showConfirmButton: false });
+                                displayData(0);
+                            } else {
+                                Swal.fire({ icon: 'error', title: 'Error!', text: (res ? res.Message : null) || 'Problem occurred while deleting.' });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({ icon: 'error', title: 'Error!', text: 'Problem occurred while communicating with server.' });
+                        }
+                    });
+                }
+            });
+        }
+
+        function validateEmail(email, element) {
+            const re = /^(([^<>()[\]\\.,;:\s@@\"]+(\.[^<>()[\]\\.,;:\s@@\"]+)*)|(\".+\"))@@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+            email = email.replace(/\s+/g, ' ').trim();
+            var errorMessageValid = "." + element.id + "-valid-feedback";
+            var errorMessageInvalid = "." + element.id + "-invalid-feedback";
+            if (email == "") {
+                return true;
+            } else if (!re.test(String(email).toLowerCase())) {
+                document.getElementById(element.id).classList.remove("is-valid");
+                document.getElementById(element.id).classList.add("is-invalid");
+                $(errorMessageValid).hide(); $(errorMessageInvalid).show();
+                return false;
+            } else {
+                document.getElementById(element.id).classList.add("is-valid");
+                document.getElementById(element.id).classList.remove("is-invalid");
+                $(errorMessageValid).show(); $(errorMessageInvalid).hide();
+                return true;
+            }
+        }
+
+        function validate(code) {
+            code.value = code.value.replace(/\s+/g, ' ').trim();
+            var errorMessageValid = "." + code.id + "-valid-feedback";
+            var errorMessageInvalid = "." + code.id + "-invalid-feedback";
+            $(".invalid-feedback, .valid-feedback").hide();
+
+            if (code.value == "" || code.value == "0") {
+                document.getElementById(code.id).classList.remove("is-valid");
+                document.getElementById(code.id).classList.add("is-invalid");
+                $(errorMessageInvalid).show();
+                return false;
+            } else if ((code.id == "phone" || code.id == "alt-phone" || code.id == "phone-default") && code.value.length != 10) {
+                document.getElementById(code.id).classList.remove("is-valid");
+                document.getElementById(code.id).classList.add("is-invalid");
+                if (code.id == "phone") $(".phone-less-feedback").show();
+                else if (code.id == "phone-default") $(".phone-default-less-feedback").show();
+                return false;
+            } else if (code.id == "state" || code.id == "state-default") {
+                if (code.value != "-1") {
+                    document.getElementById(code.id).classList.add("is-valid");
+                    document.getElementById(code.id).classList.remove("is-invalid");
+                    $(errorMessageValid).show();
+                    return true;
+                } else {
+                    $(errorMessageInvalid).show();
+                    document.getElementById(code.id).classList.add("is-invalid");
+                    document.getElementById(code.id).classList.remove("is-valid");
+                    return false;
+                }
+            } else if (code.id == "gst" || code.id == "gst-default") {
+                let isDef = code.id.includes('default');
+                let errEl = isDef ? "#GSTErrorDefault" : "#GSTError";
+                if (code.value.length == 2) {
+                    $('#state' + (isDef ? '-default' : '')).val(code.value);
+                }
+                if (code.value.length == 15) {
+                    let gstVal = code.value.toUpperCase();
+                    $(code).val(gstVal);
+                    let eMMessage = "No Errors";
+                    if (!/^[0-9]{2}$/.test(gstVal.substring(0, 2))) eMMessage = 'First two characters should be numbers';
+                    else if (!/^[A-Z]{5}$/.test(gstVal.substring(2, 7))) eMMessage = 'Third to seventh characters should be alphabets';
+                    else if (!/^[0-9]{4}$/.test(gstVal.substring(7, 11))) eMMessage = 'Eighth to Eleventh characters should be numbers';
+                    else if (!/^[A-Z]{1}$/.test(gstVal.substring(11, 12))) eMMessage = 'Twelfth character should be alphabet';
+                    else if (!/^[1-9A-Z]{1}$/.test(gstVal.substring(12, 13))) eMMessage = 'Thirteenth character can be alphabet or numeric';
+                    else if (!/^Z$/.test(gstVal.substring(13, 14))) eMMessage = 'Fourteenth character should be Z';
+                    else if (!/^[0-9A-Z]{1}$/.test(gstVal.substring(14, 15))) eMMessage = 'Fifteenth character can be alphabet or numeric';
+
+                    if (eMMessage == "No Errors") {
+                        $(errEl).html("Valid GSTIN");
+                        document.getElementById(code.id).classList.add("is-valid");
+                        document.getElementById(code.id).classList.remove("is-invalid");
+                        $(errorMessageValid).show();
+                        return true;
+                    } else {
+                        $(errEl).html(eMMessage);
+                        document.getElementById(code.id).classList.remove("is-valid");
+                        document.getElementById(code.id).classList.add("is-invalid");
+                        $(errorMessageInvalid).show();
+                        return false;
+                    }
+                } else {
+                    $(errorMessageValid).hide();
+                    $(errorMessageInvalid).show();
+                    return false;
+                }
+            } else {
+                document.getElementById(code.id).classList.add("is-valid");
+                document.getElementById(code.id).classList.remove("is-invalid");
+                $(errorMessageValid).show();
+                return true;
+            }
+        }
+    </script>
+}

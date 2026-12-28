@@ -1,0 +1,353 @@
+@{
+    Layout = "/_LayoutPage1.cshtml";
+}
+
+<style>
+    :root {
+        --erp-navy: #1E3A5F;
+        --erp-blue: #2563EB;
+        --erp-bg: #F5F7FA;
+        --erp-border: #E2E8F0;
+        --erp-text-main: #1E293B;
+        --erp-text-muted: #64748B;
+        --erp-shadow: 0 4px 12px rgba(30, 58, 95, 0.06);
+    }
+    body, .content-wrapper { background-color: var(--erp-bg); color: var(--erp-text-main); }
+    .erp-hero-header {
+        background: #FFFFFF;
+        border: 1px solid var(--erp-border);
+        border-radius: 12px;
+        padding: 18px 24px;
+        box-shadow: var(--erp-shadow);
+        margin-bottom: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .erp-hero-title-group { display: flex; align-items: center; gap: 14px; }
+    .erp-hero-icon {
+        width: 46px; height: 46px; border-radius: 10px;
+        background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);
+        color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+        font-size: 20px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    .erp-hero-title { font-size: 20px; font-weight: 700; color: var(--erp-navy); margin: 0; }
+    .erp-hero-subtitle { font-size: 13px; color: var(--erp-text-muted); margin: 3px 0 0 0; }
+    .erp-card {
+        background: #FFFFFF;
+        border: 1px solid var(--erp-border);
+        border-radius: 12px;
+        box-shadow: var(--erp-shadow);
+    }
+    .erp-btn-primary {
+        background: var(--erp-blue) !important;
+        border: 1px solid var(--erp-blue) !important;
+        color: #FFFFFF !important;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    .erp-btn-primary:hover { background: #1D4ED8 !important; transform: translateY(-1px); color: #FFFFFF !important; }
+    .erp-btn-secondary {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        color: var(--erp-navy) !important;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    .erp-btn-secondary:hover { background: #F8FAFC !important; border-color: var(--erp-navy) !important; color: var(--erp-navy) !important; }
+    .erp-table-container {
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        overflow-x: auto;
+        background: #FFFFFF;
+    }
+    #tblPendingReport {
+        width: 100% !important;
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    #tblPendingReport thead th {
+        background-color: var(--erp-navy) !important;
+        color: #fff !important;
+        font-weight: 600 !important;
+        font-size: 12px !important;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        white-space: nowrap !important;
+        border: none !important;
+        padding: 12px 12px !important;
+    }
+    #tblPendingReport tbody td {
+        font-size: 13px;
+        vertical-align: middle;
+        white-space: nowrap;
+        border: none !important;
+        border-top: 1px solid #F1F5F9 !important;
+        padding: 10px 12px !important;
+    }
+    #tblPendingReport tbody tr:hover td {
+        background-color: #F8FAFC !important;
+    }
+</style>
+
+<div class="content-wrapper erp-page-wrapper">
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+            <div>
+                <h4 class="erp-hero-title">Sales Challan - SO Pending Report</h4>
+                <p class="erp-hero-subtitle">Color matching-wise Sale Order vs Challan dispatch &amp; pending quantities</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions d-flex align-items-center gap-2">
+            <a href="/SalesChallanList" class="erp-btn-secondary">
+                <i class="bi bi-list-ul"></i> Sales Challan List
+            </a>
+        </div>
+    </div>
+
+    <div class="card erp-card mb-3">
+        <div class="card-body p-3">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-2">
+                    <div class="field-wrapper mb-0">
+                        <select id="rptCompany" class="form-control no-select2"></select>
+                        <div class="field-placeholder">Company Name</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="field-wrapper mb-0">
+                        <input type="text" id="rptSONo" class="form-control" placeholder="SO No..." />
+                        <div class="field-placeholder">SO No</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="field-wrapper mb-0">
+                        <select id="rptParty" class="form-control no-select2"></select>
+                        <div class="field-placeholder">Party Name</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="field-wrapper mb-0">
+                        <input type="text" id="rptDesignNo" class="form-control" placeholder="Design No..." />
+                        <div class="field-placeholder">Design No</div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="field-wrapper mb-0">
+                        <input type="text" id="rptChallanNo" class="form-control" placeholder="Challan..." />
+                        <div class="field-placeholder">Challan No</div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="field-wrapper mb-0">
+                        <input type="text" id="rptColour" class="form-control" placeholder="Color..." />
+                        <div class="field-placeholder">Color</div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="field-wrapper mb-0">
+                        <select id="rptStatus" class="form-control no-select2">
+                            <option value="PENDING">Pending</option>
+                            <option value="ALL">All</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="OVER">Over</option>
+                        </select>
+                        <div class="field-placeholder">Status</div>
+                    </div>
+                </div>
+                <div class="col-md-1 d-flex gap-1">
+                    <button type="button" id="btnRunReport" class="erp-btn-primary justify-content-center w-100" style="padding: 9px 10px;" title="Search"><i class="bi bi-search"></i></button>
+                    <button type="button" id="btnResetReport" class="erp-btn-secondary justify-content-center" style="padding: 9px 10px;" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-2 mb-3">
+        <div class="col-md-3">
+            <div class="card erp-card"><div class="card-body py-2"><small class="text-muted">Total SO Qty</small><h5 class="mb-0 fw-bold" id="kpiSOQty">0.00</h5></div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card erp-card"><div class="card-body py-2"><small class="text-muted">Total Dispatched Pcs</small><h5 class="mb-0 fw-bold text-success" id="kpiDispQty">0.00</h5></div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card erp-card"><div class="card-body py-2"><small class="text-muted">Total Pending Pcs</small><h5 class="mb-0 fw-bold text-danger" id="kpiPendQty">0.00</h5></div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card erp-card"><div class="card-body py-2"><small class="text-muted">Matching Rows</small><h5 class="mb-0 fw-bold text-primary" id="kpiRows">0</h5></div></div>
+        </div>
+    </div>
+
+    <div class="card erp-card">
+        <div class="card-body p-4">
+            <div class="erp-table-container">
+                <table id="tblPendingReport" class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sr</th>
+                            <th>Company</th>
+                            <th>SO No</th>
+                            <th>SO Date</th>
+                            <th>Party Name</th>
+                            <th>Design No</th>
+                            <th>HSN</th>
+                            <th>Color Matching</th>
+                            <th class="text-end">Rate</th>
+                            <th class="text-end">SO Qty</th>
+                            <th class="text-end">Dispatched</th>
+                            <th class="text-end">Pending</th>
+                            <th>Challan Nos</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+<script>
+    var dtPending = null;
+
+    $(document).ready(function () {
+        loadReportDropdowns(function () {
+            loadPendingReport();
+        });
+
+        $("#btnRunReport").on("click", loadPendingReport);
+        $("#btnResetReport").on("click", function () {
+            $("#rptCompany").val("0");
+            $("#rptParty").val("0");
+            $("#rptSONo").val("");
+            $("#rptDesignNo").val("");
+            $("#rptChallanNo").val("");
+            $("#rptColour").val("");
+            $("#rptStatus").val("PENDING");
+            loadPendingReport();
+        });
+    });
+
+    function parseWs(res) {
+        var d = (res && res.d !== undefined) ? res.d : res;
+        if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { } }
+        return d;
+    }
+
+    function loadReportDropdowns(cb) {
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GetSalesChallanDropdowns",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: "{}",
+            success: function (res) {
+                var d = parseWs(res);
+                var cHtml = '<option value="0">All Companies</option>';
+                var pHtml = '<option value="0">All Parties</option>';
+                if (d && d.Status) {
+                    $.each(d.Companies || [], function (i, c) {
+                        cHtml += '<option value="' + c.CompanyId + '">' + escHtml(c.CompanyName) + '</option>';
+                    });
+                    $.each(d.Parties || [], function (i, p) {
+                        pHtml += '<option value="' + p.PartyId + '">' + escHtml(p.PartyName) + '</option>';
+                    });
+                }
+                $("#rptCompany").html(cHtml);
+                $("#rptParty").html(pHtml);
+                if (typeof cb === "function") cb();
+            },
+            error: function () { if (typeof cb === "function") cb(); }
+        });
+    }
+
+    function loadPendingReport() {
+        var payload = {
+            companyId: parseInt($("#rptCompany").val() || "0", 10),
+            soNo: $("#rptSONo").val() || "",
+            partyId: parseInt($("#rptParty").val() || "0", 10),
+            designNo: $("#rptDesignNo").val() || "",
+            challanNo: $("#rptChallanNo").val() || "",
+            colourName: $("#rptColour").val() || "",
+            statusFilter: $("#rptStatus").val() || "PENDING"
+        };
+
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GetSalesChallanPendingReport",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify(payload),
+            success: function (res) {
+                var d = parseWs(res);
+                var tbody = $("#tblPendingReport tbody");
+                tbody.empty();
+
+                var totSo = 0, totDisp = 0, totPend = 0, cnt = 0;
+
+                if (d && d.Status && Array.isArray(d.Data) && d.Data.length > 0) {
+                    cnt = d.Data.length;
+                    $.each(d.Data, function (idx, r) {
+                        totSo += Number(r.SOQty || 0);
+                        totDisp += Number(r.DispatchedPcs || 0);
+                        totPend += Number(r.PendingPcs || 0);
+
+                        var badgeCls = "bg-warning text-dark";
+                        if (r.Status === "COMPLETED") badgeCls = "bg-success";
+                        else if (r.Status === "OVER-DISPATCHED") badgeCls = "bg-danger";
+                        else if (r.Status === "PARTIAL") badgeCls = "bg-info text-dark";
+
+                        tbody.append(
+                            '<tr>' +
+                                '<td>' + (idx + 1) + '</td>' +
+                                '<td>' + escHtml(r.CompanyName) + '</td>' +
+                                '<td class="fw-bold text-primary">' + escHtml(r.OrderNo) + '</td>' +
+                                '<td><i class="bi bi-calendar3 text-muted me-1"></i>' + escHtml(r.OrderDate) + '</td>' +
+                                '<td>' + escHtml(r.PartyName) + '</td>' +
+                                '<td class="fw-semibold">' + escHtml(r.DesignNo) + '</td>' +
+                                '<td>' + escHtml(r.HSNCode) + '</td>' +
+                                '<td>' + escHtml(r.ColourName) + '</td>' +
+                                '<td class="text-end">Rs. ' + Number(r.Rate || 0).toFixed(2) + '</td>' +
+                                '<td class="text-end">' + Number(r.SOQty || 0).toFixed(2) + '</td>' +
+                                '<td class="text-end text-success fw-semibold">' + Number(r.DispatchedPcs || 0).toFixed(2) + '</td>' +
+                                '<td class="text-end text-danger fw-bold">' + Number(r.PendingPcs || 0).toFixed(2) + '</td>' +
+                                '<td>' + escHtml(r.ChallanNos) + '</td>' +
+                                '<td class="text-center"><span class="badge ' + badgeCls + '">' + escHtml(r.Status) + '</span></td>' +
+                            '</tr>'
+                        );
+                    });
+                } else {
+                    tbody.append('<tr><td colspan="14" class="text-center text-muted py-4">No pending SO records found.</td></tr>');
+                }
+
+                $("#kpiSOQty").text(totSo.toFixed(2));
+                $("#kpiDispQty").text(totDisp.toFixed(2));
+                $("#kpiPendQty").text(totPend.toFixed(2));
+                $("#kpiRows").text(cnt);
+            }
+        });
+    }
+
+    function escHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+</script>
+}

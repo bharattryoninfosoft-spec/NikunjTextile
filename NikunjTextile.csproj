@@ -3545,11 +3545,14 @@
     <Compile Include="Class\ProcessItemInput.cs" />
     <Compile Include="Class\ProductionOrderSubDetailBatchItem.cs" />
     <Compile Include="Class\ReceiveItemInput.cs" />
+    <Compile Include="Class\SalesChallanModule.cs" />
     <Compile Include="Class\UserSecurityContext.cs" />
     <Compile Include="Class\ColorGroupMaster.cs" />
     <Compile Include="Class\ColorGroupMasterResponse.cs" />
     <Compile Include="Class\ColorMatching.cs" />
     <Compile Include="Class\CommanResponse.cs" />
+    <Compile Include="Class\ChallanCompanyMaster.cs" />
+    <Compile Include="Class\ChallanCompanyMasterResponse.cs" />
     <Compile Include="Class\CompanyMaster.cs" />
     <Compile Include="Class\CompanyMasterResponse.cs" />
     <Compile Include="Class\DesignCategoryMaster.cs" />
@@ -3723,6 +3726,8 @@
     <Content Include="fonts\rubik-mono\RubikMonoOne-Regular.ttf" />
     <Content Include="AuditLog.cshtml" />
     <Content Include="AuditLog_Schema.sql" />
+    <Content Include="ChallanCompanyMaster.cshtml" />
+    <Content Include="ChallanCompanyMaster_Schema.sql" />
     <Content Include="CompanyMaster.cshtml" />
     <Content Include="GstSlabMaster.cshtml" />
     <Content Include="FinancialYear.cshtml" />
@@ -3805,6 +3810,10 @@
     <Content Include="ButtaCuttingIssueReceiveReport.cshtml" />
     <Content Include="DesignRemarkMaster.cshtml" />
     <Content Include="JobberUserAccount.cshtml" />
+    <Content Include="SalesChallanList.cshtml" />
+    <Content Include="SalesChallanEntry.cshtml" />
+    <Content Include="SalesChallanPendingReport.cshtml" />
+    <Content Include="SalesChallan_Schema.sql" />
     <None Include="packages.config" />
     <Content Include="packages\BouncyCastle.Cryptography.2.6.2\.signature.p7s" />
     <Content Include="packages\BouncyCastle.Cryptography.2.6.2\BouncyCastle.Cryptography.2.6.2.nupkg" />
@@ -5135,6 +5144,7 @@
     <Content Include="Reports\GetProductionOrderYarnTotal.rpt" />
     <Content Include="Reports\JobberToButtaCuttingRecive.rpt" />
     <None Include="Reports\SaleOrder%2817-08-2026%29.rpt" />
+    <Content Include="Reports\SalesChallanReport.rpt" />
     <None Include="SaleOrderAdditionalCharges.xsd">
       <Generator>MSDataSetGenerator</Generator>
       <LastGenOutput>SaleOrderAdditionalCharges.Designer.cs</LastGenOutput>

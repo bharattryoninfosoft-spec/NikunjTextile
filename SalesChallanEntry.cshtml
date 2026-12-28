@@ -1,0 +1,1518 @@
+@{
+    Layout = "/_LayoutPage1.cshtml";
+}
+
+<style>
+    :root {
+        --erp-navy: #1E3A5F;
+        --erp-navy-dark: #152A45;
+        --erp-blue: #2563EB;
+        --erp-teal: #0D9488;
+        --erp-bg: #F5F7FA;
+        --erp-border: #E2E8F0;
+        --erp-text-main: #1E293B;
+        --erp-text-muted: #64748B;
+        --erp-shadow: 0 4px 12px rgba(30, 58, 95, 0.06);
+    }
+    body, .content-wrapper { background-color: var(--erp-bg); color: var(--erp-text-main); }
+    .erp-hero-header {
+        background: #FFFFFF;
+        border: 1px solid var(--erp-border);
+        border-radius: 12px;
+        padding: 18px 24px;
+        box-shadow: var(--erp-shadow);
+        margin-bottom: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .erp-hero-title-group { display: flex; align-items: center; gap: 14px; }
+    .erp-hero-icon {
+        width: 46px; height: 46px; border-radius: 10px;
+        background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);
+        color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+        font-size: 20px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    .erp-hero-title { font-size: 20px; font-weight: 700; color: var(--erp-navy); margin: 0; }
+    .erp-hero-subtitle { font-size: 13px; color: var(--erp-text-muted); margin: 3px 0 0 0; }
+    .erp-card {
+        background: #FFFFFF;
+        border: 1px solid var(--erp-border);
+        border-radius: 12px;
+        box-shadow: var(--erp-shadow);
+        margin-bottom: 18px;
+    }
+    .card-box-border {
+        background: #FFFFFF;
+        border: 1px solid var(--erp-border);
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: var(--erp-shadow);
+    }
+    .header-box-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--erp-navy);
+        display: flex;
+        align-items: center;
+    }
+    .erp-btn-primary {
+        background: var(--erp-blue) !important;
+        border: 1px solid var(--erp-blue) !important;
+        color: #FFFFFF !important;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    .erp-btn-primary:hover { background: #1D4ED8 !important; transform: translateY(-1px); color: #FFFFFF !important; }
+    .erp-btn-secondary {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        color: var(--erp-navy) !important;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    .erp-btn-secondary:hover { background: #F8FAFC !important; border-color: var(--erp-navy) !important; color: var(--erp-navy) !important; }
+    .erp-btn-ok {
+        background: #16A34A !important;
+        border: 1px solid #16A34A !important;
+        color: #FFFFFF !important;
+        font-weight: 600;
+        padding: 9px 22px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .erp-btn-ok:hover { background: #15803D !important; transform: translateY(-1px); color: #FFFFFF !important; }
+    .erp-table-container {
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        overflow-x: auto;
+        background: #FFFFFF;
+    }
+    #tblChallanItems {
+        width: 100% !important;
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    #tblChallanItems thead th {
+        background-color: var(--erp-navy) !important;
+        color: #FFFFFF !important;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 12px 10px;
+        vertical-align: middle;
+        border: none;
+        white-space: nowrap;
+    }
+    #tblChallanItems tbody td {
+        padding: 11px 10px;
+        vertical-align: middle;
+        border-top: 1px solid #F1F5F9;
+        border-bottom: none;
+        border-left: none;
+        border-right: none;
+        font-size: 13px;
+        color: var(--erp-text-main);
+    }
+    #tblChallanItems tbody tr:hover td { background-color: #F8FAFC !important; }
+    .erp-qty-badge {
+        background: #EFF6FF;
+        color: var(--erp-navy);
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        display: inline-block;
+        border: 1px solid #DBEAFE;
+    }
+    .sc-act-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        border: 1px solid transparent;
+    }
+    .sc-act-view { background: #ECFDF5; color: #059669; border-color: #D1FAE5; }
+    .sc-act-del { background: #FEF2F2; color: #DC2626; border-color: #FEE2E2; }
+    #colorMatchingModal .modal-content {
+        border-radius: 14px !important;
+        overflow: hidden;
+        border: 1px solid var(--erp-border) !important;
+    }
+    #colorMatchingModal .modal-header {
+        background: linear-gradient(135deg, var(--erp-navy) 0%, var(--erp-navy-dark) 100%) !important;
+        color: #fff;
+        padding: 16px 24px !important;
+    }
+    #tblModalColors thead th {
+        background-color: var(--erp-navy) !important;
+        color: #fff !important;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        padding: 10px 10px;
+        border: none;
+    }
+    #tblModalColors tbody td {
+        padding: 8px 10px;
+        vertical-align: middle;
+        border-top: 1px solid #F1F5F9;
+    }
+    .sc-over-badge {
+        font-size: 11px;
+        color: #b45309;
+        background: #fef3c7;
+        border: 1px solid #f59e0b;
+        padding: 2px 6px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-top: 2px;
+    }
+    .sc-color-edit-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 3px 6px;
+        border-radius: 6px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        margin-bottom: 3px;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .sc-color-edit-row:hover { border-color: #CBD5E1; background: #FFFFFF; }
+    .sc-color-edit-row:last-child { margin-bottom: 0; }
+    .sc-color-info { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; line-height: 1.2; }
+    .sc-color-name { font-weight: 600; color: var(--erp-navy); font-size: 11.5px; }
+    .sc-color-pending {
+        font-size: 10px;
+        color: #1D4ED8;
+        background: #EFF6FF;
+        border: 1px solid #DBEAFE;
+        padding: 0 5px;
+        border-radius: 999px;
+        font-weight: 600;
+    }
+    .sc-pcs-input-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+    .inp-inline-pcs {
+        width: 68px !important;
+        height: 26px !important;
+        padding: 2px 6px !important;
+        font-size: 12px !important;
+        font-weight: 700;
+        border-radius: 5px !important;
+        border: 1px solid #CBD5E1 !important;
+        text-align: right;
+    }
+    .inp-inline-pcs:focus {
+        border-color: var(--erp-blue) !important;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12) !important;
+    }
+    .sc-pending-table-wrap {
+        max-height: 310px;
+        overflow-y: auto;
+        border: 1px solid var(--erp-border);
+        border-radius: 10px;
+        background: #FFFFFF;
+    }
+    #tblPendingSoItems thead th {
+        background-color: #F1F5F9 !important;
+        color: var(--erp-navy) !important;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 8px 8px;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        border-bottom: 1px solid var(--erp-border);
+        white-space: nowrap;
+    }
+    #tblPendingSoItems tbody td {
+        padding: 6px 8px;
+        font-size: 12px;
+        vertical-align: middle;
+        border-top: 1px solid #F1F5F9;
+    }
+    #tblPendingSoItems tbody tr:hover td { background-color: #F8FAFC; }
+    #tblPendingSoItems tbody tr.sc-row-checked td { background-color: #EFF6FF; }
+    .sc-pending-pill {
+        display: inline-block;
+        background: #DCFCE7;
+        color: #166534;
+        font-weight: 700;
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 6px;
+    }
+    #tblChallanItems thead th {
+        padding: 9px 10px !important;
+        font-size: 11.5px !important;
+    }
+    #tblChallanItems tbody td {
+        padding: 8px 10px !important;
+        font-size: 12.5px !important;
+    }
+    .sc-alloc-table-wrap {
+        max-height: 420px;
+        overflow-y: auto;
+    }
+    .sc-alloc-table-wrap #tblChallanItems thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+    .sc-design-thumb {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #CBD5E1;
+        background: #F8FAFC;
+        cursor: zoom-in;
+        transition: transform 0.15s ease;
+    }
+    .sc-design-thumb:hover { transform: scale(1.08); border-color: var(--erp-blue); }
+    .sc-pending-thumb {
+        width: 26px;
+        height: 26px;
+        object-fit: cover;
+        border-radius: 5px;
+        border: 1px solid #CBD5E1;
+        background: #F8FAFC;
+        flex-shrink: 0;
+    }
+    .sc-no-img-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        border: 1px dashed #CBD5E1;
+        background: #F8FAFC;
+        color: #94A3B8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+    .sc-color-edit-row {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        margin-bottom: 4px;
+    }
+    .sc-color-edit-row:hover { border-color: #CBD5E1; background: #FFFFFF; }
+    .sc-color-edit-row:last-child { margin-bottom: 0; }
+    .sc-hover-preview {
+        position: fixed;
+        z-index: 9999;
+        display: none;
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 12px;
+        padding: 8px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+        pointer-events: none;
+        width: 230px;
+    }
+    .sc-hover-preview img {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
+    }
+    .sc-hover-preview-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--erp-navy);
+        margin-bottom: 6px;
+        text-align: center;
+    }
+    .sc-table-footer-strip {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 14px;
+        background: #F8FAFC;
+        border-top: 1px solid var(--erp-border);
+        font-size: 12.5px;
+        color: var(--erp-text-muted);
+    }
+    .sc-lock-badge {
+        font-size: 10.5px;
+        background: #F1F5F9;
+        color: #475569;
+        border: 1px solid #CBD5E1;
+        padding: 1px 6px;
+        border-radius: 4px;
+        margin-left: 6px;
+        font-weight: 600;
+    }
+    .erp-summary-card {
+        background: #FFFFFF;
+        border: 1px solid var(--erp-border);
+        border-radius: 12px;
+        padding: 18px 22px;
+        box-shadow: var(--erp-shadow);
+        height: 100%;
+    }
+    .erp-summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px dashed #E2E8F0;
+        font-size: 13.5px;
+    }
+    .erp-summary-row:last-child { border-bottom: none; }
+    .erp-footer-bar {
+        background: #FFFFFF;
+        border: 1px solid var(--erp-border);
+        border-radius: 12px;
+        padding: 16px 24px;
+        box-shadow: var(--erp-shadow);
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+        margin-bottom: 24px;
+    }
+</style>
+
+<div class="content-wrapper erp-page-wrapper">
+    <div class="erp-hero-header">
+        <div class="erp-hero-title-group">
+            <div class="erp-hero-icon"><i class="bi bi-receipt"></i></div>
+            <div>
+                <h4 class="erp-hero-title" id="pageTitle">Create Sales Challan</h4>
+                <p class="erp-hero-subtitle">Company-wise challan series, pending Sale Order selection, and color-matching dispatch</p>
+            </div>
+        </div>
+        <div class="erp-hero-actions d-flex align-items-center gap-2">
+            <a href="/SalesChallanList" class="erp-btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <input type="hidden" id="hdnSalesChallanID" value="0" />
+    <input type="hidden" id="hdnFinancialYearID" value="0" />
+    <input type="hidden" id="hdnPartyId" value="0" />
+    <input type="hidden" id="hdnBrokerID" value="" />
+    <input type="hidden" id="hdnTransportID" value="" />
+
+    <!-- Top Unified Card: Left (SO & Challan Fields) + Right (Pending Sale Order Items) -->
+    <div class="card erp-card mb-3">
+        <div class="card-body p-3">
+            <div class="row g-3">
+                <!-- LEFT: Sale Order & Challan Header Fields -->
+                <div id="scHeaderCol" class="col-lg-5" style="border-right: 1px solid var(--erp-border);">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <div class="field-wrapper mb-1">
+                                <select id="ddlPartyFilter" class="form-control"></select>
+                                <div class="field-placeholder">Filter Party</div>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="field-wrapper mb-1">
+                                <select id="ddlSaleOrder" class="form-control"></select>
+                                <div class="field-placeholder">Pending SO No <sup style="color:red;">*</sup></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="field-wrapper mb-1">
+                                <select id="ddlCompany" class="form-control"></select>
+                                <div class="field-placeholder">Challan Company <sup style="color:red;">*</sup></div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="field-wrapper mb-1">
+                                <input type="text" id="txtChallanNo" class="form-control fw-bold text-primary" readonly />
+                                <div class="field-placeholder">Challan No</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="field-wrapper mb-1">
+                                <input type="date" id="txtChallanDate" class="form-control" />
+                                <div class="field-placeholder">Date <sup style="color:red;">*</sup></div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="field-wrapper mb-1">
+                                <input type="text" id="txtPartyName" class="form-control fw-bold" readonly placeholder="Auto-filled from Sale Order" />
+                                <div class="field-placeholder">Party Name</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="field-wrapper mb-0">
+                                <input type="text" id="txtBrokerName" class="form-control" readonly placeholder="Auto-filled from Sale Order" />
+                                <div class="field-placeholder">Broker</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="field-wrapper mb-0">
+                                <input type="text" id="txtTransportName" class="form-control" readonly placeholder="Auto-filled from Sale Order" />
+                                <div class="field-placeholder">Transport</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Pending Sale Order Items (Check to Move Below) -->
+                <div id="scPendingCol" class="col-lg-7">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="header-box-title text-primary">
+                            <i class="bi bi-card-checklist me-2"></i> Pending Sale Order Items
+                        </div>
+                        <span class="small text-muted" id="lblPendingCount">Select a Pending SO to load items</span>
+                    </div>
+                    <div class="sc-pending-table-wrap">
+                        <table id="tblPendingSoItems" class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:40px" class="text-center">
+                                        <input type="checkbox" id="chkSelectAllPending" class="form-check-input" title="Select / Deselect All" />
+                                    </th>
+                                    <th>Design No</th>
+                                    <th>HSN</th>
+                                    <th>Color Matching</th>
+                                    <th class="text-end">SO Qty</th>
+                                    <th class="text-end">Pending</th>
+                                    <th class="text-end">Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">Select a Pending Sale Order on the left to view pending items.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Full-Width Table: Selected Challan Items & Dispatch Allocation -->
+    <div class="card erp-card">
+        <div class="card-body p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="header-box-title text-primary">
+                    <i class="bi bi-box-seam me-2"></i> Selected Challan Items &amp; Dispatch Allocation
+                </div>
+                <span class="small text-muted">Edit <strong>Challan Pcs</strong> directly below &mdash; calculations update automatically</span>
+            </div>
+
+            <div class="erp-table-container">
+                <div class="sc-alloc-table-wrap">
+                    <table id="tblChallanItems" class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:42px" class="text-center">SR</th>
+                                <th style="width:64px" class="text-center">IMAGE</th>
+                                <th style="width:140px">DESIGN NO</th>
+                                <th style="width:95px">HSN CODE</th>
+                                <th>COLOR MATCHING (COLOR - CHALLAN PCS)</th>
+                                <th style="width:75px" class="text-end">PCS</th>
+                                <th style="width:90px" class="text-end">RATE</th>
+                                <th style="width:110px" class="text-end">AMOUNT</th>
+                                <th id="thActionCol" style="width:82px" class="text-center">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">Select / Check Pending Sale Order Items above to allocate Challan Pcs.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="sc-table-footer-strip">
+                    <span><i class="bi bi-info-circle me-1"></i> Click <i class="bi bi-pencil"></i> to edit <strong>Challan Pcs</strong>, then click <i class="bi bi-check-lg"></i> when done</span>
+                    <span>Designs: <strong id="lblStripDesigns" class="text-dark">0</strong> &nbsp;|&nbsp; Total Pcs: <strong id="lblStripPcs" class="text-primary">0</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Summary -->
+    <div class="row g-3 mt-1 justify-content-end">
+        <div class="col-lg-5">
+            <div class="erp-summary-card">
+                <div class="header-box-title mb-2"><i class="bi bi-calculator text-primary me-2"></i> Challan Summary</div>
+                <div class="erp-summary-row">
+                    <span class="text-secondary fw-semibold">Selected Designs</span>
+                    <strong id="lblSummaryDesigns" class="text-dark">0</strong>
+                </div>
+                <div class="erp-summary-row">
+                    <span class="text-secondary fw-semibold">Total Challan Pcs</span>
+                    <strong id="lblSummaryPcs" class="text-primary fs-6">0.00</strong>
+                </div>
+                <div class="erp-summary-row">
+                    <span class="text-secondary fw-semibold">Gross Amount</span>
+                    <strong id="lblSummaryGross" class="text-dark">Rs. 0.00</strong>
+                </div>
+                <div class="erp-summary-row">
+                    <span class="text-secondary fw-semibold">
+                        Discount (<span id="lblDiscountPct">0</span>%)
+                        <span class="sc-lock-badge" title="Fixed from Sale Order"><i class="bi bi-lock-fill"></i> SO</span>
+                    </span>
+                    <strong id="lblSummaryDiscount" class="text-danger">- Rs. 0.00</strong>
+                </div>
+                <div class="erp-summary-row">
+                    <span class="text-secondary fw-semibold">Taxable Amount</span>
+                    <strong id="lblSummaryTaxable" class="text-dark">Rs. 0.00</strong>
+                </div>
+                <div class="erp-summary-row">
+                    <span class="text-secondary fw-semibold">
+                        GST (<span id="lblGstPct">0</span>%)
+                        <span class="sc-lock-badge" title="Fixed from Sale Order"><i class="bi bi-lock-fill"></i> SO</span>
+                    </span>
+                    <strong id="lblSummaryGst" class="text-dark">+ Rs. 0.00</strong>
+                </div>
+                <div class="erp-summary-row pt-2">
+                    <span class="fw-bold fs-6" style="color: var(--erp-navy);">Total Challan Amount</span>
+                    <strong id="lblSummaryAmount" class="text-success fs-5">Rs. 0.00</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="erp-footer-bar">
+        <a href="/SalesChallanList" class="erp-btn-secondary">Cancel</a>
+        <button type="button" id="btnSaveChallan" class="erp-btn-primary">
+            <i class="bi bi-save"></i> Save Challan
+        </button>
+        <button type="button" id="btnSaveAndPrint" class="erp-btn-ok">
+            <i class="bi bi-printer"></i> Save &amp; Print PDF
+        </button>
+    </div>
+</div>
+
+<!-- Color Matching Edit Modal (SaleOrder-style) -->
+<div class="modal fade" id="colorMatchingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold mb-0">
+                    <i class="bi bi-palette me-2"></i> Color Matching - <span id="mdlDesignTitle"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" style="background: #F8FAFC;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="small text-muted">Edit Challan Pcs per color or add a manual color row.</span>
+                    <button type="button" id="btnModalAddManualColor" class="erp-btn-primary" style="padding: 6px 14px; font-size: 12.5px;">
+                        <i class="fa fa-plus"></i> Manual Color
+                    </button>
+                </div>
+                <div class="erp-table-container">
+                    <table id="tblModalColors" class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:45px">SR</th>
+                                <th>COLOR MATCHING</th>
+                                <th class="text-end" style="width:95px">SO QTY</th>
+                                <th class="text-end" style="width:105px">DISPATCHED</th>
+                                <th class="text-end" style="width:95px">PENDING</th>
+                                <th class="text-end" style="width:140px">CHALLAN PCS</th>
+                                <th class="text-center" style="width:55px">DEL</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-white">
+                <button type="button" class="erp-btn-primary" data-bs-dismiss="modal">Done</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hover Design Image Preview -->
+<div id="scHoverPreview" class="sc-hover-preview">
+    <div id="scHoverTitle" class="sc-hover-preview-title"></div>
+    <img id="scHoverImg" src="" alt="Design Preview" />
+</div>
+
+@section Scripts{
+<script>
+    var soDesigns = [];
+    var currentDesigns = [];
+    var soDiscountPercent = 0;
+    var soGstPercent = 0;
+    var isEditMode = false;
+    var isViewMode = false;
+    var activeModalDesignIdx = -1;
+
+    $(document).ready(function () {
+        var params = new URLSearchParams(window.location.search);
+        var editId = parseInt(params.get("id") || "0", 10);
+        $("#hdnSalesChallanID").val(editId);
+        isEditMode = editId > 0;
+        isViewMode = isEditMode && (params.get("mode") || "").toLowerCase() === "view";
+
+        $("#txtChallanDate").val(new Date().toISOString().slice(0, 10));
+
+        loadInitialDropdowns(function () {
+            if (isEditMode) {
+                $("#pageTitle").text(isViewMode ? "View Sales Challan" : "Edit Sales Challan");
+                $("#ddlCompany").prop("disabled", true).trigger("change.select2");
+                $("#ddlSaleOrder").prop("disabled", true).trigger("change.select2");
+                $("#ddlPartyFilter").prop("disabled", true).trigger("change.select2");
+                if (isViewMode) {
+                    $("#txtChallanDate").prop("disabled", true);
+                    $("#scPendingCol").hide();
+                    $("#scHeaderCol").removeClass("col-lg-5").addClass("col-lg-12").css("border-right", "none");
+                    $("#thActionCol").hide();
+                    $("#btnSaveChallan, #btnSaveAndPrint").hide();
+                }
+                loadExistingChallan(editId);
+            } else {
+                refreshNextChallanNo();
+                loadPendingSaleOrders(0);
+            }
+        });
+
+        $("#ddlCompany").on("change", function () {
+            if (!isEditMode) {
+                refreshNextChallanNo();
+            }
+        });
+
+        $("#ddlPartyFilter").on("change", function () {
+            if (!isEditMode) loadPendingSaleOrders(0);
+        });
+
+        $("#ddlSaleOrder").on("change", function () {
+            var soId = parseInt($(this).val() || "0", 10);
+            if (soId > 0 && !isEditMode) {
+                loadSaleOrderDetails(soId);
+            } else if (soId === 0 && !isEditMode) {
+                soDesigns = [];
+                currentDesigns = [];
+                soDiscountPercent = 0;
+                soGstPercent = 0;
+                renderPendingSoItems();
+                renderDesignsTable();
+            }
+        });
+
+        $("#chkSelectAllPending").on("change", function () {
+            var isChecked = $(this).is(":checked");
+            if (isChecked) {
+                currentDesigns = [];
+                $.each(soDesigns || [], function (_, srcDesign) {
+                    var subs = [];
+                    $.each(srcDesign.SubDetails || [], function (_, s) {
+                        if (Number(s.PendingPcs || 0) > 0) {
+                            subs.push($.extend(true, {}, s, { ChallanPcs: Number(s.PendingPcs || 0) }));
+                        }
+                    });
+                    if (subs.length > 0) {
+                        var nd = $.extend(true, {}, srcDesign);
+                        nd.Include = true;
+                        nd.SubDetails = subs;
+                        currentDesigns.push(nd);
+                    }
+                });
+            } else {
+                currentDesigns = [];
+            }
+            renderPendingSoItems();
+            renderDesignsTable();
+        });
+
+        $("#btnModalAddManualColor").on("click", function () {
+            if (activeModalDesignIdx < 0 || !currentDesigns[activeModalDesignIdx]) return;
+            currentDesigns[activeModalDesignIdx].SubDetails.push({
+                SaleOrderSubDetailID: null,
+                ColourID: null,
+                ColourName: "",
+                SOQty: 0,
+                AlreadyDispatchedPcs: 0,
+                PendingPcs: 0,
+                ChallanPcs: 0,
+                IsManual: true
+            });
+            renderModalColors();
+            renderDesignsTable();
+        });
+
+        $("#btnSaveChallan").on("click", function () { saveChallan(false); });
+        $("#btnSaveAndPrint").on("click", function () { saveChallan(true); });
+
+        $(document).on("mouseenter", ".sc-design-thumb", function (e) {
+            var src = $(this).attr("src");
+            if (!src) return;
+            $("#scHoverTitle").text($(this).attr("data-title") || "Design Preview");
+            $("#scHoverImg").attr("src", src);
+            $("#scHoverPreview").stop(true, true).fadeIn(100);
+            positionScHover(e);
+        });
+        $(document).on("mousemove", ".sc-design-thumb", function (e) { positionScHover(e); });
+        $(document).on("mouseleave", ".sc-design-thumb", function () {
+            $("#scHoverPreview").stop(true, true).fadeOut(80);
+        });
+    });
+
+    function positionScHover(e) {
+        var $p = $("#scHoverPreview");
+        var left = e.clientX + 16;
+        var top = e.clientY - 40;
+        if (left + 240 > window.innerWidth) left = e.clientX - 246;
+        if (top + 250 > window.innerHeight) top = window.innerHeight - 260;
+        if (top < 10) top = 10;
+        $p.css({ left: left + "px", top: top + "px" });
+    }
+
+    function resolveDesignImgUrl(path) {
+        var p = String(path || "").trim();
+        if (!p) return "";
+        if (p.indexOf("http") === 0 || p.indexOf("data:") === 0) return p;
+        var clean = p.replace(/^~\//, "").replace(/^\/+/, "");
+        var isLocal = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+        var baseDomain = isLocal ? "https://weavelanesoft.in/" : "/";
+        return baseDomain + clean;
+    }
+
+    function handleDesignImgError(imgEl, rawPath) {
+        var $img = $(imgEl);
+        if (!$img.attr("data-tried-local")) {
+            $img.attr("data-tried-local", "1");
+            var clean = String(rawPath || "").trim().replace(/^~\//, "").replace(/^\/+/, "");
+            if (clean) {
+                imgEl.src = "/" + clean;
+                return;
+            }
+        }
+        if ($img.hasClass("sc-pending-thumb")) {
+            $img.hide();
+        } else {
+            imgEl.outerHTML = '<span class="sc-no-img-box"><i class="bi bi-image"></i></span>';
+        }
+    }
+
+    function parseWs(res) {
+        var d = (res && res.d !== undefined) ? res.d : res;
+        if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { } }
+        return d;
+    }
+
+    function loadInitialDropdowns(cb) {
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GetSalesChallanDropdowns",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: "{}",
+            success: function (res) {
+                var d = parseWs(res);
+                var cHtml = "";
+                var pHtml = '<option value="0">All Parties</option>';
+                if (d && d.Status) {
+                    $("#hdnFinancialYearID").val(d.DefaultFinancialYearID || 0);
+                    $.each(d.Companies || [], function (i, c) {
+                        cHtml += '<option value="' + c.CompanyId + '">' + escHtml(c.CompanyName) + '</option>';
+                    });
+                    $.each(d.Parties || [], function (i, p) {
+                        pHtml += '<option value="' + p.PartyId + '">' + escHtml(p.PartyName) + '</option>';
+                    });
+                    $("#ddlCompany").html(cHtml);
+                    if (d.DefaultCompanyId) $("#ddlCompany").val(d.DefaultCompanyId);
+                    $("#ddlCompany").trigger("change.select2");
+                    $("#ddlPartyFilter").html(pHtml).trigger("change.select2");
+                }
+                if (typeof cb === "function") cb();
+            }
+        });
+    }
+
+    function refreshNextChallanNo() {
+        var cid = parseInt($("#ddlCompany").val() || "0", 10);
+        var fyId = parseInt($("#hdnFinancialYearID").val() || "0", 10);
+        if (cid <= 0) return;
+
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GetNextSalesChallanNo",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify({ companyId: cid, financialYearId: fyId }),
+            success: function (res) {
+                var d = parseWs(res);
+                if (d && d.Status) {
+                    $("#txtChallanNo").val(d.ChallanNo || "");
+                    if (d.FinancialYearID) $("#hdnFinancialYearID").val(d.FinancialYearID);
+                }
+            }
+        });
+    }
+
+    function loadPendingSaleOrders(includeSoId, cb) {
+        var cid = parseInt($("#ddlCompany").val() || "0", 10);
+        var pid = parseInt($("#ddlPartyFilter").val() || "0", 10);
+
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GetPendingSaleOrdersForChallan",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify({ companyId: cid, partyId: pid, includeSaleOrderId: includeSoId || 0 }),
+            success: function (res) {
+                var d = parseWs(res);
+                var html = '<option value="0">-- Select Pending Sale Order --</option>';
+                if (d && d.Status && Array.isArray(d.Data)) {
+                    $.each(d.Data, function (i, so) {
+                        html += '<option value="' + so.SaleOrderID + '">' +
+                            escHtml(so.OrderNo) + ' | ' + escHtml(so.PartyName) + ' (Pending: ' + Number(so.PendingQty).toFixed(0) + ')' +
+                            '</option>';
+                    });
+                }
+                $("#ddlSaleOrder").html(html);
+                if (includeSoId > 0) $("#ddlSaleOrder").val(includeSoId);
+                $("#ddlSaleOrder").trigger("change.select2");
+                if (typeof cb === "function") cb();
+            }
+        });
+    }
+
+    function loadSaleOrderDetails(soId) {
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GetSaleOrderDetailsForChallan",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify({ saleOrderId: soId, excludeSalesChallanId: 0 }),
+            success: function (res) {
+                var d = parseWs(res);
+                if (!d || !d.Status) {
+                    Swal.fire("Error", (d && d.Message) || "Failed to load SO details.", "error");
+                    return;
+                }
+                var h = d.Header || {};
+                $("#hdnPartyId").val(h.PartyId || 0);
+                $("#txtPartyName").val(h.PartyName || "");
+                $("#hdnBrokerID").val(h.BrokerID || "");
+                $("#txtBrokerName").val(h.BrokerName || "");
+                $("#hdnTransportID").val(h.TransportID || "");
+                $("#txtTransportName").val(h.TransportName || "");
+
+                soDiscountPercent = Number(h.DiscountPercent || 0);
+                soGstPercent = Number(h.GSTPercent || 0);
+
+                soDesigns = (d.Designs || []).map(function (item) {
+                    item.Include = true;
+                    return item;
+                });
+                currentDesigns = [];
+                renderPendingSoItems();
+                renderDesignsTable();
+            }
+        });
+    }
+
+    function isSubSelected(soDetId, subKey) {
+        var d = (currentDesigns || []).find(function (x) { return Number(x.SaleOrderDetailID) === Number(soDetId); });
+        if (!d) return false;
+        return (d.SubDetails || []).some(function (s, idx) {
+            var k = s.SaleOrderSubDetailID ? String(s.SaleOrderSubDetailID) : ("IDX_" + idx);
+            return k === subKey;
+        });
+    }
+
+    function togglePendingSubItem(soDetId, subKey, checked) {
+        var srcDesign = (soDesigns || []).find(function (x) { return Number(x.SaleOrderDetailID) === Number(soDetId); });
+        if (!srcDesign) return;
+
+        var srcSub = null;
+        $.each(srcDesign.SubDetails || [], function (si, s) {
+            var k = s.SaleOrderSubDetailID ? String(s.SaleOrderSubDetailID) : ("IDX_" + si);
+            if (k === subKey) { srcSub = s; return false; }
+        });
+        if (!srcSub) return;
+
+        var existingIdx = -1;
+        $.each(currentDesigns, function (i, d) {
+            if (Number(d.SaleOrderDetailID) === Number(soDetId)) { existingIdx = i; return false; }
+        });
+
+        if (checked) {
+            var newSub = $.extend(true, {}, srcSub, { ChallanPcs: Number(srcSub.PendingPcs || 0) });
+            if (existingIdx === -1) {
+                var newDesign = $.extend(true, {}, srcDesign);
+                newDesign.Include = true;
+                newDesign.SubDetails = [newSub];
+                currentDesigns.push(newDesign);
+            } else {
+                var exists = (currentDesigns[existingIdx].SubDetails || []).some(function (es, idx) {
+                    var k = es.SaleOrderSubDetailID ? String(es.SaleOrderSubDetailID) : ("IDX_" + idx);
+                    return k === subKey;
+                });
+                if (!exists) currentDesigns[existingIdx].SubDetails.push(newSub);
+            }
+        } else if (existingIdx !== -1) {
+            currentDesigns[existingIdx].SubDetails = (currentDesigns[existingIdx].SubDetails || []).filter(function (es, idx) {
+                var k = es.SaleOrderSubDetailID ? String(es.SaleOrderSubDetailID) : ("IDX_" + idx);
+                return k !== subKey;
+            });
+            if (currentDesigns[existingIdx].SubDetails.length === 0) {
+                currentDesigns.splice(existingIdx, 1);
+            }
+        }
+        renderPendingSoItems();
+        renderDesignsTable();
+    }
+
+    function renderPendingSoItems() {
+        var tbody = $("#tblPendingSoItems tbody");
+        tbody.empty();
+        $("#chkSelectAllPending").prop("checked", false);
+
+        if (!soDesigns || soDesigns.length === 0) {
+            $("#lblPendingCount").text("Select a Pending SO to load items");
+            tbody.append('<tr><td colspan="7" class="text-center text-muted py-4">Select a Pending Sale Order on the left to view pending items.</td></tr>');
+            return;
+        }
+
+        var totalRows = 0;
+        var checkedRows = 0;
+        $.each(soDesigns, function (_, d) {
+            $.each(d.SubDetails || [], function (si, s) {
+                var pendingVal = Number(s.PendingPcs || 0);
+                var subKey = s.SaleOrderSubDetailID ? String(s.SaleOrderSubDetailID) : ("IDX_" + si);
+                var checked = isSubSelected(d.SaleOrderDetailID, subKey);
+                if (pendingVal <= 0 && !checked) return;
+
+                totalRows++;
+                if (checked) checkedRows++;
+
+                var imgUrl = resolveDesignImgUrl(d.DesignImage);
+                var thumbHtml = imgUrl
+                    ? '<img src="' + escHtml(imgUrl) + '" class="sc-pending-thumb" onerror="handleDesignImgError(this, \'' + escHtml(d.DesignImage) + '\')" />'
+                    : '';
+
+                var tr = '<tr class="' + (checked ? 'sc-row-checked' : '') + '">' +
+                    '<td class="text-center"><input type="checkbox" class="form-check-input chk-pending-item" data-sodetid="' + d.SaleOrderDetailID + '" data-subkey="' + escHtml(subKey) + '" ' + (checked ? 'checked' : '') + ' /></td>' +
+                    '<td><div class="d-flex align-items-center gap-2">' + thumbHtml + '<span class="fw-bold" style="color: var(--erp-navy);">' + escHtml(d.DesignNo) + '</span></div></td>' +
+                    '<td class="text-secondary">' + escHtml(d.HSNCode || "-") + '</td>' +
+                    '<td class="fw-semibold">' + escHtml(s.ColourName || "(Color)") + '</td>' +
+                    '<td class="text-end">' + Number(s.SOQty || 0).toFixed(0) + '</td>' +
+                    '<td class="text-end"><span class="sc-pending-pill">' + Number(s.PendingPcs || 0).toFixed(0) + '</span></td>' +
+                    '<td class="text-end">' + Number(d.Rate || 0).toFixed(2) + '</td>' +
+                '</tr>';
+                tbody.append(tr);
+            });
+        });
+
+        $("#lblPendingCount").text(checkedRows + " / " + totalRows + " selected");
+        $("#chkSelectAllPending").prop("checked", totalRows > 0 && checkedRows === totalRows);
+
+        $(".chk-pending-item").off("change").on("change", function () {
+            var soDetId = parseInt($(this).attr("data-sodetid"), 10);
+            var subKey = $(this).attr("data-subkey");
+            togglePendingSubItem(soDetId, subKey, $(this).is(":checked"));
+        });
+    }
+
+    function loadExistingChallan(challanId) {
+        $.ajax({
+            type: "POST",
+            url: "/WebServiceNikunjTextile.asmx/GetSalesChallanById",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify({ salesChallanId: challanId }),
+            success: function (res) {
+                var d = parseWs(res);
+                if (!d || !d.Status || !d.Master) {
+                    Swal.fire("Error", (d && d.Message) || "Sales Challan not found.", "error");
+                    return;
+                }
+                var m = d.Master;
+                $("#ddlCompany").val(m.CompanyId);
+                $("#hdnFinancialYearID").val(m.FinancialYearID);
+                $("#txtChallanNo").val(m.ChallanNo);
+                $("#txtChallanDate").val(m.ChallanDate);
+                $("#hdnPartyId").val(m.PartyId);
+                $("#txtPartyName").val(m.PartyName);
+                $("#hdnBrokerID").val(m.BrokerID || "");
+                $("#txtBrokerName").val(m.BrokerName || "");
+                $("#hdnTransportID").val(m.TransportID || "");
+                $("#txtTransportName").val(m.TransportName || "");
+                soDiscountPercent = Number(m.DiscountPercent || 0);
+                soGstPercent = Number(m.GSTPercent || 0);
+
+                loadPendingSaleOrders(m.SaleOrderID, function () {
+                    $("#ddlSaleOrder").val(m.SaleOrderID);
+                });
+
+                $.ajax({
+                    type: "POST",
+                    url: "/WebServiceNikunjTextile.asmx/GetSaleOrderDetailsForChallan",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    data: JSON.stringify({ saleOrderId: m.SaleOrderID, excludeSalesChallanId: challanId }),
+                    success: function (soRes) {
+                        var sd = parseWs(soRes);
+                        if (sd && sd.Status) {
+                            soDesigns = sd.Designs || [];
+                            renderPendingSoItems();
+                        }
+                    }
+                });
+
+                currentDesigns = (d.Details || []).map(function (item) {
+                    item.Include = true;
+                    return item;
+                });
+                renderDesignsTable();
+            }
+        });
+    }
+
+    function renderDesignsTable() {
+        var tbody = $("#tblChallanItems tbody");
+        tbody.empty();
+
+        if (!currentDesigns || currentDesigns.length === 0) {
+            tbody.append('<tr><td colspan="9" class="text-center text-muted py-4">Select / Check Pending Sale Order Items above to allocate Challan Pcs.</td></tr>');
+            recalcTotals();
+            return;
+        }
+
+        $.each(currentDesigns, function (di, d) {
+            var detPcs = 0;
+            var colorNormalLines = [];
+            var colorEditHtml = "";
+            var hasOver = false;
+            var isRowEditing = !!d._isEditing;
+
+            $.each(d.SubDetails || [], function (si, s) {
+                var cPcs = Number(s.ChallanPcs || 0);
+                var pending = Number(s.PendingPcs || 0);
+                detPcs += cPcs;
+                var isOver = !s.IsManual && cPcs > pending;
+                if (isOver) hasOver = true;
+
+                colorNormalLines.push(
+                    '<div style="line-height:1.55;">' +
+                        (si + 1) + '. ' + escHtml(s.ColourName || "(New Color)") + ' - <strong>' + cPcs + '</strong>' +
+                        (isOver ? ' <span class="sc-over-badge">Over</span>' : '') +
+                    '</div>'
+                );
+
+                colorEditHtml += '<div class="sc-color-edit-row">' +
+                    '<div class="sc-color-info">' +
+                        '<span class="sc-color-name">' + (si + 1) + '. ' + escHtml(s.ColourName || "(New Color)") + '</span>' +
+                        '<span class="sc-over-badge inline-over-badge" data-di="' + di + '" data-si="' + si + '" style="' + (isOver ? '' : 'display:none;') + '">Over</span>' +
+                    '</div>' +
+                    '<span class="sc-color-pending">Pend: ' + pending.toFixed(0) + '</span>' +
+                    '<div class="sc-pcs-input-group">' +
+                        '<input type="number" step="0.01" min="0" class="form-control form-control-sm inp-inline-pcs" data-di="' + di + '" data-si="' + si + '" value="' + cPcs + '" />' +
+                        '<button type="button" class="sc-act-btn sc-act-del btn-remove-inline-color" data-di="' + di + '" data-si="' + si + '" title="Remove Color" style="width:24px;height:24px;font-size:12px;"><i class="bi bi-x"></i></button>' +
+                    '</div>' +
+                '</div>';
+            });
+
+            var colorCellHtml = isRowEditing
+                ? (colorEditHtml || '<span class="text-muted">No colors</span>')
+                : (colorNormalLines.length ? colorNormalLines.join('') : '<span class="text-muted">No colors</span>');
+
+            var rate = Number(d.Rate || 0);
+            var detAmt = Math.max(0, detPcs * rate);
+            var imgUrl = resolveDesignImgUrl(d.DesignImage);
+            var imgCell = imgUrl
+                ? '<img src="' + escHtml(imgUrl) + '" class="sc-design-thumb" data-title="' + escHtml(d.DesignNo) + '" onerror="handleDesignImgError(this, \'' + escHtml(d.DesignImage) + '\')" />'
+                : '<span class="sc-no-img-box"><i class="bi bi-image"></i></span>';
+
+            var tr = '<tr class="sc-item-row" data-di="' + di + '" data-designno="' + escHtml(d.DesignNo) + '">' +
+                '<td class="text-center fw-semibold">' + (di + 1) + '</td>' +
+                '<td class="text-center">' + imgCell + '</td>' +
+                '<td class="fw-bold" style="color: var(--erp-navy);">' + escHtml(d.DesignNo) + (hasOver ? ' <span class="sc-over-badge">Over</span>' : '') + '</td>' +
+                '<td class="fw-semibold text-secondary">' + escHtml(d.HSNCode || "-") + '</td>' +
+                '<td class="small" style="min-width: 260px;">' + colorCellHtml + '</td>' +
+                '<td class="text-end fw-bold text-primary lbl-det-pcs" data-di="' + di + '">' + detPcs.toFixed(0) + '</td>' +
+                '<td class="text-end fw-semibold text-secondary">' + rate.toFixed(2) + '</td>' +
+                '<td class="text-end fw-bold lbl-det-amt" data-di="' + di + '">' + detAmt.toFixed(2) + '</td>' +
+                (isViewMode ? '' :
+                    '<td class="text-center">' +
+                        '<div class="d-inline-flex gap-1">' +
+                            (isRowEditing
+                                ? '<button type="button" class="sc-act-btn btn-toggle-row-edit" data-di="' + di + '" title="Done Editing" style="width:28px;height:28px;background:#16A34A;color:#fff;border-color:#16A34A;"><i class="bi bi-check-lg"></i></button>'
+                                : '<button type="button" class="sc-act-btn sc-act-view btn-toggle-row-edit" data-di="' + di + '" title="Edit Challan Pcs" style="width:28px;height:28px;"><i class="bi bi-pencil"></i></button>') +
+                            '<button type="button" class="sc-act-btn sc-act-del btn-remove-design" data-di="' + di + '" title="Remove Design" style="width:28px;height:28px;"><i class="bi bi-trash"></i></button>' +
+                        '</div>' +
+                    '</td>') +
+            '</tr>';
+            tbody.append(tr);
+        });
+
+        bindTableEvents();
+        recalcTotals();
+    }
+
+    function bindTableEvents() {
+        $(".chk-design-include").off("change").on("change", function () {
+            var di = parseInt($(this).attr("data-di"), 10);
+            currentDesigns[di].Include = $(this).is(":checked");
+            recalcTotals();
+        });
+
+        $(".inp-hsn").off("input").on("input", function () {
+            var di = parseInt($(this).attr("data-di"), 10);
+            currentDesigns[di].HSNCode = $(this).val();
+        });
+
+        $(".inp-rate, .inp-dis").off("input").on("input", function () {
+            var di = parseInt($(this).attr("data-di"), 10);
+            var rate = parseFloat($('.inp-rate[data-di="' + di + '"]').val() || "0") || 0;
+            var dis = parseFloat($('.inp-dis[data-di="' + di + '"]').val() || "0") || 0;
+            currentDesigns[di].Rate = rate;
+            currentDesigns[di].DiscountPerPcs = dis;
+            recalcTotals();
+        });
+
+        $(".btn-toggle-row-edit").off("click").on("click", function () {
+            var di = parseInt($(this).attr("data-di"), 10);
+            currentDesigns[di]._isEditing = !currentDesigns[di]._isEditing;
+            renderDesignsTable();
+        });
+
+        $(".btn-edit-colors").off("click").on("click", function () {
+            activeModalDesignIdx = parseInt($(this).attr("data-di"), 10);
+            renderModalColors();
+            var mdl = bootstrap.Modal.getOrCreateInstance(document.getElementById("colorMatchingModal"));
+            mdl.show();
+        });
+
+        $(".inp-inline-pcs").off("input").on("input", function () {
+            var di = parseInt($(this).attr("data-di"), 10);
+            var si = parseInt($(this).attr("data-si"), 10);
+            var val = parseFloat($(this).val() || "0") || 0;
+            if (val < 0) val = 0;
+            var sub = currentDesigns[di].SubDetails[si];
+            sub.ChallanPcs = val;
+            var isOver = !sub.IsManual && val > Number(sub.PendingPcs || 0);
+            $('.inline-over-badge[data-di="' + di + '"][data-si="' + si + '"]').toggle(isOver);
+            recalcTotals();
+        });
+
+        $(".btn-remove-inline-color").off("click").on("click", function () {
+            var di = parseInt($(this).attr("data-di"), 10);
+            var si = parseInt($(this).attr("data-si"), 10);
+            currentDesigns[di].SubDetails.splice(si, 1);
+            if (currentDesigns[di].SubDetails.length === 0) {
+                currentDesigns.splice(di, 1);
+            }
+            renderPendingSoItems();
+            renderDesignsTable();
+        });
+
+        $(".btn-remove-design").off("click").on("click", function () {
+            var di = parseInt($(this).attr("data-di"), 10);
+            currentDesigns.splice(di, 1);
+            renderPendingSoItems();
+            renderDesignsTable();
+        });
+    }
+
+    function renderModalColors() {
+        var d = currentDesigns[activeModalDesignIdx];
+        if (!d) return;
+        $("#mdlDesignTitle").text(d.DesignNo);
+
+        var tbody = $("#tblModalColors tbody");
+        tbody.empty();
+
+        $.each(d.SubDetails || [], function (si, s) {
+            var pending = Number(s.PendingPcs || 0);
+            var cPcs = Number(s.ChallanPcs || 0);
+            var isOver = !s.IsManual && cPcs > pending;
+
+            var tr = '<tr>' +
+                '<td>' + (si + 1) + '</td>' +
+                '<td>' +
+                    (s.IsManual
+                        ? '<input type="text" class="form-control form-control-sm mdl-inp-color" data-si="' + si + '" value="' + escHtml(s.ColourName) + '" placeholder="Enter color name..." />'
+                        : '<span class="fw-semibold">' + escHtml(s.ColourName) + '</span>') +
+                '</td>' +
+                '<td class="text-end">' + Number(s.SOQty || 0).toFixed(2) + '</td>' +
+                '<td class="text-end">' + Number(s.AlreadyDispatchedPcs || 0).toFixed(2) + '</td>' +
+                '<td class="text-end fw-semibold text-primary">' + pending.toFixed(2) + '</td>' +
+                '<td class="text-end">' +
+                    '<input type="number" step="0.01" min="0" class="form-control form-control-sm text-end mdl-inp-pcs" data-si="' + si + '" value="' + cPcs + '" />' +
+                    '<div class="mdl-over-warn" style="' + (isOver ? '' : 'display:none;') + '"><span class="sc-over-badge">Over by ' + (cPcs - pending).toFixed(2) + '</span></div>' +
+                '</td>' +
+                '<td class="text-center">' +
+                    (s.IsManual ? '<button type="button" class="sc-act-btn sc-act-del mdl-del-color" data-si="' + si + '"><i class="bi bi-x"></i></button>' : '-') +
+                '</td>' +
+            '</tr>';
+            tbody.append(tr);
+        });
+
+        $(".mdl-inp-color").off("input").on("input", function () {
+            var si = parseInt($(this).attr("data-si"), 10);
+            d.SubDetails[si].ColourName = $(this).val();
+            renderDesignsTable();
+        });
+
+        $(".mdl-inp-pcs").off("input").on("input", function () {
+            var si = parseInt($(this).attr("data-si"), 10);
+            var val = parseFloat($(this).val() || "0") || 0;
+            var sub = d.SubDetails[si];
+            sub.ChallanPcs = val;
+
+            var warnDiv = $(this).closest("td").find(".mdl-over-warn");
+            if (!sub.IsManual && val > Number(sub.PendingPcs || 0)) {
+                warnDiv.show().find(".sc-over-badge").text("Over by " + (val - Number(sub.PendingPcs || 0)).toFixed(2));
+            } else {
+                warnDiv.hide();
+            }
+            renderDesignsTable();
+        });
+
+        $(".mdl-del-color").off("click").on("click", function () {
+            var si = parseInt($(this).attr("data-si"), 10);
+            d.SubDetails.splice(si, 1);
+            renderModalColors();
+            renderDesignsTable();
+        });
+    }
+
+    function recalcTotals() {
+        var grandPcs = 0;
+        var grossAmt = 0;
+        var includedDesigns = 0;
+
+        $.each(currentDesigns, function (di, d) {
+            var detPcs = 0;
+            $.each(d.SubDetails || [], function (si, s) {
+                detPcs += Number(s.ChallanPcs || 0);
+            });
+            var rate = Number(d.Rate || 0);
+            var detGross = Math.max(0, detPcs * rate);
+
+            $('.lbl-det-pcs[data-di="' + di + '"]').text(detPcs.toFixed(0));
+            $('.lbl-det-amt[data-di="' + di + '"]').text(detGross.toFixed(2));
+
+            if (d.Include) {
+                includedDesigns++;
+                grandPcs += detPcs;
+                grossAmt += detGross;
+            }
+        });
+
+        var discountAmt = Math.min(grossAmt, Math.max(0, (grossAmt * soDiscountPercent) / 100));
+        var taxableAmt = Math.max(0, grossAmt - discountAmt);
+        var gstAmt = Math.max(0, (taxableAmt * soGstPercent) / 100);
+        var finalAmt = taxableAmt + gstAmt;
+
+        $("#lblSummaryDesigns").text(includedDesigns);
+        $("#lblSummaryPcs").text(grandPcs.toFixed(2));
+        $("#lblStripDesigns").text(includedDesigns);
+        $("#lblStripPcs").text(grandPcs.toFixed(0));
+        $("#lblSummaryGross").text("Rs. " + grossAmt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        $("#lblDiscountPct").text(soDiscountPercent.toFixed(2).replace(/\.00$/, ""));
+        $("#lblSummaryDiscount").text("- Rs. " + discountAmt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        $("#lblSummaryTaxable").text("Rs. " + taxableAmt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        $("#lblGstPct").text(soGstPercent.toFixed(2).replace(/\.00$/, ""));
+        $("#lblSummaryGst").text("+ Rs. " + gstAmt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        $("#lblSummaryAmount").text("Rs. " + finalAmt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    }
+
+    var isSavingChallan = false;
+    var saveBtnOrigHtml = '<i class="bi bi-save"></i> Save Challan';
+    var savePrintBtnOrigHtml = '<i class="bi bi-printer"></i> Save &amp; Print PDF';
+
+    function setSaveLoading(isLoading, andPrint) {
+        isSavingChallan = isLoading;
+        $("#btnSaveChallan, #btnSaveAndPrint").prop("disabled", isLoading);
+        if (isLoading) {
+            if (andPrint) {
+                $("#btnSaveAndPrint").html('<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving &amp; Generating PDF...');
+            } else {
+                $("#btnSaveChallan").html('<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...');
+            }
+        } else {
+            $("#btnSaveChallan").html(saveBtnOrigHtml);
+            $("#btnSaveAndPrint").html(savePrintBtnOrigHtml);
+        }
+    }
+
+    function saveChallan(andPrint) {
+        if (isSavingChallan) return;
+        var companyId = parseInt($("#ddlCompany").val() || "0", 10);
+        var fyId = parseInt($("#hdnFinancialYearID").val() || "0", 10);
+        var soId = parseInt($("#ddlSaleOrder").val() || "0", 10);
+        var challanDate = $("#txtChallanDate").val();
+
+        if (companyId <= 0) { Swal.fire("Validation", "Please select Company Name.", "warning"); return; }
+        if (soId <= 0) { Swal.fire("Validation", "Please select Sale Order.", "warning"); return; }
+        if (!challanDate) { Swal.fire("Validation", "Please select Challan Date.", "warning"); return; }
+
+        var detailsPayload = [];
+        var hasOverDispatch = false;
+
+        $.each(currentDesigns, function (di, d) {
+            if (!d.Include) return;
+            var subs = [];
+            $.each(d.SubDetails || [], function (si, s) {
+                var cPcs = Number(s.ChallanPcs || 0);
+                if (cPcs > 0 && (s.ColourName || "").trim() !== "") {
+                    if (!s.IsManual && cPcs > Number(s.PendingPcs || 0)) hasOverDispatch = true;
+                    subs.push({
+                        SalesChallanSubDetailID: s.SalesChallanSubDetailID || 0,
+                        SaleOrderSubDetailID: s.SaleOrderSubDetailID || null,
+                        ColourID: s.ColourID || null,
+                        ColourName: (s.ColourName || "").trim(),
+                        SOQty: Number(s.SOQty || 0),
+                        ChallanPcs: cPcs,
+                        IsManual: !!s.IsManual
+                    });
+                }
+            });
+            if (subs.length > 0) {
+                detailsPayload.push({
+                    SalesChallanDetailID: d.SalesChallanDetailID || 0,
+                    SaleOrderDetailID: d.SaleOrderDetailID,
+                    DesignID: d.DesignID || null,
+                    DesignNo: d.DesignNo,
+                    HSNCode: d.HSNCode || "",
+                    Rate: Number(d.Rate || 0),
+                    DiscountPerPcs: Number(d.DiscountPerPcs || 0),
+                    SubDetails: subs
+                });
+            }
+        });
+
+        if (detailsPayload.length === 0) {
+            Swal.fire("Validation", "Please enter Challan Pcs (> 0) for at least one color row.", "warning");
+            return;
+        }
+
+        var doSubmit = function () {
+            if (isSavingChallan) return;
+            setSaveLoading(true, andPrint);
+
+            var req = {
+                SalesChallanID: parseInt($("#hdnSalesChallanID").val() || "0", 10),
+                CompanyId: companyId,
+                FinancialYearID: fyId,
+                ChallanDate: challanDate,
+                SaleOrderID: soId,
+                PartyId: parseInt($("#hdnPartyId").val() || "0", 10),
+                BrokerID: $("#hdnBrokerID").val() || "",
+                TransportID: $("#hdnTransportID").val() || "",
+                TermsAndConditions: "",
+                Remarks: "",
+                Details: detailsPayload
+            };
+
+            $.ajax({
+                type: "POST",
+                url: "/WebServiceNikunjTextile.asmx/SaveSalesChallan",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify({ req: req }),
+                success: function (res) {
+                    var d = parseWs(res);
+                    if (d && d.Status) {
+                        if (d.SalesChallanID) $("#hdnSalesChallanID").val(d.SalesChallanID);
+                        if (andPrint && d.SalesChallanID) {
+                            $.ajax({
+                                type: "POST",
+                                url: "/WebServiceNikunjTextile.asmx/SalesChallanReport",
+                                contentType: "application/json; charset=utf-8",
+                                dataType: "json",
+                                data: JSON.stringify({ salesChallanID: [d.SalesChallanID] }),
+                                success: function (pRes) {
+                                    var pd = parseWs(pRes);
+                                    if (pd && pd.Status && pd.FilePath) {
+                                        window.open(pd.FilePath, "_blank");
+                                    } else {
+                                        Swal.fire("Notice", (pd && pd.Message) || "Challan saved, but PDF export failed.", "warning");
+                                    }
+                                    Swal.fire("Saved", d.Message, "success").then(function () {
+                                        window.location.href = "/SalesChallanList";
+                                    });
+                                },
+                                error: function () {
+                                    Swal.fire("Saved", d.Message + " (PDF export failed)", "warning").then(function () {
+                                        window.location.href = "/SalesChallanList";
+                                    });
+                                }
+                            });
+                        } else {
+                            Swal.fire("Saved", d.Message, "success").then(function () {
+                                window.location.href = "/SalesChallanList";
+                            });
+                        }
+                    } else {
+                        setSaveLoading(false, andPrint);
+                        Swal.fire("Error", (d && d.Message) || "Failed to save Sales Challan.", "error");
+                    }
+                },
+                error: function () {
+                    setSaveLoading(false, andPrint);
+                    Swal.fire("Error", "Server error while saving Sales Challan.", "error");
+                }
+            });
+        };
+
+        if (hasOverDispatch) {
+            Swal.fire({
+                title: "Over-Dispatch Warning",
+                text: "One or more color rows exceed the pending SO quantity. Do you want to continue?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, Save Anyway"
+            }).then(function (r) {
+                if (r.isConfirmed) doSubmit();
+            });
+        } else {
+            doSubmit();
+        }
+    }
+
+    function escHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+</script>
+}

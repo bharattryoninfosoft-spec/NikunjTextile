@@ -2065,6 +2065,852 @@ END";
             return jsSerializer.Serialize(parentRow);
         }
         #endregion
+        #region Challan Company Master (ChallanCompanyMaster.cshtml)
+        private static ChallanCompanyMaster MapChallanCompany(SqlDataReader rdr, bool includeStateTitle)
+        {
+            return new ChallanCompanyMaster
+            {
+                ChallanCompanyId = Convert.ToInt32(rdr["ChallanCompanyId"]),
+                CompanyName = rdr["CompanyName"] == DBNull.Value ? "" : rdr["CompanyName"].ToString(),
+                MobileNo = rdr["MobileNo"] == DBNull.Value ? "" : rdr["MobileNo"].ToString(),
+                AlterMobileNo = rdr["AlterMobileNo"] == DBNull.Value ? "" : rdr["AlterMobileNo"].ToString(),
+                Email = rdr["Email"] == DBNull.Value ? "" : rdr["Email"].ToString(),
+                BusinessAddress = rdr["BusinessAddress"] == DBNull.Value ? "" : rdr["BusinessAddress"].ToString(),
+                GSTIN = rdr["GSTIN"] == DBNull.Value ? "" : rdr["GSTIN"].ToString(),
+                State = rdr["State"] == DBNull.Value ? "" : rdr["State"].ToString(),
+                StateTitle = includeStateTitle && rdr["StateTitle"] != DBNull.Value ? rdr["StateTitle"].ToString() : "",
+                BusinessType = rdr["BusinessType"] == DBNull.Value ? "" : rdr["BusinessType"].ToString(),
+                BusinessCategory = rdr["BusinessCategory"] == DBNull.Value ? "" : rdr["BusinessCategory"].ToString(),
+                BusinessDescription = rdr["BusinessDescription"] == DBNull.Value ? "" : rdr["BusinessDescription"].ToString(),
+                BankName = rdr["BankName"] == DBNull.Value ? "" : rdr["BankName"].ToString(),
+                ACNo = rdr["ACNo"] == DBNull.Value ? "" : rdr["ACNo"].ToString(),
+                IFSC = rdr["IFSC"] == DBNull.Value ? "" : rdr["IFSC"].ToString(),
+                CompanyLogo = rdr["CompanyLogo"] == DBNull.Value ? "" : rdr["CompanyLogo"].ToString(),
+                Sign = rdr["Sign"] == DBNull.Value ? "" : rdr["Sign"].ToString(),
+                is_default = rdr["is_default"] == DBNull.Value ? "0" : rdr["is_default"].ToString(),
+                BarcodeTitle = rdr["BarcodeTitle"] == DBNull.Value ? "" : rdr["BarcodeTitle"].ToString(),
+                SetCreditPercentage = rdr["SetCreditPercentage"] == DBNull.Value ? "" : rdr["SetCreditPercentage"].ToString(),
+                SupportNumber = rdr["SupportNumber"] == DBNull.Value ? "" : rdr["SupportNumber"].ToString(),
+                Prefix = HasColumn(rdr, "Prefix") && rdr["Prefix"] != DBNull.Value ? rdr["Prefix"].ToString() : ""
+            };
+        }
+
+        private void UpsertChallanCompanySeries(SqlConnection con, SqlTransaction tran, long challanCompanyId, string companyName, string prefixInput)
+        {
+            string cleanPrefix = (prefixInput ?? "").Trim().ToUpperInvariant();
+            int fyId = 0;
+            string fyRaw = "";
+
+            using (SqlCommand cmdFy = new SqlCommand(@"
+                SELECT TOP 1 FinancialYearID, FinancialYear
+                FROM dbo.FinancialYearMaster
+                ORDER BY CASE WHEN ISNULL(IsDefault, 0) = 1 THEN 0 ELSE 1 END, FinancialYearID DESC;", con, tran))
+            using (SqlDataReader rdr = cmdFy.ExecuteReader())
+            {
+                if (rdr.Read())
+                {
+                    fyId = Convert.ToInt32(rdr["FinancialYearID"]);
+                    fyRaw = rdr["FinancialYear"] == DBNull.Value ? "" : rdr["FinancialYear"].ToString();
+                }
+            }
+
+            if (fyId <= 0) return;
+
+            string fyCode = BuildFYShortCode(fyRaw);
+            bool exists = false;
+            using (SqlCommand cmdChk = new SqlCommand(
+                "SELECT COUNT(1) FROM dbo.SalesChallanSeries WHERE CompanyId = @CompanyId AND FinancialYearID = @FinancialYearID;", con, tran))
+            {
+                cmdChk.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                cmdChk.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                exists = Convert.ToInt32(cmdChk.ExecuteScalar()) > 0;
+            }
+
+            if (!exists)
+            {
+                string finalPrefix = !string.IsNullOrWhiteSpace(cleanPrefix) ? cleanPrefix : BuildCompanyPrefix(companyName);
+                using (SqlCommand cmdIns = new SqlCommand(@"
+                    INSERT INTO dbo.SalesChallanSeries (CompanyId, FinancialYearID, Prefix, FYCode, LastSeqNo, PaddingLength, IsActive)
+                    VALUES (@CompanyId, @FinancialYearID, @Prefix, @FYCode, 0, 4, 1);", con, tran))
+                {
+                    cmdIns.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                    cmdIns.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                    cmdIns.Parameters.Add("@Prefix", SqlDbType.NVarChar, 20).Value = finalPrefix;
+                    cmdIns.Parameters.Add("@FYCode", SqlDbType.NVarChar, 20).Value = fyCode;
+                    cmdIns.ExecuteNonQuery();
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(cleanPrefix))
+            {
+                using (SqlCommand cmdUpd = new SqlCommand(@"
+                    UPDATE dbo.SalesChallanSeries
+                    SET Prefix = @Prefix
+                    WHERE CompanyId = @CompanyId AND FinancialYearID = @FinancialYearID;", con, tran))
+                {
+                    cmdUpd.Parameters.Add("@Prefix", SqlDbType.NVarChar, 20).Value = cleanPrefix;
+                    cmdUpd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                    cmdUpd.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                    cmdUpd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public void getChallanCompanyMasterById(string id)
+        {
+            JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            List<ChallanCompanyMaster> listCompany = new List<ChallanCompanyMaster>();
+            ChallanCompanyMasterResponse response = new ChallanCompanyMasterResponse();
+
+            try
+            {
+                int challanCompanyId;
+                if (!int.TryParse(id, out challanCompanyId) || challanCompanyId <= 0)
+                {
+                    response.Code = 400;
+                    response.Message = "Invalid challan company id.";
+                    response.listChallanCompanyMaster = listCompany;
+                    Context.Response.Write(js.Serialize(response));
+                    return;
+                }
+
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                string sql = @"
+                    SELECT CCM.*, POS.StateTitle,
+                        ISNULL((SELECT TOP 1 SCS.Prefix FROM dbo.SalesChallanSeries SCS WHERE SCS.CompanyId = CCM.ChallanCompanyId ORDER BY SCS.SeriesID DESC), '') AS Prefix
+                    FROM dbo.ChallanCompanyMaster CCM
+                    LEFT JOIN dbo.PlaceOfSupplyMaster POS ON CCM.[State] = POS.GSTStateCode
+                    WHERE CCM.ChallanCompanyId = @ChallanCompanyId;";
+
+                using (SqlConnection con = new SqlConnection(cs))
+                using (SqlCommand cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.Add("@ChallanCompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                    con.Open();
+                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    {
+                        while (rdr.Read())
+                        {
+                            listCompany.Add(MapChallanCompany(rdr, true));
+                        }
+                    }
+                }
+
+                response.Code = 200;
+                response.Message = listCompany.Count > 0 ? "Success" : "Challan company not found.";
+                response.listChallanCompanyMaster = listCompany;
+            }
+            catch (Exception ex)
+            {
+                try { AuditLogHelper.LogError("Challan Company Master", "getChallanCompanyMasterById", ex); }
+                catch { System.Diagnostics.Trace.TraceError(ex.ToString()); }
+                response.Code = 500;
+                response.Message = "An error occurred while retrieving challan company details.";
+                response.listChallanCompanyMaster = new List<ChallanCompanyMaster>();
+            }
+
+            Context.Response.Write(js.Serialize(response));
+        }
+
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public void getChallanCompanyMaster(string startFrom)
+        {
+            JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            List<ChallanCompanyMaster> listCompany = new List<ChallanCompanyMaster>();
+            ChallanCompanyMasterResponse response = new ChallanCompanyMasterResponse();
+
+            int offset;
+            if (!int.TryParse(startFrom, out offset) || offset < 0) offset = 0;
+
+            string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+            try
+            {
+                string sql = @"
+                    SELECT CCM.*, POS.StateTitle,
+                        ISNULL((SELECT TOP 1 SCS.Prefix FROM dbo.SalesChallanSeries SCS WHERE SCS.CompanyId = CCM.ChallanCompanyId ORDER BY SCS.SeriesID DESC), '') AS Prefix
+                    FROM dbo.ChallanCompanyMaster CCM
+                    LEFT JOIN dbo.PlaceOfSupplyMaster POS ON CCM.[State] = POS.GSTStateCode
+                    ORDER BY CCM.ChallanCompanyId DESC
+                    OFFSET @Offset ROWS FETCH NEXT 10 ROWS ONLY;";
+
+                using (SqlConnection con = new SqlConnection(cs))
+                using (SqlCommand cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.Add("@Offset", SqlDbType.Int).Value = offset;
+                    con.Open();
+                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    {
+                        while (rdr.Read())
+                        {
+                            listCompany.Add(MapChallanCompany(rdr, true));
+                        }
+                    }
+                }
+
+                response.Code = 200;
+                response.Message = "Success";
+                response.listChallanCompanyMaster = listCompany;
+            }
+            catch (Exception ex)
+            {
+                try { AuditLogHelper.LogError("Challan Company Master", "getChallanCompanyMaster", ex); }
+                catch { System.Diagnostics.Trace.TraceError(ex.ToString()); }
+                response.Code = 500;
+                response.Message = "Error while fetching challan company records.";
+                response.listChallanCompanyMaster = listCompany;
+            }
+
+            Context.Response.Write(js.Serialize(response));
+        }
+
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public void getChallanCompanyMasterDefault()
+        {
+            List<ChallanCompanyMaster> listCompany = new List<ChallanCompanyMaster>();
+            ChallanCompanyMasterResponse response = new ChallanCompanyMasterResponse();
+
+            try
+            {
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                using (SqlConnection con = new SqlConnection(cs))
+                using (SqlCommand cmd = new SqlCommand(@"
+                    SELECT CCM.*, POS.StateTitle
+                    FROM dbo.ChallanCompanyMaster CCM
+                    LEFT JOIN dbo.PlaceOfSupplyMaster POS ON CCM.[State] = POS.GSTStateCode
+                    WHERE CCM.is_default = 1;", con))
+                {
+                    con.Open();
+                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    {
+                        while (rdr.Read())
+                        {
+                            listCompany.Add(MapChallanCompany(rdr, true));
+                        }
+                    }
+                }
+
+                response.Code = 200;
+                response.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                try { AuditLogHelper.LogError("Challan Company Master", "getChallanCompanyMasterDefault", ex); }
+                catch { System.Diagnostics.Trace.TraceError(ex.ToString()); }
+                response.Code = 500;
+                response.Message = "Error while fetching default challan company.";
+            }
+
+            response.listChallanCompanyMaster = listCompany;
+            WriteJsonResponse(response);
+        }
+
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public void insertChallanCompanyMaster()
+        {
+            CommanResponse comman = new CommanResponse();
+            JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            HttpRequest request = HttpContext.Current.Request;
+
+            string imagePath = "";
+            string signaturePath = "";
+            bool isSaved = false;
+
+            try
+            {
+                string companyName = (request.Params["CompanyNames"] ?? "").Trim();
+                string mobileNo = (request.Params["MobileNo"] ?? "").Trim();
+                string alterMobileNo = (request.Params["AlterMobileNo"] ?? "").Trim();
+                string email = (request.Params["Email"] ?? "").Trim();
+                string businessAddress = (request.Params["BusinessAddress"] ?? "").Trim();
+                string gstin = (request.Params["GSTIN"] ?? "").Trim();
+                string state = (request.Params["State"] ?? "").Trim();
+                string businessType = (request.Params["BusinessType"] ?? "").Trim();
+                string businessCategory = (request.Params["BusinessCategory"] ?? "").Trim();
+                string businessDescription = (request.Params["BusinessDescription"] ?? "").Trim();
+                string bankName = (request.Params["BankName"] ?? "").Trim();
+                string acNo = (request.Params["ACNo"] ?? "").Trim();
+                string ifsc = (request.Params["IFSC"] ?? "").Trim();
+                string barcodeTitle = (request.Params["BarcodeTitle"] ?? "").Trim();
+                string supportNumber = (request.Params["SupportNumber"] ?? "").Trim();
+                string prefix = (request.Params["Prefix"] ?? "").Trim().ToUpperInvariant();
+                string isDefault = (request.Params["is_default"] ?? "0").Trim() == "1" ? "1" : "0";
+
+                if (string.IsNullOrWhiteSpace(companyName) || string.IsNullOrWhiteSpace(mobileNo))
+                {
+                    comman.Code = 400;
+                    comman.Message = "Company Name and Mobile No are required.";
+                    Context.Response.Write(js.Serialize(comman));
+                    return;
+                }
+
+                decimal creditPct = 0m;
+                decimal? creditPctVal = decimal.TryParse((request.Params["SetCreditPercentage"] ?? "").Trim(), out creditPct) ? creditPct : (decimal?)null;
+
+                string rawUserId = request.Cookies["UserIDs"]?.Value ?? "";
+                int userId;
+                if (!int.TryParse(rawUserId.Split('=').Last(), out userId) || userId <= 0)
+                {
+                    comman.Code = 401;
+                    comman.Message = "Invalid user session.";
+                    Context.Response.Write(js.Serialize(comman));
+                    return;
+                }
+                string uName = request.Cookies["UserName"] != null ? request.Cookies["UserName"].Value : "User";
+
+                HttpPostedFile photo = request.Files["CompanyLogo"];
+                if (photo != null && photo.ContentLength > 0)
+                {
+                    imagePath = "CompanyPictures/" + RandomString(6, true) + Path.GetFileName(photo.FileName);
+                    string targetPath = Server.MapPath("~/" + imagePath);
+                    Directory.CreateDirectory(Path.GetDirectoryName(targetPath));
+                    GenerateThumbnails(0.2, photo.InputStream, targetPath);
+                }
+
+                HttpPostedFile photoSign = request.Files["Sign"];
+                if (photoSign != null && photoSign.ContentLength > 0)
+                {
+                    signaturePath = "CompanyPictures/" + RandomString(6, true) + Path.GetFileName(photoSign.FileName);
+                    string targetSignPath = Server.MapPath("~/" + signaturePath);
+                    Directory.CreateDirectory(Path.GetDirectoryName(targetSignPath));
+                    GenerateThumbnails(0.2, photoSign.InputStream, targetSignPath);
+                }
+
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    using (SqlTransaction transaction = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            if (isDefault == "1")
+                            {
+                                using (SqlCommand defaultCmd = new SqlCommand(
+                                    "UPDATE dbo.ChallanCompanyMaster SET is_default = 0 WHERE UserAccountId = @UserAccountId;",
+                                    con, transaction))
+                                {
+                                    defaultCmd.Parameters.Add("@UserAccountId", SqlDbType.BigInt).Value = userId;
+                                    defaultCmd.ExecuteNonQuery();
+                                }
+                            }
+
+                            string insertSql = @"
+                                INSERT INTO dbo.ChallanCompanyMaster
+                                (
+                                    CompanyName, MobileNo, AlterMobileNo, Email, BusinessAddress, GSTIN, [State],
+                                    BusinessType, BusinessCategory, BusinessDescription, BankName, ACNo, IFSC,
+                                    CompanyLogo, [Sign], is_default, UserAccountId, BarcodeTitle, SetCreditPercentage, SupportNumber
+                                )
+                                VALUES
+                                (
+                                    @CompanyName, @MobileNo, @AlterMobileNo, @Email, @BusinessAddress, @GSTIN, @State,
+                                    @BusinessType, @BusinessCategory, @BusinessDescription, @BankName, @ACNo, @IFSC,
+                                    @CompanyLogo, @Sign, @IsDefault, @UserAccountId, @BarcodeTitle, @SetCreditPercentage, @SupportNumber
+                                );
+                                SELECT SCOPE_IDENTITY();";
+
+                            long newId = 0;
+                            using (SqlCommand cmd = new SqlCommand(insertSql, con, transaction))
+                            {
+                                cmd.Parameters.Add("@CompanyName", SqlDbType.NVarChar, 100).Value = companyName;
+                                cmd.Parameters.Add("@MobileNo", SqlDbType.NVarChar, 15).Value = mobileNo;
+                                cmd.Parameters.Add("@AlterMobileNo", SqlDbType.NVarChar, 15).Value = alterMobileNo;
+                                cmd.Parameters.Add("@Email", SqlDbType.NVarChar, 100).Value = email;
+                                cmd.Parameters.Add("@BusinessAddress", SqlDbType.NVarChar, 500).Value = businessAddress;
+                                cmd.Parameters.Add("@GSTIN", SqlDbType.NVarChar, 20).Value = gstin;
+                                cmd.Parameters.Add("@State", SqlDbType.VarChar, 50).Value = state;
+                                cmd.Parameters.Add("@BusinessType", SqlDbType.VarChar, 50).Value = businessType;
+                                cmd.Parameters.Add("@BusinessCategory", SqlDbType.VarChar, 50).Value = businessCategory;
+                                cmd.Parameters.Add("@BusinessDescription", SqlDbType.VarChar, 250).Value = businessDescription;
+                                cmd.Parameters.Add("@BankName", SqlDbType.VarChar, 100).Value = bankName;
+                                cmd.Parameters.Add("@ACNo", SqlDbType.NVarChar, 20).Value = acNo;
+                                cmd.Parameters.Add("@IFSC", SqlDbType.NVarChar, 20).Value = ifsc;
+                                cmd.Parameters.Add("@CompanyLogo", SqlDbType.NVarChar, 100).Value = imagePath;
+                                cmd.Parameters.Add("@Sign", SqlDbType.NVarChar, 100).Value = signaturePath;
+                                cmd.Parameters.Add("@IsDefault", SqlDbType.TinyInt).Value = byte.Parse(isDefault);
+                                cmd.Parameters.Add("@UserAccountId", SqlDbType.BigInt).Value = userId;
+                                cmd.Parameters.Add("@BarcodeTitle", SqlDbType.NVarChar, 15).Value = barcodeTitle;
+                                cmd.Parameters.Add("@SetCreditPercentage", SqlDbType.Decimal).Value = creditPctVal.HasValue ? (object)creditPctVal.Value : DBNull.Value;
+                                cmd.Parameters.Add("@SupportNumber", SqlDbType.VarChar, 10).Value = supportNumber;
+
+                                object idObj = cmd.ExecuteScalar();
+                                if (idObj == null || idObj == DBNull.Value || !long.TryParse(idObj.ToString(), out newId) || newId <= 0)
+                                {
+                                    throw new Exception("Challan company record was not inserted.");
+                                }
+                            }
+
+                            UpsertChallanCompanySeries(con, transaction, newId, companyName, prefix);
+
+                            AuditLogHelper.LogTransactional(
+                                con, transaction,
+                                "Challan Company Master", "insertChallanCompanyMaster", "ChallanCompanyMaster",
+                                newId.ToString(),
+                                "Challan Company " + companyName + " created.",
+                                null,
+                                js.Serialize(new { ChallanCompanyId = newId, CompanyName = companyName, MobileNo = mobileNo, GSTIN = gstin, is_default = isDefault }),
+                                "Success", null, null, userId, uName
+                            );
+
+                            transaction.Commit();
+                            isSaved = true;
+                            comman.Code = 201;
+                            comman.Message = "Record has been saved successfully.";
+                        }
+                        catch
+                        {
+                            try { transaction.Rollback(); } catch { }
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                comman.Code = (ex.Number == 2601 || ex.Number == 2627) ? 405 : 410;
+                comman.Message = (ex.Number == 2601 || ex.Number == 2627) ? "Cannot insert duplicate values." : "Problem has been occurred while submitting your data.";
+                try { AuditLogHelper.LogError("Challan Company Master", "insertChallanCompanyMaster", ex); }
+                catch { System.Diagnostics.Trace.TraceError(ex.ToString()); }
+            }
+            catch (Exception ex)
+            {
+                comman.Code = 410;
+                comman.Message = "Problem has been occurred while submitting your data.";
+                try { AuditLogHelper.LogError("Challan Company Master", "insertChallanCompanyMaster", ex); }
+                catch { System.Diagnostics.Trace.TraceError(ex.ToString()); }
+            }
+            finally
+            {
+                if (!isSaved)
+                {
+                    if (!string.IsNullOrEmpty(imagePath)) { try { string p = Server.MapPath("~/" + imagePath); if (File.Exists(p)) File.Delete(p); } catch { } }
+                    if (!string.IsNullOrEmpty(signaturePath)) { try { string p = Server.MapPath("~/" + signaturePath); if (File.Exists(p)) File.Delete(p); } catch { } }
+                }
+            }
+
+            Context.Response.Write(js.Serialize(comman));
+        }
+
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public void editChallanCompanyMaster()
+        {
+            CommanResponse comman = new CommanResponse();
+            JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+            HttpRequest request = HttpContext.Current.Request;
+
+            string newLogo = "";
+            string newSign = "";
+            string oldLogo = "";
+            string oldSign = "";
+            bool isCommitted = false;
+
+            try
+            {
+                int challanCompanyId;
+                if (!int.TryParse(request.Params["ChallanCompanyIds"], out challanCompanyId) || challanCompanyId <= 0)
+                {
+                    comman.Code = 400;
+                    comman.Message = "Invalid challan company id.";
+                    Context.Response.Write(js.Serialize(comman));
+                    return;
+                }
+
+                string companyName = (request.Params["CompanyNames"] ?? "").Trim();
+                string email = (request.Params["Email"] ?? "").Trim();
+                string mobileNo = (request.Params["MobileNo"] ?? "").Trim();
+                string alterMobileNo = (request.Params["AlterMobileNo"] ?? "").Trim();
+                string isDefault = (request.Params["is_default"] ?? "").Trim();
+                string state = (request.Params["State"] ?? "").Trim();
+                string businessAddress = (request.Params["BusinessAddress"] ?? "").Trim();
+                string businessDescription = (request.Params["BusinessDescription"] ?? "").Trim();
+                string gstin = (request.Params["GSTIN"] ?? "").Trim();
+                string bankName = (request.Params["BankName"] ?? "").Trim();
+                string acNo = (request.Params["ACNo"] ?? "").Trim();
+                string ifsc = (request.Params["IFSC"] ?? "").Trim();
+                string barcodeTitle = (request.Params["BarcodeTitle"] ?? "").Trim();
+                string supportNumber = (request.Params["SupportNumber"] ?? "").Trim();
+                string prefix = (request.Params["Prefix"] ?? "").Trim().ToUpperInvariant();
+
+                if (string.IsNullOrWhiteSpace(companyName) || string.IsNullOrWhiteSpace(mobileNo))
+                {
+                    comman.Code = 400;
+                    comman.Message = "Company Name and Mobile No are required.";
+                    Context.Response.Write(js.Serialize(comman));
+                    return;
+                }
+
+                decimal creditPct = 0m;
+                bool hasCreditPct = decimal.TryParse((request.Params["SetCreditPercentage"] ?? "").Trim(), out creditPct);
+
+                int? userId = null;
+                string rawUserId = request.Cookies["UserIDs"]?.Value ?? "";
+                if (int.TryParse(rawUserId.Split('=').Last(), out int pUid) && pUid > 0) userId = pUid;
+                string uName = request.Cookies["UserName"] != null ? request.Cookies["UserName"].Value : "User";
+
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    using (SqlTransaction transaction = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            string oldCompanyName = "";
+                            string oldMobileNo = "";
+                            string oldIsDefault = "0";
+                            string selectSql = @"
+                                SELECT CompanyName, MobileNo, is_default, CompanyLogo, [Sign]
+                                FROM dbo.ChallanCompanyMaster WITH (UPDLOCK, ROWLOCK)
+                                WHERE ChallanCompanyId = @ChallanCompanyId;";
+
+                            using (SqlCommand selectCmd = new SqlCommand(selectSql, con, transaction))
+                            {
+                                selectCmd.Parameters.Add("@ChallanCompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                                using (SqlDataReader rdr = selectCmd.ExecuteReader())
+                                {
+                                    if (!rdr.Read())
+                                    {
+                                        rdr.Close();
+                                        transaction.Rollback();
+                                        comman.Code = 404;
+                                        comman.Message = "Challan company not found.";
+                                        Context.Response.Write(js.Serialize(comman));
+                                        return;
+                                    }
+                                    oldCompanyName = rdr["CompanyName"] == DBNull.Value ? "" : rdr["CompanyName"].ToString();
+                                    oldMobileNo = rdr["MobileNo"] == DBNull.Value ? "" : rdr["MobileNo"].ToString();
+                                    oldIsDefault = rdr["is_default"] == DBNull.Value ? "0" : rdr["is_default"].ToString();
+                                    oldLogo = rdr["CompanyLogo"] == DBNull.Value ? "" : rdr["CompanyLogo"].ToString();
+                                    oldSign = rdr["Sign"] == DBNull.Value ? "" : rdr["Sign"].ToString();
+                                }
+                            }
+
+                            HttpPostedFile logoFile = request.Files["CompanyLogo"];
+                            HttpPostedFile signFile = request.Files["Sign"];
+
+                            if (logoFile != null && logoFile.ContentLength > 0)
+                            {
+                                newLogo = "CompanyPictures/" + RandomString(6, true) + Path.GetFileName(logoFile.FileName);
+                                string logoPath = Server.MapPath("~/" + newLogo);
+                                Directory.CreateDirectory(Path.GetDirectoryName(logoPath));
+                                GenerateThumbnails(0.2, logoFile.InputStream, logoPath);
+                            }
+
+                            if (signFile != null && signFile.ContentLength > 0)
+                            {
+                                newSign = "CompanyPictures/" + RandomString(6, true) + Path.GetFileName(signFile.FileName);
+                                string signPath = Server.MapPath("~/" + newSign);
+                                Directory.CreateDirectory(Path.GetDirectoryName(signPath));
+                                GenerateThumbnails(0.2, signFile.InputStream, signPath);
+                            }
+
+                            bool clearLogo = logoFile == null && request.Params["CompanyLogo"] != null && request.Params["CompanyLogo"] == "";
+                            bool clearSign = signFile == null && request.Params["Sign"] != null && request.Params["Sign"] == "";
+
+                            if (isDefault == "1")
+                            {
+                                using (SqlCommand defaultCmd = new SqlCommand(
+                                    @"UPDATE dbo.ChallanCompanyMaster
+                                      SET is_default = 0
+                                      WHERE UserAccountId = (
+                                          SELECT UserAccountId FROM dbo.ChallanCompanyMaster WHERE ChallanCompanyId = @ChallanCompanyId
+                                      );", con, transaction))
+                                {
+                                    defaultCmd.Parameters.Add("@ChallanCompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                                    defaultCmd.ExecuteNonQuery();
+                                }
+                            }
+
+                            string updateSql = @"
+                                UPDATE dbo.ChallanCompanyMaster
+                                SET
+                                    CompanyName = @CompanyName,
+                                    Email = @Email,
+                                    MobileNo = @MobileNo,
+                                    AlterMobileNo = @AlterMobileNo,
+                                    is_default = CASE WHEN @IsDefault = '' THEN is_default ELSE CAST(@IsDefault AS TINYINT) END,
+                                    [State] = @State,
+                                    BusinessAddress = @BusinessAddress,
+                                    BusinessDescription = @BusinessDescription,
+                                    GSTIN = @GSTIN,
+                                    BankName = @BankName,
+                                    ACNo = @ACNo,
+                                    IFSC = @IFSC,
+                                    BarcodeTitle = CASE WHEN @BarcodeTitle = '' THEN BarcodeTitle ELSE @BarcodeTitle END,
+                                    SetCreditPercentage = CASE WHEN @HasCreditPct = 1 THEN @SetCreditPercentage ELSE SetCreditPercentage END,
+                                    SupportNumber = @SupportNumber,
+                                    CompanyLogo = CASE WHEN @NewLogo <> '' THEN @NewLogo WHEN @ClearLogo = 1 THEN '' ELSE CompanyLogo END,
+                                    [Sign] = CASE WHEN @NewSign <> '' THEN @NewSign WHEN @ClearSign = 1 THEN '' ELSE [Sign] END
+                                WHERE ChallanCompanyId = @ChallanCompanyId;";
+
+                            using (SqlCommand cmd = new SqlCommand(updateSql, con, transaction))
+                            {
+                                cmd.Parameters.Add("@CompanyName", SqlDbType.NVarChar, 100).Value = companyName;
+                                cmd.Parameters.Add("@Email", SqlDbType.NVarChar, 100).Value = email;
+                                cmd.Parameters.Add("@MobileNo", SqlDbType.NVarChar, 15).Value = mobileNo;
+                                cmd.Parameters.Add("@AlterMobileNo", SqlDbType.NVarChar, 15).Value = alterMobileNo;
+                                cmd.Parameters.Add("@IsDefault", SqlDbType.VarChar, 5).Value = isDefault;
+                                cmd.Parameters.Add("@State", SqlDbType.VarChar, 50).Value = state;
+                                cmd.Parameters.Add("@BusinessAddress", SqlDbType.NVarChar, 500).Value = businessAddress;
+                                cmd.Parameters.Add("@BusinessDescription", SqlDbType.VarChar, 250).Value = businessDescription;
+                                cmd.Parameters.Add("@GSTIN", SqlDbType.NVarChar, 20).Value = gstin;
+                                cmd.Parameters.Add("@BankName", SqlDbType.VarChar, 100).Value = bankName;
+                                cmd.Parameters.Add("@ACNo", SqlDbType.NVarChar, 20).Value = acNo;
+                                cmd.Parameters.Add("@IFSC", SqlDbType.NVarChar, 20).Value = ifsc;
+                                cmd.Parameters.Add("@BarcodeTitle", SqlDbType.NVarChar, 15).Value = barcodeTitle;
+                                cmd.Parameters.Add("@HasCreditPct", SqlDbType.Bit).Value = hasCreditPct;
+                                cmd.Parameters.Add("@SetCreditPercentage", SqlDbType.Decimal).Value = creditPct;
+                                cmd.Parameters.Add("@SupportNumber", SqlDbType.VarChar, 10).Value = supportNumber;
+                                cmd.Parameters.Add("@NewLogo", SqlDbType.NVarChar, 100).Value = newLogo;
+                                cmd.Parameters.Add("@ClearLogo", SqlDbType.Bit).Value = clearLogo;
+                                cmd.Parameters.Add("@NewSign", SqlDbType.NVarChar, 100).Value = newSign;
+                                cmd.Parameters.Add("@ClearSign", SqlDbType.Bit).Value = clearSign;
+                                cmd.Parameters.Add("@ChallanCompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+
+                                int rows = cmd.ExecuteNonQuery();
+                                if (rows != 1)
+                                {
+                                    throw new Exception("Unexpected affected row count while updating challan company.");
+                                }
+                            }
+
+                            UpsertChallanCompanySeries(con, transaction, challanCompanyId, companyName, prefix);
+
+                            AuditLogHelper.LogTransactional(
+                                con, transaction,
+                                "Challan Company Master", "editChallanCompanyMaster", "ChallanCompanyMaster",
+                                challanCompanyId.ToString(),
+                                "Challan Company " + companyName + " updated.",
+                                js.Serialize(new { ChallanCompanyId = challanCompanyId, CompanyName = oldCompanyName, MobileNo = oldMobileNo, is_default = oldIsDefault }),
+                                js.Serialize(new { ChallanCompanyId = challanCompanyId, CompanyName = companyName, MobileNo = mobileNo, is_default = isDefault }),
+                                "Success", null, null, userId, uName
+                            );
+
+                            transaction.Commit();
+                            isCommitted = true;
+
+                            try
+                            {
+                                if ((!string.IsNullOrEmpty(newLogo) || clearLogo) && !string.IsNullOrEmpty(oldLogo))
+                                {
+                                    string p = Server.MapPath("~/" + oldLogo);
+                                    if (File.Exists(p)) File.Delete(p);
+                                }
+                                if ((!string.IsNullOrEmpty(newSign) || clearSign) && !string.IsNullOrEmpty(oldSign))
+                                {
+                                    string s = Server.MapPath("~/" + oldSign);
+                                    if (File.Exists(s)) File.Delete(s);
+                                }
+                            }
+                            catch { }
+
+                            comman.Code = 200;
+                            comman.Message = "Record has been updated successfully.";
+                        }
+                        catch
+                        {
+                            try { transaction.Rollback(); } catch { }
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                comman.Code = 410;
+                comman.Message = "Problem has been occurred while updating challan company.";
+                try { AuditLogHelper.LogError("Challan Company Master", "editChallanCompanyMaster", ex); }
+                catch { System.Diagnostics.Trace.TraceError(ex.ToString()); }
+            }
+            finally
+            {
+                if (!isCommitted)
+                {
+                    if (!string.IsNullOrEmpty(newLogo)) { try { string p = Server.MapPath("~/" + newLogo); if (File.Exists(p)) File.Delete(p); } catch { } }
+                    if (!string.IsNullOrEmpty(newSign)) { try { string p = Server.MapPath("~/" + newSign); if (File.Exists(p)) File.Delete(p); } catch { } }
+                }
+            }
+
+            Context.Response.Write(js.Serialize(comman));
+        }
+
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public void DeleteChallanCompanyMaster()
+        {
+            CommanResponse comman = new CommanResponse();
+            JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+
+            long challanCompanyId;
+            string rawId = HttpContext.Current.Request.Params["ChallanCompanyIds"];
+            if (!long.TryParse(rawId, out challanCompanyId) || challanCompanyId <= 0)
+            {
+                comman.Code = 400;
+                comman.Message = "Invalid challan company id.";
+                Context.Response.Write(js.Serialize(comman));
+                return;
+            }
+
+            string photo = "";
+            string sign = "";
+            string companyName = "";
+            bool isDefault = false;
+
+            string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+            using (SqlConnection con = new SqlConnection(cs))
+            {
+                con.Open();
+                using (SqlTransaction tran = con.BeginTransaction())
+                {
+                    try
+                    {
+                        using (SqlCommand cmdFetch = new SqlCommand(
+                            @"SELECT is_default, CompanyName, CompanyLogo, [Sign]
+                              FROM dbo.ChallanCompanyMaster WITH (UPDLOCK, ROWLOCK)
+                              WHERE ChallanCompanyId = @ChallanCompanyId;", con, tran))
+                        {
+                            cmdFetch.Parameters.Add("@ChallanCompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                            using (SqlDataReader rdr = cmdFetch.ExecuteReader())
+                            {
+                                if (!rdr.Read())
+                                {
+                                    rdr.Close();
+                                    tran.Rollback();
+                                    comman.Code = 404;
+                                    comman.Message = "Record not found.";
+                                    Context.Response.Write(js.Serialize(comman));
+                                    return;
+                                }
+
+                                isDefault = rdr["is_default"] != DBNull.Value && Convert.ToInt32(rdr["is_default"]) == 1;
+                                companyName = rdr["CompanyName"] != DBNull.Value ? rdr["CompanyName"].ToString() : "";
+                                photo = rdr["CompanyLogo"] != DBNull.Value ? rdr["CompanyLogo"].ToString() : "";
+                                sign = rdr["Sign"] != DBNull.Value ? rdr["Sign"].ToString() : "";
+                            }
+                        }
+
+                        if (isDefault)
+                        {
+                            tran.Rollback();
+                            comman.Code = 400;
+                            comman.Message = "Cannot delete the default active challan company.";
+                            Context.Response.Write(js.Serialize(comman));
+                            return;
+                        }
+
+                        using (SqlCommand cmdDep = new SqlCommand(
+                            "SELECT COUNT(1) FROM dbo.SalesChallanMaster WHERE CompanyId = @ChallanCompanyId;", con, tran))
+                        {
+                            cmdDep.Parameters.Add("@ChallanCompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                            int usedCount = Convert.ToInt32(cmdDep.ExecuteScalar());
+                            if (usedCount > 0)
+                            {
+                                tran.Rollback();
+                                comman.Code = 400;
+                                comman.Message = "Cannot delete Challan Company because " + usedCount + " Sales Challan record(s) reference it.";
+                                Context.Response.Write(js.Serialize(comman));
+                                return;
+                            }
+                        }
+
+                        using (SqlCommand cmdDelSer = new SqlCommand(
+                            "DELETE FROM dbo.SalesChallanSeries WHERE CompanyId = @ChallanCompanyId;", con, tran))
+                        {
+                            cmdDelSer.Parameters.Add("@ChallanCompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                            cmdDelSer.ExecuteNonQuery();
+                        }
+
+                        using (SqlCommand cmdDel = new SqlCommand(
+                            "DELETE FROM dbo.ChallanCompanyMaster WHERE ChallanCompanyId = @ChallanCompanyId;",
+                            con, tran))
+                        {
+                            cmdDel.Parameters.Add("@ChallanCompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                            int rows = cmdDel.ExecuteNonQuery();
+                            if (rows != 1)
+                            {
+                                throw new Exception("Failed to delete challan company record.");
+                            }
+                        }
+
+                        int? userId = null;
+                        string rawUid = Context.Request.Cookies["UserIDs"]?.Value ?? "";
+                        if (int.TryParse(rawUid.Split('=').Last(), out int pUid) && pUid > 0) userId = pUid;
+                        string uName = Context.Request.Cookies["UserName"] != null ? Context.Request.Cookies["UserName"].Value : "User";
+
+                        AuditLogHelper.LogTransactional(
+                            con, tran,
+                            "Challan Company Master", "DeleteChallanCompanyMaster", "ChallanCompanyMaster",
+                            challanCompanyId.ToString(),
+                            "Challan Company " + companyName + " deleted successfully.",
+                            js.Serialize(new { ChallanCompanyId = challanCompanyId, CompanyName = companyName, is_default = 0 }),
+                            null, "Success", null, null, userId, uName
+                        );
+
+                        tran.Commit();
+
+                        try
+                        {
+                            if (!string.IsNullOrEmpty(photo)) { string p = Server.MapPath("~/" + photo); if (File.Exists(p)) File.Delete(p); }
+                            if (!string.IsNullOrEmpty(sign)) { string s = Server.MapPath("~/" + sign); if (File.Exists(s)) File.Delete(s); }
+                        }
+                        catch { }
+
+                        comman.Code = 200;
+                        comman.Message = "Record Deleted Successfully.";
+                    }
+                    catch (Exception ex)
+                    {
+                        try { tran.Rollback(); } catch { }
+                        try { AuditLogHelper.LogError("Challan Company Master", "DeleteChallanCompanyMaster", ex); }
+                        catch { System.Diagnostics.Trace.TraceError(ex.ToString()); }
+                        comman.Code = 405;
+                        comman.Message = "Problem occurred while deleting challan company.";
+                    }
+                }
+            }
+
+            Context.Response.Write(js.Serialize(comman));
+        }
+
+        [WebMethod]
+        [ScriptMethod(ResponseFormat = ResponseFormat.Json)]
+        public string getDropDownChallanCompanyMaster()
+        {
+            JavaScriptSerializer jsSerializer = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            List<Dictionary<string, object>> parentRow = new List<Dictionary<string, object>>();
+
+            try
+            {
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                using (SqlConnection con = new SqlConnection(cs))
+                using (SqlCommand cmd = new SqlCommand(
+                    "SELECT ChallanCompanyId, CompanyName FROM dbo.ChallanCompanyMaster ORDER BY ChallanCompanyId;", con))
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        var childRow = new Dictionary<string, object>();
+                        foreach (DataColumn col in dt.Columns) childRow.Add(col.ColumnName, row[col]);
+                        parentRow.Add(childRow);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                try { AuditLogHelper.LogError("Challan Company Master", "getDropDownChallanCompanyMaster", ex); }
+                catch { System.Diagnostics.Trace.TraceError(ex.ToString()); }
+            }
+
+            return jsSerializer.Serialize(parentRow);
+        }
+        #endregion
         #region User Master (UserAccount.cshtml)
         // View User Master
         // View User Master
@@ -30029,14 +30875,28 @@ WHERE GS.GSTSLABId = @GSTSLABId";
 
 
 
+                var secContext = GetLoggedInUserSecurityContext(con);
+                bool isJobWorkUser = string.Equals((secContext.UserRole ?? "").Trim(), "Job Work", StringComparison.OrdinalIgnoreCase);
+
                 cmd = new SqlCommand();
                 cmd.Connection = con;
                 cmd.CommandType = System.Data.CommandType.Text;
-                cmd.CommandText = " select * from GodownMaster " +
-                    " where UserAccountId = " + Context.Request.Cookies["UserIDs"].Value.Split('=')[1] + " " +
-                    " AND CompanyId = (select CompanyId from CompanyMaster where is_default = 1)" +
-                    " And IsActive = 1" +
-                    " Order by GodownTitle";
+                if (isJobWorkUser && secContext.LoggedInJobberID > 0)
+                {
+                    cmd.CommandText = " SELECT * FROM GodownMaster " +
+                        " WHERE CompanyId = (SELECT CompanyId FROM CompanyMaster WHERE is_default = 1) " +
+                        " AND IsActive = 1 " +
+                        " AND PartyId = @PartyId " +
+                        " ORDER BY GodownTitle";
+                    cmd.Parameters.Add("@PartyId", SqlDbType.BigInt).Value = secContext.LoggedInJobberID;
+                }
+                else
+                {
+                    cmd.CommandText = " SELECT * FROM GodownMaster " +
+                        " WHERE CompanyId = (SELECT CompanyId FROM CompanyMaster WHERE is_default = 1) " +
+                        " AND IsActive = 1 " +
+                        " ORDER BY GodownTitle";
+                }
                 //con.Open();
                 rdr = cmd.ExecuteReader();
                 if (rdr.HasRows)
@@ -32515,39 +33375,47 @@ ORDER BY
             var request = HttpContext.Current.Request;
             YarnPOMaster ilist = new YarnPOMaster();
 
-            ilist.SearchRequirementNo = request.Params["SearchRequirementNo"] ?? "";
+            string searchTerm = (request.Params["SearchRequirementNo"] ?? "").Trim();
             ilist.startFrom = request.Params["startFrom"];
 
-            if (ilist.SearchRequirementNo != "")
+            string searchClause = "";
+            if (!string.IsNullOrEmpty(searchTerm))
             {
-                ilist.SearchRequirementNo =
-                    " AND (YPM.PONo LIKE '%" + ilist.SearchRequirementNo + "%' " +
-                    " OR YPM.SupplierPartyName LIKE '%" + ilist.SearchRequirementNo + "%' " +
-                    " OR YPM.BillToPartyName LIKE '%" + ilist.SearchRequirementNo + "%' " +
-                    " OR YPM.CompanyPartyName LIKE '%" + ilist.SearchRequirementNo + "%' " +
-                    " OR YPM.GodownTitle LIKE '%" + ilist.SearchRequirementNo + "%' " +
-                    " OR YMM.YarnMaterial LIKE '%" + ilist.SearchRequirementNo + "%' " +
-                    " OR YCM.YarnColor LIKE '%" + ilist.SearchRequirementNo + "%' ) ";
+                searchClause =
+                    " AND (YPM.PONo LIKE @SearchTerm " +
+                    " OR YPM.SupplierPartyName LIKE @SearchTerm " +
+                    " OR YPM.BillToPartyName LIKE @SearchTerm " +
+                    " OR YPM.CompanyPartyName LIKE @SearchTerm " +
+                    " OR YPM.GodownTitle LIKE @SearchTerm " +
+                    " OR YMM.YarnMaterial LIKE @SearchTerm " +
+                    " OR YCM.YarnColor LIKE @SearchTerm ) ";
             }
-
-            // Logged-in User ID
-            string userId = Context.Request.Cookies["UserIDs"].Value.Split('=')[1];
-
-            // Admin Check: agar admin ka ID 1 hai to true hoga
-            // (Agar aap Role cookie use karte hain to yahan apni condition laga sakte hain)
-            bool isAdmin = (userId == "1");
-
-            // Admin ke liye blank (all data), normal user ke liye UserAccountId filter
-            string userFilterYIM = isAdmin ? "" : " AND UserAccountId = " + userId + " ";
-            string userFilterYPM = isAdmin ? "" : " AND YPM.UserAccountId = " + userId + " ";
-            string userFilterTemp = isAdmin ? "" : " AND temp.UserAccountId = " + userId + " ";
 
             string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
             using (SqlConnection con = new SqlConnection(cs))
             {
+                con.Open();
+
+                var secContext = GetLoggedInUserSecurityContext(con);
+                long userAccId = secContext.UserAccountId;
+                bool isAdmin = secContext.IsAdmin;
+
+                // Admin sees all data; non-admin users are filtered by their UserAccountId
+                string userFilterYIM = isAdmin ? "" : " AND UserAccountId = @UserAccountId ";
+                string userFilterYPM = isAdmin ? "" : " AND YPM.UserAccountId = @UserAccountId ";
+                string userFilterTemp = isAdmin ? "" : " AND temp.UserAccountId = @UserAccountId ";
+
                 SqlCommand cmd = new SqlCommand();
                 cmd.Connection = con;
                 cmd.CommandType = System.Data.CommandType.Text;
+                if (!isAdmin)
+                {
+                    cmd.Parameters.Add("@UserAccountId", SqlDbType.BigInt).Value = userAccId;
+                }
+                if (!string.IsNullOrEmpty(searchTerm))
+                {
+                    cmd.Parameters.Add("@SearchTerm", SqlDbType.NVarChar, 200).Value = "%" + searchTerm + "%";
+                }
 
                 cmd.CommandText =
                     "SELECT YPM.PONo, YPM.PODate, " +
@@ -32613,9 +33481,8 @@ ORDER BY
 
                     " WHERE temp.IsComplete = 0 AND temp.PendingQty > 0 " +
                     userFilterTemp +
-                    ilist.SearchRequirementNo;
+                    searchClause;
 
-                con.Open();
                 SqlDataReader rdr = cmd.ExecuteReader();
 
                 if (rdr.HasRows)
@@ -69905,6 +70772,2023 @@ FROM NumericNos;";
                 return new { Status = false, Message = "Unable to delete Jobber User Account." };
             }
         }
+        #endregion
+
+        #region Sales Challan Module (SalesChallanList, SalesChallanEntry, SalesChallanPendingReport)
+
+        private string BuildCompanyPrefix(string companyName)
+        {
+            string name = (companyName ?? "").Trim().ToUpperInvariant();
+            if (name.StartsWith("WEAVELANE")) return "WL";
+            if (name.StartsWith("NILKANTH")) return "NF";
+            if (name.StartsWith("NIKUNJ")) return "NT";
+            string letters = new string(name.Where(char.IsLetterOrDigit).ToArray());
+            if (letters.Length >= 2) return letters.Substring(0, 2);
+            return string.IsNullOrEmpty(letters) ? "SC" : letters;
+        }
+
+        private string BuildFYShortCode(string financialYear)
+        {
+            string fy = (financialYear ?? "").Trim();
+            if (fy.Length == 9 && fy[4] == '-')
+            {
+                return fy.Substring(2, 2) + "-" + fy.Substring(7, 2);
+            }
+            return string.IsNullOrEmpty(fy) ? DateTime.Now.ToString("yy") : fy;
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object GetSalesChallanDropdowns()
+        {
+            try
+            {
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                var companies = new List<object>();
+                var parties = new List<object>();
+                var financialYears = new List<object>();
+                long defaultCompanyId = 0;
+                int defaultFyId = 0;
+
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+
+                    using (SqlCommand cmd = new SqlCommand(@"
+                        SELECT ChallanCompanyId AS CompanyId, CompanyName, ISNULL(is_default, 0) AS IsDefault
+                        FROM dbo.ChallanCompanyMaster
+                        ORDER BY CASE WHEN ISNULL(is_default, 0) = 1 THEN 0 ELSE 1 END, CompanyName", con))
+                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    {
+                        while (rdr.Read())
+                        {
+                            long cid = Convert.ToInt64(rdr["CompanyId"]);
+                            bool isDef = Convert.ToInt32(rdr["IsDefault"]) == 1;
+                            if (isDef && defaultCompanyId == 0) defaultCompanyId = cid;
+                            companies.Add(new
+                            {
+                                CompanyId = cid,
+                                CompanyName = rdr["CompanyName"]?.ToString() ?? "",
+                                IsDefault = isDef
+                            });
+                        }
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(@"
+                        SELECT PartyId, PartyName
+                        FROM dbo.PartyMaster
+                        WHERE ISNULL(IsActiveParty, 1) = 1
+                        ORDER BY PartyName", con))
+                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    {
+                        while (rdr.Read())
+                        {
+                            parties.Add(new
+                            {
+                                PartyId = Convert.ToInt64(rdr["PartyId"]),
+                                PartyName = rdr["PartyName"]?.ToString() ?? ""
+                            });
+                        }
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(@"
+                        SELECT FinancialYearID, FinancialYear, ISNULL(IsDefault, 0) AS IsDefault
+                        FROM dbo.FinancialYearMaster
+                        ORDER BY FinancialYearID DESC", con))
+                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    {
+                        while (rdr.Read())
+                        {
+                            int fyId = Convert.ToInt32(rdr["FinancialYearID"]);
+                            bool isDef = Convert.ToInt32(rdr["IsDefault"]) == 1;
+                            if (isDef && defaultFyId == 0) defaultFyId = fyId;
+                            financialYears.Add(new
+                            {
+                                FinancialYearID = fyId,
+                                FinancialYear = rdr["FinancialYear"]?.ToString() ?? "",
+                                IsDefault = isDef
+                            });
+                        }
+                    }
+                }
+
+                return new
+                {
+                    Status = true,
+                    Companies = companies,
+                    Parties = parties,
+                    FinancialYears = financialYears,
+                    DefaultCompanyId = defaultCompanyId,
+                    DefaultFinancialYearID = defaultFyId
+                };
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "GetSalesChallanDropdowns", ex);
+                return new { Status = false, Message = "Failed to load dropdowns." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object GetNextSalesChallanNo(long companyId, int financialYearId)
+        {
+            try
+            {
+                if (companyId <= 0)
+                {
+                    return new { Status = false, Message = "Company is required." };
+                }
+
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+
+                    if (financialYearId <= 0)
+                    {
+                        using (SqlCommand cmdFy = new SqlCommand("SELECT TOP 1 FinancialYearID FROM dbo.FinancialYearMaster ORDER BY CASE WHEN IsDefault = 1 THEN 0 ELSE 1 END, FinancialYearID DESC", con))
+                        {
+                            object fyObj = cmdFy.ExecuteScalar();
+                            if (fyObj != null && fyObj != DBNull.Value) financialYearId = Convert.ToInt32(fyObj);
+                        }
+                    }
+
+                    string prefix = "";
+                    string fyCode = "";
+                    int nextSeq = 1;
+                    int padding = 4;
+
+                    using (SqlCommand cmd = new SqlCommand(@"
+                        SELECT Prefix, FYCode, LastSeqNo, PaddingLength
+                        FROM dbo.SalesChallanSeries
+                        WHERE CompanyId = @CompanyId AND FinancialYearID = @FinancialYearID", con))
+                    {
+                        cmd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = companyId;
+                        cmd.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = financialYearId;
+                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                        {
+                            if (rdr.Read())
+                            {
+                                prefix = rdr["Prefix"]?.ToString() ?? "";
+                                fyCode = rdr["FYCode"]?.ToString() ?? "";
+                                nextSeq = Convert.ToInt32(rdr["LastSeqNo"]) + 1;
+                                padding = Convert.ToInt32(rdr["PaddingLength"]);
+                            }
+                        }
+                    }
+
+                    if (string.IsNullOrEmpty(prefix))
+                    {
+                        using (SqlCommand cmdCo = new SqlCommand("SELECT CompanyName FROM dbo.ChallanCompanyMaster WHERE ChallanCompanyId = @CompanyId", con))
+                        {
+                            cmdCo.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = companyId;
+                            prefix = BuildCompanyPrefix(Convert.ToString(cmdCo.ExecuteScalar()));
+                        }
+                    }
+
+                    if (string.IsNullOrEmpty(fyCode))
+                    {
+                        using (SqlCommand cmdFy = new SqlCommand("SELECT FinancialYear FROM dbo.FinancialYearMaster WHERE FinancialYearID = @FinancialYearID", con))
+                        {
+                            cmdFy.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = financialYearId;
+                            fyCode = BuildFYShortCode(Convert.ToString(cmdFy.ExecuteScalar()));
+                        }
+                    }
+
+                    string nextChallanNo = prefix + "/" + nextSeq.ToString().PadLeft(padding, '0');
+                    return new
+                    {
+                        Status = true,
+                        ChallanNo = nextChallanNo,
+                        FinancialYearID = financialYearId
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "GetNextSalesChallanNo", ex);
+                return new { Status = false, Message = "Failed to generate preview Challan No." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object GetPendingSaleOrdersForChallan(long companyId, long partyId, int includeSaleOrderId)
+        {
+            try
+            {
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                var list = new List<object>();
+
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    bool hasChallanTables = false;
+                    using (SqlCommand cmdChk = new SqlCommand("SELECT CASE WHEN OBJECT_ID('dbo.SalesChallanMaster', 'U') IS NOT NULL AND OBJECT_ID('dbo.SalesChallanDetails', 'U') IS NOT NULL THEN 1 ELSE 0 END", con))
+                    {
+                        hasChallanTables = Convert.ToInt32(cmdChk.ExecuteScalar()) == 1;
+                    }
+
+                    string challanCte = hasChallanTables
+                        ? @"ChallanQty AS (
+                            SELECT
+                                SCM.SaleOrderID,
+                                ISNULL(SUM(SCD.Pcs), 0) AS DispatchedQty
+                            FROM dbo.SalesChallanMaster SCM
+                            INNER JOIN dbo.SalesChallanDetails SCD ON SCD.SalesChallanID = SCM.SalesChallanID AND SCD.IsActive = 1
+                            WHERE SCM.IsActive = 1
+                            GROUP BY SCM.SaleOrderID
+                        )"
+                        : @"ChallanQty AS (
+                            SELECT CAST(NULL AS INT) AS SaleOrderID, CAST(0 AS DECIMAL(18,2)) AS DispatchedQty WHERE 1 = 0
+                        )";
+
+                    string sql = @"
+                        ;WITH DetailQty AS (
+                            SELECT
+                                D.SaleOrderID,
+                                CASE
+                                    WHEN ISNULL(SubQ.SubQtySum, 0) > 0 THEN SubQ.SubQtySum
+                                    ELSE ISNULL(D.Qty, 0)
+                                END AS DetOrderedQty
+                            FROM dbo.SaleOrderDetails D
+                            OUTER APPLY (
+                                SELECT SUM(ISNULL(sx.Qty, 0)) AS SubQtySum
+                                FROM dbo.SaleOrderSubDetails sx
+                                WHERE sx.DetailID = D.DetailID
+                                  AND (COL_LENGTH('dbo.SaleOrderSubDetails','IsActive') IS NULL OR ISNULL(sx.IsActive, 1) = 1)
+                            ) SubQ
+                        ),
+                        SOOrderQty AS (
+                            SELECT
+                                SaleOrderID,
+                                ISNULL(SUM(DetOrderedQty), 0) AS OrderedQty
+                            FROM DetailQty
+                            GROUP BY SaleOrderID
+                        ),
+                        " + challanCte + @"
+                        SELECT
+                            SO.SaleOrderID,
+                            ISNULL(SO.OrderNo, '') AS OrderNo,
+                            CONVERT(VARCHAR(10), SO.OrderDate, 23) AS OrderDate,
+                            ISNULL(SO.CompanyId, 0) AS CompanyId,
+                            ISNULL(CM.CompanyName, '') AS CompanyName,
+                            ISNULL(SO.PartyId, 0) AS PartyId,
+                            ISNULL(PM.PartyName, '') AS PartyName,
+                            ISNULL(CAST(SO.BrokerID AS NVARCHAR(50)), '') AS BrokerID,
+                            ISNULL(BM.BrokerName, '') AS BrokerName,
+                            ISNULL(CAST(SO.TransportID AS NVARCHAR(50)), '') AS TransportID,
+                            ISNULL(TM.TransportName, '') AS TransportName,
+                            ISNULL(SO.DiscountPercent, 0) AS DiscountPercent,
+                            ISNULL(OQ.OrderedQty, 0) AS OrderedQty,
+                            ISNULL(CQ.DispatchedQty, 0) AS DispatchedQty,
+                            (ISNULL(OQ.OrderedQty, 0) - ISNULL(CQ.DispatchedQty, 0)) AS PendingQty
+                        FROM dbo.SaleOrder SO
+                        LEFT JOIN SOOrderQty OQ ON OQ.SaleOrderID = SO.SaleOrderID
+                        LEFT JOIN ChallanQty CQ ON CQ.SaleOrderID = SO.SaleOrderID
+                        LEFT JOIN dbo.CompanyMaster CM ON CM.CompanyId = SO.CompanyId
+                        LEFT JOIN dbo.PartyMaster PM ON PM.PartyId = SO.PartyId
+                        LEFT JOIN dbo.BrokerMaster BM ON CAST(SO.BrokerID AS NVARCHAR(50)) = CAST(BM.BrokerCode AS NVARCHAR(50))
+                        LEFT JOIN dbo.TransportMaster TM ON CAST(SO.TransportID AS NVARCHAR(50)) = CAST(TM.TransportCode AS NVARCHAR(50))
+                        WHERE (@PartyId <= 0 OR SO.PartyId = @PartyId OR SO.SaleOrderID = @IncludeSOId)
+                          AND (ISNULL(OQ.OrderedQty, 0) - ISNULL(CQ.DispatchedQty, 0) > 0 OR SO.SaleOrderID = @IncludeSOId)
+                        ORDER BY SO.SaleOrderID DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        cmd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = companyId;
+                        cmd.Parameters.Add("@PartyId", SqlDbType.BigInt).Value = partyId;
+                        cmd.Parameters.Add("@IncludeSOId", SqlDbType.Int).Value = includeSaleOrderId;
+
+                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                        {
+                            while (rdr.Read())
+                            {
+                                decimal ordered = Convert.ToDecimal(rdr["OrderedQty"]);
+                                decimal dispatched = Convert.ToDecimal(rdr["DispatchedQty"]);
+                                decimal pending = ordered - dispatched;
+                                list.Add(new
+                                {
+                                    SaleOrderID = Convert.ToInt32(rdr["SaleOrderID"]),
+                                    OrderNo = rdr["OrderNo"]?.ToString() ?? "",
+                                    OrderDate = rdr["OrderDate"]?.ToString() ?? "",
+                                    CompanyId = Convert.ToInt64(rdr["CompanyId"]),
+                                    CompanyName = rdr["CompanyName"]?.ToString() ?? "",
+                                    PartyId = Convert.ToInt64(rdr["PartyId"]),
+                                    PartyName = rdr["PartyName"]?.ToString() ?? "",
+                                    BrokerID = rdr["BrokerID"]?.ToString() ?? "",
+                                    BrokerName = rdr["BrokerName"]?.ToString() ?? "",
+                                    TransportID = rdr["TransportID"]?.ToString() ?? "",
+                                    TransportName = rdr["TransportName"]?.ToString() ?? "",
+                                    DiscountPercent = Convert.ToDecimal(rdr["DiscountPercent"]),
+                                    OrderedQty = ordered,
+                                    DispatchedQty = dispatched,
+                                    PendingQty = pending
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return new { Status = true, Data = list };
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "GetPendingSaleOrdersForChallan", ex);
+                return new { Status = false, Message = "Failed to load pending Sale Orders." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object GetSaleOrderDetailsForChallan(int saleOrderId, long excludeSalesChallanId)
+        {
+            try
+            {
+                if (saleOrderId <= 0)
+                {
+                    return new { Status = false, Message = "Valid SaleOrderID is required." };
+                }
+
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                object header = null;
+                var designs = new List<Dictionary<string, object>>();
+
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+
+                    using (SqlCommand cmdHdr = new SqlCommand(@"
+                        SELECT
+                            SO.SaleOrderID,
+                            ISNULL(SO.OrderNo, '') AS OrderNo,
+                            CONVERT(VARCHAR(10), SO.OrderDate, 23) AS OrderDate,
+                            ISNULL(SO.CompanyId, 0) AS CompanyId,
+                            ISNULL(CM.CompanyName, '') AS CompanyName,
+                            ISNULL(SO.PartyId, 0) AS PartyId,
+                            ISNULL(PM.PartyName, '') AS PartyName,
+                            ISNULL(PM.BillingAddress, '') AS PartyAddress,
+                            ISNULL(PM.MobileNo, '') AS PartyMobileNo,
+                            ISNULL(CAST(SO.BrokerID AS NVARCHAR(50)), '') AS BrokerID,
+                            ISNULL(BM.BrokerName, '') AS BrokerName,
+                            ISNULL(CAST(SO.TransportID AS NVARCHAR(50)), '') AS TransportID,
+                            ISNULL(TM.TransportName, '') AS TransportName,
+                            ISNULL(SO.DiscountPercent, 0) AS DiscountPercent,
+                            ISNULL(SO.GSTPercent, 0) AS GSTPercent
+                        FROM dbo.SaleOrder SO
+                        LEFT JOIN dbo.CompanyMaster CM ON CM.CompanyId = SO.CompanyId
+                        LEFT JOIN dbo.PartyMaster PM ON PM.PartyId = SO.PartyId
+                        LEFT JOIN dbo.BrokerMaster BM ON CAST(SO.BrokerID AS NVARCHAR(50)) = CAST(BM.BrokerCode AS NVARCHAR(50))
+                        LEFT JOIN dbo.TransportMaster TM ON CAST(SO.TransportID AS NVARCHAR(50)) = CAST(TM.TransportCode AS NVARCHAR(50))
+                        WHERE SO.SaleOrderID = @SaleOrderID", con))
+                    {
+                        cmdHdr.Parameters.Add("@SaleOrderID", SqlDbType.Int).Value = saleOrderId;
+                        using (SqlDataReader rdr = cmdHdr.ExecuteReader())
+                        {
+                            if (rdr.Read())
+                            {
+                                header = new
+                                {
+                                    SaleOrderID = Convert.ToInt32(rdr["SaleOrderID"]),
+                                    OrderNo = rdr["OrderNo"]?.ToString() ?? "",
+                                    OrderDate = rdr["OrderDate"]?.ToString() ?? "",
+                                    CompanyId = Convert.ToInt64(rdr["CompanyId"]),
+                                    CompanyName = rdr["CompanyName"]?.ToString() ?? "",
+                                    PartyId = Convert.ToInt64(rdr["PartyId"]),
+                                    PartyName = rdr["PartyName"]?.ToString() ?? "",
+                                    PartyAddress = rdr["PartyAddress"]?.ToString() ?? "",
+                                    PartyMobileNo = rdr["PartyMobileNo"]?.ToString() ?? "",
+                                    BrokerID = rdr["BrokerID"]?.ToString() ?? "",
+                                    BrokerName = rdr["BrokerName"]?.ToString() ?? "",
+                                    TransportID = rdr["TransportID"]?.ToString() ?? "",
+                                    TransportName = rdr["TransportName"]?.ToString() ?? "",
+                                    DiscountPercent = Convert.ToDecimal(rdr["DiscountPercent"]),
+                                    GSTPercent = Convert.ToDecimal(rdr["GSTPercent"])
+                                };
+                            }
+                        }
+                    }
+
+                    if (header == null)
+                    {
+                        return new { Status = false, Message = "Sale Order not found." };
+                    }
+
+                    decimal discountPercent = Convert.ToDecimal(((dynamic)header).DiscountPercent);
+
+                    string detSql = @"
+                        SELECT
+                            D.DetailID AS SaleOrderDetailID,
+                            TRY_CAST(D.DesignID AS INT) AS DesignID,
+                            ISNULL(D.DesignNo, '') AS DesignNo,
+                            ISNULL(DEFM.HSNCode, '') AS HSNCode,
+                            COALESCE(NULLIF(LTRIM(RTRIM(DCMD.ColorMatchingPhoto)), ''), NULLIF(LTRIM(RTRIM(DEFM.PhotoOfDesign)), ''), '') AS DesignImage,
+                            CASE WHEN ISNULL(D.Rate, 0) > 0 THEN ISNULL(D.Rate, 0) ELSE ISNULL(D.BrokerRate, 0) END AS SORate,
+                            ISNULL(D.Qty, 0) AS DetailSOQty,
+                            SD.SubDetailID AS SaleOrderSubDetailID,
+                            SD.ColourID,
+                            ISNULL(SD.ColourName, '') AS ColourName,
+                            ISNULL(SD.Qty, 0) AS SubSOQty,
+                            ISNULL((
+                                SELECT SUM(SCSD.ChallanPcs)
+                                FROM dbo.SalesChallanSubDetails SCSD
+                                INNER JOIN dbo.SalesChallanDetails SCD ON SCD.SalesChallanDetailID = SCSD.SalesChallanDetailID AND SCD.IsActive = 1
+                                INNER JOIN dbo.SalesChallanMaster SCM ON SCM.SalesChallanID = SCD.SalesChallanID AND SCM.IsActive = 1
+                                WHERE SCSD.IsActive = 1
+                                  AND SCSD.SaleOrderSubDetailID = SD.SubDetailID
+                                  AND (@ExcludeChallanId <= 0 OR SCM.SalesChallanID <> @ExcludeChallanId)
+                            ), 0) AS DispatchedPcs
+                        FROM dbo.SaleOrderDetails D
+                        LEFT JOIN dbo.DesignEntryFormMaster DEFM
+                            ON (TRY_CAST(D.DesignID AS INT) = DEFM.DesignEntryFormID OR LTRIM(RTRIM(D.DesignNo)) = LTRIM(RTRIM(DEFM.DesignNo)))
+                        LEFT JOIN dbo.SaleOrderSubDetails SD
+                            ON SD.DetailID = D.DetailID
+                           AND (COL_LENGTH('dbo.SaleOrderSubDetails','IsActive') IS NULL OR ISNULL(SD.IsActive, 1) = 1)
+                        LEFT JOIN dbo.DesignColorMatchingDetails DCMD
+                            ON DCMD.DesignColorMatchingDetailsID = SD.ColourID
+                        WHERE D.SaleOrderID = @SaleOrderID
+                        ORDER BY D.DetailID, SD.SubDetailID";
+
+                    var designMap = new Dictionary<int, Dictionary<string, object>>();
+                    using (SqlCommand cmdDet = new SqlCommand(detSql, con))
+                    {
+                        cmdDet.Parameters.Add("@SaleOrderID", SqlDbType.Int).Value = saleOrderId;
+                        cmdDet.Parameters.Add("@ExcludeChallanId", SqlDbType.BigInt).Value = excludeSalesChallanId;
+                        using (SqlDataReader rdr = cmdDet.ExecuteReader())
+                        {
+                            while (rdr.Read())
+                            {
+                                int soDetId = Convert.ToInt32(rdr["SaleOrderDetailID"]);
+                                if (!designMap.ContainsKey(soDetId))
+                                {
+                                    decimal rate = Convert.ToDecimal(rdr["SORate"]);
+                                    decimal disPerPcs = discountPercent > 0 ? Math.Round(rate * discountPercent / 100m, 2) : 0m;
+                                    var dObj = new Dictionary<string, object>
+                                    {
+                                        { "SaleOrderDetailID", soDetId },
+                                        { "DesignID", rdr["DesignID"] == DBNull.Value ? (int?)null : Convert.ToInt32(rdr["DesignID"]) },
+                                        { "DesignNo", rdr["DesignNo"]?.ToString() ?? "" },
+                                        { "HSNCode", rdr["HSNCode"]?.ToString() ?? "" },
+                                        { "DesignImage", rdr["DesignImage"]?.ToString() ?? "" },
+                                        { "Rate", rate },
+                                        { "DiscountPerPcs", disPerPcs },
+                                        { "DetailSOQty", Convert.ToDecimal(rdr["DetailSOQty"]) },
+                                        { "SubDetails", new List<object>() }
+                                    };
+                                    designMap[soDetId] = dObj;
+                                    designs.Add(dObj);
+                                }
+                                else if (string.IsNullOrEmpty(Convert.ToString(designMap[soDetId]["DesignImage"])))
+                                {
+                                    string rowImg = rdr["DesignImage"]?.ToString() ?? "";
+                                    if (!string.IsNullOrEmpty(rowImg)) designMap[soDetId]["DesignImage"] = rowImg;
+                                }
+
+                                if (rdr["SaleOrderSubDetailID"] != DBNull.Value)
+                                {
+                                    decimal soQty = Convert.ToDecimal(rdr["SubSOQty"]);
+                                    decimal disp = Convert.ToDecimal(rdr["DispatchedPcs"]);
+                                    decimal pending = soQty - disp;
+                                    if (pending < 0) pending = 0;
+
+                                    var subList = (List<object>)designMap[soDetId]["SubDetails"];
+                                    subList.Add(new
+                                    {
+                                        SaleOrderSubDetailID = Convert.ToInt32(rdr["SaleOrderSubDetailID"]),
+                                        ColourID = rdr["ColourID"] == DBNull.Value ? (int?)null : Convert.ToInt32(rdr["ColourID"]),
+                                        ColourName = rdr["ColourName"]?.ToString() ?? "",
+                                        SOQty = soQty,
+                                        AlreadyDispatchedPcs = disp,
+                                        PendingPcs = pending,
+                                        ChallanPcs = pending,
+                                        IsManual = false
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return new { Status = true, Header = header, Designs = designs };
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "GetSaleOrderDetailsForChallan", ex);
+                return new { Status = false, Message = "Failed to load Sale Order details." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object GetSalesChallanList(long companyId, long partyId, string soNo, string challanNo, string fromDate, string toDate)
+        {
+            try
+            {
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                var list = new List<object>();
+
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    string sql = @"
+                        SELECT
+                            SCM.SalesChallanID,
+                            SCM.CompanyId,
+                            ISNULL(CM.CompanyName, '') AS CompanyName,
+                            SCM.FinancialYearID,
+                            SCM.ChallanNo,
+                            CONVERT(VARCHAR(10), SCM.ChallanDate, 23) AS ChallanDate,
+                            SCM.SaleOrderID,
+                            ISNULL(SO.OrderNo, '') AS OrderNo,
+                            SCM.PartyId,
+                            ISNULL(PM.PartyName, '') AS PartyName,
+                            ISNULL(BM.BrokerName, ISNULL(SCM.BrokerID, '')) AS BrokerName,
+                            ISNULL(TM.TransportName, ISNULL(SCM.TransportID, '')) AS TransportName,
+                            SCM.TotalPcs,
+                            SCM.TotalAmount,
+                            ISNULL(D.DesignCount, 0) AS DesignCount,
+                            ISNULL(D.DesignSummary, '') AS DesignSummary
+                        FROM dbo.SalesChallanMaster SCM
+                        LEFT JOIN dbo.ChallanCompanyMaster CM ON CM.ChallanCompanyId = SCM.CompanyId
+                        LEFT JOIN dbo.SaleOrder SO ON SO.SaleOrderID = SCM.SaleOrderID
+                        LEFT JOIN dbo.PartyMaster PM ON PM.PartyId = SCM.PartyId
+                        LEFT JOIN dbo.BrokerMaster BM ON SCM.BrokerID = CAST(BM.BrokerCode AS NVARCHAR(50))
+                        LEFT JOIN dbo.TransportMaster TM ON SCM.TransportID = CAST(TM.TransportCode AS NVARCHAR(50))
+                        OUTER APPLY (
+                            SELECT
+                                COUNT(1) AS DesignCount,
+                                STUFF((
+                                    SELECT ', ' + SCD2.DesignNo
+                                    FROM dbo.SalesChallanDetails SCD2
+                                    WHERE SCD2.SalesChallanID = SCM.SalesChallanID AND SCD2.IsActive = 1
+                                    FOR XML PATH(''), TYPE
+                                ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS DesignSummary
+                            FROM dbo.SalesChallanDetails SCD
+                            WHERE SCD.SalesChallanID = SCM.SalesChallanID AND SCD.IsActive = 1
+                        ) D
+                        WHERE SCM.IsActive = 1
+                          AND (@CompanyId <= 0 OR SCM.CompanyId = @CompanyId)
+                          AND (@PartyId <= 0 OR SCM.PartyId = @PartyId)
+                          AND (@SONo = '' OR SO.OrderNo LIKE '%' + @SONo + '%')
+                          AND (@ChallanNo = '' OR SCM.ChallanNo LIKE '%' + @ChallanNo + '%')
+                          AND (@FromDate = '' OR SCM.ChallanDate >= TRY_CONVERT(DATE, @FromDate))
+                          AND (@ToDate = '' OR SCM.ChallanDate <= TRY_CONVERT(DATE, @ToDate))
+                        ORDER BY SCM.SalesChallanID DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        cmd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = companyId;
+                        cmd.Parameters.Add("@PartyId", SqlDbType.BigInt).Value = partyId;
+                        cmd.Parameters.Add("@SONo", SqlDbType.NVarChar, 50).Value = (soNo ?? "").Trim();
+                        cmd.Parameters.Add("@ChallanNo", SqlDbType.NVarChar, 50).Value = (challanNo ?? "").Trim();
+                        cmd.Parameters.Add("@FromDate", SqlDbType.NVarChar, 20).Value = (fromDate ?? "").Trim();
+                        cmd.Parameters.Add("@ToDate", SqlDbType.NVarChar, 20).Value = (toDate ?? "").Trim();
+
+                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                        {
+                            while (rdr.Read())
+                            {
+                                list.Add(new
+                                {
+                                    SalesChallanID = Convert.ToInt64(rdr["SalesChallanID"]),
+                                    CompanyId = Convert.ToInt64(rdr["CompanyId"]),
+                                    CompanyName = rdr["CompanyName"]?.ToString() ?? "",
+                                    FinancialYearID = Convert.ToInt32(rdr["FinancialYearID"]),
+                                    ChallanNo = rdr["ChallanNo"]?.ToString() ?? "",
+                                    ChallanDate = rdr["ChallanDate"]?.ToString() ?? "",
+                                    SaleOrderID = Convert.ToInt32(rdr["SaleOrderID"]),
+                                    OrderNo = rdr["OrderNo"]?.ToString() ?? "",
+                                    PartyId = Convert.ToInt64(rdr["PartyId"]),
+                                    PartyName = rdr["PartyName"]?.ToString() ?? "",
+                                    BrokerName = rdr["BrokerName"]?.ToString() ?? "",
+                                    TransportName = rdr["TransportName"]?.ToString() ?? "",
+                                    TotalPcs = Convert.ToDecimal(rdr["TotalPcs"]),
+                                    TotalAmount = Convert.ToDecimal(rdr["TotalAmount"]),
+                                    DesignCount = Convert.ToInt32(rdr["DesignCount"]),
+                                    DesignSummary = rdr["DesignSummary"]?.ToString() ?? ""
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return new { Status = true, Data = list };
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "GetSalesChallanList", ex);
+                return new { Status = false, Message = "Failed to load Sales Challan list." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object GetSalesChallanById(long salesChallanId)
+        {
+            try
+            {
+                if (salesChallanId <= 0)
+                {
+                    return new { Status = false, Message = "Valid SalesChallanID is required." };
+                }
+
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                object master = null;
+                var details = new List<Dictionary<string, object>>();
+
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+
+                    using (SqlCommand cmd = new SqlCommand(@"
+                        SELECT
+                            SCM.*,
+                            CONVERT(VARCHAR(10), SCM.ChallanDate, 23) AS ChallanDateStr,
+                            ISNULL(CM.CompanyName, '') AS CompanyName,
+                            ISNULL(SO.OrderNo, '') AS OrderNo,
+                            CONVERT(VARCHAR(10), SO.OrderDate, 23) AS OrderDateStr,
+                            ISNULL(PM.PartyName, '') AS PartyName,
+                            ISNULL(BM.BrokerName, '') AS BrokerName,
+                            ISNULL(TM.TransportName, '') AS TransportName,
+                            ISNULL(SO.DiscountPercent, 0) AS DiscountPercent,
+                            ISNULL(SO.GSTPercent, 0) AS GSTPercent
+                        FROM dbo.SalesChallanMaster SCM
+                        LEFT JOIN dbo.ChallanCompanyMaster CM ON CM.ChallanCompanyId = SCM.CompanyId
+                        LEFT JOIN dbo.SaleOrder SO ON SO.SaleOrderID = SCM.SaleOrderID
+                        LEFT JOIN dbo.PartyMaster PM ON PM.PartyId = SCM.PartyId
+                        LEFT JOIN dbo.BrokerMaster BM ON SCM.BrokerID = CAST(BM.BrokerCode AS NVARCHAR(50))
+                        LEFT JOIN dbo.TransportMaster TM ON SCM.TransportID = CAST(TM.TransportCode AS NVARCHAR(50))
+                        WHERE SCM.SalesChallanID = @SalesChallanID AND SCM.IsActive = 1", con))
+                    {
+                        cmd.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = salesChallanId;
+                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                        {
+                            if (rdr.Read())
+                            {
+                                master = new
+                                {
+                                    SalesChallanID = Convert.ToInt64(rdr["SalesChallanID"]),
+                                    CompanyId = Convert.ToInt64(rdr["CompanyId"]),
+                                    CompanyName = rdr["CompanyName"]?.ToString() ?? "",
+                                    FinancialYearID = Convert.ToInt32(rdr["FinancialYearID"]),
+                                    ChallanNo = rdr["ChallanNo"]?.ToString() ?? "",
+                                    ChallanDate = rdr["ChallanDateStr"]?.ToString() ?? "",
+                                    SaleOrderID = Convert.ToInt32(rdr["SaleOrderID"]),
+                                    OrderNo = rdr["OrderNo"]?.ToString() ?? "",
+                                    OrderDate = rdr["OrderDateStr"]?.ToString() ?? "",
+                                    PartyId = Convert.ToInt64(rdr["PartyId"]),
+                                    PartyName = rdr["PartyName"]?.ToString() ?? "",
+                                    BrokerID = rdr["BrokerID"]?.ToString() ?? "",
+                                    BrokerName = rdr["BrokerName"]?.ToString() ?? "",
+                                    TransportID = rdr["TransportID"]?.ToString() ?? "",
+                                    TransportName = rdr["TransportName"]?.ToString() ?? "",
+                                    TotalPcs = Convert.ToDecimal(rdr["TotalPcs"]),
+                                    TotalAmount = Convert.ToDecimal(rdr["TotalAmount"]),
+                                    DiscountPercent = Convert.ToDecimal(rdr["DiscountPercent"]),
+                                    GSTPercent = Convert.ToDecimal(rdr["GSTPercent"]),
+                                    TermsAndConditions = rdr["TermsAndConditions"]?.ToString() ?? "",
+                                    Remarks = rdr["Remarks"]?.ToString() ?? ""
+                                };
+                            }
+                        }
+                    }
+
+                    if (master == null)
+                    {
+                        return new { Status = false, Message = "Sales Challan not found." };
+                    }
+
+                    string detSql = @"
+                        SELECT
+                            SCD.SalesChallanDetailID,
+                            SCD.SaleOrderDetailID,
+                            SCD.DesignID,
+                            SCD.DesignNo,
+                            ISNULL(SCD.HSNCode, '') AS HSNCode,
+                            COALESCE(NULLIF(LTRIM(RTRIM(DCMD.ColorMatchingPhoto)), ''), NULLIF(LTRIM(RTRIM(DEFM.PhotoOfDesign)), ''), '') AS DesignImage,
+                            SCD.Pcs,
+                            SCD.Rate,
+                            SCD.DiscountPerPcs,
+                            SCD.Amount,
+                            SCSD.SalesChallanSubDetailID,
+                            SCSD.SaleOrderSubDetailID,
+                            SCSD.ColourID,
+                            SCSD.ColourName,
+                            SCSD.SOQty,
+                            SCSD.ChallanPcs,
+                            SCSD.IsManual,
+                            ISNULL((
+                                SELECT SUM(S2.ChallanPcs)
+                                FROM dbo.SalesChallanSubDetails S2
+                                INNER JOIN dbo.SalesChallanDetails D2 ON D2.SalesChallanDetailID = S2.SalesChallanDetailID AND D2.IsActive = 1
+                                INNER JOIN dbo.SalesChallanMaster M2 ON M2.SalesChallanID = D2.SalesChallanID AND M2.IsActive = 1
+                                WHERE S2.IsActive = 1
+                                  AND SCSD.SaleOrderSubDetailID IS NOT NULL
+                                  AND S2.SaleOrderSubDetailID = SCSD.SaleOrderSubDetailID
+                                  AND M2.SalesChallanID <> @SalesChallanID
+                            ), 0) AS OtherDispatchedPcs
+                        FROM dbo.SalesChallanDetails SCD
+                        LEFT JOIN dbo.DesignEntryFormMaster DEFM
+                            ON (SCD.DesignID = DEFM.DesignEntryFormID OR LTRIM(RTRIM(SCD.DesignNo)) = LTRIM(RTRIM(DEFM.DesignNo)))
+                        LEFT JOIN dbo.SalesChallanSubDetails SCSD
+                            ON SCSD.SalesChallanDetailID = SCD.SalesChallanDetailID AND SCSD.IsActive = 1
+                        LEFT JOIN dbo.DesignColorMatchingDetails DCMD
+                            ON DCMD.DesignColorMatchingDetailsID = SCSD.ColourID
+                        WHERE SCD.SalesChallanID = @SalesChallanID AND SCD.IsActive = 1
+                        ORDER BY SCD.SalesChallanDetailID, SCSD.SalesChallanSubDetailID";
+
+                    var map = new Dictionary<long, Dictionary<string, object>>();
+                    using (SqlCommand cmd = new SqlCommand(detSql, con))
+                    {
+                        cmd.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = salesChallanId;
+                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                        {
+                            while (rdr.Read())
+                            {
+                                long detId = Convert.ToInt64(rdr["SalesChallanDetailID"]);
+                                if (!map.ContainsKey(detId))
+                                {
+                                    var dObj = new Dictionary<string, object>
+                                    {
+                                        { "SalesChallanDetailID", detId },
+                                        { "SaleOrderDetailID", Convert.ToInt32(rdr["SaleOrderDetailID"]) },
+                                        { "DesignID", rdr["DesignID"] == DBNull.Value ? (int?)null : Convert.ToInt32(rdr["DesignID"]) },
+                                        { "DesignNo", rdr["DesignNo"]?.ToString() ?? "" },
+                                        { "HSNCode", rdr["HSNCode"]?.ToString() ?? "" },
+                                        { "DesignImage", rdr["DesignImage"]?.ToString() ?? "" },
+                                        { "Pcs", Convert.ToDecimal(rdr["Pcs"]) },
+                                        { "Rate", Convert.ToDecimal(rdr["Rate"]) },
+                                        { "DiscountPerPcs", Convert.ToDecimal(rdr["DiscountPerPcs"]) },
+                                        { "Amount", Convert.ToDecimal(rdr["Amount"]) },
+                                        { "SubDetails", new List<object>() }
+                                    };
+                                    map[detId] = dObj;
+                                    details.Add(dObj);
+                                }
+                                else if (string.IsNullOrEmpty(Convert.ToString(map[detId]["DesignImage"])))
+                                {
+                                    string rowImg = rdr["DesignImage"]?.ToString() ?? "";
+                                    if (!string.IsNullOrEmpty(rowImg)) map[detId]["DesignImage"] = rowImg;
+                                }
+
+                                if (rdr["SalesChallanSubDetailID"] != DBNull.Value)
+                                {
+                                    decimal soQty = Convert.ToDecimal(rdr["SOQty"]);
+                                    decimal otherDisp = Convert.ToDecimal(rdr["OtherDispatchedPcs"]);
+                                    decimal pendingBeforeThis = soQty - otherDisp;
+                                    if (pendingBeforeThis < 0) pendingBeforeThis = 0;
+
+                                    ((List<object>)map[detId]["SubDetails"]).Add(new
+                                    {
+                                        SalesChallanSubDetailID = Convert.ToInt64(rdr["SalesChallanSubDetailID"]),
+                                        SaleOrderSubDetailID = rdr["SaleOrderSubDetailID"] == DBNull.Value ? (int?)null : Convert.ToInt32(rdr["SaleOrderSubDetailID"]),
+                                        ColourID = rdr["ColourID"] == DBNull.Value ? (int?)null : Convert.ToInt32(rdr["ColourID"]),
+                                        ColourName = rdr["ColourName"]?.ToString() ?? "",
+                                        SOQty = soQty,
+                                        AlreadyDispatchedPcs = otherDisp,
+                                        PendingPcs = pendingBeforeThis,
+                                        ChallanPcs = Convert.ToDecimal(rdr["ChallanPcs"]),
+                                        IsManual = Convert.ToBoolean(rdr["IsManual"])
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return new { Status = true, Master = master, Details = details };
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "GetSalesChallanById", ex);
+                return new { Status = false, Message = "Failed to load Sales Challan." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object SaveSalesChallan(SalesChallanSaveRequest req)
+        {
+            try
+            {
+                if (req == null) return new { Status = false, Message = "Invalid request payload." };
+                if (req.CompanyId <= 0) return new { Status = false, Message = "Please select Company Name." };
+                if (req.SaleOrderID <= 0) return new { Status = false, Message = "Please select Sale Order." };
+                if (req.Details == null || req.Details.Count == 0) return new { Status = false, Message = "Please add at least one Design row." };
+
+                DateTime challanDate;
+                if (!DateTime.TryParse(req.ChallanDate, out challanDate))
+                {
+                    return new { Status = false, Message = "Please enter a valid Challan Date." };
+                }
+
+                // Compute validated server totals (Discount% & GST% will be enforced from SaleOrder)
+                decimal grandTotalPcs = 0m;
+                decimal grossTotalAmount = 0m;
+                decimal grandTotalAmount = 0m;
+                var validDetails = new List<SalesChallanDetailInput>();
+                foreach (var d in req.Details)
+                {
+                    if (d == null || d.SaleOrderDetailID <= 0) continue;
+                    var subs = (d.SubDetails ?? new List<SalesChallanSubDetailInput>())
+                        .Where(s => s != null && !string.IsNullOrWhiteSpace(s.ColourName) && s.ChallanPcs > 0)
+                        .ToList();
+                    if (subs.Count == 0) continue;
+                    if (d.Rate < 0 || d.DiscountPerPcs < 0 || d.DiscountPerPcs > d.Rate)
+                    {
+                        return new { Status = false, Message = $"Invalid Rate/Discount for Design '{d.DesignNo}'." };
+                    }
+                    decimal detPcs = subs.Sum(s => s.ChallanPcs);
+                    grandTotalPcs += detPcs;
+                    grossTotalAmount += Math.Round(detPcs * d.Rate, 2);
+                    d.SubDetails = subs;
+                    validDetails.Add(d);
+                }
+
+                if (validDetails.Count == 0 || grandTotalPcs <= 0)
+                {
+                    return new { Status = false, Message = "Please enter Challan Pcs (> 0) for at least one color row." };
+                }
+
+                int? userId = null;
+                if (HttpContext.Current?.Request?.Cookies["UserIDs"] != null)
+                {
+                    string[] parts = HttpContext.Current.Request.Cookies["UserIDs"].Value.Split('=');
+                    int parsedUid;
+                    if (int.TryParse(parts.Length > 1 ? parts[1] : parts[0], out parsedUid)) userId = parsedUid;
+                }
+
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    using (SqlTransaction tran = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            // Verify SO exists & fetch authoritative PartyId/Broker/Transport/DiscountPercent/GSTPercent
+                            long soPartyId = 0;
+                            string soBrokerId = null;
+                            string soTransportId = null;
+                            decimal soDiscountPercent = 0m;
+                            decimal soGstPercent = 0m;
+                            using (SqlCommand cmdSo = new SqlCommand("SELECT PartyId, BrokerID, TransportID, ISNULL(DiscountPercent, 0) AS DiscountPercent, ISNULL(GSTPercent, 0) AS GSTPercent FROM dbo.SaleOrder WHERE SaleOrderID = @SaleOrderID", con, tran))
+                            {
+                                cmdSo.Parameters.Add("@SaleOrderID", SqlDbType.Int).Value = req.SaleOrderID;
+                                using (SqlDataReader rdr = cmdSo.ExecuteReader())
+                                {
+                                    if (!rdr.Read())
+                                    {
+                                        tran.Rollback();
+                                        return new { Status = false, Message = "Selected Sale Order does not exist." };
+                                    }
+                                    soPartyId = Convert.ToInt64(rdr["PartyId"]);
+                                    soBrokerId = rdr["BrokerID"] == DBNull.Value ? null : rdr["BrokerID"].ToString();
+                                    soTransportId = rdr["TransportID"] == DBNull.Value ? null : rdr["TransportID"].ToString();
+                                    soDiscountPercent = Convert.ToDecimal(rdr["DiscountPercent"]);
+                                    soGstPercent = Convert.ToDecimal(rdr["GSTPercent"]);
+                                }
+                            }
+
+                            // Enforce immutable Discount% and GST% from SaleOrder
+                            foreach (var d in validDetails)
+                            {
+                                d.DiscountPerPcs = soDiscountPercent > 0 ? Math.Round(d.Rate * soDiscountPercent / 100m, 2) : 0m;
+                            }
+                            decimal discountAmt = Math.Round(grossTotalAmount * soDiscountPercent / 100m, 2);
+                            if (discountAmt > grossTotalAmount) discountAmt = grossTotalAmount;
+                            decimal taxableAmt = grossTotalAmount - discountAmt;
+                            decimal gstAmt = Math.Round(taxableAmt * soGstPercent / 100m, 2);
+                            grandTotalAmount = Math.Round(taxableAmt + gstAmt, 2);
+
+                            long partyId = req.PartyId > 0 ? req.PartyId : soPartyId;
+                            string brokerId = !string.IsNullOrWhiteSpace(req.BrokerID) ? req.BrokerID.Trim() : soBrokerId;
+                            string transportId = !string.IsNullOrWhiteSpace(req.TransportID) ? req.TransportID.Trim() : soTransportId;
+
+                            int fyId = req.FinancialYearID;
+                            if (fyId <= 0)
+                            {
+                                using (SqlCommand cmdFy = new SqlCommand("SELECT TOP 1 FinancialYearID FROM dbo.FinancialYearMaster ORDER BY CASE WHEN IsDefault = 1 THEN 0 ELSE 1 END, FinancialYearID DESC", con, tran))
+                                {
+                                    fyId = Convert.ToInt32(cmdFy.ExecuteScalar());
+                                }
+                            }
+
+                            long challanId = req.SalesChallanID;
+                            string challanNo = "";
+
+                            if (challanId == 0)
+                            {
+                                // Generate Company + FY series Challan No atomically
+                                int seqNo = 0;
+                                string prefix = "";
+                                string fyCode = "";
+                                int padding = 4;
+
+                                using (SqlCommand cmdSer = new SqlCommand(@"
+                                    SELECT Prefix, FYCode, LastSeqNo, PaddingLength
+                                    FROM dbo.SalesChallanSeries WITH (UPDLOCK, HOLDLOCK)
+                                    WHERE CompanyId = @CompanyId AND FinancialYearID = @FinancialYearID", con, tran))
+                                {
+                                    cmdSer.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = req.CompanyId;
+                                    cmdSer.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                                    using (SqlDataReader rdr = cmdSer.ExecuteReader())
+                                    {
+                                        if (rdr.Read())
+                                        {
+                                            prefix = rdr["Prefix"].ToString();
+                                            fyCode = rdr["FYCode"].ToString();
+                                            seqNo = Convert.ToInt32(rdr["LastSeqNo"]) + 1;
+                                            padding = Convert.ToInt32(rdr["PaddingLength"]);
+                                        }
+                                    }
+                                }
+
+                                if (seqNo == 0)
+                                {
+                                    using (SqlCommand cmdCo = new SqlCommand("SELECT CompanyName FROM dbo.ChallanCompanyMaster WHERE ChallanCompanyId = @CompanyId", con, tran))
+                                    {
+                                        cmdCo.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = req.CompanyId;
+                                        prefix = BuildCompanyPrefix(Convert.ToString(cmdCo.ExecuteScalar()));
+                                    }
+                                    using (SqlCommand cmdFy = new SqlCommand("SELECT FinancialYear FROM dbo.FinancialYearMaster WHERE FinancialYearID = @FinancialYearID", con, tran))
+                                    {
+                                        cmdFy.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                                        fyCode = BuildFYShortCode(Convert.ToString(cmdFy.ExecuteScalar()));
+                                    }
+                                    seqNo = 1;
+                                    using (SqlCommand cmdInsSer = new SqlCommand(@"
+                                        INSERT INTO dbo.SalesChallanSeries (CompanyId, FinancialYearID, Prefix, FYCode, LastSeqNo, PaddingLength, IsActive)
+                                        VALUES (@CompanyId, @FinancialYearID, @Prefix, @FYCode, @LastSeqNo, @PaddingLength, 1)", con, tran))
+                                    {
+                                        cmdInsSer.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = req.CompanyId;
+                                        cmdInsSer.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                                        cmdInsSer.Parameters.Add("@Prefix", SqlDbType.NVarChar, 20).Value = prefix;
+                                        cmdInsSer.Parameters.Add("@FYCode", SqlDbType.NVarChar, 20).Value = fyCode;
+                                        cmdInsSer.Parameters.Add("@LastSeqNo", SqlDbType.Int).Value = seqNo;
+                                        cmdInsSer.Parameters.Add("@PaddingLength", SqlDbType.Int).Value = padding;
+                                        cmdInsSer.ExecuteNonQuery();
+                                    }
+                                }
+                                else
+                                {
+                                    using (SqlCommand cmdUpdSer = new SqlCommand(@"
+                                        UPDATE dbo.SalesChallanSeries
+                                        SET LastSeqNo = @LastSeqNo
+                                        WHERE CompanyId = @CompanyId AND FinancialYearID = @FinancialYearID", con, tran))
+                                    {
+                                        cmdUpdSer.Parameters.Add("@LastSeqNo", SqlDbType.Int).Value = seqNo;
+                                        cmdUpdSer.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = req.CompanyId;
+                                        cmdUpdSer.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                                        cmdUpdSer.ExecuteNonQuery();
+                                    }
+                                }
+
+                                challanNo = prefix + "/" + seqNo.ToString().PadLeft(padding, '0');
+
+                                using (SqlCommand cmdInsM = new SqlCommand(@"
+                                    INSERT INTO dbo.SalesChallanMaster
+                                        (CompanyId, FinancialYearID, ChallanNo, ChallanSeqNo, ChallanDate, SaleOrderID, PartyId, BrokerID, TransportID, TotalPcs, TotalAmount, TermsAndConditions, Remarks, IsActive, UserAccountId, CreatedDate)
+                                    VALUES
+                                        (@CompanyId, @FinancialYearID, @ChallanNo, @ChallanSeqNo, @ChallanDate, @SaleOrderID, @PartyId, @BrokerID, @TransportID, @TotalPcs, @TotalAmount, @TermsAndConditions, @Remarks, 1, @UserAccountId, GETDATE());
+                                    SELECT SCOPE_IDENTITY();", con, tran))
+                                {
+                                    cmdInsM.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = req.CompanyId;
+                                    cmdInsM.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                                    cmdInsM.Parameters.Add("@ChallanNo", SqlDbType.NVarChar, 50).Value = challanNo;
+                                    cmdInsM.Parameters.Add("@ChallanSeqNo", SqlDbType.Int).Value = seqNo;
+                                    cmdInsM.Parameters.Add("@ChallanDate", SqlDbType.Date).Value = challanDate.Date;
+                                    cmdInsM.Parameters.Add("@SaleOrderID", SqlDbType.Int).Value = req.SaleOrderID;
+                                    cmdInsM.Parameters.Add("@PartyId", SqlDbType.BigInt).Value = partyId;
+                                    cmdInsM.Parameters.Add("@BrokerID", SqlDbType.NVarChar, 50).Value = (object)brokerId ?? DBNull.Value;
+                                    cmdInsM.Parameters.Add("@TransportID", SqlDbType.NVarChar, 50).Value = (object)transportId ?? DBNull.Value;
+                                    cmdInsM.Parameters.Add("@TotalPcs", SqlDbType.Decimal).Value = grandTotalPcs;
+                                    cmdInsM.Parameters.Add("@TotalAmount", SqlDbType.Decimal).Value = grandTotalAmount;
+                                    cmdInsM.Parameters.Add("@TermsAndConditions", SqlDbType.NVarChar, -1).Value = (object)req.TermsAndConditions ?? DBNull.Value;
+                                    cmdInsM.Parameters.Add("@Remarks", SqlDbType.NVarChar, 500).Value = (object)req.Remarks ?? DBNull.Value;
+                                    cmdInsM.Parameters.Add("@UserAccountId", SqlDbType.Int).Value = (object)userId ?? DBNull.Value;
+
+                                    challanId = Convert.ToInt64(cmdInsM.ExecuteScalar());
+                                }
+
+                                InsertSalesChallanChildren(con, tran, challanId, validDetails);
+
+                                AuditLogHelper.LogInsert(
+                                    "Sales Challan",
+                                    "SalesChallanMaster",
+                                    challanId.ToString(),
+                                    $"Created Sales Challan '{challanNo}' (Total Pcs: {grandTotalPcs}, Total Amount: {grandTotalAmount}).",
+                                    new { challanId, challanNo, req.CompanyId, req.SaleOrderID, partyId, grandTotalPcs, grandTotalAmount },
+                                    con,
+                                    tran
+                                );
+                            }
+                            else
+                            {
+                                // Immutable ID & ChallanNo on UPDATE; read old values first
+                                object oldVal = null;
+                                using (SqlCommand cmdOld = new SqlCommand(@"
+                                    SELECT ChallanNo, ChallanDate, SaleOrderID, PartyId, TotalPcs, TotalAmount
+                                    FROM dbo.SalesChallanMaster WITH (UPDLOCK, HOLDLOCK)
+                                    WHERE SalesChallanID = @SalesChallanID AND IsActive = 1", con, tran))
+                                {
+                                    cmdOld.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    using (SqlDataReader rdr = cmdOld.ExecuteReader())
+                                    {
+                                        if (!rdr.Read())
+                                        {
+                                            tran.Rollback();
+                                            return new { Status = false, Message = "Sales Challan not found." };
+                                        }
+                                        challanNo = rdr["ChallanNo"].ToString();
+                                        oldVal = new
+                                        {
+                                            ChallanNo = challanNo,
+                                            ChallanDate = Convert.ToDateTime(rdr["ChallanDate"]).ToString("yyyy-MM-dd"),
+                                            SaleOrderID = Convert.ToInt32(rdr["SaleOrderID"]),
+                                            PartyId = Convert.ToInt64(rdr["PartyId"]),
+                                            TotalPcs = Convert.ToDecimal(rdr["TotalPcs"]),
+                                            TotalAmount = Convert.ToDecimal(rdr["TotalAmount"])
+                                        };
+                                    }
+                                }
+
+                                using (SqlCommand cmdUpdM = new SqlCommand(@"
+                                    UPDATE dbo.SalesChallanMaster
+                                    SET ChallanDate = @ChallanDate,
+                                        BrokerID = @BrokerID,
+                                        TransportID = @TransportID,
+                                        TotalPcs = @TotalPcs,
+                                        TotalAmount = @TotalAmount,
+                                        TermsAndConditions = @TermsAndConditions,
+                                        Remarks = @Remarks,
+                                        ModifiedBy = @ModifiedBy,
+                                        ModifiedDate = GETDATE()
+                                    WHERE SalesChallanID = @SalesChallanID AND IsActive = 1", con, tran))
+                                {
+                                    cmdUpdM.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    cmdUpdM.Parameters.Add("@ChallanDate", SqlDbType.Date).Value = challanDate.Date;
+                                    cmdUpdM.Parameters.Add("@BrokerID", SqlDbType.NVarChar, 50).Value = (object)brokerId ?? DBNull.Value;
+                                    cmdUpdM.Parameters.Add("@TransportID", SqlDbType.NVarChar, 50).Value = (object)transportId ?? DBNull.Value;
+                                    cmdUpdM.Parameters.Add("@TotalPcs", SqlDbType.Decimal).Value = grandTotalPcs;
+                                    cmdUpdM.Parameters.Add("@TotalAmount", SqlDbType.Decimal).Value = grandTotalAmount;
+                                    cmdUpdM.Parameters.Add("@TermsAndConditions", SqlDbType.NVarChar, -1).Value = (object)req.TermsAndConditions ?? DBNull.Value;
+                                    cmdUpdM.Parameters.Add("@Remarks", SqlDbType.NVarChar, 500).Value = (object)req.Remarks ?? DBNull.Value;
+                                    cmdUpdM.Parameters.Add("@ModifiedBy", SqlDbType.Int).Value = (object)userId ?? DBNull.Value;
+                                    int rows = cmdUpdM.ExecuteNonQuery();
+                                    if (rows <= 0) throw new InvalidOperationException("SalesChallanMaster update affected 0 rows.");
+                                }
+
+                                // Soft-deactivate previous child rows and insert updated child rows
+                                using (SqlCommand cmdDeactSub = new SqlCommand(@"
+                                    UPDATE SCSD
+                                    SET SCSD.IsActive = 0
+                                    FROM dbo.SalesChallanSubDetails SCSD
+                                    INNER JOIN dbo.SalesChallanDetails SCD ON SCD.SalesChallanDetailID = SCSD.SalesChallanDetailID
+                                    WHERE SCD.SalesChallanID = @SalesChallanID AND SCSD.IsActive = 1", con, tran))
+                                {
+                                    cmdDeactSub.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    cmdDeactSub.ExecuteNonQuery();
+                                }
+
+                                using (SqlCommand cmdDeactDet = new SqlCommand(@"
+                                    UPDATE dbo.SalesChallanDetails
+                                    SET IsActive = 0
+                                    WHERE SalesChallanID = @SalesChallanID AND IsActive = 1", con, tran))
+                                {
+                                    cmdDeactDet.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    cmdDeactDet.ExecuteNonQuery();
+                                }
+
+                                InsertSalesChallanChildren(con, tran, challanId, validDetails);
+
+                                AuditLogHelper.LogUpdate(
+                                    "Sales Challan",
+                                    "SalesChallanMaster",
+                                    challanId.ToString(),
+                                    $"Updated Sales Challan '{challanNo}' (Total Pcs: {grandTotalPcs}, Total Amount: {grandTotalAmount}).",
+                                    oldVal,
+                                    new { challanNo, challanDate = challanDate.ToString("yyyy-MM-dd"), grandTotalPcs, grandTotalAmount },
+                                    con,
+                                    tran
+                                );
+                            }
+
+                            tran.Commit();
+                            return new
+                            {
+                                Status = true,
+                                Message = req.SalesChallanID == 0 ? $"Sales Challan {challanNo} created successfully." : $"Sales Challan {challanNo} updated successfully.",
+                                SalesChallanID = challanId,
+                                ChallanNo = challanNo
+                            };
+                        }
+                        catch
+                        {
+                            try { tran.Rollback(); } catch { }
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "SaveSalesChallan", ex);
+                return new { Status = false, Message = "Unable to save Sales Challan: " + ex.Message };
+            }
+        }
+
+        private void InsertSalesChallanChildren(SqlConnection con, SqlTransaction tran, long challanId, List<SalesChallanDetailInput> details)
+        {
+            foreach (var d in details)
+            {
+                decimal detPcs = d.SubDetails.Sum(s => s.ChallanPcs);
+                decimal detAmt = Math.Round(detPcs * (d.Rate - d.DiscountPerPcs), 2);
+                long detId = 0;
+
+                using (SqlCommand cmdInsDet = new SqlCommand(@"
+                    INSERT INTO dbo.SalesChallanDetails
+                        (SalesChallanID, SaleOrderDetailID, DesignID, DesignNo, HSNCode, Pcs, Rate, DiscountPerPcs, Amount, IsActive)
+                    VALUES
+                        (@SalesChallanID, @SaleOrderDetailID, @DesignID, @DesignNo, @HSNCode, @Pcs, @Rate, @DiscountPerPcs, @Amount, 1);
+                    SELECT SCOPE_IDENTITY();", con, tran))
+                {
+                    cmdInsDet.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                    cmdInsDet.Parameters.Add("@SaleOrderDetailID", SqlDbType.Int).Value = d.SaleOrderDetailID;
+                    cmdInsDet.Parameters.Add("@DesignID", SqlDbType.Int).Value = (object)d.DesignID ?? DBNull.Value;
+                    cmdInsDet.Parameters.Add("@DesignNo", SqlDbType.NVarChar, 100).Value = (d.DesignNo ?? "").Trim();
+                    cmdInsDet.Parameters.Add("@HSNCode", SqlDbType.NVarChar, 50).Value = (object)(d.HSNCode ?? "").Trim() ?? DBNull.Value;
+                    cmdInsDet.Parameters.Add("@Pcs", SqlDbType.Decimal).Value = detPcs;
+                    cmdInsDet.Parameters.Add("@Rate", SqlDbType.Decimal).Value = d.Rate;
+                    cmdInsDet.Parameters.Add("@DiscountPerPcs", SqlDbType.Decimal).Value = d.DiscountPerPcs;
+                    cmdInsDet.Parameters.Add("@Amount", SqlDbType.Decimal).Value = detAmt;
+
+                    detId = Convert.ToInt64(cmdInsDet.ExecuteScalar());
+                }
+
+                foreach (var s in d.SubDetails)
+                {
+                    using (SqlCommand cmdInsSub = new SqlCommand(@"
+                        INSERT INTO dbo.SalesChallanSubDetails
+                            (SalesChallanDetailID, SaleOrderSubDetailID, ColourID, ColourName, SOQty, ChallanPcs, IsManual, IsActive)
+                        VALUES
+                            (@SalesChallanDetailID, @SaleOrderSubDetailID, @ColourID, @ColourName, @SOQty, @ChallanPcs, @IsManual, 1)", con, tran))
+                    {
+                        cmdInsSub.Parameters.Add("@SalesChallanDetailID", SqlDbType.BigInt).Value = detId;
+                        cmdInsSub.Parameters.Add("@SaleOrderSubDetailID", SqlDbType.Int).Value = (object)s.SaleOrderSubDetailID ?? DBNull.Value;
+                        cmdInsSub.Parameters.Add("@ColourID", SqlDbType.Int).Value = (object)s.ColourID ?? DBNull.Value;
+                        cmdInsSub.Parameters.Add("@ColourName", SqlDbType.NVarChar, 150).Value = (s.ColourName ?? "").Trim();
+                        cmdInsSub.Parameters.Add("@SOQty", SqlDbType.Decimal).Value = s.SOQty;
+                        cmdInsSub.Parameters.Add("@ChallanPcs", SqlDbType.Decimal).Value = s.ChallanPcs;
+                        cmdInsSub.Parameters.Add("@IsManual", SqlDbType.Bit).Value = s.IsManual;
+                        cmdInsSub.ExecuteNonQuery();
+                    }
+                }
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object DeleteSalesChallan(long salesChallanId)
+        {
+            try
+            {
+                if (salesChallanId <= 0) return new { Status = false, Message = "Valid SalesChallanID is required." };
+
+                int? userId = null;
+                if (HttpContext.Current?.Request?.Cookies["UserIDs"] != null)
+                {
+                    string[] parts = HttpContext.Current.Request.Cookies["UserIDs"].Value.Split('=');
+                    int parsedUid;
+                    if (int.TryParse(parts.Length > 1 ? parts[1] : parts[0], out parsedUid)) userId = parsedUid;
+                }
+
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    using (SqlTransaction tran = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            string challanNo = "";
+                            object oldVal = null;
+                            using (SqlCommand cmdOld = new SqlCommand(@"
+                                SELECT ChallanNo, ChallanDate, SaleOrderID, PartyId, TotalPcs, TotalAmount
+                                FROM dbo.SalesChallanMaster WITH (UPDLOCK, HOLDLOCK)
+                                WHERE SalesChallanID = @SalesChallanID AND IsActive = 1", con, tran))
+                            {
+                                cmdOld.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = salesChallanId;
+                                using (SqlDataReader rdr = cmdOld.ExecuteReader())
+                                {
+                                    if (!rdr.Read())
+                                    {
+                                        tran.Rollback();
+                                        return new { Status = false, Message = "Sales Challan not found." };
+                                    }
+                                    challanNo = rdr["ChallanNo"].ToString();
+                                    oldVal = new
+                                    {
+                                        ChallanNo = challanNo,
+                                        ChallanDate = Convert.ToDateTime(rdr["ChallanDate"]).ToString("yyyy-MM-dd"),
+                                        SaleOrderID = Convert.ToInt32(rdr["SaleOrderID"]),
+                                        TotalPcs = Convert.ToDecimal(rdr["TotalPcs"]),
+                                        TotalAmount = Convert.ToDecimal(rdr["TotalAmount"])
+                                    };
+                                }
+                            }
+
+                            using (SqlCommand cmdSub = new SqlCommand(@"
+                                UPDATE SCSD SET SCSD.IsActive = 0
+                                FROM dbo.SalesChallanSubDetails SCSD
+                                INNER JOIN dbo.SalesChallanDetails SCD ON SCD.SalesChallanDetailID = SCSD.SalesChallanDetailID
+                                WHERE SCD.SalesChallanID = @SalesChallanID AND SCSD.IsActive = 1", con, tran))
+                            {
+                                cmdSub.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = salesChallanId;
+                                cmdSub.ExecuteNonQuery();
+                            }
+
+                            using (SqlCommand cmdDet = new SqlCommand(@"
+                                UPDATE dbo.SalesChallanDetails SET IsActive = 0
+                                WHERE SalesChallanID = @SalesChallanID AND IsActive = 1", con, tran))
+                            {
+                                cmdDet.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = salesChallanId;
+                                cmdDet.ExecuteNonQuery();
+                            }
+
+                            using (SqlCommand cmdM = new SqlCommand(@"
+                                UPDATE dbo.SalesChallanMaster
+                                SET IsActive = 0, ModifiedBy = @ModifiedBy, ModifiedDate = GETDATE()
+                                WHERE SalesChallanID = @SalesChallanID AND IsActive = 1", con, tran))
+                            {
+                                cmdM.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = salesChallanId;
+                                cmdM.Parameters.Add("@ModifiedBy", SqlDbType.Int).Value = (object)userId ?? DBNull.Value;
+                                int rows = cmdM.ExecuteNonQuery();
+                                if (rows <= 0) throw new InvalidOperationException("Delete affected 0 rows.");
+                            }
+
+                            AuditLogHelper.LogDelete(
+                                "Sales Challan",
+                                "SalesChallanMaster",
+                                salesChallanId.ToString(),
+                                $"Deactivated Sales Challan '{challanNo}' (ID #{salesChallanId}).",
+                                oldVal,
+                                con,
+                                tran
+                            );
+
+                            tran.Commit();
+                            return new { Status = true, Message = $"Sales Challan '{challanNo}' deleted successfully." };
+                        }
+                        catch
+                        {
+                            try { tran.Rollback(); } catch { }
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "DeleteSalesChallan", ex);
+                return new { Status = false, Message = "Unable to delete Sales Challan." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object GetSalesChallanPendingReport(long companyId, string soNo, long partyId, string designNo, string challanNo, string colourName, string statusFilter)
+        {
+            try
+            {
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                var list = new List<object>();
+
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    string sql = @"
+                        SELECT
+                            SO.SaleOrderID,
+                            ISNULL(SO.OrderNo, '') AS OrderNo,
+                            CONVERT(VARCHAR(10), SO.OrderDate, 23) AS OrderDate,
+                            ISNULL(SO.CompanyId, 0) AS CompanyId,
+                            ISNULL(CM.CompanyName, '') AS CompanyName,
+                            ISNULL(SO.PartyId, 0) AS PartyId,
+                            ISNULL(PM.PartyName, '') AS PartyName,
+                            D.DetailID AS SaleOrderDetailID,
+                            ISNULL(D.DesignNo, '') AS DesignNo,
+                            ISNULL(DEFM.HSNCode, '') AS HSNCode,
+                            COALESCE(NULLIF(LTRIM(RTRIM(DCMD.ColorMatchingPhoto)), ''), NULLIF(LTRIM(RTRIM(DEFM.PhotoOfDesign)), ''), '') AS DesignImage,
+                            CASE WHEN ISNULL(D.Rate, 0) > 0 THEN ISNULL(D.Rate, 0) ELSE ISNULL(D.BrokerRate, 0) END AS Rate,
+                            SD.SubDetailID AS SaleOrderSubDetailID,
+                            ISNULL(SD.ColourName, '') AS ColourName,
+                            ISNULL(SD.Qty, 0) AS SOQty,
+                            ISNULL(CH.DispatchedPcs, 0) AS DispatchedPcs,
+                            (ISNULL(SD.Qty, 0) - ISNULL(CH.DispatchedPcs, 0)) AS PendingPcs,
+                            ISNULL(CH.ChallanNos, '') AS ChallanNos
+                        FROM dbo.SaleOrder SO
+                        INNER JOIN dbo.SaleOrderDetails D ON D.SaleOrderID = SO.SaleOrderID
+                        INNER JOIN dbo.SaleOrderSubDetails SD ON SD.DetailID = D.DetailID
+                            AND (COL_LENGTH('dbo.SaleOrderSubDetails','IsActive') IS NULL OR ISNULL(SD.IsActive, 1) = 1)
+                        LEFT JOIN dbo.CompanyMaster CM ON CM.CompanyId = SO.CompanyId
+                        LEFT JOIN dbo.PartyMaster PM ON PM.PartyId = SO.PartyId
+                        LEFT JOIN dbo.DesignEntryFormMaster DEFM
+                            ON (TRY_CAST(D.DesignID AS INT) = DEFM.DesignEntryFormID OR LTRIM(RTRIM(D.DesignNo)) = LTRIM(RTRIM(DEFM.DesignNo)))
+                        OUTER APPLY (
+                            SELECT
+                                SUM(SCSD.ChallanPcs) AS DispatchedPcs,
+                                STUFF((
+                                    SELECT DISTINCT ', ' + SCM2.ChallanNo
+                                    FROM dbo.SalesChallanSubDetails SCSD2
+                                    INNER JOIN dbo.SalesChallanDetails SCD2 ON SCD2.SalesChallanDetailID = SCSD2.SalesChallanDetailID AND SCD2.IsActive = 1
+                                    INNER JOIN dbo.SalesChallanMaster SCM2 ON SCM2.SalesChallanID = SCD2.SalesChallanID AND SCM2.IsActive = 1
+                                    WHERE SCSD2.IsActive = 1
+                                      AND SCSD2.SaleOrderSubDetailID = SD.SubDetailID
+                                    FOR XML PATH(''), TYPE
+                                ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS ChallanNos
+                            FROM dbo.SalesChallanSubDetails SCSD
+                            INNER JOIN dbo.SalesChallanDetails SCD ON SCD.SalesChallanDetailID = SCSD.SalesChallanDetailID AND SCD.IsActive = 1
+                            INNER JOIN dbo.SalesChallanMaster SCM ON SCM.SalesChallanID = SCD.SalesChallanID AND SCM.IsActive = 1
+                            WHERE SCSD.IsActive = 1
+                              AND SCSD.SaleOrderSubDetailID = SD.SubDetailID
+                        ) CH
+                        WHERE (@CompanyId <= 0 OR SO.CompanyId = @CompanyId)
+                          AND (@PartyId <= 0 OR SO.PartyId = @PartyId)
+                          AND (@SONo = '' OR SO.OrderNo LIKE '%' + @SONo + '%')
+                          AND (@DesignNo = '' OR D.DesignNo LIKE '%' + @DesignNo + '%')
+                          AND (@ColourName = '' OR SD.ColourName LIKE '%' + @ColourName + '%')
+                          AND (@ChallanNo = '' OR ISNULL(CH.ChallanNos, '') LIKE '%' + @ChallanNo + '%')
+                        ORDER BY SO.SaleOrderID DESC, D.DetailID, SD.SubDetailID";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        cmd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = companyId;
+                        cmd.Parameters.Add("@PartyId", SqlDbType.BigInt).Value = partyId;
+                        cmd.Parameters.Add("@SONo", SqlDbType.NVarChar, 50).Value = (soNo ?? "").Trim();
+                        cmd.Parameters.Add("@DesignNo", SqlDbType.NVarChar, 100).Value = (designNo ?? "").Trim();
+                        cmd.Parameters.Add("@ColourName", SqlDbType.NVarChar, 150).Value = (colourName ?? "").Trim();
+                        cmd.Parameters.Add("@ChallanNo", SqlDbType.NVarChar, 50).Value = (challanNo ?? "").Trim();
+
+                        string sf = (statusFilter ?? "ALL").Trim().ToUpperInvariant();
+                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                        {
+                            while (rdr.Read())
+                            {
+                                decimal soQty = Convert.ToDecimal(rdr["SOQty"]);
+                                decimal disp = Convert.ToDecimal(rdr["DispatchedPcs"]);
+                                decimal pending = soQty - disp;
+                                string status = pending > 0 ? (disp > 0 ? "PARTIAL" : "PENDING") : (pending < 0 ? "OVER-DISPATCHED" : "COMPLETED");
+
+                                if (sf == "PENDING" && pending <= 0) continue;
+                                if (sf == "COMPLETED" && pending > 0) continue;
+                                if (sf == "OVER" && pending >= 0) continue;
+
+                                list.Add(new
+                                {
+                                    SaleOrderID = Convert.ToInt32(rdr["SaleOrderID"]),
+                                    OrderNo = rdr["OrderNo"]?.ToString() ?? "",
+                                    OrderDate = rdr["OrderDate"]?.ToString() ?? "",
+                                    CompanyName = rdr["CompanyName"]?.ToString() ?? "",
+                                    PartyName = rdr["PartyName"]?.ToString() ?? "",
+                                    DesignNo = rdr["DesignNo"]?.ToString() ?? "",
+                                    HSNCode = rdr["HSNCode"]?.ToString() ?? "",
+                                    Rate = Convert.ToDecimal(rdr["Rate"]),
+                                    ColourName = rdr["ColourName"]?.ToString() ?? "",
+                                    SOQty = soQty,
+                                    DispatchedPcs = disp,
+                                    PendingPcs = pending,
+                                    ChallanNos = rdr["ChallanNos"]?.ToString() ?? "",
+                                    Status = status
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return new { Status = true, Data = list };
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "GetSalesChallanPendingReport", ex);
+                return new { Status = false, Message = "Failed to load SO Pending Report." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object GenerateSalesChallanPdf(long salesChallanId)
+        {
+            try
+            {
+                if (salesChallanId <= 0) return new { Status = false, Message = "Valid SalesChallanID is required." };
+
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+                string challanNo;
+                byte[] pdfBytes;
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    pdfBytes = BuildSalesChallanPdfBytes(con, salesChallanId, out challanNo);
+                }
+
+                if (pdfBytes == null || pdfBytes.Length == 0)
+                {
+                    return new { Status = false, Message = "Sales Challan not found." };
+                }
+
+                string safeFile = "SalesChallan_" + (challanNo ?? salesChallanId.ToString()).Replace("/", "_").Replace("\\", "_") + ".pdf";
+                return new
+                {
+                    Status = true,
+                    FileName = safeFile,
+                    PdfBase64 = Convert.ToBase64String(pdfBytes)
+                };
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "GenerateSalesChallanPdf", ex);
+                return new { Status = false, Message = "Failed to generate Sales Challan PDF." };
+            }
+        }
+
+        [WebMethod(EnableSession = true)]
+        public object SalesChallanReport(List<long> salesChallanID)
+        {
+            List<string> individualPdfFiles = new List<string>();
+            try
+            {
+                if (salesChallanID == null || salesChallanID.Count == 0)
+                {
+                    return new { Status = false, Message = "No Sales Challan selected.", FilePath = "" };
+                }
+
+                string generatedFolder = HttpContext.Current.Server.MapPath("~/GeneratedPDF/");
+                if (!Directory.Exists(generatedFolder)) Directory.CreateDirectory(generatedFolder);
+
+                string fileName = "SalesChallan_Merged_" + DateTime.Now.ToString("yyyyMMddHHmmss") + "_" + Guid.NewGuid().ToString("N") + ".pdf";
+                string pdfPath = Path.Combine(generatedFolder, fileName);
+
+                string reportPath = HttpContext.Current.Server.MapPath("~/Reports/SalesChallanReport.rpt");
+                string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
+
+                if (File.Exists(reportPath))
+                {
+                    using (SqlConnection con = new SqlConnection(cs))
+                    {
+                        con.Open();
+
+                        bool hasCustomSps = false;
+                        using (SqlCommand cmdChk = new SqlCommand("SELECT CASE WHEN OBJECT_ID('SPR_GetSalesChallan', 'P') IS NOT NULL OR OBJECT_ID('dbo.SPR_GetSalesChallan', 'P') IS NOT NULL THEN 1 ELSE 0 END", con))
+                        {
+                            hasCustomSps = Convert.ToInt32(cmdChk.ExecuteScalar()) == 1;
+                        }
+
+                        foreach (long challanId in salesChallanID)
+                        {
+                            if (challanId <= 0) continue;
+                            DataSet ds = new DataSet();
+
+                            if (hasCustomSps)
+                            {
+                                using (SqlCommand cmd = new SqlCommand("SPR_GetSalesChallan", con))
+                                {
+                                    cmd.CommandType = CommandType.StoredProcedure;
+                                    cmd.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    using (SqlDataAdapter da = new SqlDataAdapter(cmd)) { da.Fill(ds, "SaleOrderMaster"); }
+                                }
+                                using (SqlCommand cmd = new SqlCommand("SPR_GetSalesChallanDetails", con))
+                                {
+                                    cmd.CommandType = CommandType.StoredProcedure;
+                                    cmd.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    using (SqlDataAdapter da = new SqlDataAdapter(cmd)) { da.Fill(ds, "SaleOrderDetails"); }
+                                }
+                                using (SqlCommand cmd = new SqlCommand("SPR_GetSalesChallanAdditionalCharges", con))
+                                {
+                                    cmd.CommandType = CommandType.StoredProcedure;
+                                    cmd.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    using (SqlDataAdapter da = new SqlDataAdapter(cmd)) { da.Fill(ds, "SaleOrderAdditionalCharges"); }
+                                }
+                            }
+                            else
+                            {
+                                using (SqlCommand cmd = new SqlCommand(@"
+                                    SELECT
+                                        SCM.SalesChallanID AS SaleOrderID, SCM.CreatedDate AS DateAndTime, SCM.ChallanNo AS OrderNo,
+                                        CONVERT(VARCHAR(10), SCM.ChallanDate, 105) AS OrderDate, SCM.PartyId AS PartyID,
+                                        PM.PartyName, PM.BillingAddress, PM.MobileNo AS PartyMobileNo, PM.GSTIN AS PartyGSTIN,
+                                        PM.[State] AS PartyState, PM.City AS PartyCity, PM.Pincode AS PartyPincode,
+                                        BM.BrokerCode, BM.BrokerName, SCM.TransportID, TPM.TransportName, TPM.GSTNo AS TransportGST,
+                                        CAST(0 AS DECIMAL(18,2)) AS MarkupPercent,
+                                        ISNULL(D.TotalQty, 0) AS TotalQty, ISNULL(D.TotalAmount, 0) AS TotalAmount,
+                                        ISNULL(SO.DiscountPercent, 0) AS DiscountPercent,
+                                        CAST(ISNULL(D.TotalAmount, 0) * ISNULL(SO.DiscountPercent, 0) / 100.0 AS DECIMAL(18,2)) AS DiscountAmount,
+                                        CAST(ISNULL(D.TotalAmount, 0) - CAST(ISNULL(D.TotalAmount, 0) * ISNULL(SO.DiscountPercent, 0) / 100.0 AS DECIMAL(18,2)) AS DECIMAL(18,2)) AS TaxableAmount,
+                                        ISNULL(SO.GSTPercent, 0) AS GSTPercent,
+                                        CAST((ISNULL(D.TotalAmount, 0) - CAST(ISNULL(D.TotalAmount, 0) * ISNULL(SO.DiscountPercent, 0) / 100.0 AS DECIMAL(18,2))) * ISNULL(SO.GSTPercent, 0) / 100.0 AS DECIMAL(18,2)) AS GSTAmount,
+                                        CAST(0 AS DECIMAL(18,2)) AS RoundOff,
+                                        SCM.TotalAmount AS NetAmount,
+                                        '' AS AmountInWords,
+                                        ISNULL(SCM.Remarks, '') AS Remark, SCM.UserAccountId, SCM.FinancialYearID, SCM.CompanyId,
+                                        CM.CompanyName, CM.BusinessAddress, CM.GSTIN AS CompanyGSTIN, CM.MobileNo AS CompanyMobileNo,
+                                        CM.[State] AS CompanyState, CM.Email, CM.BankName, CM.ACNo, CM.IFSC
+                                    FROM dbo.SalesChallanMaster SCM
+                                    LEFT JOIN dbo.SaleOrder SO ON SO.SaleOrderID = SCM.SaleOrderID
+                                    LEFT JOIN dbo.PartyMaster PM ON SCM.PartyId = PM.PartyId
+                                    LEFT JOIN dbo.BrokerMaster BM ON SCM.BrokerID = CAST(BM.BrokerCode AS NVARCHAR(50))
+                                    LEFT JOIN dbo.TransportMaster TPM ON SCM.TransportID = CAST(TPM.TransportCode AS NVARCHAR(50))
+                                    LEFT JOIN dbo.ChallanCompanyMaster CM ON SCM.CompanyId = CM.ChallanCompanyId
+                                    OUTER APPLY (SELECT SUM(ISNULL(Pcs,0)) AS TotalQty, SUM(ISNULL(Pcs,0)*ISNULL(Rate,0)) AS TotalAmount FROM dbo.SalesChallanDetails WHERE SalesChallanID = SCM.SalesChallanID AND IsActive = 1) D
+                                    WHERE SCM.SalesChallanID = @SalesChallanID AND SCM.IsActive = 1", con))
+                                {
+                                    cmd.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    using (SqlDataAdapter da = new SqlDataAdapter(cmd)) { da.Fill(ds, "SaleOrderMaster"); }
+                                }
+                                using (SqlCommand cmd = new SqlCommand(@"
+                                    SELECT
+                                        SCD.SalesChallanDetailID AS DetailID, SCD.SalesChallanID AS SaleOrderID, SCD.DesignID, SCD.DesignNo,
+                                        COALESCE(NULLIF(LTRIM(RTRIM(FirstColorPhoto.ColorMatchingPhoto)), ''), NULLIF(LTRIM(RTRIM(DEFM.PhotoOfDesign)), ''), '') AS PhotoOfDesign,
+                                        '' AS ImagePath,
+                                        ISNULL(SCD.HSNCode, DEFM.HSNCode) AS HSNCode, SOD.ItemType, TM.[Type] AS TypeName,
+                                        (SELECT COUNT(*) FROM dbo.SalesChallanSubDetails C WHERE C.SalesChallanDetailID = SCD.SalesChallanDetailID AND C.IsActive = 1) AS NoOfColours,
+                                        STUFF((SELECT CHAR(13) + CHAR(10) + ISNULL(SCSD.ColourName, '') + ' - ' + CAST(CAST(ISNULL(SCSD.ChallanPcs, 0) AS DECIMAL(18,2)) AS VARCHAR(20))
+                                               FROM dbo.SalesChallanSubDetails SCSD WHERE SCSD.SalesChallanDetailID = SCD.SalesChallanDetailID AND SCSD.IsActive = 1 ORDER BY SCSD.SalesChallanSubDetailID FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS Colors,
+                                        ISNULL(SCD.Pcs, 0) AS Qty, ISNULL(SCD.Rate, 0) AS Rate,
+                                        CAST(ISNULL(SCD.Pcs, 0) * ISNULL(SCD.Rate, 0) AS DECIMAL(18,2)) AS Amount,
+                                        SOD.DesignColorMatchingID, ISNULL(SCD.Rate, 0) AS BrokerRate
+                                    FROM dbo.SalesChallanDetails SCD
+                                    LEFT JOIN dbo.SaleOrderDetails SOD ON SOD.DetailID = SCD.SaleOrderDetailID
+                                    LEFT JOIN dbo.TypeMaster TM ON SOD.ItemType = TM.TypeID
+                                    LEFT JOIN dbo.DesignEntryFormMaster DEFM ON (SCD.DesignID = DEFM.DesignEntryFormID OR LTRIM(RTRIM(SCD.DesignNo)) = LTRIM(RTRIM(DEFM.DesignNo)))
+                                    OUTER APPLY (SELECT TOP 1 DCMD.ColorMatchingPhoto FROM dbo.SalesChallanSubDetails S2 INNER JOIN dbo.DesignColorMatchingDetails DCMD ON S2.ColourID = DCMD.DesignColorMatchingDetailsID WHERE S2.SalesChallanDetailID = SCD.SalesChallanDetailID AND S2.IsActive = 1 ORDER BY S2.SalesChallanSubDetailID) FirstColorPhoto
+                                    WHERE SCD.SalesChallanID = @SalesChallanID AND SCD.IsActive = 1
+                                    ORDER BY SCD.SalesChallanDetailID", con))
+                                {
+                                    cmd.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    using (SqlDataAdapter da = new SqlDataAdapter(cmd)) { da.Fill(ds, "SaleOrderDetails"); }
+                                }
+                                using (SqlCommand cmd = new SqlCommand("SELECT CAST(@SalesChallanID AS INT) AS SaleOrderID, CAST('' AS NVARCHAR(MAX)) AS AdditionalCharges", con))
+                                {
+                                    cmd.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = challanId;
+                                    using (SqlDataAdapter da = new SqlDataAdapter(cmd)) { da.Fill(ds, "SaleOrderAdditionalCharges"); }
+                                }
+                            }
+
+                            if (!ds.Tables.Contains("SaleOrderMaster") || ds.Tables["SaleOrderMaster"].Rows.Count == 0) continue;
+                            if (!ds.Tables.Contains("SaleOrderDetails") || ds.Tables["SaleOrderDetails"].Rows.Count == 0) continue;
+                            if (!ds.Tables.Contains("SaleOrderAdditionalCharges")) ds.Tables.Add(new DataTable("SaleOrderAdditionalCharges"));
+
+                            DataTable master = ds.Tables["SaleOrderMaster"];
+                            if (!master.Columns.Contains("AmountInWords")) master.Columns.Add("AmountInWords", typeof(string));
+                            decimal netAmount = master.Rows[0]["NetAmount"] != DBNull.Value ? Convert.ToDecimal(master.Rows[0]["NetAmount"]) : 0m;
+                            master.Rows[0]["AmountInWords"] = NumberToWordsHelper.ConvertAmount(netAmount);
+
+                            DataTable details = ds.Tables["SaleOrderDetails"];
+                            foreach (DataRow row in details.Rows)
+                            {
+                                string photoPath = row["PhotoOfDesign"] != DBNull.Value ? Convert.ToString(row["PhotoOfDesign"]).Trim() : "";
+                                if (string.IsNullOrWhiteSpace(photoPath)) { row["ImagePath"] = ""; continue; }
+                                string phys = Path.Combine(@"E:\DesktopSoftwares\NikunjTextile\NikunjTextile", photoPath.Replace("/", "\\"));
+                                if (!File.Exists(phys))
+                                {
+                                    string localWeb = HttpContext.Current.Server.MapPath("~/" + photoPath.TrimStart('~', '/'));
+                                    if (File.Exists(localWeb)) phys = localWeb;
+                                }
+                                row["ImagePath"] = phys;
+                            }
+
+                            ReportDocument report = new ReportDocument();
+                            try
+                            {
+                                report.Load(reportPath, OpenReportMethod.OpenReportByTempCopy);
+                                SetCrystalDatabaseLogin(report, cs);
+                                report.SetDataSource(ds);
+
+                                for (int sIdx = 0; sIdx < report.ReportDefinition.Sections.Count; sIdx++)
+                                {
+                                    CrystalDecisions.CrystalReports.Engine.Section section = report.ReportDefinition.Sections[sIdx];
+                                    if (section == null) continue;
+                                    for (int oIdx = 0; oIdx < section.ReportObjects.Count; oIdx++)
+                                    {
+                                        ReportObject obj = section.ReportObjects[oIdx];
+                                        if (!(obj is SubreportObject)) continue;
+                                        string subName = ((SubreportObject)obj).SubreportName ?? "";
+                                        ReportDocument subRep = report.OpenSubreport(subName);
+                                        SetCrystalDatabaseLogin(subRep, cs);
+                                        if (subName.IndexOf("COLORS", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                                        if (subName.IndexOf("Detail", StringComparison.OrdinalIgnoreCase) >= 0) { subRep.SetDataSource(ds.Tables["SaleOrderDetails"]); continue; }
+                                        if (subName.IndexOf("Charge", StringComparison.OrdinalIgnoreCase) >= 0) { subRep.SetDataSource(ds.Tables["SaleOrderAdditionalCharges"]); continue; }
+                                        subRep.SetDataSource(ds.Tables["SaleOrderMaster"]);
+                                    }
+                                }
+
+                                foreach (ParameterFieldDefinition pf in report.DataDefinition.ParameterFields)
+                                {
+                                    if (pf.IsLinked()) continue;
+                                    bool isSub = !string.IsNullOrEmpty(pf.ReportName);
+                                    if (string.Equals(pf.Name, "@SalesChallanID", StringComparison.OrdinalIgnoreCase) ||
+                                        string.Equals(pf.Name, "SalesChallanID", StringComparison.OrdinalIgnoreCase) ||
+                                        string.Equals(pf.Name, "@SaleOrderID", StringComparison.OrdinalIgnoreCase) ||
+                                        string.Equals(pf.Name, "SaleOrderID", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        if (isSub) report.SetParameterValue(pf.Name, (int)challanId, pf.ReportName);
+                                        else report.SetParameterValue(pf.Name, (int)challanId);
+                                    }
+                                }
+                                string singlePdfPath = Path.Combine(generatedFolder, "Temp_SC_" + challanId + "_" + Guid.NewGuid().ToString("N") + ".pdf");
+                                report.ExportToDisk(ExportFormatType.PortableDocFormat, singlePdfPath);
+                                if (File.Exists(singlePdfPath)) individualPdfFiles.Add(singlePdfPath);
+                            }
+                            finally
+                            {
+                                try { report.Close(); } catch { }
+                                try { report.Dispose(); } catch { }
+                            }
+                        }
+                    }
+
+                    if (individualPdfFiles.Count == 0)
+                    {
+                        return new { Status = false, Message = "No PDF generated for selected Sales Challans.", FilePath = "" };
+                    }
+
+                    using (var document = new iTextSharp.text.Document())
+                    using (var fs = new FileStream(pdfPath, FileMode.Create))
+                    using (var copy = new iTextSharp.text.pdf.PdfCopy(document, fs))
+                    {
+                        document.Open();
+                        foreach (string p in individualPdfFiles)
+                        {
+                            using (var reader = new iTextSharp.text.pdf.PdfReader(p))
+                            {
+                                for (int page = 1; page <= reader.NumberOfPages; page++)
+                                {
+                                    copy.AddPage(copy.GetImportedPage(reader, page));
+                                }
+                            }
+                        }
+                        document.Close();
+                    }
+
+                    foreach (string p in individualPdfFiles) { try { if (File.Exists(p)) File.Delete(p); } catch { } }
+
+                    return new { Status = true, Message = "PDF generated successfully.", FilePath = "/GeneratedPDF/" + fileName };
+                }
+
+                // Fallback to iTextSharp if SalesChallanReport.rpt is not present
+                var pdfChunks = new List<byte[]>();
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    foreach (long id in salesChallanID)
+                    {
+                        if (id <= 0) continue;
+                        string cNo;
+                        byte[] bytes = BuildSalesChallanPdfBytes(con, id, out cNo);
+                        if (bytes != null && bytes.Length > 0) pdfChunks.Add(bytes);
+                    }
+                }
+
+                if (pdfChunks.Count == 0)
+                {
+                    return new { Status = false, Message = "No PDF generated for selected Sales Challans.", FilePath = "" };
+                }
+
+                using (var document = new iTextSharp.text.Document())
+                using (var fs = new FileStream(pdfPath, FileMode.Create))
+                using (var copy = new iTextSharp.text.pdf.PdfCopy(document, fs))
+                {
+                    document.Open();
+                    foreach (var chunk in pdfChunks)
+                    {
+                        using (var reader = new iTextSharp.text.pdf.PdfReader(chunk))
+                        {
+                            for (int page = 1; page <= reader.NumberOfPages; page++)
+                            {
+                                copy.AddPage(copy.GetImportedPage(reader, page));
+                            }
+                        }
+                    }
+                    document.Close();
+                }
+
+                return new { Status = true, Message = "PDF generated successfully.", FilePath = "/GeneratedPDF/" + fileName };
+            }
+            catch (Exception ex)
+            {
+                AuditLogHelper.LogError("Sales Challan", "SalesChallanReport", ex);
+                return new { Status = false, Message = "Failed to export Sales Challan PDF: " + ex.Message, FilePath = "" };
+            }
+        }
+
+        private iTextSharp.text.Image LoadChallanDesignImage(string rawPath)
+        {
+            if (string.IsNullOrWhiteSpace(rawPath)) return null;
+            string clean = rawPath.Trim().TrimStart('~', '/').Replace("/", "\\");
+            var candidates = new List<string>
+            {
+                HttpContext.Current?.Server?.MapPath("~/" + rawPath.Trim().TrimStart('~', '/')),
+                Path.Combine(@"E:\DesktopSoftwares\NikunjTextile\NikunjTextile", clean)
+            };
+
+            foreach (var p in candidates)
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(p) && File.Exists(p))
+                    {
+                        var img = iTextSharp.text.Image.GetInstance(p);
+                        img.ScaleToFit(36f, 36f);
+                        return img;
+                    }
+                }
+                catch { }
+            }
+
+            try
+            {
+                string url = rawPath.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                    ? rawPath
+                    : "https://weavelanesoft.in/" + rawPath.Trim().TrimStart('~', '/');
+                using (var wc = new System.Net.WebClient())
+                {
+                    byte[] data = wc.DownloadData(url);
+                    if (data != null && data.Length > 0)
+                    {
+                        var img = iTextSharp.text.Image.GetInstance(data);
+                        img.ScaleToFit(36f, 36f);
+                        return img;
+                    }
+                }
+            }
+            catch { }
+
+            return null;
+        }
+
+        private byte[] BuildSalesChallanPdfBytes(SqlConnection con, long salesChallanId, out string challanNo)
+        {
+            challanNo = "";
+            string challanDate = "", soNo = "";
+            string companyName = "", companyAddress = "", companyMobile = "", companyGstin = "";
+            string partyName = "", partyAddress = "", partyMobile = "", brokerName = "", transportName = "";
+            decimal totalPcs = 0m, totalAmount = 0m, discountPct = 0m, gstPct = 0m;
+
+            using (SqlCommand cmdM = new SqlCommand(@"
+                SELECT
+                    SCM.ChallanNo,
+                    CONVERT(VARCHAR(10), SCM.ChallanDate, 105) AS ChallanDateFmt,
+                    SCM.TotalPcs,
+                    SCM.TotalAmount,
+                    ISNULL(SO.OrderNo, '') AS OrderNo,
+                    ISNULL(SO.DiscountPercent, 0) AS DiscountPercent,
+                    ISNULL(SO.GSTPercent, 0) AS GSTPercent,
+                    ISNULL(CM.CompanyName, '') AS CompanyName,
+                    ISNULL(CM.BusinessAddress, '') AS CompanyAddress,
+                    ISNULL(CM.MobileNo, '') AS CompanyMobile,
+                    ISNULL(CM.GSTIN, '') AS CompanyGSTIN,
+                    ISNULL(PM.PartyName, '') AS PartyName,
+                    ISNULL(PM.BillingAddress, '') AS PartyAddress,
+                    ISNULL(PM.MobileNo, '') AS PartyMobile,
+                    ISNULL(BM.BrokerName, ISNULL(SCM.BrokerID, '')) AS BrokerName,
+                    ISNULL(TM.TransportName, ISNULL(SCM.TransportID, '')) AS TransportName
+                FROM dbo.SalesChallanMaster SCM
+                LEFT JOIN dbo.SaleOrder SO ON SO.SaleOrderID = SCM.SaleOrderID
+                LEFT JOIN dbo.ChallanCompanyMaster CM ON CM.ChallanCompanyId = SCM.CompanyId
+                LEFT JOIN dbo.PartyMaster PM ON PM.PartyId = SCM.PartyId
+                LEFT JOIN dbo.BrokerMaster BM ON SCM.BrokerID = CAST(BM.BrokerCode AS NVARCHAR(50))
+                LEFT JOIN dbo.TransportMaster TM ON SCM.TransportID = CAST(TM.TransportCode AS NVARCHAR(50))
+                WHERE SCM.SalesChallanID = @SalesChallanID AND SCM.IsActive = 1", con))
+            {
+                cmdM.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = salesChallanId;
+                using (SqlDataReader rdr = cmdM.ExecuteReader())
+                {
+                    if (!rdr.Read()) return null;
+                    challanNo = rdr["ChallanNo"]?.ToString() ?? "";
+                    challanDate = rdr["ChallanDateFmt"]?.ToString() ?? "";
+                    totalPcs = Convert.ToDecimal(rdr["TotalPcs"]);
+                    totalAmount = Convert.ToDecimal(rdr["TotalAmount"]);
+                    soNo = rdr["OrderNo"]?.ToString() ?? "";
+                    discountPct = Convert.ToDecimal(rdr["DiscountPercent"]);
+                    gstPct = Convert.ToDecimal(rdr["GSTPercent"]);
+                    companyName = rdr["CompanyName"]?.ToString() ?? "";
+                    companyAddress = rdr["CompanyAddress"]?.ToString() ?? "";
+                    companyMobile = rdr["CompanyMobile"]?.ToString() ?? "";
+                    companyGstin = rdr["CompanyGSTIN"]?.ToString() ?? "";
+                    partyName = rdr["PartyName"]?.ToString() ?? "";
+                    partyAddress = rdr["PartyAddress"]?.ToString() ?? "";
+                    partyMobile = rdr["PartyMobile"]?.ToString() ?? "";
+                    brokerName = rdr["BrokerName"]?.ToString() ?? "";
+                    transportName = rdr["TransportName"]?.ToString() ?? "";
+                }
+            }
+
+            var designRows = new List<Tuple<string, string, string, decimal, decimal, decimal, List<Tuple<string, decimal>>>>();
+            using (SqlCommand cmdD = new SqlCommand(@"
+                SELECT
+                    SCD.SalesChallanDetailID,
+                    SCD.DesignNo,
+                    ISNULL(SCD.HSNCode, '') AS HSNCode,
+                    COALESCE(NULLIF(LTRIM(RTRIM(DCMD.ColorMatchingPhoto)), ''), NULLIF(LTRIM(RTRIM(DEFM.PhotoOfDesign)), ''), '') AS DesignImage,
+                    SCD.Pcs,
+                    SCD.Rate,
+                    SCD.Amount,
+                    ISNULL(SCSD.ColourName, '') AS ColourName,
+                    ISNULL(SCSD.ChallanPcs, 0) AS ChallanPcs
+                FROM dbo.SalesChallanDetails SCD
+                LEFT JOIN dbo.DesignEntryFormMaster DEFM
+                    ON (SCD.DesignID = DEFM.DesignEntryFormID OR LTRIM(RTRIM(SCD.DesignNo)) = LTRIM(RTRIM(DEFM.DesignNo)))
+                LEFT JOIN dbo.SalesChallanSubDetails SCSD
+                    ON SCSD.SalesChallanDetailID = SCD.SalesChallanDetailID AND SCSD.IsActive = 1
+                LEFT JOIN dbo.DesignColorMatchingDetails DCMD
+                    ON DCMD.DesignColorMatchingDetailsID = SCSD.ColourID
+                WHERE SCD.SalesChallanID = @SalesChallanID AND SCD.IsActive = 1
+                ORDER BY SCD.SalesChallanDetailID, SCSD.SalesChallanSubDetailID", con))
+            {
+                cmdD.Parameters.Add("@SalesChallanID", SqlDbType.BigInt).Value = salesChallanId;
+                var map = new Dictionary<long, int>();
+                using (SqlDataReader rdr = cmdD.ExecuteReader())
+                {
+                    while (rdr.Read())
+                    {
+                        long detId = Convert.ToInt64(rdr["SalesChallanDetailID"]);
+                        string rowImg = rdr["DesignImage"]?.ToString() ?? "";
+                        if (!map.ContainsKey(detId))
+                        {
+                            var item = Tuple.Create(
+                                rdr["DesignNo"]?.ToString() ?? "",
+                                rdr["HSNCode"]?.ToString() ?? "",
+                                rowImg,
+                                Convert.ToDecimal(rdr["Pcs"]),
+                                Convert.ToDecimal(rdr["Rate"]),
+                                Convert.ToDecimal(rdr["Amount"]),
+                                new List<Tuple<string, decimal>>()
+                            );
+                            map[detId] = designRows.Count;
+                            designRows.Add(item);
+                        }
+                        else if (string.IsNullOrEmpty(designRows[map[detId]].Item3) && !string.IsNullOrEmpty(rowImg))
+                        {
+                            var cur = designRows[map[detId]];
+                            designRows[map[detId]] = Tuple.Create(cur.Item1, cur.Item2, rowImg, cur.Item4, cur.Item5, cur.Item6, cur.Item7);
+                        }
+
+                        string col = rdr["ColourName"]?.ToString() ?? "";
+                        decimal cPcs = Convert.ToDecimal(rdr["ChallanPcs"]);
+                        if (!string.IsNullOrEmpty(col))
+                        {
+                            designRows[map[detId]].Item7.Add(Tuple.Create(col, cPcs));
+                        }
+                    }
+                }
+            }
+
+            decimal grossTotal = designRows.Sum(d => Math.Round(d.Item4 * d.Item5, 2));
+            decimal discountAmt = Math.Round(grossTotal * discountPct / 100m, 2);
+            if (discountAmt > grossTotal) discountAmt = grossTotal;
+            decimal taxableAmt = grossTotal - discountAmt;
+            decimal gstAmt = Math.Round(taxableAmt * gstPct / 100m, 2);
+            decimal netAmt = totalAmount > 0 ? totalAmount : Math.Round(taxableAmt + gstAmt, 2);
+            string amountInWords = NumberToWordsHelper.ConvertAmount(netAmt);
+
+            using (var ms = new MemoryStream())
+            {
+                var doc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 22f, 22f, 22f, 22f);
+                iTextSharp.text.pdf.PdfWriter.GetInstance(doc, ms);
+                doc.Open();
+
+                var navy = new iTextSharp.text.BaseColor(30, 58, 95);
+                var lightBg = new iTextSharp.text.BaseColor(240, 244, 248);
+                var fontTitle = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.HELVETICA_BOLD, 15, navy);
+                var fontBanner = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.HELVETICA_BOLD, 10, iTextSharp.text.BaseColor.WHITE);
+                var fontSub = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.HELVETICA, 8.5f);
+                var fontBold = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.HELVETICA_BOLD, 8.5f);
+                var fontCell = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.HELVETICA, 8.5f);
+
+                // Banner + Company Header
+                var hdrTbl = new iTextSharp.text.pdf.PdfPTable(1) { WidthPercentage = 100 };
+                hdrTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("SALES CHALLAN", fontBanner))
+                {
+                    HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER,
+                    BackgroundColor = navy,
+                    Padding = 5
+                });
+                hdrTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(companyName.ToUpperInvariant(), fontTitle))
+                {
+                    HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER,
+                    PaddingTop = 6,
+                    PaddingBottom = 2,
+                    BorderWidthBottom = 0
+                });
+                hdrTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(companyAddress, fontSub))
+                {
+                    HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER,
+                    PaddingBottom = 2,
+                    BorderWidthTop = 0,
+                    BorderWidthBottom = 0
+                });
+                hdrTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase($"MOBILE NO: {companyMobile}   |   GSTIN: {companyGstin}", fontBold))
+                {
+                    HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER,
+                    PaddingBottom = 6,
+                    BorderWidthTop = 0
+                });
+                doc.Add(hdrTbl);
+
+                // Party + Challan Meta
+                var metaTbl = new iTextSharp.text.pdf.PdfPTable(new float[] { 60f, 40f }) { WidthPercentage = 100 };
+                var leftPhrase = new iTextSharp.text.Phrase();
+                leftPhrase.Add(new iTextSharp.text.Chunk("PARTY NAME: ", fontBold));
+                leftPhrase.Add(new iTextSharp.text.Chunk(partyName + "\n", fontCell));
+                leftPhrase.Add(new iTextSharp.text.Chunk("ADDRESS: ", fontBold));
+                leftPhrase.Add(new iTextSharp.text.Chunk(partyAddress + "\n", fontCell));
+                leftPhrase.Add(new iTextSharp.text.Chunk("MOBILE NO: ", fontBold));
+                leftPhrase.Add(new iTextSharp.text.Chunk(partyMobile + "\n", fontCell));
+                leftPhrase.Add(new iTextSharp.text.Chunk("BROKER: ", fontBold));
+                leftPhrase.Add(new iTextSharp.text.Chunk(brokerName, fontCell));
+
+                var rightPhrase = new iTextSharp.text.Phrase();
+                rightPhrase.Add(new iTextSharp.text.Chunk("CHALLAN NO: ", fontBold));
+                rightPhrase.Add(new iTextSharp.text.Chunk(challanNo + "\n", fontCell));
+                rightPhrase.Add(new iTextSharp.text.Chunk("CHALLAN DATE: ", fontBold));
+                rightPhrase.Add(new iTextSharp.text.Chunk(challanDate + "\n", fontCell));
+                rightPhrase.Add(new iTextSharp.text.Chunk("SALE ORDER NO: ", fontBold));
+                rightPhrase.Add(new iTextSharp.text.Chunk(soNo + "\n", fontCell));
+                rightPhrase.Add(new iTextSharp.text.Chunk("TRANSPORT: ", fontBold));
+                rightPhrase.Add(new iTextSharp.text.Chunk(transportName, fontCell));
+
+                metaTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(leftPhrase) { Padding = 6 });
+                metaTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(rightPhrase) { Padding = 6 });
+                doc.Add(metaTbl);
+
+                // Main Grid: NO | IMAGE | DESIGN NO | HSN | COLOR MATCHING | COL PCS | PCS | RATE | AMOUNT
+                var gridTbl = new iTextSharp.text.pdf.PdfPTable(new float[] { 5f, 10f, 14f, 9f, 24f, 8f, 8f, 9f, 13f }) { WidthPercentage = 100 };
+                string[] headers = { "NO", "IMAGE", "DESIGN NO", "HSN", "COLOR MATCHING", "COL PCS", "PCS", "RATE", "AMOUNT" };
+                foreach (var h in headers)
+                {
+                    gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(h, fontBold))
+                    {
+                        HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER,
+                        BackgroundColor = lightBg,
+                        Padding = 5
+                    });
+                }
+
+                int rowNo = 1;
+                foreach (var d in designRows)
+                {
+                    string colorLines = string.Join("\n", d.Item7.Select((c, i) => (i + 1) + ". " + c.Item1));
+                    string colorPcsLines = string.Join("\n", d.Item7.Select(c => c.Item2.ToString("0.##")));
+                    decimal rowGross = Math.Round(d.Item4 * d.Item5, 2);
+
+                    gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(rowNo.ToString(), fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER, VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE, Padding = 4 });
+
+                    var dImg = LoadChallanDesignImage(d.Item3);
+                    if (dImg != null)
+                    {
+                        gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(dImg) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER, VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE, Padding = 3 });
+                    }
+                    else
+                    {
+                        gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("-", fontSub)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER, VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE, Padding = 4 });
+                    }
+
+                    gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(d.Item1, fontBold)) { VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE, Padding = 4 });
+                    gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(d.Item2, fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER, VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE, Padding = 4 });
+                    gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(colorLines, fontCell)) { Padding = 4 });
+                    gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(colorPcsLines, fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, Padding = 4 });
+                    gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(d.Item4.ToString("0.##"), fontBold)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE, Padding = 4 });
+                    gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(d.Item5.ToString("0.00"), fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE, Padding = 4 });
+                    gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(rowGross.ToString("0.00"), fontBold)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE, Padding = 4 });
+                    rowNo++;
+                }
+
+                // Totals Row
+                gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("TOTAL PCS", fontBold)) { Colspan = 6, HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, BackgroundColor = lightBg, Padding = 5 });
+                gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(totalPcs.ToString("0.##"), fontBold)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, BackgroundColor = lightBg, Padding = 5 });
+                gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("GROSS", fontBold)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, BackgroundColor = lightBg, Padding = 5 });
+                gridTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(grossTotal.ToString("0.00"), fontBold)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, BackgroundColor = lightBg, Padding = 5 });
+                doc.Add(gridTbl);
+
+                // Summary + Amount in Words + Signature
+                var sumTbl = new iTextSharp.text.pdf.PdfPTable(new float[] { 60f, 22f, 18f }) { WidthPercentage = 100 };
+                var wordsPhrase = new iTextSharp.text.Phrase();
+                wordsPhrase.Add(new iTextSharp.text.Chunk("AMOUNT IN WORDS:\n", fontBold));
+                wordsPhrase.Add(new iTextSharp.text.Chunk(amountInWords + "\n\n", fontCell));
+                wordsPhrase.Add(new iTextSharp.text.Chunk($"FOR {companyName.ToUpperInvariant()}\n\n", fontBold));
+                wordsPhrase.Add(new iTextSharp.text.Chunk("AUTHORISED SIGNATURE", fontBold));
+
+                sumTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(wordsPhrase) { Rowspan = 4, Padding = 7 });
+
+                sumTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase($"DISCOUNT ({discountPct:0.##}%)", fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, Padding = 5 });
+                sumTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("-" + discountAmt.ToString("0.00"), fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, Padding = 5 });
+
+                sumTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("TAXABLE AMOUNT", fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, Padding = 5 });
+                sumTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(taxableAmt.ToString("0.00"), fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, Padding = 5 });
+
+                sumTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase($"GST ({gstPct:0.##}%)", fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, Padding = 5 });
+                sumTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("+" + gstAmt.ToString("0.00"), fontCell)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, Padding = 5 });
+
+                sumTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("NET CHALLAN AMOUNT", fontBold)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, BackgroundColor = lightBg, Padding = 6 });
+                sumTbl.AddCell(new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("Rs. " + netAmt.ToString("0.00"), fontBold)) { HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT, BackgroundColor = lightBg, Padding = 6 });
+
+                doc.Add(sumTbl);
+                doc.Close();
+                return ms.ToArray();
+            }
+        }
+
         #endregion
 
     }
