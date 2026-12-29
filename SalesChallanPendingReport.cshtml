@@ -73,7 +73,9 @@
     .erp-table-container {
         border: 1px solid var(--erp-border);
         border-radius: 10px;
-        overflow-x: auto;
+        overflow: auto;
+        max-height: calc(100vh - 335px);
+        min-height: 260px;
         background: #FFFFFF;
     }
     #tblPendingReport {
@@ -86,23 +88,93 @@
         background-color: var(--erp-navy) !important;
         color: #fff !important;
         font-weight: 600 !important;
-        font-size: 12px !important;
+        font-size: 11px !important;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.4px;
         white-space: nowrap !important;
         border: none !important;
-        padding: 12px 12px !important;
+        padding: 9px 8px !important;
+        position: sticky;
+        top: 0;
+        z-index: 3;
     }
     #tblPendingReport tbody td {
-        font-size: 13px;
+        font-size: 12.5px;
         vertical-align: middle;
         white-space: nowrap;
         border: none !important;
         border-top: 1px solid #F1F5F9 !important;
-        padding: 10px 12px !important;
+        padding: 8px 8px !important;
     }
+    #tblPendingReport tbody td:nth-child(5) {
+        white-space: normal;
+        max-width: 220px;
+    }
+    .rpt-tab-bar {
+        display: inline-flex;
+        background: #F1F5F9;
+        padding: 4px;
+        border-radius: 10px;
+        border: 1px solid var(--erp-border);
+        gap: 4px;
+    }
+    .rpt-tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--erp-text-muted);
+        font-weight: 600;
+        font-size: 13px;
+        padding: 7px 16px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .rpt-tab-btn:hover { color: var(--erp-navy); }
+    .rpt-tab-btn.active {
+        background: #FFFFFF;
+        color: var(--erp-navy);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .rpt-tab-count {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: #E2E8F0;
+        color: #334155;
+    }
+    .rpt-tab-btn.active .rpt-tab-count.pending { background: #FEE2E2; color: #B91C1C; }
+    .rpt-tab-btn.active .rpt-tab-count.allocated { background: #DCFCE7; color: #15803D; }
     #tblPendingReport tbody tr:hover td {
         background-color: #F8FAFC !important;
+    }
+    .rpt-so-row { cursor: pointer; }
+    .rpt-so-row td {
+        background-color: #EFF6FF !important;
+        border-top: 1px solid #CBD5E1 !important;
+        font-weight: 600;
+    }
+    .rpt-so-row:hover td { background-color: #DBEAFE !important; }
+    .rpt-design-row { cursor: pointer; }
+    .rpt-design-row td {
+        background-color: #F8FAFC !important;
+        border-top: 1px solid #E2E8F0 !important;
+    }
+    .rpt-design-row:hover td { background-color: #F1F5F9 !important; }
+    .rpt-color-row td {
+        background-color: #FFFFFF !important;
+        font-size: 12.5px !important;
+    }
+    .rpt-chevron {
+        display: inline-block;
+        transition: transform 0.15s ease;
+        color: var(--erp-blue);
+    }
+    .is-open .rpt-chevron {
+        transform: rotate(90deg);
     }
 </style>
 
@@ -124,79 +196,78 @@
 
     <div class="card erp-card mb-3">
         <div class="card-body p-3">
-            <div class="row g-3 align-items-center">
+            <div class="row g-2 align-items-center">
                 <div class="col-md-2">
                     <div class="field-wrapper mb-0">
-                        <select id="rptCompany" class="form-control no-select2"></select>
+                        <select id="rptCompany" class="form-control"></select>
                         <div class="field-placeholder">Company Name</div>
                     </div>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <div class="field-wrapper mb-0">
-                        <input type="text" id="rptSONo" class="form-control" placeholder="SO No..." />
-                        <div class="field-placeholder">SO No</div>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <div class="field-wrapper mb-0">
-                        <select id="rptParty" class="form-control no-select2"></select>
+                        <select id="rptParty" class="form-control"></select>
                         <div class="field-placeholder">Party Name</div>
                     </div>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md">
                     <div class="field-wrapper mb-0">
-                        <input type="text" id="rptDesignNo" class="form-control" placeholder="Design No..." />
+                        <select id="rptSONo" class="form-control">
+                            <option value="">All SO Nos</option>
+                        </select>
+                        <div class="field-placeholder">SO No</div>
+                    </div>
+                </div>
+                <div class="col-md">
+                    <div class="field-wrapper mb-0">
+                        <select id="rptDesignNo" class="form-control">
+                            <option value="">All Designs</option>
+                        </select>
                         <div class="field-placeholder">Design No</div>
                     </div>
                 </div>
-                <div class="col-md-1">
+                <div class="col-md">
                     <div class="field-wrapper mb-0">
-                        <input type="text" id="rptChallanNo" class="form-control" placeholder="Challan..." />
+                        <select id="rptChallanNo" class="form-control">
+                            <option value="">All Challans</option>
+                        </select>
                         <div class="field-placeholder">Challan No</div>
                     </div>
                 </div>
-                <div class="col-md-1">
+                <div class="col-md">
                     <div class="field-wrapper mb-0">
-                        <input type="text" id="rptColour" class="form-control" placeholder="Color..." />
+                        <select id="rptColour" class="form-control">
+                            <option value="">All Colors</option>
+                        </select>
                         <div class="field-placeholder">Color</div>
                     </div>
                 </div>
-                <div class="col-md-1">
-                    <div class="field-wrapper mb-0">
-                        <select id="rptStatus" class="form-control no-select2">
-                            <option value="PENDING">Pending</option>
-                            <option value="ALL">All</option>
-                            <option value="COMPLETED">Completed</option>
-                            <option value="OVER">Over</option>
-                        </select>
-                        <div class="field-placeholder">Status</div>
-                    </div>
-                </div>
-                <div class="col-md-1 d-flex gap-1">
-                    <button type="button" id="btnRunReport" class="erp-btn-primary justify-content-center w-100" style="padding: 9px 10px;" title="Search"><i class="bi bi-search"></i></button>
-                    <button type="button" id="btnResetReport" class="erp-btn-secondary justify-content-center" style="padding: 9px 10px;" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></button>
+                <div class="col-md-auto d-flex gap-2">
+                    <button type="button" id="btnRunReport" class="erp-btn-primary justify-content-center" style="padding: 9px 14px;" title="Search"><i class="bi bi-search"></i></button>
+                    <button type="button" id="btnResetReport" class="erp-btn-secondary justify-content-center" style="padding: 9px 14px;" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-2 mb-3">
-        <div class="col-md-3">
-            <div class="card erp-card"><div class="card-body py-2"><small class="text-muted">Total SO Qty</small><h5 class="mb-0 fw-bold" id="kpiSOQty">0.00</h5></div></div>
-        </div>
-        <div class="col-md-3">
-            <div class="card erp-card"><div class="card-body py-2"><small class="text-muted">Total Dispatched Pcs</small><h5 class="mb-0 fw-bold text-success" id="kpiDispQty">0.00</h5></div></div>
-        </div>
-        <div class="col-md-3">
-            <div class="card erp-card"><div class="card-body py-2"><small class="text-muted">Total Pending Pcs</small><h5 class="mb-0 fw-bold text-danger" id="kpiPendQty">0.00</h5></div></div>
-        </div>
-        <div class="col-md-3">
-            <div class="card erp-card"><div class="card-body py-2"><small class="text-muted">Matching Rows</small><h5 class="mb-0 fw-bold text-primary" id="kpiRows">0</h5></div></div>
-        </div>
-    </div>
-
     <div class="card erp-card">
-        <div class="card-body p-4">
+        <div class="card-body p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="rpt-tab-bar" role="tablist">
+                    <button type="button" class="rpt-tab-btn active" id="tabPending" data-tab="PENDING">
+                        <i class="bi bi-hourglass-split text-danger"></i> Pending
+                        <span class="rpt-tab-count pending" id="cntTabPending">0</span>
+                    </button>
+                    <button type="button" class="rpt-tab-btn" id="tabAllocated" data-tab="ALLOCATED">
+                        <i class="bi bi-check2-circle text-success"></i> Allocated
+                        <span class="rpt-tab-count allocated" id="cntTabAllocated">0</span>
+                    </button>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small text-muted d-none d-md-inline me-2"><i class="bi bi-diagram-3 me-1"></i> Click <strong>SO No</strong> &rarr; <strong>Design No</strong> &rarr; <strong>Color Matching</strong></span>
+                    <button type="button" id="btnExpandAll" class="erp-btn-secondary py-1 px-2" style="font-size:12px;"><i class="bi bi-arrows-expand"></i> Expand All</button>
+                    <button type="button" id="btnCollapseAll" class="erp-btn-secondary py-1 px-2" style="font-size:12px;"><i class="bi bi-arrows-collapse"></i> Collapse All</button>
+                </div>
+            </div>
             <div class="erp-table-container">
                 <table id="tblPendingReport" class="table mb-0">
                     <thead>
@@ -207,14 +278,9 @@
                             <th>SO Date</th>
                             <th>Party Name</th>
                             <th>Design No</th>
-                            <th>HSN</th>
                             <th>Color Matching</th>
-                            <th class="text-end">Rate</th>
                             <th class="text-end">SO Qty</th>
-                            <th class="text-end">Dispatched</th>
-                            <th class="text-end">Pending</th>
-                            <th>Challan Nos</th>
-                            <th class="text-center">Status</th>
+                            <th class="text-end" id="thQtyMetric">Pending</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -227,22 +293,36 @@
 @section Scripts{
 <script>
     var dtPending = null;
+    var masterReportRows = [];
+    var allReportRows = [];
+    var activeReportTab = "PENDING";
 
     $(document).ready(function () {
-        loadReportDropdowns(function () {
+        if (typeof window.initAllSelect2 === "function") window.initAllSelect2();
+        loadPendingReport();
+
+        $("#btnRunReport").on("click", loadPendingReport);
+        $("#rptCompany, #rptParty, #rptSONo, #rptDesignNo, #rptChallanNo, #rptColour").on("change", function () {
+            applyClientFilters();
+        });
+        $("#btnResetReport").on("click", function () {
+            $("#rptCompany").val("").trigger("change.select2");
+            $("#rptParty").val("").trigger("change.select2");
+            $("#rptSONo").val("").trigger("change.select2");
+            $("#rptDesignNo").val("").trigger("change.select2");
+            $("#rptChallanNo").val("").trigger("change.select2");
+            $("#rptColour").val("").trigger("change.select2");
             loadPendingReport();
         });
 
-        $("#btnRunReport").on("click", loadPendingReport);
-        $("#btnResetReport").on("click", function () {
-            $("#rptCompany").val("0");
-            $("#rptParty").val("0");
-            $("#rptSONo").val("");
-            $("#rptDesignNo").val("");
-            $("#rptChallanNo").val("");
-            $("#rptColour").val("");
-            $("#rptStatus").val("PENDING");
-            loadPendingReport();
+        $(".rpt-tab-btn").on("click", function () {
+            var tab = $(this).attr("data-tab");
+            if (tab === activeReportTab) return;
+            activeReportTab = tab;
+            $(".rpt-tab-btn").removeClass("active");
+            $(this).addClass("active");
+            populateFilterDropdownsForActiveTab();
+            applyClientFilters();
         });
     });
 
@@ -271,8 +351,9 @@
                         pHtml += '<option value="' + p.PartyId + '">' + escHtml(p.PartyName) + '</option>';
                     });
                 }
-                $("#rptCompany").html(cHtml);
-                $("#rptParty").html(pHtml);
+                $("#rptCompany").html(cHtml).trigger("change.select2");
+                $("#rptParty").html(pHtml).trigger("change.select2");
+                if (typeof window.initAllSelect2 === "function") window.initAllSelect2();
                 if (typeof cb === "function") cb();
             },
             error: function () { if (typeof cb === "function") cb(); }
@@ -281,13 +362,13 @@
 
     function loadPendingReport() {
         var payload = {
-            companyId: parseInt($("#rptCompany").val() || "0", 10),
-            soNo: $("#rptSONo").val() || "",
-            partyId: parseInt($("#rptParty").val() || "0", 10),
-            designNo: $("#rptDesignNo").val() || "",
-            challanNo: $("#rptChallanNo").val() || "",
-            colourName: $("#rptColour").val() || "",
-            statusFilter: $("#rptStatus").val() || "PENDING"
+            companyId: 0,
+            soNo: "",
+            partyId: 0,
+            designNo: "",
+            challanNo: "",
+            colourName: "",
+            statusFilter: "ALL"
         };
 
         $.ajax({
@@ -298,51 +379,265 @@
             data: JSON.stringify(payload),
             success: function (res) {
                 var d = parseWs(res);
-                var tbody = $("#tblPendingReport tbody");
-                tbody.empty();
+                masterReportRows = (d && d.Status && Array.isArray(d.Data)) ? d.Data : [];
+                populateFilterDropdownsForActiveTab();
+                applyClientFilters();
+            }
+        });
+    }
 
-                var totSo = 0, totDisp = 0, totPend = 0, cnt = 0;
+    function populateFilterDropdownsForActiveTab() {
+        var isAllocatedTab = activeReportTab === "ALLOCATED";
+        var tabRows = $.grep(masterReportRows || [], function (r) {
+            if (isAllocatedTab) return Number(r.DispatchedPcs || 0) > 0;
+            return Number(r.PendingPcs || 0) > 0;
+        });
 
-                if (d && d.Status && Array.isArray(d.Data) && d.Data.length > 0) {
-                    cnt = d.Data.length;
-                    $.each(d.Data, function (idx, r) {
-                        totSo += Number(r.SOQty || 0);
-                        totDisp += Number(r.DispatchedPcs || 0);
-                        totPend += Number(r.PendingPcs || 0);
+        var compSet = {}, partySet = {}, soSet = {}, desSet = {}, chSet = {}, colSet = {};
+        $.each(tabRows, function (_, r) {
+            if (r.CompanyName) compSet[String(r.CompanyName).trim()] = true;
+            if (r.PartyName) partySet[String(r.PartyName).trim()] = true;
+            if (r.OrderNo) soSet[String(r.OrderNo).trim()] = true;
+            if (r.DesignNo) desSet[String(r.DesignNo).trim()] = true;
+            if (r.ColourName) colSet[String(r.ColourName).trim()] = true;
+            if (r.ChallanNos) {
+                $.each(String(r.ChallanNos).split(","), function (_, c) {
+                    var t = $.trim(c);
+                    if (t) chSet[t] = true;
+                });
+            }
+        });
 
-                        var badgeCls = "bg-warning text-dark";
-                        if (r.Status === "COMPLETED") badgeCls = "bg-success";
-                        else if (r.Status === "OVER-DISPATCHED") badgeCls = "bg-danger";
-                        else if (r.Status === "PARTIAL") badgeCls = "bg-info text-dark";
+        function fillSelect(sel, defaultLabel, mapObj) {
+            var cur = $(sel).val() || "";
+            var keys = Object.keys(mapObj).sort(function (a, b) {
+                return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+            });
+            var html = '<option value="">' + defaultLabel + '</option>';
+            $.each(keys, function (_, k) {
+                html += '<option value="' + escHtml(k) + '">' + escHtml(k) + '</option>';
+            });
+            $(sel).html(html);
+            if (cur && mapObj[cur]) $(sel).val(cur);
+            $(sel).trigger("change.select2");
+        }
+
+        fillSelect("#rptCompany", "All Companies", compSet);
+        fillSelect("#rptParty", "All Parties", partySet);
+        fillSelect("#rptSONo", "All SO Nos", soSet);
+        fillSelect("#rptDesignNo", "All Designs", desSet);
+        fillSelect("#rptChallanNo", "All Challans", chSet);
+        fillSelect("#rptColour", "All Colors", colSet);
+    }
+
+    function applyClientFilters() {
+        var compTxt = $("#rptCompany").val() || "";
+        var partyTxt = $("#rptParty").val() || "";
+        var soVal = $("#rptSONo").val() || "";
+        var desVal = $("#rptDesignNo").val() || "";
+        var chVal = $("#rptChallanNo").val() || "";
+        var colVal = $("#rptColour").val() || "";
+
+        allReportRows = $.grep(masterReportRows, function (r) {
+            if (compTxt && $.trim(r.CompanyName || "") !== compTxt) return false;
+            if (partyTxt && $.trim(r.PartyName || "") !== partyTxt) return false;
+            if (soVal && $.trim(r.OrderNo || "") !== soVal) return false;
+            if (desVal && $.trim(r.DesignNo || "") !== desVal) return false;
+            if (colVal && $.trim(r.ColourName || "") !== colVal) return false;
+            if (chVal) {
+                var list = $.map(String(r.ChallanNos || "").split(","), function (x) { return $.trim(x); });
+                if ($.inArray(chVal, list) === -1) return false;
+            }
+            return true;
+        });
+
+        var pendCount = 0;
+        var allocCount = 0;
+        $.each(allReportRows, function (_, r) {
+            if (Number(r.PendingPcs || 0) > 0) pendCount++;
+            if (Number(r.DispatchedPcs || 0) > 0) allocCount++;
+        });
+        $("#cntTabPending").text(pendCount);
+        $("#cntTabAllocated").text(allocCount);
+
+        renderActiveTabReport();
+    }
+
+    function renderActiveTabReport() {
+        var isAllocatedTab = activeReportTab === "ALLOCATED";
+        $("#thQtyMetric").text(isAllocatedTab ? "Allocated" : "Pending");
+
+        var tbody = $("#tblPendingReport tbody");
+        tbody.empty();
+
+        var rows = $.grep(allReportRows, function (r) {
+            if (isAllocatedTab) return Number(r.DispatchedPcs || 0) > 0;
+            return Number(r.PendingPcs || 0) > 0;
+        });
+
+        var totSo = 0, totDisp = 0, totPend = 0, cnt = rows.length;
+
+        if (rows.length > 0) {
+            var soMap = {};
+            var soList = [];
+
+            $.each(rows, function (_, r) {
+                        var soQty = Number(r.SOQty || 0);
+                        var disp = Number(r.DispatchedPcs || 0);
+                        var pend = Number(r.PendingPcs || 0);
+                        totSo += soQty;
+                        totDisp += disp;
+                        totPend += pend;
+
+                        var soKey = String(r.SaleOrderID || r.OrderNo || "");
+                        if (!soMap[soKey]) {
+                            soMap[soKey] = {
+                                key: soKey,
+                                CompanyName: r.CompanyName || "",
+                                OrderNo: r.OrderNo || "",
+                                OrderDate: r.OrderDate || "",
+                                PartyName: r.PartyName || "",
+                                totalSO: 0, totalDisp: 0, totalPend: 0,
+                                challans: {},
+                                designMap: {},
+                                designs: []
+                            };
+                            soList.push(soMap[soKey]);
+                        }
+                        var soObj = soMap[soKey];
+                        soObj.totalSO += soQty;
+                        soObj.totalDisp += disp;
+                        soObj.totalPend += pend;
+
+                        var desKey = (r.DesignNo || "") + "|" + (r.HSNCode || "") + "|" + Number(r.Rate || 0);
+                        if (!soObj.designMap[desKey]) {
+                            soObj.designMap[desKey] = {
+                                key: soKey + "::" + soObj.designs.length,
+                                DesignNo: r.DesignNo || "",
+                                HSNCode: r.HSNCode || "",
+                                Rate: Number(r.Rate || 0),
+                                totalSO: 0, totalDisp: 0, totalPend: 0,
+                                challans: {},
+                                colors: []
+                            };
+                            soObj.designs.push(soObj.designMap[desKey]);
+                        }
+                        var desObj = soObj.designMap[desKey];
+                        desObj.totalSO += soQty;
+                        desObj.totalDisp += disp;
+                        desObj.totalPend += pend;
+
+                        if (r.ChallanNos) {
+                            $.each(String(r.ChallanNos).split(","), function (_, cn) {
+                                var t = $.trim(cn);
+                                if (t) { soObj.challans[t] = true; desObj.challans[t] = true; }
+                            });
+                        }
+                        desObj.colors.push(r);
+                    });
+
+                    $.each(soList, function (si, soObj) {
+                        var totalColors = 0;
+                        $.each(soObj.designs, function (_, dg) { totalColors += dg.colors.length; });
+                        var soMetricVal = isAllocatedTab ? soObj.totalDisp : soObj.totalPend;
+                        var soMetricCls = isAllocatedTab ? "text-success" : "text-danger";
 
                         tbody.append(
-                            '<tr>' +
-                                '<td>' + (idx + 1) + '</td>' +
-                                '<td>' + escHtml(r.CompanyName) + '</td>' +
-                                '<td class="fw-bold text-primary">' + escHtml(r.OrderNo) + '</td>' +
-                                '<td><i class="bi bi-calendar3 text-muted me-1"></i>' + escHtml(r.OrderDate) + '</td>' +
-                                '<td>' + escHtml(r.PartyName) + '</td>' +
-                                '<td class="fw-semibold">' + escHtml(r.DesignNo) + '</td>' +
-                                '<td>' + escHtml(r.HSNCode) + '</td>' +
-                                '<td>' + escHtml(r.ColourName) + '</td>' +
-                                '<td class="text-end">Rs. ' + Number(r.Rate || 0).toFixed(2) + '</td>' +
-                                '<td class="text-end">' + Number(r.SOQty || 0).toFixed(2) + '</td>' +
-                                '<td class="text-end text-success fw-semibold">' + Number(r.DispatchedPcs || 0).toFixed(2) + '</td>' +
-                                '<td class="text-end text-danger fw-bold">' + Number(r.PendingPcs || 0).toFixed(2) + '</td>' +
-                                '<td>' + escHtml(r.ChallanNos) + '</td>' +
-                                '<td class="text-center"><span class="badge ' + badgeCls + '">' + escHtml(r.Status) + '</span></td>' +
+                            '<tr class="rpt-so-row" data-sokey="' + escHtml(soObj.key) + '" data-open="0">' +
+                                '<td><i class="bi bi-chevron-right rpt-chevron me-1"></i>' + (si + 1) + '</td>' +
+                                '<td>' + escHtml(soObj.CompanyName) + '</td>' +
+                                '<td class="fw-bold text-primary">' + escHtml(soObj.OrderNo) + '</td>' +
+                                '<td><i class="bi bi-calendar3 text-muted me-1"></i>' + escHtml(soObj.OrderDate) + '</td>' +
+                                '<td>' + escHtml(soObj.PartyName) + '</td>' +
+                                '<td><span class="badge bg-white text-primary border">' + soObj.designs.length + ' Design' + (soObj.designs.length === 1 ? '' : 's') + '</span></td>' +
+                                '<td><span class="text-muted small">' + totalColors + ' Color' + (totalColors === 1 ? '' : 's') + '</span></td>' +
+                                '<td class="text-end">' + soObj.totalSO.toFixed(2) + '</td>' +
+                                '<td class="text-end ' + soMetricCls + '">' + soMetricVal.toFixed(2) + '</td>' +
                             '</tr>'
                         );
-                    });
-                } else {
-                    tbody.append('<tr><td colspan="14" class="text-center text-muted py-4">No pending SO records found.</td></tr>');
-                }
 
-                $("#kpiSOQty").text(totSo.toFixed(2));
-                $("#kpiDispQty").text(totDisp.toFixed(2));
-                $("#kpiPendQty").text(totPend.toFixed(2));
-                $("#kpiRows").text(cnt);
+                        $.each(soObj.designs, function (_, desObj) {
+                            var desMetricVal = isAllocatedTab ? desObj.totalDisp : desObj.totalPend;
+                            var desMetricCls = isAllocatedTab ? "text-success" : "text-danger";
+
+                            tbody.append(
+                                '<tr class="rpt-design-row d-none" data-sokey="' + escHtml(soObj.key) + '" data-deskey="' + escHtml(desObj.key) + '" data-open="0">' +
+                                    '<td></td><td></td><td></td><td></td><td></td>' +
+                                    '<td class="fw-semibold"><span class="ps-2"><i class="bi bi-chevron-right rpt-chevron me-1"></i>' + escHtml(desObj.DesignNo) + '</span></td>' +
+                                    '<td><span class="badge bg-light text-dark border">' + desObj.colors.length + ' Color' + (desObj.colors.length === 1 ? '' : 's') + '</span></td>' +
+                                    '<td class="text-end fw-semibold">' + desObj.totalSO.toFixed(2) + '</td>' +
+                                    '<td class="text-end ' + desMetricCls + ' fw-semibold">' + desMetricVal.toFixed(2) + '</td>' +
+                                '</tr>'
+                            );
+
+                            $.each(desObj.colors, function (_, r) {
+                                var colMetricVal = isAllocatedTab ? Number(r.DispatchedPcs || 0) : Number(r.PendingPcs || 0);
+                                var colMetricCls = isAllocatedTab ? "text-success" : "text-danger";
+
+                                tbody.append(
+                                    '<tr class="rpt-color-row d-none" data-sokey="' + escHtml(soObj.key) + '" data-deskey="' + escHtml(desObj.key) + '">' +
+                                        '<td></td><td></td><td></td><td></td><td></td><td></td>' +
+                                        '<td><span class="ps-3"><i class="bi bi-dot me-1 text-muted"></i>' + escHtml(r.ColourName) + '</span></td>' +
+                                        '<td class="text-end">' + Number(r.SOQty || 0).toFixed(2) + '</td>' +
+                                        '<td class="text-end ' + colMetricCls + ' fw-bold">' + colMetricVal.toFixed(2) + '</td>' +
+                                    '</tr>'
+                                );
+                            });
+                        });
+                    });
+
+            bindReportGroupEvents();
+        } else {
+            var emptyMsg = isAllocatedTab ? "No allocated / dispatched records found." : "No pending SO records found.";
+            tbody.append('<tr><td colspan="9" class="text-center text-muted py-4">' + emptyMsg + '</td></tr>');
+        }
+    }
+
+    function bindReportGroupEvents() {
+        $(".rpt-so-row").off("click").on("click", function () {
+            var $row = $(this);
+            var soKey = $row.attr("data-sokey");
+            var isOpen = $row.attr("data-open") === "1";
+            if (isOpen) {
+                $row.attr("data-open", "0").removeClass("is-open");
+                $('.rpt-design-row[data-sokey="' + soKey + '"]').addClass("d-none");
+                $('.rpt-color-row[data-sokey="' + soKey + '"]').addClass("d-none");
+            } else {
+                $row.attr("data-open", "1").addClass("is-open");
+                $('.rpt-design-row[data-sokey="' + soKey + '"]').each(function () {
+                    var $dRow = $(this);
+                    $dRow.removeClass("d-none");
+                    if ($dRow.attr("data-open") === "1") {
+                        $('.rpt-color-row[data-deskey="' + $dRow.attr("data-deskey") + '"]').removeClass("d-none");
+                    }
+                });
             }
+        });
+
+        $(".rpt-design-row").off("click").on("click", function (e) {
+            e.stopPropagation();
+            var $dRow = $(this);
+            var desKey = $dRow.attr("data-deskey");
+            var isOpen = $dRow.attr("data-open") === "1";
+            if (isOpen) {
+                $dRow.attr("data-open", "0").removeClass("is-open");
+                $('.rpt-color-row[data-deskey="' + desKey + '"]').addClass("d-none");
+            } else {
+                $dRow.attr("data-open", "1").addClass("is-open");
+                $('.rpt-color-row[data-deskey="' + desKey + '"]').removeClass("d-none");
+            }
+        });
+
+        $("#btnExpandAll").off("click").on("click", function () {
+            $(".rpt-so-row").attr("data-open", "1").addClass("is-open");
+            $(".rpt-design-row").attr("data-open", "1").addClass("is-open").removeClass("d-none");
+            $(".rpt-color-row").removeClass("d-none");
+        });
+
+        $("#btnCollapseAll").off("click").on("click", function () {
+            $(".rpt-so-row").attr("data-open", "0").removeClass("is-open");
+            $(".rpt-design-row").attr("data-open", "0").removeClass("is-open").addClass("d-none");
+            $(".rpt-color-row").addClass("d-none");
         });
     }
 

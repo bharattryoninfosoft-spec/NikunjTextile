@@ -2091,7 +2091,8 @@ END";
                 BarcodeTitle = rdr["BarcodeTitle"] == DBNull.Value ? "" : rdr["BarcodeTitle"].ToString(),
                 SetCreditPercentage = rdr["SetCreditPercentage"] == DBNull.Value ? "" : rdr["SetCreditPercentage"].ToString(),
                 SupportNumber = rdr["SupportNumber"] == DBNull.Value ? "" : rdr["SupportNumber"].ToString(),
-                Prefix = HasColumn(rdr, "Prefix") && rdr["Prefix"] != DBNull.Value ? rdr["Prefix"].ToString() : ""
+                Prefix = HasColumn(rdr, "Prefix") && rdr["Prefix"] != DBNull.Value ? rdr["Prefix"].ToString() : "",
+                UsedInChallanCount = HasColumn(rdr, "UsedInChallanCount") && rdr["UsedInChallanCount"] != DBNull.Value ? Convert.ToInt32(rdr["UsedInChallanCount"]) : 0
             };
         }
 
@@ -2178,7 +2179,8 @@ END";
                 string cs = ConfigurationManager.ConnectionStrings["sqlconnstr"].ConnectionString;
                 string sql = @"
                     SELECT CCM.*, POS.StateTitle,
-                        ISNULL((SELECT TOP 1 SCS.Prefix FROM dbo.SalesChallanSeries SCS WHERE SCS.CompanyId = CCM.ChallanCompanyId ORDER BY SCS.SeriesID DESC), '') AS Prefix
+                        ISNULL((SELECT TOP 1 SCS.Prefix FROM dbo.SalesChallanSeries SCS WHERE SCS.CompanyId = CCM.ChallanCompanyId ORDER BY SCS.SeriesID DESC), '') AS Prefix,
+                        (SELECT COUNT(1) FROM dbo.SalesChallanMaster SCM WHERE SCM.CompanyId = CCM.ChallanCompanyId) AS UsedInChallanCount
                     FROM dbo.ChallanCompanyMaster CCM
                     LEFT JOIN dbo.PlaceOfSupplyMaster POS ON CCM.[State] = POS.GSTStateCode
                     WHERE CCM.ChallanCompanyId = @ChallanCompanyId;";
@@ -2229,7 +2231,8 @@ END";
             {
                 string sql = @"
                     SELECT CCM.*, POS.StateTitle,
-                        ISNULL((SELECT TOP 1 SCS.Prefix FROM dbo.SalesChallanSeries SCS WHERE SCS.CompanyId = CCM.ChallanCompanyId ORDER BY SCS.SeriesID DESC), '') AS Prefix
+                        ISNULL((SELECT TOP 1 SCS.Prefix FROM dbo.SalesChallanSeries SCS WHERE SCS.CompanyId = CCM.ChallanCompanyId ORDER BY SCS.SeriesID DESC), '') AS Prefix,
+                        (SELECT COUNT(1) FROM dbo.SalesChallanMaster SCM WHERE SCM.CompanyId = CCM.ChallanCompanyId) AS UsedInChallanCount
                     FROM dbo.ChallanCompanyMaster CCM
                     LEFT JOIN dbo.PlaceOfSupplyMaster POS ON CCM.[State] = POS.GSTStateCode
                     ORDER BY CCM.ChallanCompanyId DESC
@@ -2587,6 +2590,21 @@ END";
                                     oldIsDefault = rdr["is_default"] == DBNull.Value ? "0" : rdr["is_default"].ToString();
                                     oldLogo = rdr["CompanyLogo"] == DBNull.Value ? "" : rdr["CompanyLogo"].ToString();
                                     oldSign = rdr["Sign"] == DBNull.Value ? "" : rdr["Sign"].ToString();
+                                }
+                            }
+
+                            using (SqlCommand cmdDep = new SqlCommand(
+                                "SELECT COUNT(1) FROM dbo.SalesChallanMaster WHERE CompanyId = @ChallanCompanyId;", con, transaction))
+                            {
+                                cmdDep.Parameters.Add("@ChallanCompanyId", SqlDbType.BigInt).Value = challanCompanyId;
+                                int usedCount = Convert.ToInt32(cmdDep.ExecuteScalar());
+                                if (usedCount > 0)
+                                {
+                                    transaction.Rollback();
+                                    comman.Code = 400;
+                                    comman.Message = "Cannot edit Challan Company because " + usedCount + " Sales Challan record(s) reference it.";
+                                    Context.Response.Write(js.Serialize(comman));
+                                    return;
                                 }
                             }
 
@@ -70954,6 +70972,9 @@ FROM NumericNos;";
                         }
                     }
 
+                    int maxMasterSeq = GetMaxSalesChallanSeq(con, null, companyId, financialYearId, prefix);
+                    if (maxMasterSeq >= nextSeq) nextSeq = maxMasterSeq + 1;
+
                     string nextChallanNo = prefix + "/" + nextSeq.ToString().PadLeft(padding, '0');
                     return new
                     {
@@ -70967,6 +70988,31 @@ FROM NumericNos;";
             {
                 AuditLogHelper.LogError("Sales Challan", "GetNextSalesChallanNo", ex);
                 return new { Status = false, Message = "Failed to generate preview Challan No." };
+            }
+        }
+
+        private static int GetMaxSalesChallanSeq(SqlConnection con, SqlTransaction tran, long companyId, int financialYearId, string prefix)
+        {
+            string pfxSlash = (prefix ?? "").Trim() + "/";
+            string sql = @"
+                SELECT ISNULL(MAX(
+                    CASE
+                        WHEN @PrefixSlash <> '/' AND ChallanNo LIKE @PrefixSlashPattern
+                             AND TRY_CAST(SUBSTRING(ChallanNo, LEN(@PrefixSlash) + 1, 20) AS INT) IS NOT NULL
+                            THEN TRY_CAST(SUBSTRING(ChallanNo, LEN(@PrefixSlash) + 1, 20) AS INT)
+                        ELSE ISNULL(ChallanSeqNo, 0)
+                    END
+                ), 0)
+                FROM dbo.SalesChallanMaster
+                WHERE CompanyId = @CompanyId AND FinancialYearID = @FinancialYearID;";
+            using (SqlCommand cmd = new SqlCommand(sql, con, tran))
+            {
+                cmd.Parameters.Add("@PrefixSlash", SqlDbType.NVarChar, 30).Value = pfxSlash;
+                cmd.Parameters.Add("@PrefixSlashPattern", SqlDbType.NVarChar, 35).Value = pfxSlash + "%";
+                cmd.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = companyId;
+                cmd.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = financialYearId;
+                object res = cmd.ExecuteScalar();
+                return (res == null || res == DBNull.Value) ? 0 : Convert.ToInt32(res);
             }
         }
 
@@ -71698,7 +71744,8 @@ FROM NumericNos;";
                                     }
                                 }
 
-                                if (seqNo == 0)
+                                bool isNewSeriesRow = (seqNo == 0);
+                                if (isNewSeriesRow)
                                 {
                                     using (SqlCommand cmdCo = new SqlCommand("SELECT CompanyName FROM dbo.ChallanCompanyMaster WHERE ChallanCompanyId = @CompanyId", con, tran))
                                     {
@@ -71711,34 +71758,80 @@ FROM NumericNos;";
                                         fyCode = BuildFYShortCode(Convert.ToString(cmdFy.ExecuteScalar()));
                                     }
                                     seqNo = 1;
-                                    using (SqlCommand cmdInsSer = new SqlCommand(@"
-                                        INSERT INTO dbo.SalesChallanSeries (CompanyId, FinancialYearID, Prefix, FYCode, LastSeqNo, PaddingLength, IsActive)
-                                        VALUES (@CompanyId, @FinancialYearID, @Prefix, @FYCode, @LastSeqNo, @PaddingLength, 1)", con, tran))
-                                    {
-                                        cmdInsSer.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = req.CompanyId;
-                                        cmdInsSer.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
-                                        cmdInsSer.Parameters.Add("@Prefix", SqlDbType.NVarChar, 20).Value = prefix;
-                                        cmdInsSer.Parameters.Add("@FYCode", SqlDbType.NVarChar, 20).Value = fyCode;
-                                        cmdInsSer.Parameters.Add("@LastSeqNo", SqlDbType.Int).Value = seqNo;
-                                        cmdInsSer.Parameters.Add("@PaddingLength", SqlDbType.Int).Value = padding;
-                                        cmdInsSer.ExecuteNonQuery();
-                                    }
                                 }
-                                else
+
+                                int maxMasterSeq = GetMaxSalesChallanSeq(con, tran, req.CompanyId, fyId, prefix);
+                                if (maxMasterSeq >= seqNo) seqNo = maxMasterSeq + 1;
+
+                                string autoChallanNo = prefix + "/" + seqNo.ToString().PadLeft(padding, '0');
+                                string manualChallanNo = (req.ChallanNo ?? "").Trim();
+                                if (!string.IsNullOrEmpty(manualChallanNo))
                                 {
-                                    using (SqlCommand cmdUpdSer = new SqlCommand(@"
-                                        UPDATE dbo.SalesChallanSeries
-                                        SET LastSeqNo = @LastSeqNo
-                                        WHERE CompanyId = @CompanyId AND FinancialYearID = @FinancialYearID", con, tran))
+                                    string expectedPrefix = prefix + "/";
+                                    if (!manualChallanNo.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
                                     {
-                                        cmdUpdSer.Parameters.Add("@LastSeqNo", SqlDbType.Int).Value = seqNo;
-                                        cmdUpdSer.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = req.CompanyId;
-                                        cmdUpdSer.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
-                                        cmdUpdSer.ExecuteNonQuery();
+                                        tran.Rollback();
+                                        return new { Status = false, Message = "Challan No must start with '" + expectedPrefix + "' followed by digits." };
+                                    }
+                                    string numPart = manualChallanNo.Substring(expectedPrefix.Length);
+                                    int manualSeq;
+                                    if (string.IsNullOrEmpty(numPart) || !numPart.All(char.IsDigit) || !int.TryParse(numPart, out manualSeq) || manualSeq <= 0)
+                                    {
+                                        tran.Rollback();
+                                        return new { Status = false, Message = "Challan No must contain only digits (> 0) after '" + expectedPrefix + "'." };
+                                    }
+                                    manualChallanNo = expectedPrefix + manualSeq.ToString().PadLeft(padding, '0');
+
+                                    using (SqlCommand cmdDup = new SqlCommand("SELECT COUNT(1) FROM dbo.SalesChallanMaster WHERE LTRIM(RTRIM(ChallanNo)) = @ChallanNo AND IsActive = 1", con, tran))
+                                    {
+                                        cmdDup.Parameters.Add("@ChallanNo", SqlDbType.NVarChar, 50).Value = manualChallanNo;
+                                        if (Convert.ToInt32(cmdDup.ExecuteScalar()) > 0)
+                                        {
+                                            tran.Rollback();
+                                            return new { Status = false, Message = "Challan No '" + manualChallanNo + "' already exists. Please enter a different Challan No." };
+                                        }
                                     }
                                 }
 
-                                challanNo = prefix + "/" + seqNo.ToString().PadLeft(padding, '0');
+                                bool useManual = !string.IsNullOrEmpty(manualChallanNo) && !string.Equals(manualChallanNo, autoChallanNo, StringComparison.OrdinalIgnoreCase);
+
+                                if (useManual)
+                                {
+                                    challanNo = manualChallanNo;
+                                    seqNo = 0;
+                                }
+                                else
+                                {
+                                    challanNo = autoChallanNo;
+                                    if (isNewSeriesRow)
+                                    {
+                                        using (SqlCommand cmdInsSer = new SqlCommand(@"
+                                            INSERT INTO dbo.SalesChallanSeries (CompanyId, FinancialYearID, Prefix, FYCode, LastSeqNo, PaddingLength, IsActive)
+                                            VALUES (@CompanyId, @FinancialYearID, @Prefix, @FYCode, @LastSeqNo, @PaddingLength, 1)", con, tran))
+                                        {
+                                            cmdInsSer.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = req.CompanyId;
+                                            cmdInsSer.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                                            cmdInsSer.Parameters.Add("@Prefix", SqlDbType.NVarChar, 20).Value = prefix;
+                                            cmdInsSer.Parameters.Add("@FYCode", SqlDbType.NVarChar, 20).Value = fyCode;
+                                            cmdInsSer.Parameters.Add("@LastSeqNo", SqlDbType.Int).Value = seqNo;
+                                            cmdInsSer.Parameters.Add("@PaddingLength", SqlDbType.Int).Value = padding;
+                                            cmdInsSer.ExecuteNonQuery();
+                                        }
+                                    }
+                                    else
+                                    {
+                                        using (SqlCommand cmdUpdSer = new SqlCommand(@"
+                                            UPDATE dbo.SalesChallanSeries
+                                            SET LastSeqNo = @LastSeqNo
+                                            WHERE CompanyId = @CompanyId AND FinancialYearID = @FinancialYearID", con, tran))
+                                        {
+                                            cmdUpdSer.Parameters.Add("@LastSeqNo", SqlDbType.Int).Value = seqNo;
+                                            cmdUpdSer.Parameters.Add("@CompanyId", SqlDbType.BigInt).Value = req.CompanyId;
+                                            cmdUpdSer.Parameters.Add("@FinancialYearID", SqlDbType.Int).Value = fyId;
+                                            cmdUpdSer.ExecuteNonQuery();
+                                        }
+                                    }
+                                }
 
                                 using (SqlCommand cmdInsM = new SqlCommand(@"
                                     INSERT INTO dbo.SalesChallanMaster
@@ -72071,7 +72164,7 @@ FROM NumericNos;";
                             D.DetailID AS SaleOrderDetailID,
                             ISNULL(D.DesignNo, '') AS DesignNo,
                             ISNULL(DEFM.HSNCode, '') AS HSNCode,
-                            COALESCE(NULLIF(LTRIM(RTRIM(DCMD.ColorMatchingPhoto)), ''), NULLIF(LTRIM(RTRIM(DEFM.PhotoOfDesign)), ''), '') AS DesignImage,
+                            ISNULL(DEFM.PhotoOfDesign, '') AS DesignImage,
                             CASE WHEN ISNULL(D.Rate, 0) > 0 THEN ISNULL(D.Rate, 0) ELSE ISNULL(D.BrokerRate, 0) END AS Rate,
                             SD.SubDetailID AS SaleOrderSubDetailID,
                             ISNULL(SD.ColourName, '') AS ColourName,

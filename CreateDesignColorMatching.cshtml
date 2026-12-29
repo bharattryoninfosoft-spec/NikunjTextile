@@ -67,7 +67,7 @@
                                         <div class="form-section-header" style=" margin: 0; padding: 0.3rem 0.9rem; background: #689de7;">Design No</div>
                                     </div>
                                     <div class="col-6">
-                                        <select class="detail form-control no-select2" style="min-height: 35px;" id="DesignNo" onchange="getDesignNo(this)">
+                                        <select class="detail form-control" style="min-height: 35px;" id="DesignNo" onchange="getDesignNo(this)">
                                             <option value="">Select Design No</option>
                                         </select>
                                     </div>
@@ -163,7 +163,7 @@
                                         <div class="form-section-header" style=" margin: 0; padding: 0.3rem 0.9rem; background: #689de7;">Import Existing Design No</div>
                                     </div>
                                     <div class="col-6">
-                                        <select class="detail form-control no-select2" style="min-height: 35px;" id="ExistingDesignNo" onchange="getExistingDesignNo(this)">
+                                        <select class="detail form-control" style="min-height: 35px;" id="ExistingDesignNo" onchange="getExistingDesignNo(this)">
                                             <option value="">Select Design No</option>
                                         </select>
                                     </div>
@@ -1269,6 +1269,7 @@
                                 $('#DesignNo').append(tempDesignNo);
 
                             }
+                            $('#DesignNo').trigger('change.select2');
                         }
 
                         //if (DesignColorMatchingFormIDs != "0") {
@@ -2635,6 +2636,7 @@
                                     }
 
                                     $("#divExistingDesignNo").show();
+                                    $('#ExistingDesignNo').trigger('change.select2');
                                 }
                                 else {
                                     $("#divExistingDesignNo").hide();

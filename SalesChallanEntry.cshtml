@@ -223,10 +223,12 @@
         flex-shrink: 0;
     }
     .inp-inline-pcs {
-        width: 68px !important;
-        height: 26px !important;
-        padding: 2px 6px !important;
-        font-size: 12px !important;
+        width: 58px !important;
+        height: 22px !important;
+        min-height: 22px !important;
+        padding: 1px 6px !important;
+        font-size: 11.5px !important;
+        line-height: 1.2 !important;
         font-weight: 700;
         border-radius: 5px !important;
         border: 1px solid #CBD5E1 !important;
@@ -237,7 +239,7 @@
         box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12) !important;
     }
     .sc-pending-table-wrap {
-        max-height: 310px;
+        max-height: 235px;
         overflow-y: auto;
         border: 1px solid var(--erp-border);
         border-radius: 10px;
@@ -309,7 +311,10 @@
         border: 1px solid #CBD5E1;
         background: #F8FAFC;
         flex-shrink: 0;
+        cursor: zoom-in;
+        transition: transform 0.15s ease;
     }
+    .sc-pending-thumb:hover { transform: scale(1.12); border-color: var(--erp-blue); }
     .sc-no-img-box {
         width: 44px;
         height: 44px;
@@ -326,40 +331,57 @@
         display: grid;
         grid-template-columns: 1fr auto auto;
         align-items: center;
-        gap: 10px;
-        padding: 4px 8px;
+        gap: 8px;
+        padding: 2px 6px;
         border-radius: 6px;
         background: #F8FAFC;
         border: 1px solid #E2E8F0;
-        margin-bottom: 4px;
+        margin-bottom: 2px;
     }
     .sc-color-edit-row:hover { border-color: #CBD5E1; background: #FFFFFF; }
     .sc-color-edit-row:last-child { margin-bottom: 0; }
     .sc-hover-preview {
-        position: fixed;
-        z-index: 9999;
         display: none;
+        position: fixed;
+        z-index: 99999;
+        width: 440px;
+        max-width: calc(100vw - 24px);
         background: #FFFFFF;
-        border: 1px solid #CBD5E1;
+        border: 1px solid var(--erp-border);
         border-radius: 12px;
-        padding: 8px;
-        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+        padding: 10px;
+        box-shadow: 0 20px 48px rgba(15, 23, 42, 0.3);
         pointer-events: none;
-        width: 230px;
-    }
-    .sc-hover-preview img {
-        width: 100%;
-        height: 210px;
-        object-fit: cover;
-        border-radius: 8px;
-        display: block;
     }
     .sc-hover-preview-title {
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 700;
         color: var(--erp-navy);
-        margin-bottom: 6px;
-        text-align: center;
+        padding: 0 4px 6px 4px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #F1F5F9;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .sc-hover-preview-body {
+        width: 100%;
+        height: 385px;
+        max-height: calc(100vh - 80px);
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .sc-hover-preview-body img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 7px;
+        display: block;
     }
     .sc-table-footer-strip {
         display: flex;
@@ -442,7 +464,7 @@
         <div class="card-body p-3">
             <div class="row g-3">
                 <!-- LEFT: Sale Order & Challan Header Fields -->
-                <div id="scHeaderCol" class="col-lg-5" style="border-right: 1px solid var(--erp-border);">
+                <div id="scHeaderCol" class="col-lg-7" style="border-right: 1px solid var(--erp-border);">
                     <div class="row g-2">
                         <div class="col-md-5">
                             <div class="field-wrapper mb-1">
@@ -464,7 +486,7 @@
                         </div>
                         <div class="col-md-3">
                             <div class="field-wrapper mb-1">
-                                <input type="text" id="txtChallanNo" class="form-control fw-bold text-primary" readonly />
+                                <input type="text" id="txtChallanNo" class="form-control fw-bold text-primary" placeholder="Auto or Manual..." maxlength="50" />
                                 <div class="field-placeholder">Challan No</div>
                             </div>
                         </div>
@@ -496,7 +518,7 @@
                 </div>
 
                 <!-- RIGHT: Pending Sale Order Items (Check to Move Below) -->
-                <div id="scPendingCol" class="col-lg-7">
+                <div id="scPendingCol" class="col-lg-5">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <div class="header-box-title text-primary">
                             <i class="bi bi-card-checklist me-2"></i> Pending Sale Order Items
@@ -511,16 +533,13 @@
                                         <input type="checkbox" id="chkSelectAllPending" class="form-check-input" title="Select / Deselect All" />
                                     </th>
                                     <th>Design No</th>
-                                    <th>HSN</th>
-                                    <th>Color Matching</th>
-                                    <th class="text-end">SO Qty</th>
-                                    <th class="text-end">Pending</th>
-                                    <th class="text-end">Rate</th>
+                                    <th style="width:90px" class="text-end">SO Qty</th>
+                                    <th style="width:90px" class="text-end">Pending</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted py-4">Select a Pending Sale Order on the left to view pending items.</td>
+                                    <td colspan="4" class="text-center text-muted py-4">Select a Pending Sale Order on the left to view pending items.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -564,7 +583,7 @@
                     </table>
                 </div>
                 <div class="sc-table-footer-strip">
-                    <span><i class="bi bi-info-circle me-1"></i> Click <i class="bi bi-pencil"></i> to edit <strong>Challan Pcs</strong>, then click <i class="bi bi-check-lg"></i> when done</span>
+                    <span><i class="bi bi-info-circle me-1"></i> Enter whole-number <strong>Challan Pcs</strong> directly in each row; totals update automatically</span>
                     <span>Designs: <strong id="lblStripDesigns" class="text-dark">0</strong> &nbsp;|&nbsp; Total Pcs: <strong id="lblStripPcs" class="text-primary">0</strong></span>
                 </div>
             </div>
@@ -668,8 +687,10 @@
 
 <!-- Hover Design Image Preview -->
 <div id="scHoverPreview" class="sc-hover-preview">
-    <div id="scHoverTitle" class="sc-hover-preview-title"></div>
-    <img id="scHoverImg" src="" alt="Design Preview" />
+    <div id="scHoverTitle" class="sc-hover-preview-title">Design Preview</div>
+    <div class="sc-hover-preview-body">
+        <img id="scHoverImg" src="" alt="Design Preview" />
+    </div>
 </div>
 
 @section Scripts{
@@ -700,7 +721,7 @@
                 if (isViewMode) {
                     $("#txtChallanDate").prop("disabled", true);
                     $("#scPendingCol").hide();
-                    $("#scHeaderCol").removeClass("col-lg-5").addClass("col-lg-12").css("border-right", "none");
+                    $("#scHeaderCol").removeClass("col-lg-5 col-lg-7").addClass("col-lg-12").css("border-right", "none");
                     $("#thActionCol").hide();
                     $("#btnSaveChallan, #btnSaveAndPrint").hide();
                 }
@@ -779,27 +800,71 @@
         $("#btnSaveChallan").on("click", function () { saveChallan(false); });
         $("#btnSaveAndPrint").on("click", function () { saveChallan(true); });
 
-        $(document).on("mouseenter", ".sc-design-thumb", function (e) {
+        $("#txtChallanNo").on("keydown", function (e) {
+            if ($(this).prop("readonly") || !challanPrefix) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            var el = this;
+            var pLen = challanPrefix.length;
+            if ((e.key === "Backspace" && el.selectionStart <= pLen && el.selectionEnd <= pLen) ||
+                (e.key === "Delete" && el.selectionStart < pLen)) {
+                e.preventDefault();
+                return;
+            }
+            var allowed = ["Backspace", "Delete", "Tab", "Escape", "Enter", "ArrowLeft", "ArrowRight", "Home", "End"];
+            if (allowed.indexOf(e.key) !== -1) return;
+            if (!/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+            }
+        }).on("input", function () {
+            if ($(this).prop("readonly") || !challanPrefix) return;
+            var raw = String($(this).val() || "");
+            var digits = raw.indexOf(challanPrefix) === 0
+                ? raw.slice(challanPrefix.length).replace(/[^0-9]/g, "")
+                : raw.replace(/[^0-9]/g, "");
+            if (digits.length > 8) digits = digits.slice(0, 8);
+            $(this).val(challanPrefix + digits);
+        }).on("blur", function () {
+            if ($(this).prop("readonly") || !challanPrefix) return;
+            var raw = String($(this).val() || "");
+            var digits = raw.indexOf(challanPrefix) === 0
+                ? raw.slice(challanPrefix.length).replace(/[^0-9]/g, "")
+                : raw.replace(/[^0-9]/g, "");
+            var num = parseInt(digits || "0", 10);
+            if (!num || num <= 0) {
+                $(this).val(lastAutoChallanNo || (challanPrefix + "0001"));
+            } else {
+                var padded = String(num);
+                while (padded.length < challanPadLen) padded = "0" + padded;
+                $(this).val(challanPrefix + padded);
+            }
+        });
+
+        $(document).on("mouseenter", ".sc-design-thumb, .sc-pending-thumb", function (e) {
             var src = $(this).attr("src");
-            if (!src) return;
+            if (!src || $(this).css("display") === "none") return;
             $("#scHoverTitle").text($(this).attr("data-title") || "Design Preview");
             $("#scHoverImg").attr("src", src);
             $("#scHoverPreview").stop(true, true).fadeIn(100);
             positionScHover(e);
         });
-        $(document).on("mousemove", ".sc-design-thumb", function (e) { positionScHover(e); });
-        $(document).on("mouseleave", ".sc-design-thumb", function () {
-            $("#scHoverPreview").stop(true, true).fadeOut(80);
+        $(document).on("mousemove", ".sc-design-thumb, .sc-pending-thumb", function (e) { positionScHover(e); });
+        $(document).on("mouseleave", ".sc-design-thumb, .sc-pending-thumb", function () {
+            $("#scHoverPreview").stop(true, true).fadeOut(90);
         });
     });
 
     function positionScHover(e) {
         var $p = $("#scHoverPreview");
-        var left = e.clientX + 16;
-        var top = e.clientY - 40;
-        if (left + 240 > window.innerWidth) left = e.clientX - 246;
-        if (top + 250 > window.innerHeight) top = window.innerHeight - 260;
-        if (top < 10) top = 10;
+        if (!$p.is(":visible")) return;
+        var w = $p.outerWidth() || 440;
+        var h = $p.outerHeight() || 430;
+        var offset = 16;
+        var left = e.clientX + offset;
+        var top = e.clientY - (h / 2);
+        if (left + w > window.innerWidth - 12) left = e.clientX - w - offset;
+        if (left < 12) left = 12;
+        if (top < 12) top = 12;
+        if (top + h > window.innerHeight - 12) top = window.innerHeight - h - 12;
         $p.css({ left: left + "px", top: top + "px" });
     }
 
@@ -865,6 +930,10 @@
         });
     }
 
+    var challanPrefix = "";
+    var challanPadLen = 4;
+    var lastAutoChallanNo = "";
+
     function refreshNextChallanNo() {
         var cid = parseInt($("#ddlCompany").val() || "0", 10);
         var fyId = parseInt($("#hdnFinancialYearID").val() || "0", 10);
@@ -879,7 +948,17 @@
             success: function (res) {
                 var d = parseWs(res);
                 if (d && d.Status) {
-                    $("#txtChallanNo").val(d.ChallanNo || "");
+                    var cNo = d.ChallanNo || "";
+                    lastAutoChallanNo = cNo;
+                    var slashIdx = cNo.lastIndexOf("/");
+                    if (slashIdx !== -1) {
+                        challanPrefix = cNo.substring(0, slashIdx + 1);
+                        challanPadLen = Math.max(4, cNo.substring(slashIdx + 1).length);
+                    } else {
+                        challanPrefix = "";
+                        challanPadLen = 4;
+                    }
+                    $("#txtChallanNo").val(cNo);
                     if (d.FinancialYearID) $("#hdnFinancialYearID").val(d.FinancialYearID);
                 }
             }
@@ -949,25 +1028,15 @@
         });
     }
 
-    function isSubSelected(soDetId, subKey) {
-        var d = (currentDesigns || []).find(function (x) { return Number(x.SaleOrderDetailID) === Number(soDetId); });
-        if (!d) return false;
-        return (d.SubDetails || []).some(function (s, idx) {
-            var k = s.SaleOrderSubDetailID ? String(s.SaleOrderSubDetailID) : ("IDX_" + idx);
-            return k === subKey;
+    function isDesignSelected(soDetId) {
+        return (currentDesigns || []).some(function (x) {
+            return Number(x.SaleOrderDetailID) === Number(soDetId);
         });
     }
 
-    function togglePendingSubItem(soDetId, subKey, checked) {
+    function togglePendingDesign(soDetId, checked) {
         var srcDesign = (soDesigns || []).find(function (x) { return Number(x.SaleOrderDetailID) === Number(soDetId); });
         if (!srcDesign) return;
-
-        var srcSub = null;
-        $.each(srcDesign.SubDetails || [], function (si, s) {
-            var k = s.SaleOrderSubDetailID ? String(s.SaleOrderSubDetailID) : ("IDX_" + si);
-            if (k === subKey) { srcSub = s; return false; }
-        });
-        if (!srcSub) return;
 
         var existingIdx = -1;
         $.each(currentDesigns, function (i, d) {
@@ -975,27 +1044,20 @@
         });
 
         if (checked) {
-            var newSub = $.extend(true, {}, srcSub, { ChallanPcs: Number(srcSub.PendingPcs || 0) });
-            if (existingIdx === -1) {
+            var subs = [];
+            $.each(srcDesign.SubDetails || [], function (_, s) {
+                if (Number(s.PendingPcs || 0) > 0) {
+                    subs.push($.extend(true, {}, s, { ChallanPcs: Number(s.PendingPcs || 0) }));
+                }
+            });
+            if (subs.length > 0 && existingIdx === -1) {
                 var newDesign = $.extend(true, {}, srcDesign);
                 newDesign.Include = true;
-                newDesign.SubDetails = [newSub];
+                newDesign.SubDetails = subs;
                 currentDesigns.push(newDesign);
-            } else {
-                var exists = (currentDesigns[existingIdx].SubDetails || []).some(function (es, idx) {
-                    var k = es.SaleOrderSubDetailID ? String(es.SaleOrderSubDetailID) : ("IDX_" + idx);
-                    return k === subKey;
-                });
-                if (!exists) currentDesigns[existingIdx].SubDetails.push(newSub);
             }
         } else if (existingIdx !== -1) {
-            currentDesigns[existingIdx].SubDetails = (currentDesigns[existingIdx].SubDetails || []).filter(function (es, idx) {
-                var k = es.SaleOrderSubDetailID ? String(es.SaleOrderSubDetailID) : ("IDX_" + idx);
-                return k !== subKey;
-            });
-            if (currentDesigns[existingIdx].SubDetails.length === 0) {
-                currentDesigns.splice(existingIdx, 1);
-            }
+            currentDesigns.splice(existingIdx, 1);
         }
         renderPendingSoItems();
         renderDesignsTable();
@@ -1008,38 +1070,38 @@
 
         if (!soDesigns || soDesigns.length === 0) {
             $("#lblPendingCount").text("Select a Pending SO to load items");
-            tbody.append('<tr><td colspan="7" class="text-center text-muted py-4">Select a Pending Sale Order on the left to view pending items.</td></tr>');
+            tbody.append('<tr><td colspan="4" class="text-center text-muted py-4">Select a Pending Sale Order on the left to view pending items.</td></tr>');
             return;
         }
 
         var totalRows = 0;
         var checkedRows = 0;
         $.each(soDesigns, function (_, d) {
-            $.each(d.SubDetails || [], function (si, s) {
-                var pendingVal = Number(s.PendingPcs || 0);
-                var subKey = s.SaleOrderSubDetailID ? String(s.SaleOrderSubDetailID) : ("IDX_" + si);
-                var checked = isSubSelected(d.SaleOrderDetailID, subKey);
-                if (pendingVal <= 0 && !checked) return;
-
-                totalRows++;
-                if (checked) checkedRows++;
-
-                var imgUrl = resolveDesignImgUrl(d.DesignImage);
-                var thumbHtml = imgUrl
-                    ? '<img src="' + escHtml(imgUrl) + '" class="sc-pending-thumb" onerror="handleDesignImgError(this, \'' + escHtml(d.DesignImage) + '\')" />'
-                    : '';
-
-                var tr = '<tr class="' + (checked ? 'sc-row-checked' : '') + '">' +
-                    '<td class="text-center"><input type="checkbox" class="form-check-input chk-pending-item" data-sodetid="' + d.SaleOrderDetailID + '" data-subkey="' + escHtml(subKey) + '" ' + (checked ? 'checked' : '') + ' /></td>' +
-                    '<td><div class="d-flex align-items-center gap-2">' + thumbHtml + '<span class="fw-bold" style="color: var(--erp-navy);">' + escHtml(d.DesignNo) + '</span></div></td>' +
-                    '<td class="text-secondary">' + escHtml(d.HSNCode || "-") + '</td>' +
-                    '<td class="fw-semibold">' + escHtml(s.ColourName || "(Color)") + '</td>' +
-                    '<td class="text-end">' + Number(s.SOQty || 0).toFixed(0) + '</td>' +
-                    '<td class="text-end"><span class="sc-pending-pill">' + Number(s.PendingPcs || 0).toFixed(0) + '</span></td>' +
-                    '<td class="text-end">' + Number(d.Rate || 0).toFixed(2) + '</td>' +
-                '</tr>';
-                tbody.append(tr);
+            var totalSoQty = 0;
+            var totalPending = 0;
+            $.each(d.SubDetails || [], function (_, s) {
+                totalSoQty += Number(s.SOQty || 0);
+                totalPending += Number(s.PendingPcs || 0);
             });
+
+            var checked = isDesignSelected(d.SaleOrderDetailID);
+            if (totalPending <= 0 && !checked) return;
+
+            totalRows++;
+            if (checked) checkedRows++;
+
+            var imgUrl = resolveDesignImgUrl(d.DesignImage);
+            var thumbHtml = imgUrl
+                ? '<img src="' + escHtml(imgUrl) + '" class="sc-pending-thumb" data-title="' + escHtml(d.DesignNo) + '" onerror="handleDesignImgError(this, \'' + escHtml(d.DesignImage) + '\')" />'
+                : '';
+
+            var tr = '<tr class="' + (checked ? 'sc-row-checked' : '') + '">' +
+                '<td class="text-center"><input type="checkbox" class="form-check-input chk-pending-item" data-sodetid="' + d.SaleOrderDetailID + '" ' + (checked ? 'checked' : '') + ' /></td>' +
+                '<td><div class="d-flex align-items-center gap-2">' + thumbHtml + '<span class="fw-bold" style="color: var(--erp-navy);">' + escHtml(d.DesignNo) + '</span></div></td>' +
+                '<td class="text-end">' + totalSoQty.toFixed(0) + '</td>' +
+                '<td class="text-end"><span class="sc-pending-pill">' + totalPending.toFixed(0) + '</span></td>' +
+            '</tr>';
+            tbody.append(tr);
         });
 
         $("#lblPendingCount").text(checkedRows + " / " + totalRows + " selected");
@@ -1047,8 +1109,7 @@
 
         $(".chk-pending-item").off("change").on("change", function () {
             var soDetId = parseInt($(this).attr("data-sodetid"), 10);
-            var subKey = $(this).attr("data-subkey");
-            togglePendingSubItem(soDetId, subKey, $(this).is(":checked"));
+            togglePendingDesign(soDetId, $(this).is(":checked"));
         });
     }
 
@@ -1068,7 +1129,7 @@
                 var m = d.Master;
                 $("#ddlCompany").val(m.CompanyId);
                 $("#hdnFinancialYearID").val(m.FinancialYearID);
-                $("#txtChallanNo").val(m.ChallanNo);
+                $("#txtChallanNo").val(m.ChallanNo).prop("readonly", true);
                 $("#txtChallanDate").val(m.ChallanDate);
                 $("#hdnPartyId").val(m.PartyId);
                 $("#txtPartyName").val(m.PartyName);
@@ -1122,10 +1183,9 @@
             var colorNormalLines = [];
             var colorEditHtml = "";
             var hasOver = false;
-            var isRowEditing = !!d._isEditing;
 
             $.each(d.SubDetails || [], function (si, s) {
-                var cPcs = Number(s.ChallanPcs || 0);
+                var cPcs = Math.round(Number(s.ChallanPcs || 0));
                 var pending = Number(s.PendingPcs || 0);
                 detPcs += cPcs;
                 var isOver = !s.IsManual && cPcs > pending;
@@ -1145,15 +1205,15 @@
                     '</div>' +
                     '<span class="sc-color-pending">Pend: ' + pending.toFixed(0) + '</span>' +
                     '<div class="sc-pcs-input-group">' +
-                        '<input type="number" step="0.01" min="0" class="form-control form-control-sm inp-inline-pcs" data-di="' + di + '" data-si="' + si + '" value="' + cPcs + '" />' +
-                        '<button type="button" class="sc-act-btn sc-act-del btn-remove-inline-color" data-di="' + di + '" data-si="' + si + '" title="Remove Color" style="width:24px;height:24px;font-size:12px;"><i class="bi bi-x"></i></button>' +
+                        '<input type="text" inputmode="numeric" pattern="[0-9]*" class="form-control form-control-sm inp-inline-pcs" data-di="' + di + '" data-si="' + si + '" value="' + cPcs + '" />' +
+                        '<button type="button" class="sc-act-btn sc-act-del btn-remove-inline-color" data-di="' + di + '" data-si="' + si + '" title="Remove Color" style="width:22px;height:22px;font-size:11px;"><i class="bi bi-x"></i></button>' +
                     '</div>' +
                 '</div>';
             });
 
-            var colorCellHtml = isRowEditing
-                ? (colorEditHtml || '<span class="text-muted">No colors</span>')
-                : (colorNormalLines.length ? colorNormalLines.join('') : '<span class="text-muted">No colors</span>');
+            var colorCellHtml = isViewMode
+                ? (colorNormalLines.length ? colorNormalLines.join('') : '<span class="text-muted">No colors</span>')
+                : (colorEditHtml || '<span class="text-muted">No colors</span>');
 
             var rate = Number(d.Rate || 0);
             var detAmt = Math.max(0, detPcs * rate);
@@ -1173,12 +1233,7 @@
                 '<td class="text-end fw-bold lbl-det-amt" data-di="' + di + '">' + detAmt.toFixed(2) + '</td>' +
                 (isViewMode ? '' :
                     '<td class="text-center">' +
-                        '<div class="d-inline-flex gap-1">' +
-                            (isRowEditing
-                                ? '<button type="button" class="sc-act-btn btn-toggle-row-edit" data-di="' + di + '" title="Done Editing" style="width:28px;height:28px;background:#16A34A;color:#fff;border-color:#16A34A;"><i class="bi bi-check-lg"></i></button>'
-                                : '<button type="button" class="sc-act-btn sc-act-view btn-toggle-row-edit" data-di="' + di + '" title="Edit Challan Pcs" style="width:28px;height:28px;"><i class="bi bi-pencil"></i></button>') +
-                            '<button type="button" class="sc-act-btn sc-act-del btn-remove-design" data-di="' + di + '" title="Remove Design" style="width:28px;height:28px;"><i class="bi bi-trash"></i></button>' +
-                        '</div>' +
+                        '<button type="button" class="sc-act-btn sc-act-del btn-remove-design" data-di="' + di + '" title="Remove Design" style="width:28px;height:28px;"><i class="bi bi-trash"></i></button>' +
                     '</td>') +
             '</tr>';
             tbody.append(tr);
@@ -1209,12 +1264,6 @@
             recalcTotals();
         });
 
-        $(".btn-toggle-row-edit").off("click").on("click", function () {
-            var di = parseInt($(this).attr("data-di"), 10);
-            currentDesigns[di]._isEditing = !currentDesigns[di]._isEditing;
-            renderDesignsTable();
-        });
-
         $(".btn-edit-colors").off("click").on("click", function () {
             activeModalDesignIdx = parseInt($(this).attr("data-di"), 10);
             renderModalColors();
@@ -1222,11 +1271,19 @@
             mdl.show();
         });
 
-        $(".inp-inline-pcs").off("input").on("input", function () {
+        $(".inp-inline-pcs").off("keydown input").on("keydown", function (e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            var allowed = ["Backspace", "Delete", "Tab", "Escape", "Enter", "ArrowLeft", "ArrowRight", "Home", "End"];
+            if (allowed.indexOf(e.key) !== -1) return;
+            if (!/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+            }
+        }).on("input", function () {
             var di = parseInt($(this).attr("data-di"), 10);
             var si = parseInt($(this).attr("data-si"), 10);
-            var val = parseFloat($(this).val() || "0") || 0;
-            if (val < 0) val = 0;
+            var raw = String($(this).val() || "").replace(/[^0-9]/g, "");
+            if ($(this).val() !== raw) $(this).val(raw);
+            var val = raw === "" ? 0 : parseInt(raw, 10);
             var sub = currentDesigns[di].SubDetails[si];
             sub.ChallanPcs = val;
             var isOver = !sub.IsManual && val > Number(sub.PendingPcs || 0);
@@ -1435,6 +1492,7 @@
                 SalesChallanID: parseInt($("#hdnSalesChallanID").val() || "0", 10),
                 CompanyId: companyId,
                 FinancialYearID: fyId,
+                ChallanNo: ($("#txtChallanNo").val() || "").trim(),
                 ChallanDate: challanDate,
                 SaleOrderID: soId,
                 PartyId: parseInt($("#hdnPartyId").val() || "0", 10),

@@ -283,6 +283,50 @@
                 box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
             }
 
+        .erp-hover-preview-card {
+            display: none;
+            position: fixed;
+            z-index: 999999;
+            width: 440px;
+            max-width: calc(100vw - 24px);
+            background: #FFFFFF;
+            border: 1px solid var(--erp-border);
+            border-radius: 12px;
+            box-shadow: 0 20px 48px rgba(15, 23, 42, 0.3);
+            padding: 10px;
+            pointer-events: none;
+        }
+        .erp-hover-preview-header {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--erp-navy);
+            padding: 0 4px 6px 4px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #F1F5F9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .erp-hover-preview-body {
+            width: 100%;
+            height: 385px;
+            max-height: calc(100vh - 80px);
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .erp-hover-preview-body img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 7px;
+            display: block;
+        }
+
         #SaleOrderDetails .col-action {
             text-align: center;
             white-space: nowrap;
@@ -1662,6 +1706,14 @@
 
 
 
+<!-- Floating Hover Design Preview Card -->
+<div id="hoverDesignTooltip" class="erp-hover-preview-card">
+    <div id="hoverDesignTitle" class="erp-hover-preview-header">Design Preview</div>
+    <div class="erp-hover-preview-body">
+        <img id="hoverDesignImg" src="" alt="Design Preview" />
+    </div>
+</div>
+
 @section Scripts{
     <script>
         $('body').addClass('fullscreen');
@@ -1709,11 +1761,43 @@
         // Open Image Preview Modal on Thumbnail Click
         $(document).on("click", "#SaleOrderDetails tbody tr td img", function (e) {
             e.stopPropagation(); // Prevents triggering row selection/view events
+            $("#hoverDesignTooltip").hide();
             let imgSrc = $(this).attr("src");
             if (imgSrc) {
                 $("#previewModalImg").attr("src", imgSrc);
                 $("#imagePreviewModal").modal("show");
             }
+        });
+
+        function positionHoverPreview(e) {
+            var $card = $("#hoverDesignTooltip");
+            if (!$card.is(":visible")) return;
+            var w = $card.outerWidth() || 440;
+            var h = $card.outerHeight() || 430;
+            var offset = 16;
+            var left = e.clientX + offset;
+            var top = e.clientY - (h / 2);
+            if (left + w > window.innerWidth - 12) left = e.clientX - w - offset;
+            if (left < 12) left = 12;
+            if (top < 12) top = 12;
+            if (top + h > window.innerHeight - 12) top = window.innerHeight - h - 12;
+            $card.css({ left: left + "px", top: top + "px" });
+        }
+
+        $(document).on("mouseenter", "#SaleOrderDetails tbody tr td img", function (e) {
+            var imgSrc = $(this).attr("src");
+            if (!imgSrc) return;
+            var designLabel = $(this).closest("td").find("span").first().text().trim() || "Design Preview";
+            $("#hoverDesignTitle").text(designLabel);
+            $("#hoverDesignImg").attr("src", imgSrc);
+            $("#hoverDesignTooltip").stop(true, true).fadeIn(100);
+            positionHoverPreview(e);
+        });
+        $(document).on("mousemove", "#SaleOrderDetails tbody tr td img", function (e) {
+            positionHoverPreview(e);
+        });
+        $(document).on("mouseleave", "#SaleOrderDetails tbody tr td img", function () {
+            $("#hoverDesignTooltip").stop(true, true).fadeOut(90);
         });
         $("#discountType").on("change", function () {
 

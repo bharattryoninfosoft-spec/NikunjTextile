@@ -412,6 +412,7 @@
                     for (var i = 0; i < res.listChallanCompanyMaster.length; i++) {
                         var item = res.listChallanCompanyMaster[i];
                         var isDef = (item.is_default == "1" || item.is_default == 1);
+                        var isUsed = Number(item.UsedInChallanCount || 0) > 0;
                         var operation = isDef ? "<span class='badge bg-success'>Yes</span>" : "<span class='badge bg-danger'>No</span>";
                         var logoSrc = item.CompanyLogo || "";
 
@@ -424,11 +425,14 @@
                         temp += "<td>" + operation + "</td>";
                         temp += "<td><div class='actions'>";
                         temp += "<a href='javascript:void(0);' title='View' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + item.ChallanCompanyId + ", true)'><i class='fa fa-eye text-primary'></i></a>&nbsp;";
-                        if (canEdit) {
+                        if (!isUsed && canEdit) {
                             temp += "<a href='javascript:void(0);' title='Edit' data-bs-toggle='modal' data-bs-target='#addNewContact' onclick='showRecords(" + item.ChallanCompanyId + ", false)'><i class='icon-edit1 text-info'></i></a>&nbsp;";
                         }
-                        if (!isDef && canDelete) {
+                        if (!isUsed && !isDef && canDelete) {
                             temp += "<a href='javascript:void(0);' title='Delete' onclick='functionCompanyDelete(" + item.ChallanCompanyId + ")'><i class='fa fa-trash text-danger'></i></a>";
+                        }
+                        if (isUsed) {
+                            temp += "<span class='text-muted ms-1' title='Used in Sales Challan — Edit/Delete locked'><i class='fa fa-lock'></i></span>";
                         }
                         temp += "</div></td></tr>";
                     }
@@ -521,6 +525,12 @@
                                 $("#upload-sign-preview").html("Upload Signature.").css('color', 'initial');
                             }
 
+                            var isUsed = Number(c.UsedInChallanCount || 0) > 0;
+                            if (isUsed) {
+                                isViewOnly = true;
+                                $("#editbtn").hide();
+                                $("#addNewContactLabel").html("View Challan Company (Used in Sales Challan)");
+                            }
                             setModalReadOnly(!!isViewOnly);
                         }
                     } else {

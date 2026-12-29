@@ -26,5 +26,6 @@ namespace NikunjTextile.Class
         public string SetCreditPercentage { get; set; }
         public string SupportNumber { get; set; }
         public string Prefix { get; set; }
+        public int UsedInChallanCount { get; set; }
     }
 }

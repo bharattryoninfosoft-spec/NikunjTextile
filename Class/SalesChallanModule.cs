@@ -34,6 +34,7 @@ namespace NikunjTextile.Class
         public long SalesChallanID { get; set; }
         public long CompanyId { get; set; }
         public int FinancialYearID { get; set; }
+        public string ChallanNo { get; set; }
         public string ChallanDate { get; set; }
         public int SaleOrderID { get; set; }
         public long PartyId { get; set; }
