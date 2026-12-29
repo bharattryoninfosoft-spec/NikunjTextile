@@ -49,7 +49,7 @@
                             <div id="dropzone-sm">
                                 <div class="row gutters">
                                     <div class="col-12">
-                                        <select class="form-control no-select2" style="min-height: 35px;" id="ExistingDesignNo" onchange="getDesignNo(this)">
+                                        <select class="form-control" style="min-height: 35px;" id="ExistingDesignNo" onchange="getDesignNo(this)">
                                         </select>
                                     </div>
                                 </div>
@@ -858,6 +858,12 @@
                                 $('#ExistingDesignNo').append(tempDesignNo);
 
                             }
+                            if ($.fn.select2) {
+                                if ($('#ExistingDesignNo').hasClass('select2-hidden-accessible')) {
+                                    $('#ExistingDesignNo').select2('destroy');
+                                }
+                                $('#ExistingDesignNo').select2({ width: '100%' });
+                            }
                         }
                     }
 
@@ -880,7 +886,7 @@
 
             listDesignColorMatchingDetails = [];
             listDesignEntryWeftData = [];
-            if (abc.value != "") {
+            if (abc && abc.value != "" && abc.value != "0") {
                 var DesignEntryFormID = abc.value.split("|")[0];
                 var DesignColorMatchingFormID = abc.value.split("|")[1];
 
@@ -925,41 +931,34 @@
                             //$("#txttempPhotoOfDesign").val(response.listDesignEntryForm[i].PhotoOfDesign);
                             //$("#txttempPhotoOfSketch").val(response.listDesignEntryForm[i].PhotoOfSketch);
 
-                            //$("#warnquality").val(response.listDesignEntryForm[i].WarpQualityID);
+                            var item = response.listDesignEntryForm[i];
+                            $("#warnquality").val(item.WarpQualityID);
 
-                            var fullDate = new Date(response.listDesignEntryForm[i].DesignDates);
-                            //alert(fullDate);
-                            //var ist = fullDate.toLocaleString();
-                            //console.log("IST now is : " + ist);
-
+                            var fullDate = new Date(item.DesignDates);
                             var twoDigitMonth = (fullDate.getMonth() + 1) + ""; if (twoDigitMonth.length == 1) twoDigitMonth = "0" + twoDigitMonth;
                             var twoDigitDate = fullDate.getDate() + ""; if (twoDigitDate.length == 1) twoDigitDate = "0" + twoDigitDate;
-                            //var currentDate = twoDigitDate + "/" + twoDigitMonth + "/" + fullDate.getFullYear();
-                            //var currentDate = fullDate.getFullYear() + "-" + twoDigitMonth + "-" + twoDigitDate;
                             var currentDate = twoDigitDate + "/" + twoDigitMonth + "/" + fullDate.getFullYear();
 
-                            //alert(response.listDesignEntryForm[i].TypeID);
+                            $("#DesignerID").val(item.DesignerID).trigger("change");
+                            $("#Sketcher").val(item.SketcherID > 0 ? item.SketcherID : "");
 
+                            var remarkUpper = (item.Remark || "").trim().toUpperCase();
+                            $("#Remark option").each(function () {
+                                if ($(this).val().trim().toUpperCase() === remarkUpper) {
+                                    $(this).prop("selected", true);
+                                    return false;
+                                }
+                            });
 
-                            //$("#DesignDate").val(currentDate);
-                            //$("#DesignerID").val(response.listDesignEntryForm[i].DesignerID);
-                            //$("#Sketcher").val(response.listDesignEntryForm[i].SketcherID);
-
-                            //$("#spanExstingDesignerCode").html(response.listDesignEntryForm[i].DesignerCode);
-                            //$("#ExstingDesignNo").val(response.listDesignEntryForm[i].DesignNo);
-
-                            //$("#spanDesignerCode").html(response.listDesignEntryForm[i].DesignerCode);
-                            // $("#DesignNo").val(response.listDesignEntryForm[i].DesignNo);
-                            // $("#DesignerCode").val(response.listDesignEntryForm[i].DesignerCode);
-
-                            //$("#Remark").val(response.listDesignEntryForm[i].Remark);
-                            //$("#PickOnLoom").val(response.listDesignEntryForm[i].PickOnLoom);
-                            $("#TotalCard").val(response.listDesignEntryForm[i].TotalCard);
-                            $("#AveragePic").val(response.listDesignEntryForm[i].AveragePic);
-                            //$("#ReedOnLoom").val(response.listDesignEntryForm[i].ReedOnLoom);
-                            //$("#type").val(response.listDesignEntryForm[i].TypeID);
-                            //$("#DesignCategory").val(response.listDesignEntryForm[i].DesignCategoryID);
-                            $("#DesignCut").val(response.listDesignEntryForm[i].DesignCut);
+                            $("#PickOnLoom").val(item.PickOnLoom);
+                            $("#TotalCard").val(item.TotalCard);
+                            $("#AveragePic").val(item.AveragePic);
+                            $("#ReedOnLoom").val(item.ReedOnLoom);
+                            $("#type").val(item.TypeID);
+                            $("#DesignCategory").val(item.DesignCategoryID);
+                            $("#DesignCut").val(item.DesignCut);
+                            $("#SaleRate").val(item.SaleRate);
+                            $("#HSNCode").val(item.HSNCode);
 
 
 
