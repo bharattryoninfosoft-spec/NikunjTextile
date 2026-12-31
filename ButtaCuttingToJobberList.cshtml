@@ -344,7 +344,9 @@
                     </div>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Challan No</label>
-                        <input type="text" id="ibSearchNo" class="form-control" placeholder="Challan No..." />
+                        <select id="ibSearchNo" class="form-control">
+                            <option value="">-- ALL CHALLAN NO --</option>
+                        </select>
                     </div>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Status</label>
@@ -364,10 +366,7 @@
                         <input type="date" id="ibToDate" class="form-control" />
                     </div>
                     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 text-end">
-                        <button type="button" id="btnSearchIssueBackList" class="btn btn-primary me-1">
-                            <i class="fa fa-search me-1"></i> Search
-                        </button>
-                        <button type="button" id="btnResetIssueBackList" class="btn btn-outline-secondary bg-white">
+                        <button type="button" id="btnResetIssueBackList" class="btn btn-outline-secondary" style="background-color:#ffffff; color:#334155; border-color:#cbd5e1;">
                             <i class="fa fa-refresh me-1"></i> Reset
                         </button>
                     </div>
@@ -471,12 +470,12 @@
         if (qPid > 0) { buttaCuttingProcessID = qPid; }
         loadFilterDropdowns();
 
-        $('#btnSearchIssueBackList').click(function () {
+        $('#ibFilterProcessor, #ibFilterJobber, #ibFromDate, #ibToDate').on('change', function () {
             currentPage = 1;
             loadIssueBackList();
         });
 
-        $('#ibFilterStatus').on('change', function () {
+        $('#ibSearchNo, #ibFilterStatus').on('change', function () {
             currentPage = 1;
             renderIssueBackTable();
         });
@@ -539,6 +538,27 @@
         });
     }
 
+    function populateChallanNoDropdown(list) {
+        var $ddl = $('#ibSearchNo');
+        var prevVal = $.trim($ddl.val() || '');
+        $ddl.empty().append('<option value="">-- ALL CHALLAN NO --</option>');
+
+        var seen = {};
+        if (Array.isArray(list)) {
+            $.each(list, function (i, item) {
+                var challan = $.trim(item.IssueChallanNo || '');
+                if (challan && !seen[challan]) {
+                    seen[challan] = true;
+                    $ddl.append($('<option></option>').val(challan).text(challan));
+                }
+            });
+        }
+
+        if (prevVal && seen[prevVal]) {
+            $ddl.val(prevVal);
+        }
+    }
+
     function loadIssueBackList() {
         $('#tblIssueBackListBody').html('<tr><td colspan="10" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading Butta Cutting issue back records...</td></tr>');
 
@@ -548,7 +568,7 @@
             processorID: parseInt($('#ibFilterProcessor').val()) || 0,
             processID: buttaCuttingProcessID, // Strictly locked to BUTTA CUTTING
             jobberID: parseInt($('#ibFilterJobber').val()) || 0,
-            searchNo: $('#ibSearchNo').val() || '',
+            searchNo: '',
             soNumber: '',
             slipNo: '',
             designNo: '',
@@ -565,9 +585,11 @@
                 var list = res.d || res;
                 if (list && list.length !== undefined) {
                     globalIssueBackList = list;
+                    populateChallanNoDropdown(globalIssueBackList);
                     renderIssueBackTable();
                 } else {
                     globalIssueBackList = [];
+                    populateChallanNoDropdown([]);
                     renderIssueBackTable();
                 }
             },
@@ -584,9 +606,8 @@
 
         var filteredList = (globalIssueBackList || []).filter(function (item) {
             if (searchNo) {
-                var challan = String(item.IssueChallanNo || '').toUpperCase();
-                var txNo = String(item.ProcessTransactionNo || '').toUpperCase();
-                if (challan.indexOf(searchNo) === -1 && txNo.indexOf(searchNo) === -1) return false;
+                var challan = $.trim(String(item.IssueChallanNo || '')).toUpperCase();
+                if (challan !== searchNo) return false;
             }
             if (statusFilter) {
                 var st = (item.Status || 'ISSUED BACK').toUpperCase();

@@ -141,6 +141,20 @@
             border-radius: 7px;
         }
 
+        #btnResetList {
+            background-color: #ffffff !important;
+            color: #334155 !important;
+            border-color: #cbd5e1 !important;
+        }
+
+            #btnResetList:hover,
+            #btnResetList:focus,
+            #btnResetList:active {
+                background-color: #f1f5f9 !important;
+                color: #0f172a !important;
+                border-color: #94a3b8 !important;
+            }
+
     .production-list-table-scroll {
         width: 100%;
         max-height: 560px;
@@ -464,7 +478,9 @@
                     </div>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Challan No</label>
-                        <input type="text" id="listSearchNo" class="form-control" placeholder="Challan No..." />
+                        <select id="listSearchNo" class="form-control">
+                            <option value="">-- ALL CHALLAN NO --</option>
+                        </select>
                     </div>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Status</label>
@@ -484,10 +500,7 @@
                         <input type="date" id="listToDate" class="form-control" />
                     </div>
                     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 text-end">
-                        <button type="button" id="btnSearchList" class="btn btn-primary me-1">
-                            <i class="fa fa-search me-1"></i> Search
-                        </button>
-                        <button type="button" id="btnResetList" class="btn btn-outline-secondary bg-white me-1">
+                        <button type="button" id="btnResetList" class="btn btn-outline-secondary me-1">
                             <i class="fa fa-refresh me-1"></i> Reset
                         </button>
                         <button type="button" id="btnPrintList" class="btn btn-danger">
@@ -757,17 +770,40 @@
                 });
             }
 
+            function populateChallanNoDropdown(list) {
+                var $ddl = $('#listSearchNo');
+                var prevVal = ($ddl.val() || "").trim();
+                $ddl.empty().append('<option value="">-- ALL CHALLAN NO --</option>');
+
+                var seen = {};
+                if (Array.isArray(list)) {
+                    $.each(list, function (idx, item) {
+                        var no = (item.ProcessTransactionNo || "").trim();
+                        if (no && !seen[no]) {
+                            seen[no] = true;
+                            $ddl.append($('<option></option>').val(no).text(no));
+                        }
+                    });
+                }
+
+                if (prevVal && seen[prevVal]) {
+                    $ddl.val(prevVal);
+                }
+            }
+
             function renderChallanTable(list) {
                 var $tbody = $('#tblChallanListBody').empty();
                 $('#chkSelectAllList').prop('checked', false);
 
+                var challanFilter = ($('#listSearchNo').val() || "").trim();
                 var statusFilter = ($('#listFilterStatus').val() || "").toUpperCase().trim();
                 var filteredList = [];
 
                 if (Array.isArray(list)) {
                     $.each(list, function (idx, item) {
+                        var no = (item.ProcessTransactionNo || "").trim();
                         var st = (item.StatusText || "ISSUED").toUpperCase().trim();
-                        if (!statusFilter || st === statusFilter) {
+                        if ((!challanFilter || no === challanFilter) && (!statusFilter || st === statusFilter)) {
                             filteredList.push(item);
                         }
                     });
@@ -831,7 +867,7 @@
                     jobberID: parseInt($('#listFilterJobber').val()) || 0,
                     processID: buttaCuttingProcessID,
                     processorID: parseInt($('#listFilterProcessor').val()) || 0,
-                    searchNo: $('#listSearchNo').val() || ""
+                    searchNo: ""
                 };
 
                 var $tbody = $('#tblChallanListBody').empty().append('<tr><td colspan="12" class="text-center py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading Butta Cutting issue records...</td></tr>');
@@ -846,18 +882,24 @@
                     success: function (res) {
                         var list = res.d || res;
                         cachedChallanList = Array.isArray(list) ? list : [];
+                        populateChallanNoDropdown(cachedChallanList);
                         renderChallanTable(cachedChallanList);
                     },
                     error: function () {
                         cachedChallanList = [];
+                        populateChallanNoDropdown([]);
                         $('#lblTotalRecords').text(0);
                         $tbody.html('<tr><td colspan="12" class="text-center text-danger py-4">Error fetching Butta Cutting issue records.</td></tr>');
                     }
                 });
             }
 
-            // INSTANT STATUS FILTER CHANGE
-            $('#listFilterStatus').on('change', function () {
+            // INSTANT FILTER CHANGE HANDLERS
+            $('#listFilterJobber, #listFilterProcessor, #listFromDate, #listToDate').on('change', function () {
+                fetchChallanList();
+            });
+
+            $('#listSearchNo, #listFilterStatus').on('change', function () {
                 renderChallanTable(cachedChallanList);
             });
 
@@ -872,7 +914,6 @@
                 $('#chkSelectAllList').prop('checked', total > 0 && total === checked);
             });
 
-            $('#btnSearchList').click(function () { fetchChallanList(); });
             $('#btnResetList').click(function () {
                 $('#listFromDate').val('');
                 $('#listToDate').val('');

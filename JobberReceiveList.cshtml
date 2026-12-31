@@ -394,7 +394,9 @@
                 </div>
                 <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                     <label>Challan No</label>
-                    <input type="text" id="jrSearchNo" class="form-control" placeholder="Challan No..." />
+                    <select id="jrSearchNo" class="form-control">
+                        <option value="">-- ALL CHALLAN NO --</option>
+                    </select>
                 </div>
                 <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                     <label>Status</label>
@@ -414,10 +416,7 @@
                 </div>
                 <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 text-end">
                     <div class="erp-filter-actions justify-content-end">
-                        <button type="button" id="btnSearchJobberReceiveList" class="btn btn-primary">
-                            <i class="fa fa-search"></i> Search
-                        </button>
-                        <button type="button" id="btnResetJobberReceiveList" class="btn btn-outline-secondary bg-white">
+                        <button type="button" id="btnResetJobberReceiveList" class="btn btn-outline-secondary" style="background-color:#ffffff; color:#334155; border-color:#cbd5e1;">
                             <i class="fa fa-refresh"></i> Reset
                         </button>
                     </div>
@@ -527,21 +526,14 @@
         loadFilterDropdowns();
         loadJobberReceiveList();
 
-        $('#btnSearchJobberReceiveList').click(function () {
+        $('#jrFilterJobber, #jrFilterProcessor, #jrFromDate, #jrToDate').on('change', function () {
             currentPage = 1;
             loadJobberReceiveList();
         });
 
-        $('#jrFilterStatus').on('change', function () {
+        $('#jrSearchNo, #jrFilterStatus').on('change', function () {
             currentPage = 1;
             renderJobberReceiveTable();
-        });
-
-        $('#jrSearchNo').on('keypress', function (e) {
-            if (e.which === 13) {
-                currentPage = 1;
-                renderJobberReceiveTable();
-            }
         });
 
         $('#btnResetJobberReceiveList').click(function () {
@@ -601,6 +593,27 @@
         });
     }
 
+    function populateChallanNoDropdown(list) {
+        var $ddl = $('#jrSearchNo');
+        var prevVal = $.trim($ddl.val() || '');
+        $ddl.empty().append('<option value="">-- ALL CHALLAN NO --</option>');
+
+        var seen = {};
+        if (Array.isArray(list)) {
+            $.each(list, function (i, item) {
+                var challan = $.trim(item.IssueChallanNo || '');
+                if (challan && !seen[challan]) {
+                    seen[challan] = true;
+                    $ddl.append($('<option></option>').val(challan).text(challan));
+                }
+            });
+        }
+
+        if (prevVal && seen[prevVal]) {
+            $ddl.val(prevVal);
+        }
+    }
+
     function loadJobberReceiveList() {
         $('#tblJobberReceiveListBody').html('<tr><td colspan="11" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading pending receive records...</td></tr>');
 
@@ -627,9 +640,11 @@
                 var list = res.d || res;
                 if (list && list.length !== undefined) {
                     globalJobberReceiveList = list;
+                    populateChallanNoDropdown(globalJobberReceiveList);
                     renderJobberReceiveTable();
                 } else {
                     globalJobberReceiveList = [];
+                    populateChallanNoDropdown([]);
                     renderJobberReceiveTable();
                 }
             },
@@ -646,9 +661,8 @@
 
         var filteredList = (globalJobberReceiveList || []).filter(function (item) {
             if (searchNo) {
-                var challan = String(item.IssueChallanNo || '').toUpperCase();
-                var txNo = String(item.ProcessTransactionNo || '').toUpperCase();
-                if (challan.indexOf(searchNo) === -1 && txNo.indexOf(searchNo) === -1) return false;
+                var challan = $.trim(String(item.IssueChallanNo || '')).toUpperCase();
+                if (challan !== searchNo) return false;
             }
             if (statusFilter) {
                 var rowStatus = item.PendingJobberReceivePCS > 0 ? 'PENDING' : 'RECEIVED';

@@ -105,13 +105,11 @@
     #tblReceiveList th:nth-child(4), #tblReceiveList td:nth-child(4) { width: 140px !important; text-align: left !important; }
     #tblReceiveList th:nth-child(5), #tblReceiveList td:nth-child(5) { width: 100px !important; text-align: center !important; }
     #tblReceiveList th:nth-child(6), #tblReceiveList td:nth-child(6) { width: 140px !important; text-align: left !important; }
-    #tblReceiveList th:nth-child(7), #tblReceiveList td:nth-child(7) { width: 90px !important; text-align: center !important; }
-    #tblReceiveList th:nth-child(8), #tblReceiveList td:nth-child(8) { width: 100px !important; text-align: center !important; }
-    #tblReceiveList th:nth-child(9), #tblReceiveList td:nth-child(9) { width: 95px !important; text-align: right !important; }
-    #tblReceiveList th:nth-child(10), #tblReceiveList td:nth-child(10) { width: 105px !important; text-align: right !important; }
-    #tblReceiveList th:nth-child(11), #tblReceiveList td:nth-child(11) { width: 140px !important; text-align: right !important; font-weight: 700; color: #d93025; }
-    #tblReceiveList th:nth-child(12), #tblReceiveList td:nth-child(12) { width: 130px !important; text-align: center !important; }
-    #tblReceiveList th:nth-child(13), #tblReceiveList td:nth-child(13) { width: 165px !important; text-align: center !important; }
+    #tblReceiveList th:nth-child(7), #tblReceiveList td:nth-child(7) { width: 95px !important; text-align: right !important; }
+    #tblReceiveList th:nth-child(8), #tblReceiveList td:nth-child(8) { width: 105px !important; text-align: right !important; }
+    #tblReceiveList th:nth-child(9), #tblReceiveList td:nth-child(9) { width: 140px !important; text-align: right !important; font-weight: 700; color: #d93025; }
+    #tblReceiveList th:nth-child(10), #tblReceiveList td:nth-child(10) { width: 130px !important; text-align: center !important; }
+    #tblReceiveList th:nth-child(11), #tblReceiveList td:nth-child(11) { width: 165px !important; text-align: center !important; }
 
     #tblReceiveList tbody tr:hover td { background: #f7f9fb !important; }
     #tblReceiveList tbody td { color: #30343b; background: #fff; }
@@ -216,50 +214,33 @@
             <!-- FILTERS SECTION (Process Filter Internal To BUTTA CUTTING) -->
             <div class="production-list-filter">
                 <div class="row g-2 align-items-end">
-                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Processor (To)</label>
                         <select id="recFilterProcessor" class="form-control">
                             <option value="">-- ALL PROCESSORS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Jobber (From)</label>
                         <select id="recFilterJobber" class="form-control">
                             <option value="">-- ALL JOBBERS --</option>
                         </select>
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>SO Number</label>
-                        <input type="text" id="recFilterSONumber" class="form-control" placeholder="SO No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Slip No</label>
-                        <input type="text" id="recFilterSlipNo" class="form-control" placeholder="Slip No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Design No</label>
-                        <input type="text" id="recFilterDesignNo" class="form-control" placeholder="Design No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
-                        <label>Machine No</label>
-                        <input type="number" id="recFilterMachineNo" class="form-control" min="1" placeholder="Machine No..." />
-                    </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>Issue Challan No</label>
-                        <input type="text" id="recSearchNo" class="form-control" placeholder="Challan No..." />
+                        <select id="recSearchNo" class="form-control">
+                            <option value="">-- ALL CHALLAN NO --</option>
+                        </select>
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>From Date</label>
                         <input type="date" id="recFromDate" class="form-control" />
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-md-3 col-sm-6">
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                         <label>To Date</label>
                         <input type="date" id="recToDate" class="form-control" />
                     </div>
-                    <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 text-end ms-auto">
-                        <button type="button" id="btnSearchReceiveList" class="btn btn-primary me-1">
-                            <i class="fa fa-search me-1"></i> Search
-                        </button>
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-12 text-end">
                         <button type="button" id="btnResetReceiveList" class="btn btn-outline-secondary">
                             <i class="fa fa-refresh me-1"></i> Reset
                         </button>
@@ -278,8 +259,6 @@
                             <th>JOBBER</th>
                             <th>PROCESS</th>
                             <th>PROCESSOR</th>
-                            <th>SLIP NO</th>
-                            <th>DESIGN NO</th>
                             <th>ISSUED PCS</th>
                             <th>RECEIVED PCS</th>
                             <th>PENDING RECEIVE PCS</th>
@@ -289,7 +268,7 @@
                     </thead>
                     <tbody id="tblReceiveListBody">
                         <tr>
-                            <td colspan="13" class="text-center text-muted py-4">
+                            <td colspan="11" class="text-center text-muted py-4">
                                 <i class="fa fa-spinner fa-spin me-1"></i> Loading pending receive records...
                             </td>
                         </tr>
@@ -367,7 +346,7 @@
         if (qPid > 0) { buttaCuttingProcessID = qPid; }
         loadFilterDropdowns();
 
-        $('#btnSearchReceiveList').click(function () {
+        $('#recFilterProcessor, #recFilterJobber, #recSearchNo, #recFromDate, #recToDate').on('change', function () {
             currentPage = 1;
             loadReceiveList();
         });
@@ -375,10 +354,6 @@
         $('#btnResetReceiveList').click(function () {
             $('#recFilterProcessor').val('');
             $('#recFilterJobber').val('');
-            $('#recFilterSONumber').val('');
-            $('#recFilterSlipNo').val('');
-            $('#recFilterDesignNo').val('');
-            $('#recFilterMachineNo').val('');
             $('#recSearchNo').val('');
             $('#recFromDate').val('');
             $('#recToDate').val('');
@@ -428,8 +403,29 @@
         });
     }
 
+    function populateChallanNoDropdown(list) {
+        var $ddl = $('#recSearchNo');
+        var prevVal = ($ddl.val() || '').trim();
+        $ddl.empty().append('<option value="">-- ALL CHALLAN NO --</option>');
+
+        var seen = {};
+        if (Array.isArray(list)) {
+            $.each(list, function (i, item) {
+                var no = (item.ProcessTransactionNo || '').trim();
+                if (no && !seen[no]) {
+                    seen[no] = true;
+                    $ddl.append($('<option></option>').val(no).text(no));
+                }
+            });
+        }
+
+        if (prevVal && seen[prevVal]) {
+            $ddl.val(prevVal);
+        }
+    }
+
     function loadReceiveList() {
-        $('#tblReceiveListBody').html('<tr><td colspan="13" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading pending receive records...</td></tr>');
+        $('#tblReceiveListBody').html('<tr><td colspan="11" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin me-1"></i> Loading pending receive records...</td></tr>');
 
         var req = {
             fromDate: $('#recFromDate').val() || '',
@@ -438,10 +434,10 @@
             processID: buttaCuttingProcessID, // Strictly locked to BUTTA CUTTING
             processorID: parseInt($('#recFilterProcessor').val()) || 0,
             searchNo: $('#recSearchNo').val() || '',
-            soNumber: $('#recFilterSONumber').val() || '',
-            slipNo: $('#recFilterSlipNo').val() || '',
-            designNo: $('#recFilterDesignNo').val() || '',
-            machineNo: parseInt($('#recFilterMachineNo').val()) || 0
+            soNumber: '',
+            slipNo: '',
+            designNo: '',
+            machineNo: 0
         };
 
         $.ajax({
@@ -454,15 +450,21 @@
                 var list = res.d || res;
                 if (list && list.length !== undefined) {
                     globalReceiveList = list;
+                    if (!req.searchNo) {
+                        populateChallanNoDropdown(globalReceiveList);
+                    }
                     renderReceiveTable();
                 } else {
                     globalReceiveList = [];
+                    if (!req.searchNo) {
+                        populateChallanNoDropdown([]);
+                    }
                     renderReceiveTable();
                 }
             },
             error: function (xhr) {
                 console.error(xhr);
-                $('#tblReceiveListBody').html('<tr><td colspan="13" class="text-center text-danger py-4">Error loading pending receive records.</td></tr>');
+                $('#tblReceiveListBody').html('<tr><td colspan="11" class="text-center text-danger py-4">Error loading pending receive records.</td></tr>');
             }
         });
     }
@@ -472,7 +474,7 @@
         $('#lblTotalRecords').text(total);
 
         if (total === 0) {
-            $('#tblReceiveListBody').html('<tr><td colspan="13" class="text-center text-muted py-4">No pending receive issue challans found.</td></tr>');
+            $('#tblReceiveListBody').html('<tr><td colspan="11" class="text-center text-muted py-4">No pending receive issue challans found.</td></tr>');
             $('#receivePagination').empty();
             return;
         }
@@ -504,8 +506,6 @@
             html += '<td>' + item.JobberName + '</td>';
             html += '<td class="text-center font-weight-bold text-primary">' + (item.ProcessName || 'BUTTA CUTTING') + '</td>';
             html += '<td>' + item.ProcessorName + '</td>';
-            html += '<td class="text-center">' + (item.SlipNo || '-') + '</td>';
-            html += '<td class="text-center">' + (item.DesignNo || '-') + '</td>';
             html += '<td class="text-end">' + item.TotalIssuePCS + '</td>';
             html += '<td class="text-end">' + item.TotalReceivePCS + '</td>';
             html += '<td class="text-end font-weight-bold text-danger">' + item.PendingReceivePCS + '</td>';
